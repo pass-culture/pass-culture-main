@@ -9,6 +9,8 @@ from sqlalchemy.sql.dml import ReturningInsert
 
 from pcapi import settings
 from pcapi.core.artist.models import Artist
+from pcapi.core.discoveries.models import Work
+from pcapi.core.discoveries.models import WorkArtist
 from pcapi.core.favorites import exceptions
 from pcapi.core.favorites import models
 from pcapi.core.offerers import models as offerers_models
@@ -24,10 +26,11 @@ FAVORITE_MODELS = type[models.FavoriteOffer] | type[models.FavoriteArtist] | typ
 
 
 # GET Functions
-def get_favorite_offers_for(
+def _get_favorites_for(
     user: users_models.User,
     favorite_id: int | None = None,
     offer_id: int | None = None,
+    offers_only: bool = False,
 ) -> list[models.FavoriteOfferData]:
     active_stock_filters = sa.and_(
         offers_models.Offer.isActive,
@@ -74,67 +77,97 @@ def get_favorite_offers_for(
             .over(partition_by=offers_models.Stock.offerId)
             .label("active_offers"),
         )
-        .join(models.FavoriteOffer.offer)
+        .outerjoin(
+            offers_models.Offer,
+            offers_models.Offer.id
+            == sa.func.coalesce(models.FavoriteOffer.offerId, models.FavoriteOffer.offer_origin_id),
+        )
         .outerjoin(offers_models.Offer.stocks)
-        .options(sa_orm.load_only(models.FavoriteOffer.id))
         .options(
-            sa_orm.joinedload(models.FavoriteOffer.offer)
-            .load_only(
-                offers_models.Offer.name,
-                offers_models.Offer.externalTicketOfficeUrl,
-                offers_models.Offer.url,
-                offers_models.Offer.subcategoryId,
-                offers_models.Offer.validation,
-                offers_models.Offer.publicationDatetime,
-                offers_models.Offer.bookingAllowedDatetime,
+            sa_orm.load_only(
+                models.FavoriteOffer.id,
+                models.FavoriteOffer.dateCreated,
+                models.FavoriteOffer.offerId,
+                models.FavoriteOffer.work_id,
+                models.FavoriteOffer.artist_id,
+                models.FavoriteOffer.offer_origin_id,
             )
-            .options(
-                sa_orm.joinedload(offers_models.Offer.venue)
-                .load_only(offerers_models.Venue.publicName, offerers_models.Venue.name, offerers_models.Venue.state)
-                .options(
-                    sa_orm.joinedload(offerers_models.Venue.offererAddress)
-                    .load_only()
-                    .joinedload(offerers_models.OffererAddress.address)
+        )
+        .options(
+            sa_orm.joinedload(models.FavoriteOffer.work)
+            .selectinload(Work.artist_links)
+            .joinedload(WorkArtist.artist),
+            sa_orm.joinedload(models.FavoriteOffer.artist),
+        )
+        .options(
+            *[
+                sa_orm.joinedload(relationship)
+                .load_only(
+                    offers_models.Offer.name,
+                    offers_models.Offer.externalTicketOfficeUrl,
+                    offers_models.Offer.url,
+                    offers_models.Offer.subcategoryId,
+                    offers_models.Offer.validation,
+                    offers_models.Offer.publicationDatetime,
+                    offers_models.Offer.bookingAllowedDatetime,
                 )
                 .options(
-                    sa_orm.joinedload(offerers_models.Venue.managingOfferer).load_only(
-                        offerers_models.Offerer.validationStatus,
-                        offerers_models.Offerer.isActive,
-                        offerers_models.Offerer.name,
+                    sa_orm.joinedload(offers_models.Offer.venue)
+                    .load_only(
+                        offerers_models.Venue.publicName, offerers_models.Venue.name, offerers_models.Venue.state
+                    )
+                    .options(
+                        sa_orm.joinedload(offerers_models.Venue.offererAddress)
+                        .load_only()
+                        .joinedload(offerers_models.OffererAddress.address)
+                    )
+                    .options(
+                        sa_orm.joinedload(offerers_models.Venue.managingOfferer).load_only(
+                            offerers_models.Offerer.validationStatus,
+                            offerers_models.Offerer.isActive,
+                            offerers_models.Offerer.name,
+                        )
                     )
                 )
-            )
-            .options(
-                sa_orm.joinedload(offers_models.Offer.mediations).load_only(
-                    offers_models.Mediation.dateCreated,
-                    offers_models.Mediation.isActive,
-                    offers_models.Mediation.thumbCount,
-                    offers_models.Mediation.credit,
+                .options(
+                    sa_orm.joinedload(offers_models.Offer.mediations).load_only(
+                        offers_models.Mediation.dateCreated,
+                        offers_models.Mediation.isActive,
+                        offers_models.Mediation.thumbCount,
+                        offers_models.Mediation.credit,
+                    )
                 )
-            )
-            .options(
-                sa_orm.joinedload(offers_models.Offer.product)
-                .load_only(offers_models.Product.id, offers_models.Product.thumbCount)
-                .joinedload(offers_models.Product.productMediations)
-            )
-            .options(
-                sa_orm.contains_eager(offers_models.Offer.stocks).load_only(
-                    offers_models.Stock.beginningDatetime,
-                    offers_models.Stock.bookingLimitDatetime,
-                    offers_models.Stock.isSoftDeleted,
-                    offers_models.Stock.quantity,
-                    offers_models.Stock.dnBookedQuantity,
+                .options(
+                    sa_orm.joinedload(offers_models.Offer.product)
+                    .load_only(offers_models.Product.id, offers_models.Product.thumbCount)
+                    .joinedload(offers_models.Product.productMediations)
                 )
-            )
-            .options(
-                sa_orm.joinedload(offers_models.Offer.offererAddress).joinedload(offerers_models.OffererAddress.address)
-            )
+                .options(
+                    sa_orm.contains_eager(offers_models.Offer.stocks).load_only(
+                        offers_models.Stock.beginningDatetime,
+                        offers_models.Stock.bookingLimitDatetime,
+                        offers_models.Stock.isSoftDeleted,
+                        offers_models.Stock.quantity,
+                        offers_models.Stock.dnBookedQuantity,
+                    )
+                )
+                .options(
+                    sa_orm.joinedload(offers_models.Offer.offererAddress).joinedload(
+                        offerers_models.OffererAddress.address
+                    )
+                )
+                for relationship in (models.FavoriteOffer.offer, models.FavoriteOffer.offer_origin)
+            ]
         )
         .filter(
             models.FavoriteOffer.userId == user.id,
-            offers_models.Offer.isPublished,
+            sa.or_(
+                models.FavoriteOffer.work_id.is_not(None),
+                models.FavoriteOffer.artist_id.is_not(None),
+                offers_models.Offer.isPublished,
+            ),
         )
-        .order_by(models.FavoriteOffer.id.desc())
+        .order_by(models.FavoriteOffer.dateCreated.desc(), models.FavoriteOffer.id.desc())
     )
 
     if favorite_id:
@@ -143,19 +176,40 @@ def get_favorite_offers_for(
     if offer_id:
         query = query.filter(models.FavoriteOffer.offerId == offer_id)
 
+    if offers_only:
+        query = query.filter(
+            models.FavoriteOffer.offerId.is_not(None),
+            offers_models.Offer.isPublished,
+        )
+
     results = db.session.execute(query).unique().all()
 
     return [
         models.FavoriteOfferData(
             date=start_date if start_date == end_date else None,
             favorite=favorite,
-            is_expired=active_offers and not active_stocks,
+            is_expired=bool(active_offers and not active_stocks),
             price=min_price if min_price == max_price else None,
             start_price=min_price if min_price != max_price else None,
             start_date=start_date if start_date != end_date else None,
         )
         for (favorite, min_price, max_price, start_date, end_date, active_stocks, active_offers) in results
     ]
+
+
+def get_favorites_for(
+    user: users_models.User,
+    favorite_id: int | None = None,
+) -> list[models.FavoriteOfferData]:
+    return _get_favorites_for(user, favorite_id=favorite_id)
+
+
+def get_favorite_offers_for(
+    user: users_models.User,
+    favorite_id: int | None = None,
+    offer_id: int | None = None,
+) -> list[models.FavoriteOfferData]:
+    return _get_favorites_for(user, favorite_id=favorite_id, offer_id=offer_id, offers_only=True)
 
 
 def get_favorite_artists_for(
