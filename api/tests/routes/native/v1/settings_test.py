@@ -16,6 +16,7 @@ class SettingsTest:
         ENABLE_NATIVE_CULTURAL_SURVEY=True,
         ID_CHECK_ADDRESS_AUTOCOMPLETION=True,
         APP_ENABLE_AUTOCOMPLETE=True,
+        WIP_IMGPROXY_NATIVE=True,
     )
     def test_get_settings_feature_combination_1(self, client):
         with assert_num_queries(1):  # feature
@@ -37,6 +38,7 @@ class SettingsTest:
             "rates": {"pacificFrancToEuro": 0.00838},
             "wipEnableCreditV3": True,
             "imageResizingUrl": "https://image-resizing.passculture.app",
+            "useImgProxyFormat": True,
             "ineligiblePostalCodes": INELIGIBLE_POSTAL_CODES,
         }
 
@@ -68,5 +70,6 @@ class SettingsTest:
             "rates": {"pacificFrancToEuro": 0.00838},
             "wipEnableCreditV3": True,
             "imageResizingUrl": "https://image-resizing.passculture.app",
+            "useImgProxyFormat": False,
             "ineligiblePostalCodes": INELIGIBLE_POSTAL_CODES,
         }
