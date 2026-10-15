@@ -8962,6 +8962,10 @@
                     "rates": {
                         "$ref": "#/components/schemas/Rates"
                     },
+                    "useImgProxyFormat": {
+                        "title": "Useimgproxyformat",
+                        "type": "boolean"
+                    },
                     "wipEnableCreditV3": {
                         "title": "Wipenablecreditv3",
                         "type": "boolean"
@@ -8976,6 +8980,7 @@
                     "displayDmsRedirection",
                     "enableFrontImageResizing",
                     "imageResizingUrl",
+                    "useImgProxyFormat",
                     "enableNativeCulturalSurvey",
                     "idCheckAddressAutocompletion",
                     "ineligiblePostalCodes",
