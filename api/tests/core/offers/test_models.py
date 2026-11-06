@@ -12,6 +12,7 @@ from pcapi.core.artist import factories as artist_factories
 from pcapi.core.artist import models as artist_models
 from pcapi.core.categories import subcategories
 from pcapi.core.offerers import factories as offerers_factories
+from pcapi.core.offers import constants as offers_constants
 from pcapi.core.offers import factories
 from pcapi.core.offers import models
 from pcapi.models import db
@@ -1126,3 +1127,17 @@ class ArtistOfferLinkTest:
         db.session.add(artist_link_empty)
         with pytest.raises(sa_exc.IntegrityError):
             db.session.flush()
+
+
+class AccessibilityFeaturesTest:
+    def test_accessibility_features_matches_associated_enums(self):
+        assert {item.name for item in models.AccessibilityFeatures} == {
+            item.name
+            for _enum in [
+                offers_constants.VisualAccessbilityFeatures,
+                offers_constants.AudioAccessbilityFeatures,
+                offers_constants.MentalAccessbilityFeatures,
+                offers_constants.MotorAccessbilityFeatures,
+            ]
+            for item in _enum
+        }
