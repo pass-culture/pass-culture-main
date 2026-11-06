@@ -293,3 +293,28 @@ class OfferAccessibilityEnum(enum.StrEnum):
 class CreationMode(enum.StrEnum):
     MANUAL = "manual"
     IMPORTED = "imported"
+
+
+# AudioAccessbilityFeatures + MentalAccessbilityFeatures + MotorAccessbilityFeatures + VisualAccessbilityFeatures
+class AccessibilityFeatures(enum.Enum):
+    SUBTITLE_CCAP = "SUBTITLE_CCAP"
+    AUDIO_HI = "AUDIO_HI"
+    STSME = "STSME"
+    BOUCLE_MAG = "BOUCLE_MAG"
+    RENFO_SONORE = "RENFO_SONORE"
+    AUDITION = "AUDITION"
+    SR_TWAVOX = "SR_TWAVOX"
+    SR_CINE_ACCESS = "SR_CINE_ACCESS"
+    ST_CINEACCESS = "ST_CINE_ACCESS"
+    SR_GRETA = "SR_GRETA"
+    ST_GRETA = "ST_GRETA"
+    RELAX = "RELAX"
+    COGNITIF = "COGNITIF"
+    PMR = "PMR"
+    MOBILITE = "MOBILITE"
+    AUDIO_DESCRIPTION = "AUDIO_DESCRIPTION"
+    VAST = "VAST"
+    VISION = "VISION"
+    ADTWAVOX = "AD_TWAVOX"
+    AD_CINE_ACCESS = "AD_CINE_ACCESS"
+    AD_GRETA = "AD_GRETA"
