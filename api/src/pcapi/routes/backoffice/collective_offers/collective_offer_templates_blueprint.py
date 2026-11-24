@@ -55,6 +55,7 @@ def _get_collective_offer_templates_query() -> sa_orm.Query:
         db.session.query(educational_models.CollectiveOfferTemplate)
         .join(offerers_models.Venue)
         .join(offerers_models.Offerer)
+        .outerjoin(educational_models.CollectiveOfferTemplate.instructor)
         .options(
             sa_orm.load_only(
                 educational_models.CollectiveOfferTemplate.id,
@@ -99,7 +100,7 @@ def _get_collective_offer_templates_query() -> sa_orm.Query:
                 users_models.User.firstName,
                 users_models.User.lastName,
             ),
-            sa_orm.joinedload(educational_models.CollectiveOfferTemplate.instructor).load_only(
+            sa_orm.contains_eager(educational_models.CollectiveOfferTemplate.instructor).load_only(
                 users_models.User.id,
                 users_models.User.firstName,
                 users_models.User.lastName,
@@ -136,6 +137,9 @@ def _get_collective_offer_templates(
 
     if form.status.data:
         base_query = base_query.filter(educational_models.CollectiveOfferTemplate.validation.in_(form.status.data))
+
+    if form.instructor.data:
+        base_query = base_query.filter(users_models.User.id.in_(form.instructor.data))
 
     if form.only_validated_offerers.data:
         base_query = base_query.filter(offerers_models.Offerer.isValidated)
@@ -196,6 +200,7 @@ def list_collective_offer_templates() -> response_utils.BackofficeResponse:
 
     autocomplete.prefill_offerers_choices(form.offerer)
     autocomplete.prefill_venues_choices(form.venue)
+    autocomplete.prefill_bo_users_choices(form.instructor)
 
     connect_as = {}
     for collective_offer_template in collective_offer_templates:
