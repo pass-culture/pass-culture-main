@@ -1,3 +1,4 @@
+import collections
 import dataclasses
 import datetime
 import enum
@@ -1108,6 +1109,7 @@ def _get_offers_filters(
         )
         if not venue_is_closed:
             filters.append(models.Offer.publicationDatetime.is_(None))
+
     elif status is not None:
         filters += [offerers_models.Venue.id == models.Offer.venueId, *models.Offer.get_status_filters(status=status)]
 
@@ -1156,6 +1158,90 @@ def _get_status_candidate_ids(venue_id: int, status: offer_mixin.OfferStatus) ->
 def _get_capped_total(filters: list[sa.ColumnElement[bool]]) -> int:
     offer_ids = sa.select(models.Offer.id).where(*filters).limit(offers_constants.OFFERS_LIST_TOTAL_MAX + 1).subquery()
     return db.session.execute(sa.select(sa.func.count()).select_from(offer_ids)).scalar_one()
+
+
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
+class OffersCount:
+    # up to OFFERS_LIST_TOTAL_MAX + 1
+    total: int
+    count_by_status_group: dict[offer_mixin.OfferStatusGroup, int] | None
+
+
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
+class OffersCounts:
+    things: OffersCount
+    events: OffersCount
+
+
+def get_offers_counts(
+    *,
+    venue_id: int,
+    name_keywords_or_ean: str | None = None,
+    creation_mode: str | None = None,
+    is_digital: bool | None = None,
+    period_beginning_date: datetime.date | None = None,
+    period_ending_date: datetime.date | None = None,
+) -> OffersCounts:
+    thing_filters = _get_offers_filters(
+        venue_id=venue_id,
+        subcategory_ids=subcategories.THING_SUBCATEGORIES,
+        is_digital=is_digital,
+        status=None,
+        name_keywords_or_ean=name_keywords_or_ean,
+        creation_mode=creation_mode,
+    )
+    event_filters = _get_offers_filters(
+        venue_id=venue_id,
+        subcategory_ids=subcategories.EVENT_SUBCATEGORIES,
+        is_digital=is_digital,
+        status=None,
+        name_keywords_or_ean=name_keywords_or_ean,
+        creation_mode=creation_mode,
+    )
+
+    if period_beginning_date is not None or period_ending_date is not None:
+        event_filters.append(
+            _get_event_offers_period_filter(
+                venue_id=venue_id,
+                period_beginning_date=period_beginning_date,
+                period_ending_date=period_ending_date,
+            )
+        )
+
+    # status groups are counted when there is a search to improve user experience by providing more detailed information
+    should_count_status = name_keywords_or_ean is not None
+
+    return OffersCounts(
+        things=_get_offers_count(thing_filters, should_count_status),
+        events=_get_offers_count(event_filters, should_count_status),
+    )
+
+
+def _get_offers_count(filters: list[sa.ColumnElement[bool]], should_count_status: bool) -> OffersCount:
+    offer_ids = db.session.scalars(
+        sa.select(models.Offer.id).where(*filters).limit(offers_constants.OFFERS_LIST_TOTAL_MAX + 1)
+    ).all()
+
+    total = len(offer_ids)
+
+    if not should_count_status or total > offers_constants.OFFERS_LIST_TOTAL_MAX:
+        return OffersCount(total=total, count_by_status_group=None)
+
+    count_by_status: collections.Counter[offer_mixin.OfferStatus] = collections.Counter()
+
+    if offer_ids:
+        count_by_status = collections.Counter(
+            offer_mixin.OfferStatus[status]
+            for status in db.session.scalars(sa.select(models.Offer.status).where(models.Offer.id.in_(offer_ids)))
+        )
+
+    return OffersCount(
+        total=total,
+        count_by_status_group={
+            group: sum(count_by_status[status] for status in statuses)
+            for group, statuses in offer_mixin.STATUSES_BY_GROUP.items()
+        },
+    )
 
 
 def _get_venue_timezones(venue_id: int) -> set[str]:

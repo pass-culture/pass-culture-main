@@ -1,5 +1,6 @@
 import enum
 from typing import TYPE_CHECKING
+from typing import Final
 
 import sqlalchemy as sa
 import sqlalchemy.orm as sa_orm
@@ -23,6 +24,20 @@ class OfferStatus(str, enum.Enum):
     # stock lifecycle related statuses
     SOLD_OUT = "SOLD_OUT"  # no more stock available
     EXPIRED = "EXPIRED"  # stocks booking limit datetime has passed
+
+
+# the status tabs of the offers list in the pro interface
+class OfferStatusGroup(enum.StrEnum):
+    LIVE = "LIVE"
+    AWAITING = "AWAITING"
+    ARCHIVED = "ARCHIVED"
+
+
+STATUSES_BY_GROUP: Final[dict[OfferStatusGroup, tuple[OfferStatus, ...]]] = {
+    OfferStatusGroup.LIVE: (OfferStatus.PUBLISHED, OfferStatus.ACTIVE, OfferStatus.SOLD_OUT),
+    OfferStatusGroup.AWAITING: (OfferStatus.PENDING, OfferStatus.SCHEDULED, OfferStatus.DRAFT),
+    OfferStatusGroup.ARCHIVED: (OfferStatus.REJECTED, OfferStatus.EXPIRED, OfferStatus.INACTIVE),
+}
 
 
 class OfferValidationStatus(enum.Enum):
