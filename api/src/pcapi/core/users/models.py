@@ -46,6 +46,7 @@ from pcapi.utils.phone_number import ParsedPhoneNumber
 
 if typing.TYPE_CHECKING:
     from pcapi.core.achievements.models import Achievement
+    from pcapi.core.auth.models import SingleSignOn
     from pcapi.core.bookings.models import Booking
     from pcapi.core.chronicles.models import Chronicle
     from pcapi.core.educational.models import CollectiveOffer
@@ -1371,37 +1372,6 @@ class LoginDeviceHistory(PcObject, Model):
     location = sa_orm.mapped_column(sa.Text, nullable=True)
     dateCreated: sa_orm.Mapped[datetime] = sa_orm.mapped_column(
         sa.DateTime, nullable=False, default=date_utils.get_naive_utc_now
-    )
-
-
-class SingleSignOn(PcObject, Model):
-    __tablename__ = "single_sign_on"
-
-    userId: sa_orm.Mapped[int] = sa_orm.mapped_column(
-        sa.BigInteger, sa.ForeignKey("user.id", ondelete="CASCADE"), nullable=False, index=True
-    )
-    user: sa_orm.Mapped[User] = sa_orm.relationship(User, foreign_keys=[userId], back_populates="single_sign_ons")
-
-    ssoProvider: sa_orm.Mapped[str] = sa_orm.mapped_column(sa.Text, nullable=False)
-    ssoUserId: sa_orm.Mapped[str] = sa_orm.mapped_column(sa.Text, nullable=False)
-
-    ssoExtraData: sa_orm.Mapped[MutableDict[str, str] | None] = sa_orm.mapped_column(
-        postgresql.JSONB,
-        nullable=True,
-        default=None,
-    )
-
-    __table_args__ = (
-        sa.UniqueConstraint(
-            "ssoProvider",
-            "userId",
-            name="unique_user_per_sso_provider",
-        ),
-        sa.UniqueConstraint(
-            "ssoProvider",
-            "ssoUserId",
-            name="unique_sso_user_per_sso_provider",
-        ),
     )
 
 

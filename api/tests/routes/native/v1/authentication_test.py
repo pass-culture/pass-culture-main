@@ -15,6 +15,8 @@ from pcapi.connectors import apple_oauth
 from pcapi.connectors.dms import api as api_dms
 from pcapi.connectors.dms import models as dms_models
 from pcapi.core import token as token_utils
+from pcapi.core.auth import factories as auth_factories
+from pcapi.core.auth.models import SingleSignOn
 from pcapi.core.external.batch import testing as batch_testing
 from pcapi.core.history import factories as history_factories
 from pcapi.core.mails.transactional.brevo_template_ids import TransactionalEmail
@@ -27,7 +29,6 @@ from pcapi.core.users import schemas as users_schemas
 from pcapi.core.users import testing as brevo_testing
 from pcapi.core.users.models import AccountState
 from pcapi.core.users.models import LoginDeviceHistory
-from pcapi.core.users.models import SingleSignOn
 from pcapi.core.users.models import TrustedDevice
 from pcapi.models import db
 from pcapi.utils import crypto
@@ -336,7 +337,7 @@ class SSOSigninTest:
 
     @patch("pcapi.connectors.google_oauth.get_google_user")
     def test_account_is_active(self, mocked_google_oauth, client, caplog):
-        users_factories.SingleSignOnFactory(
+        auth_factories.SingleSignOnFactory(
             ssoUserId=self.valid_sso_user.sub, user__email=self.valid_sso_user.email, user__isActive=True
         )
         oauth_state_token = token_utils.UUIDToken.create(
@@ -357,7 +358,7 @@ class SSOSigninTest:
     @patch("pcapi.connectors.google_oauth.get_google_user")
     def test_account_is_deleted(self, mocked_google_oauth, client):
         user = users_factories.UserFactory(email=self.valid_sso_user.email, isActive=False)
-        users_factories.SingleSignOnFactory(user=user, ssoUserId=self.valid_sso_user.sub)
+        auth_factories.SingleSignOnFactory(user=user, ssoUserId=self.valid_sso_user.sub)
         history_factories.SuspendedUserActionHistoryFactory(user=user, reason=users_constants.SuspensionReason.DELETED)
         oauth_state_token = token_utils.UUIDToken.create(
             token_utils.TokenType.OAUTH_STATE, users_constants.ACCOUNT_CREATION_TOKEN_LIFE_TIME
@@ -375,7 +376,7 @@ class SSOSigninTest:
     @patch("pcapi.connectors.google_oauth.get_google_user")
     def test_account_is_anonymized(self, mocked_google_oauth, client):
         user = users_factories.AnonymizedUserFactory(email=self.valid_sso_user.email)
-        users_factories.SingleSignOnFactory(user=user, ssoUserId=self.valid_sso_user.sub)
+        auth_factories.SingleSignOnFactory(user=user, ssoUserId=self.valid_sso_user.sub)
         oauth_state_token = token_utils.UUIDToken.create(
             token_utils.TokenType.OAUTH_STATE, users_constants.ACCOUNT_CREATION_TOKEN_LIFE_TIME
         )
@@ -421,7 +422,7 @@ class SSOSigninTest:
     @patch("pcapi.connectors.apple_oauth.get_apple_user")
     def test_updates_single_sign_on_email_change(self, mocked_apple_oauth, mocked_google_oauth, sso_provider, client):
         user = users_factories.UserFactory(isActive=True)
-        google_sso = users_factories.SingleSignOnFactory(user=user, ssoUserId="old id", ssoProvider=sso_provider)
+        google_sso = auth_factories.SingleSignOnFactory(user=user, ssoUserId="old id", ssoProvider=sso_provider)
         oauth_state_token = token_utils.UUIDToken.create(
             token_utils.TokenType.OAUTH_STATE, users_constants.ACCOUNT_CREATION_TOKEN_LIFE_TIME
         )
@@ -497,7 +498,7 @@ class SSOSigninTest:
     def test_single_sign_on_does_not_duplicate_ssos(
         self, mocked_apple_oauth, mocked_google_oauth, sso_provider, client
     ):
-        single_sign_on = users_factories.SingleSignOnFactory(
+        single_sign_on = auth_factories.SingleSignOnFactory(
             user__email=self.valid_sso_user.email, ssoUserId=self.valid_sso_user.sub, ssoProvider=sso_provider
         )
         oauth_state_token = token_utils.UUIDToken.create(
@@ -544,7 +545,7 @@ class SSOSigninTest:
 
     @patch("pcapi.connectors.google_oauth.get_google_user")
     def test_authorization_expires_oauth_state_token(self, mocked_google_oauth, client):
-        users_factories.SingleSignOnFactory(
+        auth_factories.SingleSignOnFactory(
             ssoUserId=self.valid_sso_user.sub, user__email=self.valid_sso_user.email, user__isActive=True
         )
         oauth_state_token = token_utils.UUIDToken.create(
@@ -571,7 +572,7 @@ class SSOSigninTest:
 
     @patch("pcapi.connectors.google_oauth.get_google_user")
     def test_oauth_state_token_roundtrip(self, mocked_google_oauth, client):
-        users_factories.SingleSignOnFactory(
+        auth_factories.SingleSignOnFactory(
             ssoUserId=self.valid_sso_user.sub, user__email=self.valid_sso_user.email, user__isActive=True
         )
         mocked_google_oauth.return_value = self.valid_sso_user
@@ -590,7 +591,7 @@ class SSOSigninTest:
     @pytest.mark.parametrize("header,is_web", [("web", True), ("", False), ("other", False)])
     @patch("pcapi.connectors.google_oauth.get_google_user")
     def test_get_platform_from_request_headers(self, mocked_google_oauth, client, header, is_web):
-        users_factories.SingleSignOnFactory(
+        auth_factories.SingleSignOnFactory(
             ssoUserId=self.valid_sso_user.sub, user__email=self.valid_sso_user.email, user__isActive=True
         )
         oauth_state_token = token_utils.UUIDToken.create(
@@ -662,7 +663,7 @@ class SSORefreshTokenPersistenceTest:
     @patch("pcapi.connectors.apple_oauth.get_apple_user")
     def test_overwrite_existing_refresh_token_on_relog(self, mocked_apple_oauth, client):
         user = users_factories.UserFactory(email=self.valid_sso_user.email, isActive=True)
-        users_factories.SingleSignOnFactory(
+        auth_factories.SingleSignOnFactory(
             user=user,
             ssoProvider="apple",
             ssoUserId=self.valid_sso_user.sub,

@@ -25,6 +25,7 @@ from pcapi import settings
 from pcapi.connectors.dms import models as dms_models
 from pcapi.core.achievements import models as achievements_models
 from pcapi.core.artist import models as artist_models
+from pcapi.core.auth import models as auth_models
 from pcapi.core.chronicles import models as chronicles_models
 from pcapi.core.cultural_outreach import models as cultural_outreach_models
 from pcapi.core.event_series import models as event_series_models
@@ -190,7 +191,7 @@ tables_to_clean: list[type[Model]] = [
     cultural_survey_models.UserCulturalSurvey,
     users_models.GdprUserAnonymization,
     users_models.GdprUserDataExtract,
-    users_models.SingleSignOn,
+    auth_models.SingleSignOn,
     users_models.UserProfileRefreshCampaign,
     users_models.UserTagCategoryMapping,
     users_models.UserTagCategory,

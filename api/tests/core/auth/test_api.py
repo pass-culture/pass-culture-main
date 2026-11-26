@@ -4,10 +4,10 @@ from pcapi.connectors.sso import SSOUser
 from pcapi.core.auth import exceptions as auth_exceptions
 from pcapi.core.auth.api import attach_sso_to_user
 from pcapi.core.auth.api import extract_roles_from_google_workspace_groups
+from pcapi.core.auth.models import SingleSignOn
 from pcapi.core.history import factories as history_factories
 from pcapi.core.users import constants as users_constants
 from pcapi.core.users import factories as users_factories
-from pcapi.core.users.models import SingleSignOn
 from pcapi.models import db
 
 from .factories import GoogleWorkspaceGroup
