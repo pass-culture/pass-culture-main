@@ -79,6 +79,7 @@ const renderTableWithOffer = (
   const columns = getIndividualOfferColumns({
     headlineOffer,
     isReadOnly,
+    isNFDEnabled: features.includes('WIP_NFD'),
   })
 
   return renderWithProviders(
@@ -216,6 +217,7 @@ describe('getIndividualOfferColumns', () => {
     const columns = getIndividualOfferColumns({
       headlineOffer: null,
       isReadOnly: false,
+      isNFDEnabled: false,
     })
 
     expect(columns.map((column) => column.id)).toContain('actions')
@@ -265,6 +267,7 @@ describe('getIndividualOfferColumns', () => {
     const columns = getIndividualOfferColumns({
       headlineOffer: null,
       isReadOnly: true,
+      isNFDEnabled: false,
     })
     expect(columns.map((column) => column.id)).not.toContain('actions')
   })

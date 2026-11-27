@@ -20,18 +20,20 @@ interface GetIndividualOfferColumnsProps {
   headlineOffer: HeadLineOfferResponseModel | null
   isReadOnly: boolean
   searchBtnId?: string
+  isNFDEnabled: boolean
 }
 export function getIndividualOfferColumns({
   headlineOffer,
   isReadOnly,
   searchBtnId,
+  isNFDEnabled,
 }: GetIndividualOfferColumnsProps): Column<ListOffersOfferResponseModel>[] {
   const columns: Column<ListOffersOfferResponseModel>[] = [
     {
       id: 'name',
       label: 'Nom de l’offre',
       render: (offer) => {
-        const isNfdOffer = offer.nature && offer.format
+        const isNfdOffer = offer.nature && offer.format && isNFDEnabled
         const step = isNfdOffer
           ? INDIVIDUAL_OFFER_WIZARD_STEP_IDS.DESCRIPTION_V2
           : INDIVIDUAL_OFFER_WIZARD_STEP_IDS.DESCRIPTION
