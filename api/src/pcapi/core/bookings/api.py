@@ -3,6 +3,7 @@ import json
 import logging
 import time
 import typing
+import warnings
 from functools import partial
 from itertools import groupby
 from operator import attrgetter
@@ -58,6 +59,7 @@ from pcapi.utils import queue
 from pcapi.utils.redis import get_redis_client
 from pcapi.utils.repository import transaction
 from pcapi.utils.requests import exceptions as requests_exceptions
+from pcapi.utils.transaction_manager import atomic
 from pcapi.utils.transaction_manager import is_managed_transaction
 from pcapi.utils.transaction_manager import mark_transaction_as_invalid
 from pcapi.utils.transaction_manager import on_commit
@@ -1417,14 +1419,17 @@ def handle_expired_individual_bookings() -> None:
         _cancel_expired_individual_bookings()
     except Exception as e:
         logger.exception("Error in cancel_expired_individual_bookings : %s", e)
+        return
 
     try:
-        _notify_users_of_expired_individual_bookings()
+        with atomic():
+            _notify_users_of_expired_individual_bookings()
     except Exception as e:
         logger.exception("Error in notify_users_of_expired_individual_bookings : %s", e)
 
     try:
-        _notify_offerers_of_expired_individual_bookings()
+        with atomic():
+            _notify_offerers_of_expired_individual_bookings()
     except Exception as e:
         logger.exception("Error in notify_offerers_of_expired_individual_bookings : %s", e)
 
@@ -1432,42 +1437,47 @@ def handle_expired_individual_bookings() -> None:
 
 
 def _cancel_expired_individual_bookings(batch_size: int = 500) -> None:
+    if is_managed_transaction():
+        warnings.warn(
+            "Don't use _cancel_expired_individual_bookings in atomic bloc - it may hold locks for a while",
+            RuntimeWarning,
+        )
     expiring_individual_bookings_query = repository.find_expiring_individual_bookings_query()
     expiring_booking_ids = [b[0] for b in expiring_individual_bookings_query.with_entities(models.Booking.id).all()]
 
     logger.info("[cancel_expired_bookings] %d expiring bookings to cancel", len(expiring_booking_ids))
 
-    # we commit here to make sure there is no unexpected objects in SQLA cache before the update,
+    # we flush here to make sure there is no unexpected objects in SQLA cache before the update,
     # as we use synchronize_session=False
-    db.session.commit()
+    db.session.flush()
 
     start_index = 0
     updated_total = 0
 
     while start_index < len(expiring_booking_ids):
-        booking_ids_to_update = expiring_booking_ids[start_index : start_index + batch_size]
-        updated = (
-            db.session.query(models.Booking)
-            .filter(models.Booking.id.in_(booking_ids_to_update))
-            .update(
-                {
-                    "status": models.BookingStatus.CANCELLED,
-                    "cancellationReason": models.BookingCancellationReasons.EXPIRED,
-                    "cancellationDate": date_utils.get_naive_utc_now(),
-                },
-                synchronize_session=False,
+        with atomic():
+            booking_ids_to_update = expiring_booking_ids[start_index : start_index + batch_size]
+            updated = (
+                db.session.query(models.Booking)
+                .filter(models.Booking.id.in_(booking_ids_to_update))
+                .update(
+                    {
+                        "status": models.BookingStatus.CANCELLED,
+                        "cancellationReason": models.BookingCancellationReasons.EXPIRED,
+                        "cancellationDate": date_utils.get_naive_utc_now(),
+                    },
+                    synchronize_session=False,
+                )
             )
-        )
-        # Recompute denormalized stock quantity
-        stocks_to_recompute = [
-            row[0]
-            for row in db.session.query(models.Booking.stockId)
-            .filter(models.Booking.id.in_(booking_ids_to_update))
-            .distinct()
-            .all()
-        ]
-        recompute_dnBookedQuantity(stocks_to_recompute)
-        db.session.commit()
+            # Recompute denormalized stock quantity
+            stocks_to_recompute = [
+                row[0]
+                for row in db.session.query(models.Booking.stockId)
+                .filter(models.Booking.id.in_(booking_ids_to_update))
+                .distinct()
+                .all()
+            ]
+            recompute_dnBookedQuantity(stocks_to_recompute)
 
         updated_total += updated
 

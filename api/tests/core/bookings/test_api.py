@@ -2,6 +2,7 @@ import dataclasses
 import json
 import logging
 import re
+import warnings
 from datetime import datetime
 from datetime import timedelta
 from unittest import mock
@@ -59,6 +60,7 @@ from pcapi.models import feature
 from pcapi.utils import date as date_utils
 from pcapi.utils import queue
 from pcapi.utils.requests import exceptions as requests_exception
+from pcapi.utils.transaction_manager import atomic
 
 
 class BookOfferConcurrencyTest:
@@ -2274,6 +2276,14 @@ class CancelExpiredBookingsTest:
         # Then
         assert expired_individual_booking.status == BookingStatus.CANCELLED
         assert book_individual_recent_booking.status != BookingStatus.CANCELLED
+
+    def test_handle_expired_bookings_should_raise_warning_within_an_atomic_bloc(self, app) -> None:
+        with warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter("always")
+            with atomic():
+                api.handle_expired_individual_bookings()
+            assert len(w) == 1
+            assert issubclass(w[-1].category, RuntimeWarning)
 
     def test_queries_performance_individual_bookings(self, app) -> None:
         now = date_utils.get_naive_utc_now()
