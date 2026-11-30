@@ -171,14 +171,20 @@ def synchronize_adage_cultural_partners(apply: bool = False) -> None:
 
 # interruptible
 @blueprint.cli.command("synchronize_offerers_from_adage_cultural_partners")
+# TODO (jcicurel-pass, 2026-11-30): we add apply with default=True, until it is added on the cronjob call, then we can remove the default
+@click.option("--apply", is_flag=True, help="Apply the changes", default=True)
 @cron_decorators.log_cron
-def synchronize_offerers_from_adage_cultural_partners() -> None:
+def synchronize_offerers_from_adage_cultural_partners(apply: bool = True) -> None:
     # the Adage cultural partner endpoint has its dateModificationMin parameter required
     # set a distant past date to get all adage partners as the offerer sync logic works by computing a full diff with what we have in DB
     since_date = datetime.datetime(year=1970, month=1, day=1)
     adage_cultural_partners = adage_client.get_cultural_partners(since_date=since_date)
 
-    with atomic():
+    logger.info(
+        "Adage offerers sync - start", extra={"number_of_partners": len(adage_cultural_partners), "apply": apply}
+    )
+
+    with atomic(apply=apply):
         adage_api.synchronize_adage_ids_on_offerers(adage_cultural_partners)
 
 
