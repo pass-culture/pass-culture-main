@@ -23,6 +23,7 @@ export enum INDIVIDUAL_OFFER_WIZARD_STEP_IDS {
   TIMETABLE = 'horaires',
   PRACTICAL_INFOS = 'informations_pratiques',
   SUMMARY = 'recapitulatif',
+  SUMMARY_V2 = 'recapitulatif_v2',
   CONFIRMATION = 'confirmation',
   BOOKINGS = 'reservations',
   DESCRIPTION_V2 = 'description_v2',

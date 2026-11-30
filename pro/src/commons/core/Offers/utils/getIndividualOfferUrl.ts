@@ -67,6 +67,10 @@ const routes = {
     [OFFER_WIZARD_MODE.CREATION]: `/offre/individuelle/v2/creation/nature-format-domaine`,
     [OFFER_WIZARD_MODE.EDITION]: ``,
   },
+  [INDIVIDUAL_OFFER_WIZARD_STEP_IDS.SUMMARY_V2]: {
+    [OFFER_WIZARD_MODE.CREATION]: `/offre/individuelle/v2/:offerId/creation/recapitualtif`,
+    [OFFER_WIZARD_MODE.EDITION]: ``,
+  },
 }
 
 export const getIndividualOfferPath = ({
@@ -79,9 +83,10 @@ export const getIndividualOfferPath = ({
 
   // For V2 routes, always use the routes table (which includes offerId)
   const isV2Route = [
+    INDIVIDUAL_OFFER_WIZARD_STEP_IDS.NFD,
     INDIVIDUAL_OFFER_WIZARD_STEP_IDS.DESCRIPTION_V2,
     INDIVIDUAL_OFFER_WIZARD_STEP_IDS.TARIFS_V2,
-    INDIVIDUAL_OFFER_WIZARD_STEP_IDS.NFD,
+    INDIVIDUAL_OFFER_WIZARD_STEP_IDS.SUMMARY_V2,
   ].includes(step)
 
   if (isV2Route) {
