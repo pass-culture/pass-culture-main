@@ -4,10 +4,8 @@ from datetime import date
 from datetime import datetime
 from datetime import timedelta
 from decimal import Decimal
-from unittest import mock
 from unittest.mock import patch
 
-import fakeredis
 import jwt
 import pytest
 import time_machine
@@ -1555,7 +1553,6 @@ class ResetRecreditAmountToShowTest:
 class ValidateEmailTest:
     old_email = "old@email.com"
     new_email = "new@email.com"
-    mock_redis_client = fakeredis.FakeStrictRedis()
 
     def _initialize_token(self, user, app, new_email):
         return token_utils.Token.create(
@@ -1653,19 +1650,18 @@ class ValidateEmailTest:
         user = db.session.get(users_models.User, user.id)
         assert user.email == self.old_email
 
-    def test_expired_token(self, app, client):
+    def test_expired_token(self, app, client, clear_redis):
         user = users_factories.UserFactory(email=self.old_email)
         users_factories.UserFactory(email=self.new_email, isEmailValidated=True)
-        with mock.patch("flask.current_app.redis_client", self.mock_redis_client):
-            with time_machine.travel("2021-01-01 00:00:00"):
-                token = self._initialize_token(user, app, self.new_email)
-            with time_machine.travel("2021-01-03 00:00:00"):
-                response = client.put("/native/v1/profile/email_update/validate", json={"token": token})
-                assert response.status_code == 400
-                assert response.json["code"] == "INVALID_TOKEN"
+        token = self._initialize_token(user, app, self.new_email)
+        clear_redis.delete(token_utils.Token.get_redis_key(token_utils.TokenType.EMAIL_CHANGE_VALIDATION, user.id))
 
-                user = db.session.get(users_models.User, user.id)
-                assert user.email == self.old_email
+        response = client.put("/native/v1/profile/email_update/validate", json={"token": token})
+        assert response.status_code == 400
+        assert response.json["code"] == "INVALID_TOKEN"
+
+        user = db.session.get(users_models.User, user.id)
+        assert user.email == self.old_email
 
 
 class CancelEmailChangeTest:
@@ -1689,16 +1685,14 @@ class CancelEmailChangeTest:
         assert get_email_update_latest_event(user).author == user
         assert user.account_state == users_models.AccountState.SUSPENDED
 
-    mock_redis_client = fakeredis.FakeStrictRedis()
+    def test_cancel_email_change_expired_token(self, app, client, clear_redis):
+        user = users_factories.UserFactory()
+        token = self._initialize_token(user)
+        key = token_utils.Token.get_redis_key(token_utils.TokenType.EMAIL_CHANGE_CONFIRMATION, user.id)
+        clear_redis.delete(key)
 
-    def test_cancel_email_change_expired_token(self, app, client):
-        with mock.patch("flask.current_app.redis_client", self.mock_redis_client):
-            with time_machine.travel("2021-01-01"):
-                user = users_factories.UserFactory()
-                token = self._initialize_token(user)
-            with time_machine.travel("2021-01-02"):
-                response = client.post("/native/v1/profile/email_update/cancel", json={"token": token})
-                assert response.status_code == 401
+        response = client.post("/native/v1/profile/email_update/cancel", json={"token": token})
+        assert response.status_code == 401
 
 
 class GetTokenExpirationTest:
@@ -2155,26 +2149,24 @@ class SuspendAccountForSuspiciousLoginTest:
         assert response.status_code == 400
         assert response.json["reason"] == "Le token est invalide."
 
-    def test_error_when_token_is_expired(self, client):
-        with patch("flask.current_app.redis_client", fakeredis.FakeStrictRedis()):
-            current_time = date_utils.get_naive_utc_now()
-            passed_expiration_date = (
-                current_time - users_constants.SUSPICIOUS_LOGIN_EMAIL_TOKEN_LIFE_TIME - timedelta(days=1)
-            )
-            with time_machine.travel(passed_expiration_date):
-                user = users_factories.BaseUserFactory()
-                token = token_utils.Token.create(
-                    token_utils.TokenType.SUSPENSION_SUSPICIOUS_LOGIN,
-                    ttl=users_constants.SUSPICIOUS_LOGIN_EMAIL_TOKEN_LIFE_TIME,
-                    user_id=user.id,
-                )
-            with time_machine.travel(current_time):
-                response = client.post(
-                    "/native/v1/account/suspend_for_suspicious_login", {"token": token.encoded_token}
-                )
+    def test_error_when_token_is_expired(self, client, clear_redis):
 
-                assert response.status_code == 401
-                assert response.json["reason"] == "Le token a expiré."
+        current_time = date_utils.get_naive_utc_now()
+        passed_expiration_date = (
+            current_time - users_constants.SUSPICIOUS_LOGIN_EMAIL_TOKEN_LIFE_TIME - timedelta(days=1)
+        )
+        with time_machine.travel(passed_expiration_date):
+            user = users_factories.BaseUserFactory()
+            token = token_utils.Token.create(
+                token_utils.TokenType.SUSPENSION_SUSPICIOUS_LOGIN,
+                ttl=users_constants.SUSPICIOUS_LOGIN_EMAIL_TOKEN_LIFE_TIME,
+                user_id=user.id,
+            )
+        with time_machine.travel(current_time):
+            response = client.post("/native/v1/account/suspend_for_suspicious_login", {"token": token.encoded_token})
+
+            assert response.status_code == 401
+            assert response.json["reason"] == "Le token a expiré."
 
     def test_error_when_account_suspension_attempt_with_unknown_user(self, client):
         token = token_utils.Token.create(

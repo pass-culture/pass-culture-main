@@ -1,8 +1,4 @@
-from unittest import mock
-
-import fakeredis
 import pytest
-import time_machine
 
 from pcapi.core import token as token_utils
 from pcapi.core.external.batch import testing as push_testing
@@ -55,20 +51,19 @@ def test_change_password_validates_email(client: TestClient):
     assert brevo_data["attributes"]["IS_EMAIL_VALIDATED"]
 
 
-def test_fail_if_token_has_expired(client: TestClient):
-    with mock.patch("flask.current_app.redis_client", fakeredis.FakeStrictRedis()):
-        with time_machine.travel("2021-10-15 12:48:00"):
-            user = users_factories.UserFactory(password="Old_P4ssword")
-            token = token_utils.Token.create(
-                token_utils.TokenType.RESET_PASSWORD, user_constants.RESET_PASSWORD_TOKEN_LIFE_TIME, user.id
-            )
-            data = {"token": token.encoded_token, "newPassword": "N3W_p4ssw0rd"}
-        with time_machine.travel("2021-10-25 12:48:00"):
-            response = client.post("/users/new-password", json=data)
+def test_fail_if_token_has_expired(client: TestClient, clear_redis):
+    user = users_factories.UserFactory(password="Old_P4ssword")
+    token = token_utils.Token.create(
+        token_utils.TokenType.RESET_PASSWORD, user_constants.RESET_PASSWORD_TOKEN_LIFE_TIME, user.id
+    )
+    clear_redis.delete(token.get_redis_key(token_utils.TokenType.RESET_PASSWORD, user.id))
+    data = {"token": token.encoded_token, "newPassword": "N3W_p4ssw0rd"}
 
-            assert response.status_code == 400
-            assert response.json["token"] == ["Votre lien de changement de mot de passe est invalide."]
-            assert user.checkPassword("Old_P4ssword")
+    response = client.post("/users/new-password", json=data)
+
+    assert response.status_code == 400
+    assert response.json["token"] == ["Votre lien de changement de mot de passe est invalide."]
+    assert user.checkPassword("Old_P4ssword")
 
 
 def test_fail_if_token_is_unknown(client: TestClient):
