@@ -130,8 +130,7 @@ const IndividualOfferV2NatureFormatDomain = (): JSX.Element => {
                 name="nature"
                 label="Sélectionnez la nature"
                 variant="detailed"
-                display="horizontal"
-                sizing="hug"
+                display="grid"
                 error={form.formState.errors.nature?.message}
                 options={natureOptions}
               />
