@@ -1437,6 +1437,7 @@ class Offer(PcObject, Model, ValidationMixin, AccessibilityMixin):
     @classmethod
     def get_status_filters(cls, status: OfferStatus) -> tuple[sa.ColumnElement[bool] | sa.BinaryExpression[bool], ...]:
         """⚠️ This function must be kept in sync with the status property above"""
+        from pcapi.core.offerers import models as offerer_models
 
         match status:
             case OfferStatus.DRAFT:
@@ -1449,8 +1450,6 @@ class Offer(PcObject, Model, ValidationMixin, AccessibilityMixin):
                 return (cls.validation == OfferValidationStatus.REJECTED,)
 
             case OfferStatus.INACTIVE:
-                from pcapi.core.offerers import models as offerer_models
-
                 return (
                     cls.validation == OfferValidationStatus.APPROVED,
                     sa.or_(
@@ -1464,6 +1463,7 @@ class Offer(PcObject, Model, ValidationMixin, AccessibilityMixin):
                 return (
                     cls.validation == OfferValidationStatus.APPROVED,
                     sa.func.now() < cls.publicationDatetime,
+                    offerer_models.Venue.state.is_distinct_from(offerers_models.VenueState.CLOSED),
                 )
 
             case OfferStatus.PUBLISHED:
@@ -1471,6 +1471,7 @@ class Offer(PcObject, Model, ValidationMixin, AccessibilityMixin):
                     cls.validation == OfferValidationStatus.APPROVED,
                     cls.publicationDatetime <= sa.func.now(),
                     sa.func.now() < cls.bookingAllowedDatetime,
+                    offerer_models.Venue.state.is_distinct_from(offerers_models.VenueState.CLOSED),
                 )
 
             case OfferStatus.EXPIRED:
@@ -1479,6 +1480,7 @@ class Offer(PcObject, Model, ValidationMixin, AccessibilityMixin):
                     cls.publicationDatetime <= sa.func.now(),
                     sa.or_(cls.bookingAllowedDatetime.is_(None), cls.bookingAllowedDatetime <= sa.func.now()),
                     cls.hasBookingLimitDatetimesPassed.is_(True),
+                    offerer_models.Venue.state.is_distinct_from(offerers_models.VenueState.CLOSED),
                 )
 
             case OfferStatus.SOLD_OUT:
@@ -1488,6 +1490,7 @@ class Offer(PcObject, Model, ValidationMixin, AccessibilityMixin):
                     sa.or_(cls.bookingAllowedDatetime.is_(None), cls.bookingAllowedDatetime <= sa.func.now()),
                     sa.not_(cls.hasBookingLimitDatetimesPassed),
                     cls.isSoldOut.is_(True),
+                    offerer_models.Venue.state.is_distinct_from(offerers_models.VenueState.CLOSED),
                 )
 
             case OfferStatus.ACTIVE:
@@ -1497,6 +1500,7 @@ class Offer(PcObject, Model, ValidationMixin, AccessibilityMixin):
                     sa.or_(cls.bookingAllowedDatetime.is_(None), cls.bookingAllowedDatetime <= sa.func.now()),
                     sa.not_(cls.hasBookingLimitDatetimesPassed),
                     sa.not_(cls.isSoldOut),
+                    offerer_models.Venue.state.is_distinct_from(offerers_models.VenueState.CLOSED),
                 )
 
             case _:

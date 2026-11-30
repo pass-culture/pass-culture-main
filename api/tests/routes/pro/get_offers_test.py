@@ -470,6 +470,38 @@ class Returns200Test:
         assert response.status_code == 200
         assert response.json[0]["status"] == "INACTIVE"
 
+    @pytest.mark.parametrize(
+        "offer_status", [OfferStatus.PUBLISHED, OfferStatus.SCHEDULED, OfferStatus.EXPIRED, OfferStatus.SOLD_OUT]
+    )
+    def should_ignore_offers_from_closed_venues_when_filtering_by_active_status(self, client, offer_status):
+        pro = users_factories.ProFactory()
+        offerer = offerers_factories.OffererFactory()
+        offerers_factories.UserOffererFactory(user=pro, offerer=offerer)
+        venue = offerers_factories.VenueFactory(managingOfferer=offerer, state=offerers_models.VenueState.CLOSED)
+
+        # Published offer
+        offers_factories.EventOfferFactory(
+            venue=venue, publicationDatetime=datetime.datetime.astimezone(datetime.datetime.now())
+        )
+        # scheduled offer
+        offers_factories.EventOfferFactory(
+            venue=venue,
+            publicationDatetime=datetime.datetime.astimezone(datetime.datetime.now()) + datetime.timedelta(days=1),
+        )
+        # expired offer
+        offers_factories.EventOfferFactory(
+            venue=venue,
+            bookingAllowedDatetime=datetime.datetime.astimezone(datetime.datetime.now()) - datetime.timedelta(days=1),
+        )
+        # sold out offer
+        sold_out_offer = offers_factories.EventOfferFactory(
+            venue=venue, publicationDatetime=datetime.datetime.astimezone(datetime.datetime.now())
+        )
+        offers_factories.EventStockFactory(offer=sold_out_offer, quantity=0)
+
+        offers = offers_repository.get_offers_by_filters(user_id=pro.id, status=offer_status).all()
+        assert len(offers) == 0
+
     def should_return_offers_filtered_by_offerer_address(self, client):
         pro = users_factories.ProFactory()
         offerer = offerers_factories.OffererFactory()
