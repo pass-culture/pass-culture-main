@@ -355,7 +355,7 @@ class QFBonusCreditRequestForm(FlaskForm):
         "Pays de naissance du représentant légal",
         choices=[wtforms_fields.SelectChoice(*c) for c in countries_utils.ALPHABETICALLY_SORTED_COUNTRIES],
     )
-    birth_city = fields.PCTomSelectField(
+    birth_city = fields.PCStringTomSelectField(  # id (Insee code) may contain a letter in Corsica, e.g. 2A004
         "Ville de naissance du représentant légal (s'il est né en France)",
         multiple=False,
         choices=[],
@@ -381,7 +381,7 @@ class DisabilityBonusCreditRequestForm(FlaskForm):
         "Pays de naissance du jeune",
         choices=[wtforms_fields.SelectChoice(*c) for c in countries_utils.ALPHABETICALLY_SORTED_COUNTRIES],
     )
-    birth_city = fields.PCTomSelectField(
+    birth_city = fields.PCStringTomSelectField(  # id (Insee code) may contain a letter in Corsica, e.g. 2A004
         "Ville de naissance du jeune (s'il est né en France)",
         multiple=False,
         choices=[],
