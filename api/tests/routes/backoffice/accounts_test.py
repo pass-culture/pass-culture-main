@@ -3053,6 +3053,30 @@ class QFBonusCreditRequestTest(PostEndpointHelper):
             == "La demande de bonification QF est en cours."
         )
 
+    def test_birth_city_in_corsica(self, authenticated_client):
+        user = users_factories.BeneficiaryFactory()
+        user_id = user.id
+
+        form_data = self.form_data.copy()
+        form_data["birth_city"] = "2A004"  # contains a letter
+
+        response = self.post_to_endpoint(authenticated_client, user_id=user_id, form=form_data, follow_redirects=True)
+        assert response.status_code == 200
+
+        assert html_parser.extract_alert(response.data) == "La demande de bonification QF est en cours."
+
+        qf_fraud_checks = bonus_fraud_api.get_bonus_credit_fraud_checks(
+            user, subscription_models.FraudCheckType.QF_BONUS_CREDIT
+        )
+        assert len(qf_fraud_checks) == 1
+        qf_fraud_check = qf_fraud_checks[0]
+        assert qf_fraud_check.type == subscription_models.FraudCheckType.QF_BONUS_CREDIT
+        assert qf_fraud_check.status == subscription_models.FraudCheckStatus.STARTED
+        assert qf_fraud_check.resultContent
+        custodian = qf_fraud_check.resultContent["custodian"]
+        assert custodian["birth_country_cog_code"] == countries_utils.FRANCE_INSEE_CODE
+        assert custodian["birth_city_cog_code"] == "2A004"
+
     def test_birth_country_is_not_france(self, authenticated_client):
         user = users_factories.BeneficiaryFactory()
         user_id = user.id
