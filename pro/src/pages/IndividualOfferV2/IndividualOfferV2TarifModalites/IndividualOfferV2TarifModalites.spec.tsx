@@ -1,10 +1,18 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { axe } from 'vitest-axe'
 
+import { api } from '@/apiClient/api'
+import { ApiError } from '@/apiClient/compat'
+import {
+  FieldEnum,
+  type GetIndividualOfferResponseModelV2,
+} from '@/apiClient/v1'
 import { IndividualOfferContext } from '@/commons/context/IndividualOfferContext/IndividualOfferContext'
 import {
   getIndividualOfferFactory,
+  getOfferStockFactory,
+  getStocksResponseFactory,
   individualOfferContextValuesFactory,
 } from '@/commons/utils/factories/individualApiFactories'
 import { sharedCurrentUserFactory } from '@/commons/utils/factories/storeFactories'
@@ -15,10 +23,35 @@ import { Component as IndividualOfferV2TarifModalites } from './IndividualOfferV
 
 const OFFER_ID = 12
 
-const renderIndividualOfferV2TarifModalites = (isOnboarding = false) => {
+const ALL_CAPABILITIES = [
+  FieldEnum.PRICE,
+  FieldEnum.STOCK,
+  FieldEnum.LOCATION,
+  FieldEnum.ACCESSIBILITY_VENUE,
+  FieldEnum.BOOKING_LIMIT,
+  FieldEnum.COMPLEMENTARY_INFO,
+  FieldEnum.NO_CREDIT_LINK,
+  FieldEnum.EMAIL_NOTIFICATION,
+]
+
+const renderIndividualOfferV2TarifModalites = async (
+  isOnboarding = false,
+  stocks = getStocksResponseFactory({
+    stocks: [getOfferStockFactory({ quantity: 5 })],
+  }),
+  capabilities: FieldEnum[] = [FieldEnum.STOCK],
+  offerOverrides: Partial<GetIndividualOfferResponseModelV2> = {}
+) => {
   const baseUrl = isOnboarding ? '/onboarding' : ''
 
-  return renderWithProviders(null, {
+  vi.spyOn(api, 'getStocks').mockResolvedValue(stocks)
+  const offer = getIndividualOfferFactory({
+    id: OFFER_ID,
+    capabilities,
+    ...offerOverrides,
+  })
+
+  const result = renderWithProviders(null, {
     storeOverrides: {
       user: {
         currentUser: sharedCurrentUserFactory(),
@@ -33,9 +66,7 @@ const renderIndividualOfferV2TarifModalites = (isOnboarding = false) => {
         path: `${baseUrl}/offre/individuelle/v2/:offerId/creation/tarifs-modalites`,
         element: (
           <IndividualOfferContext.Provider
-            value={individualOfferContextValuesFactory({
-              offer: getIndividualOfferFactory({ id: OFFER_ID }),
-            })}
+            value={individualOfferContextValuesFactory({ offer })}
           >
             <IndividualOfferV2TarifModalites />
           </IndividualOfferContext.Provider>
@@ -51,13 +82,219 @@ const renderIndividualOfferV2TarifModalites = (isOnboarding = false) => {
       },
     ],
   })
+
+  const stockInput = await screen.findByRole('spinbutton', { name: /Stock/ })
+  await waitFor(() =>
+    expect(stockInput).toHaveValue(stocks.stocks[0]?.quantity)
+  )
+
+  return result
 }
 
-describe('<IndividualOfferV2TarifModalites />', () => {
+describe('IndividualOfferV2TarifModalites', () => {
   it('should have no accessibility violations', async () => {
-    const { container } = renderIndividualOfferV2TarifModalites()
+    const { container } = await renderIndividualOfferV2TarifModalites()
 
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('should allow entering a stock quantity', async () => {
+    const user = userEvent.setup()
+    await renderIndividualOfferV2TarifModalites(
+      false,
+      getStocksResponseFactory({
+        stocks: [getOfferStockFactory({ quantity: 5 })],
+      })
+    )
+
+    const stockInput = screen.getByRole('spinbutton', { name: /Stock/ })
+
+    await user.clear(stockInput)
+    await user.type(stockInput, '25')
+
+    expect(stockInput).toHaveValue(25)
+  })
+
+  it('should show fields according to offer capabilities', async () => {
+    await renderIndividualOfferV2TarifModalites()
+
+    expect(screen.getByRole('spinbutton', { name: /Stock/ })).toBeVisible()
+    expect(screen.queryByRole('spinbutton', { name: /Prix/ })).toBeNull()
+    expect(
+      screen.queryByLabelText(
+        'Votre offre a-t-elle une date limite de réservation ? *'
+      )
+    ).toBeNull()
+    expect(screen.queryByLabelText(/Informations complémentaires/)).toBeNull()
+  })
+
+  it('should display and toggle the booking deadline date field', async () => {
+    const user = userEvent.setup()
+    await renderIndividualOfferV2TarifModalites(
+      false,
+      getStocksResponseFactory({
+        stocks: [getOfferStockFactory({ bookingLimitDatetime: undefined })],
+      }),
+      ALL_CAPABILITIES
+    )
+
+    expect(screen.queryByTestId('bookingLimitDatetime')).toBeNull()
+
+    await user.click(screen.getByRole('radio', { name: 'Oui' }))
+    expect(screen.getByTestId('bookingLimitDatetime')).toBeVisible()
+
+    await user.click(screen.getByRole('radio', { name: 'Non' }))
+    expect(screen.queryByTestId('bookingLimitDatetime')).toBeNull()
+  })
+
+  it('should show the notification email field and initialize it when notifications are enabled', async () => {
+    const user = userEvent.setup()
+    await renderIndividualOfferV2TarifModalites(
+      false,
+      undefined,
+      ALL_CAPABILITIES
+    )
+
+    const notificationCheckbox = screen.getByRole('checkbox', {
+      name: 'Être notifié par email des réservations',
+    })
+
+    expect(notificationCheckbox).not.toBeChecked()
+    expect(
+      screen.queryByRole('textbox', {
+        name: 'Email auquel envoyer les notifications',
+      })
+    ).toBeNull()
+
+    await user.click(notificationCheckbox)
+
+    expect(
+      screen.getByRole('textbox', {
+        name: 'Email auquel envoyer les notifications',
+      })
+    ).toHaveValue('john@do.net')
+
+    await user.click(notificationCheckbox)
+    expect(
+      screen.queryByRole('textbox', {
+        name: 'Email auquel envoyer les notifications',
+      })
+    ).toBeNull()
+  })
+
+  it('should render accessibility details for a venue location when supported', async () => {
+    await renderIndividualOfferV2TarifModalites(
+      false,
+      undefined,
+      ALL_CAPABILITIES
+    )
+
+    expect(
+      screen.getByRole('group', { name: 'Accessibilité de votre structure' })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'Modalités d’accessibilité' })
+    ).toBeInTheDocument()
+  })
+
+  it('should submit offer and stock values without accessibility fields', async () => {
+    const user = userEvent.setup()
+    const stocks = getStocksResponseFactory({
+      stocks: [getOfferStockFactory({ id: 45, price: 10, quantity: 5 })],
+    })
+    const offer = getIndividualOfferFactory({
+      id: OFFER_ID,
+      capabilities: ALL_CAPABILITIES,
+      bookingContact: null,
+      bookingEmail: null,
+      externalTicketOfficeUrl: null,
+      location: null,
+      withdrawalDetails: null,
+    })
+    vi.spyOn(api, 'patchOffer').mockResolvedValue(offer)
+    vi.spyOn(api, 'upsertOfferStocks').mockResolvedValue(stocks)
+
+    await renderIndividualOfferV2TarifModalites(
+      false,
+      stocks,
+      ALL_CAPABILITIES,
+      {
+        bookingEmail: null,
+        bookingContact: null,
+        externalTicketOfficeUrl: null,
+        location: null,
+        withdrawalDetails: null,
+      }
+    )
+
+    await user.clear(screen.getByRole('spinbutton', { name: /Stock/ }))
+    await user.type(screen.getByRole('spinbutton', { name: /Stock/ }), '25')
+    await user.type(
+      screen.getByRole('textbox', { name: /Informations complémentaires/ }),
+      'Retrait au guichet'
+    )
+    await user.type(
+      screen.getByRole('textbox', { name: /URL de votre site ou billetterie/ }),
+      'https://tickets.example.com'
+    )
+
+    await user.click(
+      screen.getByRole('button', { name: 'Enregistrer et continuer' })
+    )
+
+    await waitFor(() => expect(api.patchOffer).toHaveBeenCalledOnce())
+    expect(api.patchOffer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        path: { offer_id: OFFER_ID },
+        body: expect.objectContaining({
+          bookingEmail: null,
+          externalTicketOfficeUrl: 'https://tickets.example.com',
+          withdrawalDetails: 'Retrait au guichet',
+        }),
+      })
+    )
+    const offerPatchBody = vi.mocked(api.patchOffer).mock.calls[0][0].body
+    expect(offerPatchBody).not.toHaveProperty('audioDisabilityCompliant')
+    expect(offerPatchBody).not.toHaveProperty('mentalDisabilityCompliant')
+    expect(offerPatchBody).not.toHaveProperty('motorDisabilityCompliant')
+    expect(offerPatchBody).not.toHaveProperty('visualDisabilityCompliant')
+
+    expect(api.upsertOfferStocks).toHaveBeenCalledWith(
+      expect.objectContaining({
+        path: { offer_id: OFFER_ID },
+        body: {
+          stocks: [
+            {
+              id: 45,
+              offerId: OFFER_ID,
+              price: 10,
+              quantity: 25,
+              bookingLimitDatetime: '2021-09-15T21:59:59Z',
+            },
+          ],
+        },
+      })
+    )
+  })
+
+  it('should display an API validation error on the corresponding field', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(api, 'patchOffer').mockRejectedValue(
+      new ApiError('', 400, 'Bad Request', { quantity: 'Stock invalide' })
+    )
+    vi.spyOn(api, 'upsertOfferStocks').mockResolvedValue(
+      getStocksResponseFactory({ stocks: [] })
+    )
+
+    await renderIndividualOfferV2TarifModalites(false, undefined, [
+      FieldEnum.STOCK,
+    ])
+    await user.click(
+      screen.getByRole('button', { name: 'Enregistrer et continuer' })
+    )
+
+    expect(await screen.findByText('Stock invalide')).toBeInTheDocument()
+    expect(api.upsertOfferStocks).not.toHaveBeenCalled()
   })
 
   it.each([
@@ -67,7 +304,8 @@ describe('<IndividualOfferV2TarifModalites />', () => {
     'should navigate to the description step when clicking on previous step (onboarding: $isOnboarding)',
     async ({ isOnboarding, baseUrl }) => {
       const user = userEvent.setup()
-      const { router } = renderIndividualOfferV2TarifModalites(isOnboarding)
+      const { router } =
+        await renderIndividualOfferV2TarifModalites(isOnboarding)
 
       await user.click(screen.getByRole('button', { name: 'Étape précédente' }))
 
