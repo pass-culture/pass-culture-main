@@ -139,6 +139,7 @@ class FeatureToggle(enum.Enum):
     # For features under construction, a temporary feature flag must be named with the `WIP_` prefix
     WIP_ENABLE_NEW_BREVO_RECOMMENDATION_WEBHOOK = "Active la nouvelle version du webhook de recommandation Brevo"
     WIP_ENABLE_CULTURAL_OUTREACH = "Active la déclaration des actions de médiation culturelle"
+    WIP_ENABLE_SIGNUP_DOCS_UPLOAD = "Active le dépôt de documents pour l'inscription sur l'espace partenaire"
     WIP_CLOSE_VENUE = "Active la fermeture d'une venue depuis l'espace partenaire"
     WIP_HOME_STATS_V2 = "Active la V2 des statistiques de réservations de la page d'accueil"
     WIP_INDIVIDUAL_OFFERS_LIST_V2 = "Active la V2 de la liste des offres individuelles paginée par curseur"
@@ -201,6 +202,7 @@ FEATURES_DISABLED_BY_DEFAULT: tuple[FeatureToggle, ...] = (
     FeatureToggle.SYNCHRONIZE_EVENT_SERIES_FROM_BIGQUERY_TABLES,
     FeatureToggle.WIP_ENABLE_CULTURAL_OUTREACH,
     FeatureToggle.WIP_ENABLE_NEW_BREVO_RECOMMENDATION_WEBHOOK,
+    FeatureToggle.WIP_ENABLE_SIGNUP_DOCS_UPLOAD,
     FeatureToggle.WIP_HOME_STATS_V2,
     FeatureToggle.WIP_INDIVIDUAL_OFFERS_LIST_V2,
     FeatureToggle.WIP_NFD,

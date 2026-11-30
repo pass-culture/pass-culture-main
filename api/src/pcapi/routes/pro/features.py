@@ -16,6 +16,7 @@ PRO_FEATURES = (
     FeatureToggle.PRO_AUTONOMOUS_ANONYMIZATION,
     FeatureToggle.WIP_CLOSE_VENUE,
     FeatureToggle.WIP_ENABLE_CULTURAL_OUTREACH,
+    FeatureToggle.WIP_ENABLE_SIGNUP_DOCS_UPLOAD,
     FeatureToggle.WIP_HOME_STATS_V2,
     FeatureToggle.WIP_INDIVIDUAL_OFFERS_LIST_V2,
     FeatureToggle.WIP_NFD,
