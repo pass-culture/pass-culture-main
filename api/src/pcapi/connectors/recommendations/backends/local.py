@@ -86,7 +86,7 @@ class LocalBackend(RecommendationBaseBackend):
         response = {
             "similar_artists": [{"artist_id_match": id_} for id_ in _random_ids(Artist.id, 3)],
             "params": {
-                "artist_id": _random_ids(Artist.id, 3),
+                "artist_id": artist_id,
                 "call_id": "00000000-0000-0000-0000-000000000000",
             },
         }

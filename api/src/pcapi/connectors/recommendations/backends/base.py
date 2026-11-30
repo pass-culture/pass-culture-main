@@ -12,7 +12,7 @@ class RecommendationBaseBackend(ABC):
         offer_id: int,
         user: users_models.User | None,
         params: dict,
-    ) -> models.SimilarOffersResponse:
+    ) -> models.SimilarOffersResponse | None:
         raise NotImplementedError()
 
     @abstractmethod
@@ -20,7 +20,7 @@ class RecommendationBaseBackend(ABC):
         self,
         artist_id: str,
         params: dict,
-    ) -> models.SimilarArtistsResponse:
+    ) -> models.SimilarArtistsResponse | None:
         raise NotImplementedError()
 
     @abstractmethod
@@ -29,14 +29,14 @@ class RecommendationBaseBackend(ABC):
         user: users_models.User,
         params: dict,
         body: dict,
-    ) -> models.PlaylistResponse:
+    ) -> models.PlaylistResponse | None:
         raise NotImplementedError()
 
     @abstractmethod
     def get_top_artists_playlist(
         self,
         search_group_name: str,
-    ) -> models.TopArtistsPlaylistResponse:
+    ) -> models.TopArtistsPlaylistResponse | None:
         raise NotImplementedError()
 
     @abstractmethod
@@ -45,5 +45,5 @@ class RecommendationBaseBackend(ABC):
         offer_id: int,
         user: users_models.User | None,
         params: dict,
-    ) -> models.OfferPagePlaylistResponse:
+    ) -> models.OfferPagePlaylistResponse | None:
         raise NotImplementedError()

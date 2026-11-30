@@ -1,6 +1,5 @@
 import logging
 import warnings
-from urllib.parse import urljoin
 
 from urllib3.exceptions import InsecureRequestWarning
 
@@ -19,9 +18,9 @@ logger = logging.getLogger(__name__)
 
 
 class HttpBackend(RecommendationBaseBackend):
-    def _request(self, method: str, path: str, params: dict, body: dict | None = None) -> bytes:
+    def _request(self, method: str, path: str, params: dict, body: dict | None = None) -> dict | None:
         headers = {"X-API-Key": settings.RECOMMENDATION_API_AUTHENTICATION_TOKEN}
-        url = urljoin(settings.RECOMMENDATION_API_URL, path)
+        url = "/".join((settings.RECOMMENDATION_API_URL.rstrip("/"), path.lstrip("/")))
 
         # Calls to recommendation api are made with `verify=False` because:
         # The certificates are google-managed and seen as self-signed.
@@ -65,20 +64,23 @@ class HttpBackend(RecommendationBaseBackend):
                 }
             raise ApiException(errors) from exc
 
-        try:
-            return response.json()
-        except Exception:
-            return response.content
+        if not response.content:
+            return None
+
+        return response.json()
 
     def get_similar_offers(
         self,
         offer_id: int,
         user: users_models.User | None,
         params: dict,
-    ) -> models.SimilarOffersResponse:
+    ) -> models.SimilarOffersResponse | None:
         path = f"/similar_offers/{offer_id}"
-        params["user_id"] = str(user.id) if user else None
+        params = {**params, "user_id": str(user.id) if user else None}
         data = self._request("get", path, params=params)
+
+        if data is None:
+            return None
 
         return models.SimilarOffersResponse.model_validate(data)
 
@@ -86,9 +88,12 @@ class HttpBackend(RecommendationBaseBackend):
         self,
         artist_id: str,
         params: dict,
-    ) -> models.SimilarArtistsResponse:
+    ) -> models.SimilarArtistsResponse | None:
         path = f"/similar_artists/{artist_id}"
         data = self._request("get", path, params=params)
+
+        if data is None:
+            return None
 
         return models.SimilarArtistsResponse.model_validate(data)
 
@@ -97,16 +102,19 @@ class HttpBackend(RecommendationBaseBackend):
         user: users_models.User,
         params: dict,
         body: dict,
-    ) -> models.PlaylistResponse:
+    ) -> models.PlaylistResponse | None:
         path = f"/playlist_recommendation/{user.id}"
         data = self._request("post", path, params=params, body=body)
+
+        if data is None:
+            return None
 
         return models.PlaylistResponse.model_validate(data)
 
     def get_top_artists_playlist(
         self,
         search_group_name: str,
-    ) -> models.TopArtistsPlaylistResponse:
+    ) -> models.TopArtistsPlaylistResponse | None:
         name = search_group_name.upper()
 
         if name not in TOP_ARTISTS_CATEGORIES:
@@ -115,6 +123,9 @@ class HttpBackend(RecommendationBaseBackend):
         path = f"/playlist_top_artists/{name}"
         data = self._request("get", path, params={})
 
+        if data is None:
+            return None
+
         return models.TopArtistsPlaylistResponse.model_validate(data)
 
     def get_offer_page_playlists(
@@ -122,9 +133,12 @@ class HttpBackend(RecommendationBaseBackend):
         offer_id: int,
         user: users_models.User | None,
         params: dict,
-    ) -> models.OfferPagePlaylistResponse:
+    ) -> models.OfferPagePlaylistResponse | None:
         path = f"/offer_page_playlists/{offer_id}"
-        params["user_id"] = str(user.id) if user else None
+        params = {**params, "user_id": str(user.id) if user else None}
         data = self._request("get", path, params=params)
+
+        if data is None:
+            return None
 
         return models.OfferPagePlaylistResponse.model_validate(data)

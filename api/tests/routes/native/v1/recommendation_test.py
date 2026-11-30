@@ -1,4 +1,5 @@
 import json
+import logging
 import urllib.parse
 
 import pytest
@@ -150,6 +151,25 @@ class SimilarOffersTest:
             response = client.get("/native/v1/recommendation/similar_offers/2")
             assert response.status_code == 502
         assert response.json == {"code": "RECOMMENDATION_API_ERROR"}
+
+    @pytest.mark.settings(
+        RECOMMENDATION_BACKEND="pcapi.connectors.recommendation.HttpBackend",
+        RECOMMENDATION_API_URL="https://example.com/recommendation/",
+    )
+    def test_http_error_details_are_logged_but_not_returned(self, requests_mock, client, caplog):
+        requests_mock.get(
+            "https://example.com/recommendation/similar_offers/2",
+            status_code=500,
+            text="internal model error",
+        )
+
+        with caplog.at_level(logging.WARNING):
+            response = client.get("/native/v1/recommendation/similar_offers/2")
+
+        assert response.status_code == 502
+        assert response.json == {"code": "RECOMMENDATION_API_ERROR"}
+        [record] = [record for record in caplog.records if record.message.startswith("Recommendation API error")]
+        assert record.extra["errors"] == {"api_error": "internal model error", "api_status_code": 500}
 
     @pytest.mark.settings(
         RECOMMENDATION_BACKEND="pcapi.connectors.recommendation.HttpBackend",
