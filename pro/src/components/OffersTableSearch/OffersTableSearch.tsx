@@ -4,8 +4,8 @@ import {
   type FilterConfigType,
   useStoredFilterConfig,
 } from '@/components/OffersTableSearch/utils'
-import { Button } from '@/design-system/Button/Button'
 import { SearchInput } from '@/design-system/SearchInput/SearchInput'
+import { Separator } from '@/design-system/Separator/Separator'
 import { ButtonFilter } from '@/ui-kit/ButtonFilter/ButtonFilter'
 
 import { OffersTableFilterBar } from '../OffersTableFilterBar/OffersTableFilterBar'
@@ -84,16 +84,15 @@ export const OffersTableSearch = ({
         {children}
       </OffersTableFilterBar>
 
-      <div className={styles['offers-table-search-separator-wrapper']}>
-        <div className={styles['offers-table-search-separator-element']} />
-        <Button
-          type="submit"
-          disabled={isDisabled}
-          id={searchButtonId}
-          label="Rechercher"
-        />
-        <div className={styles['offers-table-search-separator-element']} />
-      </div>
+      <Separator
+        className={styles['offers-table-search-separator']}
+        button={{
+          type: 'submit',
+          disabled: isDisabled,
+          id: searchButtonId,
+          label: 'Rechercher',
+        }}
+      />
     </form>
   )
 }
