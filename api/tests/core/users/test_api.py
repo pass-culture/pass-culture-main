@@ -4,7 +4,6 @@ import logging
 from decimal import Decimal
 from unittest import mock
 
-import fakeredis
 import pytest
 import time_machine
 from dateutil.relativedelta import relativedelta
@@ -365,10 +364,10 @@ class UnsuspendAccountTest:
 
 
 @pytest.mark.usefixtures("db_session")
+@pytest.mark.usefixtures("clear_redis")
 class ChangeUserEmailTest:
     old_email = "oldemail@mail.com"
     new_email = "newemail@mail.com"
-    mock_redis_client = fakeredis.FakeStrictRedis()
 
     def test_change_user_email(self):
         # Given
@@ -1901,30 +1900,30 @@ class RecentSuspiciousLoginsTest:
         assert users_api.get_recent_suspicious_logins(user) == [untrusted_login]
 
 
+@pytest.mark.usefixtures("clear_redis")
 class CreateSuspiciousLoginEmailTokenTest:
     @time_machine.travel("2023-06-19 10:30:00", tick=False)
     def should_encode_login_info_in_token(self):
-        with mock.patch("flask.current_app.redis_client", fakeredis.FakeStrictRedis()):
-            user = users_factories.UserFactory()
-            login_info = users_models.LoginDeviceHistory(
-                deviceId="2E429592-2446-425F-9A62-D6983F375B3B",
-                source="iPhone 13",
-                os="iOS",
-                location="Paris",
-                dateCreated=datetime.datetime(2023, 6, 19, 10, 30),
-            )
+        user = users_factories.UserFactory()
+        login_info = users_models.LoginDeviceHistory(
+            deviceId="2E429592-2446-425F-9A62-D6983F375B3B",
+            source="iPhone 13",
+            os="iOS",
+            location="Paris",
+            dateCreated=datetime.datetime(2023, 6, 19, 10, 30),
+        )
 
-            token = users_api.create_suspicious_login_email_token(login_info, user.id)
+        token = users_api.create_suspicious_login_email_token(login_info, user.id)
 
-            assert token.data == {
-                "dateCreated": "2023-06-19T10:30:00.000000Z",
-                "location": "Paris",
-                "source": "iPhone 13",
-                "os": "iOS",
-            }
-            assert token.get_expiration_date_from_token() == datetime.datetime(2023, 6, 26, 10, 30)
+        assert token.data == {
+            "dateCreated": "2023-06-19T10:30:00.000000Z",
+            "location": "Paris",
+            "source": "iPhone 13",
+            "os": "iOS",
+        }
+        assert token.get_expiration_date_from_token() == datetime.datetime(2023, 6, 26, 10, 30)
 
-            assert token.user_id == user.id
+        assert token.user_id == user.id
 
     @time_machine.travel("2023-06-02 16:10:00", tick=False)
     def should_encode_date_and_user_id_in_token_when_no_login_info(self):

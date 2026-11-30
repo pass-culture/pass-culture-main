@@ -7,10 +7,8 @@ from datetime import datetime
 from datetime import timedelta
 from unittest import mock
 
-import fakeredis
 import jwt
 import pytest
-import time_machine
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 
@@ -73,13 +71,14 @@ class TokenTest:
         token.expire()
         assert token_tools.Token.get_expiration_date(self.token_type, self.user_id) is None
 
-    def test_get_expiration_date_expired_token(self):
+    def test_get_expiration_date_expired_token(self, clear_redis):
         """if the token has been expired using expire_token, the expiration date should be None"""
-        with mock.patch("flask.current_app.redis_client", self.mock_redis_client):
-            with time_machine.travel("2021-01-01"):
-                token_tools.Token.create(self.token_type, self.ttl, self.user_id, self.data)
-            with time_machine.travel("2021-01-03"):
-                assert token_tools.Token.get_expiration_date(self.token_type, self.user_id) is None
+        token = token_tools.Token.create(self.token_type, self.ttl, self.user_id, self.data)
+        key = token.get_redis_key(self.token_type, self.user_id)
+        assert self.ttl.total_seconds() - 1 <= clear_redis.ttl(key) <= self.ttl.total_seconds()
+
+        clear_redis.delete(key)
+        assert token_tools.Token.get_expiration_date(self.token_type, self.user_id) is None
 
     def test_check_token_exists(self):
         """if the token exists, no exception should be raised"""
@@ -113,16 +112,16 @@ class TokenTest:
         with pytest.raises(InvalidToken):
             token_tools.Token.load_without_checking(encoded_token)
 
-    mock_redis_client = fakeredis.FakeStrictRedis()
-
-    def test_check_token_is_expired(self, app):
+    def test_check_token_is_expired(self, app, clear_redis):
         """if the token expiration date is in the past, an exception should be raised"""
-        with mock.patch("flask.current_app.redis_client", self.mock_redis_client):
-            with time_machine.travel("2021-01-01"):
-                token = token_tools.Token.create(self.token_type, self.ttl, self.user_id, self.data)
-            with time_machine.travel("2021-01-03"):
-                with pytest.raises(InvalidToken):
-                    token.check(self.token_type, self.user_id)
+        token = token_tools.Token.create(self.token_type, self.ttl, self.user_id, self.data)
+        key = token.get_redis_key(self.token_type, self.user_id)
+
+        assert self.ttl.total_seconds() - 1 <= clear_redis.ttl(key) <= self.ttl.total_seconds()
+
+        clear_redis.delete(key)
+        with pytest.raises(InvalidToken):
+            token.check(self.token_type, self.user_id)
 
     def test_check_token_wrong_type(self):
         """if the token type is not the same as the one provided when creating the token, an exception should be raised"""
