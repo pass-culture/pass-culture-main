@@ -91,6 +91,7 @@ class EligibilityActivationRaceConditionTest:
         assert not user.deposit.recredits
         assert user.recreditAmountToShow == 300
 
+    @time_machine.travel("2025-03-03")
     def test_pre_decree_underage_to_18_with_recredit(self, app):
         last_year = settings.CREDIT_V3_DECREE_DATETIME - relativedelta(years=1, months=1)
         with time_machine.travel(last_year):
