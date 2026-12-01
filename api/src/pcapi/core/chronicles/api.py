@@ -7,6 +7,7 @@ from functools import partial
 import sqlalchemy as sa
 import sqlalchemy.orm as sa_orm
 from dateutil.relativedelta import relativedelta
+from sqlalchemy.dialects import postgresql
 
 from pcapi.connectors import typeform
 from pcapi.core import search
@@ -477,21 +478,29 @@ def _get_latest_published_chronicles(
     if not link_ids:
         return {}
 
-    ranked_chronicles = (
-        sa.select(
-            link_id_column.label("link_id"),
-            link_chronicle_id_column.label("chronicle_id"),
-            sa.func.row_number().over(partition_by=link_id_column, order_by=models.Chronicle.id.desc()).label("rank"),
-        )
-        .join(models.Chronicle, models.Chronicle.id == link_chronicle_id_column)
-        .where(link_id_column.in_(link_ids), models.Chronicle.isPublished)
-        .subquery("ranked_chronicles")
+    # One LATERAL subquery per link id with ORDER BY ... LIMIT, so that PostgreSQL reads only
+    # the latest chronicles of each link through the existing indexes. A row_number() window
+    # over all link ids made the planner scan the whole chronicle table.
+    link_ids_table = (
+        sa.func.unnest(sa.cast(sa.bindparam("link_ids", sorted(link_ids)), postgresql.ARRAY(sa.BigInteger)))
+        .table_valued("link_id")
+        .render_derived(name="link_ids")
+    )
+    published_chronicle = sa_orm.aliased(models.Chronicle, name="published_chronicle")
+    latest_chronicles = (
+        sa.select(link_chronicle_id_column.label("chronicle_id"))
+        .join(published_chronicle, published_chronicle.id == link_chronicle_id_column)
+        .where(link_id_column == link_ids_table.c.link_id, published_chronicle.isPublished)
+        .order_by(link_chronicle_id_column.desc())
+        .limit(limit)
+        .lateral("latest_chronicles")
     )
     rows = db.session.execute(
-        sa.select(ranked_chronicles.c.link_id, models.Chronicle)
-        .join(ranked_chronicles, ranked_chronicles.c.chronicle_id == models.Chronicle.id)
-        .where(ranked_chronicles.c.rank <= limit)
-        .order_by(ranked_chronicles.c.link_id, models.Chronicle.id.desc())
+        sa.select(link_ids_table.c.link_id, models.Chronicle)
+        .select_from(link_ids_table)
+        .join(latest_chronicles, sa.true())
+        .join(models.Chronicle, models.Chronicle.id == latest_chronicles.c.chronicle_id)
+        .order_by(link_ids_table.c.link_id, models.Chronicle.id.desc())
     ).all()
 
     chronicles_by_link_id: dict[int, list[models.Chronicle]] = defaultdict(list)
