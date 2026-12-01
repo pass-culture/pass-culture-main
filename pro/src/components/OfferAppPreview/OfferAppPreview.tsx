@@ -6,7 +6,6 @@ import { truncateAtWord } from '@/commons/utils/string'
 import { Markdown } from '@/components/Markdown/Markdown'
 
 import style from './OfferAppPreview.module.scss'
-import { OptionsIcons } from './OptionsIcons/OptionsIcons'
 import { VenueDetails } from './VenueDetails/VenueDetails'
 
 interface OfferAppPreviewProps {
@@ -55,12 +54,6 @@ export const OfferAppPreview = ({
             {truncateAtWord(offer.name, 90)}
           </p>
         )}
-
-        <OptionsIcons
-          className={style['offer-options']}
-          isEvent={offer.isEvent}
-          isDuo={offer.isDuo}
-        />
 
         {offer.description && (
           <div className={style['offer-description']}>
