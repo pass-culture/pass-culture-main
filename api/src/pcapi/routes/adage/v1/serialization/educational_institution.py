@@ -1,31 +1,40 @@
 import typing
 
-from pydantic.v1.fields import Field
+import pydantic
 
-from pcapi.core.educational import schemas
+from pcapi.routes.adage.v1.serialization.collective_booking import EducationalBookingResponse
+from pcapi.routes.adage.v1.serialization.educational_deposit import EducationalDepositPeriodResponse
+from pcapi.routes.serialization import HttpBodyModel
 
 
 if typing.TYPE_CHECKING:
+    from pcapi.core.educational.models import CollectiveBooking
     from pcapi.core.educational.models import EducationalDeposit
 
 
-class EducationalInstitutionDepositResponse(schemas.AdageBaseResponseModel):
-    credit: float = Field(description="Total credit granted to the educational institution")
-    isFinal: bool = Field(description="Flag to know if the credit has been approved and is now final")
-    period: schemas.EducationalDepositPeriodResponse = Field(description="Period of this deposit")
+class EducationalInstitutionDepositResponse(HttpBodyModel):
+    credit: float = pydantic.Field(description="Total credit granted to the educational institution")
+    isFinal: bool = pydantic.Field(description="Flag to know if the credit has been approved and is now final")
+    period: EducationalDepositPeriodResponse = pydantic.Field(description="Period of this deposit")
+
+    @classmethod
+    def build(cls, deposit: "EducationalDeposit") -> typing.Self:
+        return cls(
+            credit=float(deposit.amount),
+            isFinal=deposit.isFinal,
+            period=EducationalDepositPeriodResponse(start=deposit.period.lower, end=deposit.period.upper),
+        )
 
 
-def serialize_deposit(deposit: "EducationalDeposit") -> EducationalInstitutionDepositResponse:
-    return EducationalInstitutionDepositResponse(
-        credit=float(deposit.amount),
-        isFinal=deposit.isFinal,
-        period=schemas.EducationalDepositPeriodResponse(start=deposit.period.lower, end=deposit.period.upper),
-    )
-
-
-class EducationalInstitutionResponse(schemas.AdageBaseResponseModel):
-    prebookings: list[schemas.EducationalBookingResponse]
+class EducationalInstitutionResponse(HttpBodyModel):
+    prebookings: list[EducationalBookingResponse]
     deposits: list[EducationalInstitutionDepositResponse]
 
-    class Config:
-        title = "School response model"
+    model_config = pydantic.ConfigDict(title="School response model")
+
+    @classmethod
+    def build(cls, prebookings: list["CollectiveBooking"], deposits: list["EducationalDeposit"]) -> typing.Self:
+        return cls(
+            prebookings=[EducationalBookingResponse.build(booking) for booking in prebookings],
+            deposits=[EducationalInstitutionDepositResponse.build(deposit) for deposit in deposits],
+        )

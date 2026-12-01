@@ -14,6 +14,12 @@ class EducationalBookingResponse(schemas.EducationalBookingResponseV2, HttpBodyM
     pass
 
 
+class EducationalBookingsResponse(HttpBodyModel):
+    prebookings: list[EducationalBookingResponse]
+
+    model_config = pydantic.ConfigDict(title="List of prebookings")
+
+
 class GetEducationalBookingsQueryModel(HttpQueryParamsModel):
     redactorEmail: str | None = pydantic.Field(default=None, description="Email of querying redactor")
 

@@ -320,23 +320,6 @@ class RedactorInformation(pydantic_v2.BaseModel):
     uai: str
 
 
-class EducationalBookingsResponse(AdageBaseResponseModel):
-    prebookings: list[EducationalBookingResponse]
-
-    class Config:
-        title = "List of prebookings"
-
-
-class EducationalDepositPeriodResponse(AdageBaseResponseModel):
-    start: datetime.datetime
-    end: datetime.datetime
-
-
-class EducationalDepositPeriodResponseV2(HttpBodyModel):
-    start: datetime.datetime
-    end: datetime.datetime
-
-
 class AdageEducationalInstitution(pydantic_v2.BaseModel):
     uai: str
     sigle: str
