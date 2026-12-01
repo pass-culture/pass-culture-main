@@ -993,6 +993,13 @@ class Offer(PcObject, Model, ValidationMixin, AccessibilityMixin):
             "venueId",
             postgresql_where=sa.text('"lastProviderId" IS NULL'),
         ),
+        # Offers sorted by name
+        sa.Index(
+            "ix_offer_venueId_name_id",
+            "venueId",
+            sa.text("lower(immutable_unaccent(name))"),
+            sa.text("id DESC"),
+        ),
     )
 
     @property
