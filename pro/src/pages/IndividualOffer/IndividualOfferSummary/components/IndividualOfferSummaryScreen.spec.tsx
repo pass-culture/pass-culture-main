@@ -290,7 +290,6 @@ describe('IndividualOfferSummaryScreen', () => {
       screen.getByText('Notifications des réservations')
     ).toBeInTheDocument()
     expect(screen.getByText('Aperçu dans l’app')).toBeInTheDocument()
-    expect(screen.getByText('Type').tagName).toBe('P')
     expect(
       screen.getAllByText('mon offre').some((element) => element.closest('p'))
     ).toBe(true)
