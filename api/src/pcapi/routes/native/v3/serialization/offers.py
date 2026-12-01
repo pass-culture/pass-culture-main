@@ -384,7 +384,7 @@ class OfferResponse(HttpBodyModel):
                 timezone=address.timezone,
             )
 
-        published_chronicles = get_offer_published_chronicles(offer)
+        published_chronicles = get_offer_published_chronicles(offer, limit=MAX_PREVIEW_CHRONICLES)
 
         video = None
         if offer.metaData and offer.metaData.videoUrl and not offer.metaData.videoExternalId:
@@ -407,7 +407,7 @@ class OfferResponse(HttpBodyModel):
             address=address_response,
             artists=artists,
             booking_allowed_datetime=offer.bookingAllowedDatetime,
-            chronicles=[ChroniclePreview.build(c) for c in published_chronicles[:MAX_PREVIEW_CHRONICLES]],
+            chronicles=[ChroniclePreview.build(c) for c in published_chronicles],
             chronicles_count=product.chroniclesCount if product and product.chroniclesCount else offer.chroniclesCount,
             # TODO: Will be deleted in PR #24783 after native code deletion
             pro_advices_count=product.proAdvicesCount if product else (1 if offer.hasProAdvice else 0),

@@ -29,8 +29,11 @@ from .serialization import subcategories_v2 as subcategories_v2_serializers
 @spectree_serialize(response_model=serializers.OffersStocksResponseV2, api=blueprint.api, deprecated=True)
 def get_offers_and_stocks(body: serializers.OffersStocksRequest) -> serializers.OffersStocksResponseV2:
     offer_ids = body.offer_ids
-    query = repository.get_offers_details(offer_ids)
-    serialized_offers = [serializers.OfferResponseV2.build(offer) for offer in query]
+    offers = repository.get_offers_details(offer_ids).all()
+    chronicles_by_offer_id = chronicles_api.get_offers_published_chronicles(
+        offers, limit=serializers.MAX_PREVIEW_CHRONICLES
+    )
+    serialized_offers = [serializers.OfferResponseV2.build(offer, chronicles_by_offer_id[offer.id]) for offer in offers]
     offers_response = serializers.OffersStocksResponseV2(offers=serialized_offers)
     return offers_response
 

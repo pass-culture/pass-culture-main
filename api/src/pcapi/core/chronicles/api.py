@@ -1,9 +1,11 @@
 import logging
 import re
+from collections import defaultdict
 from datetime import datetime
 from functools import partial
 
 import sqlalchemy as sa
+import sqlalchemy.orm as sa_orm
 from dateutil.relativedelta import relativedelta
 
 from pcapi.connectors import typeform
@@ -421,7 +423,7 @@ def save_music_club_chronicle(form: typeform.TypeformResponse) -> None:
     )
 
 
-def get_offer_published_chronicles(offer: offers_models.Offer) -> list[models.Chronicle]:
+def get_offer_published_chronicles(offer: offers_models.Offer, limit: int | None = None) -> list[models.Chronicle]:
     if offer.productId:
         chronicles_query = (
             db.session.query(models.Chronicle)
@@ -433,7 +435,69 @@ def get_offer_published_chronicles(offer: offers_models.Offer) -> list[models.Ch
             db.session.query(models.Chronicle).join(models.Chronicle.offers).filter(offers_models.Offer.id == offer.id)
         )
 
-    return chronicles_query.filter(models.Chronicle.isPublished).order_by(models.Chronicle.id.desc()).all()
+    chronicles_query = chronicles_query.filter(models.Chronicle.isPublished).order_by(models.Chronicle.id.desc())
+    if limit is not None:
+        chronicles_query = chronicles_query.limit(limit)
+    return chronicles_query.all()
+
+
+def get_offers_published_chronicles(offers: list[offers_models.Offer], limit: int) -> dict[int, list[models.Chronicle]]:
+    """Return the `limit` latest published chronicles of each offer, by offer id, in at most two queries.
+
+    Like `get_offer_published_chronicles`, chronicles come from the product when the offer has one.
+    """
+    chronicles_by_product_id = _get_latest_published_chronicles(
+        models.ProductChronicle.productId,
+        models.ProductChronicle.chronicleId,
+        {offer.productId for offer in offers if offer.productId},
+        limit,
+    )
+    chronicles_by_offer_id = _get_latest_published_chronicles(
+        models.OfferChronicle.offerId,
+        models.OfferChronicle.chronicleId,
+        {offer.id for offer in offers if not offer.productId},
+        limit,
+    )
+    return {
+        offer.id: (
+            chronicles_by_product_id.get(offer.productId, [])
+            if offer.productId
+            else chronicles_by_offer_id.get(offer.id, [])
+        )
+        for offer in offers
+    }
+
+
+def _get_latest_published_chronicles(
+    link_id_column: sa_orm.InstrumentedAttribute[int],
+    link_chronicle_id_column: sa_orm.InstrumentedAttribute[int],
+    link_ids: set[int],
+    limit: int,
+) -> dict[int, list[models.Chronicle]]:
+    if not link_ids:
+        return {}
+
+    ranked_chronicles = (
+        sa.select(
+            link_id_column.label("link_id"),
+            link_chronicle_id_column.label("chronicle_id"),
+            sa.func.row_number().over(partition_by=link_id_column, order_by=models.Chronicle.id.desc()).label("rank"),
+        )
+        .join(models.Chronicle, models.Chronicle.id == link_chronicle_id_column)
+        .where(link_id_column.in_(link_ids), models.Chronicle.isPublished)
+        .subquery("ranked_chronicles")
+    )
+    rows = db.session.execute(
+        sa.select(ranked_chronicles.c.link_id, models.Chronicle)
+        .join(ranked_chronicles, ranked_chronicles.c.chronicle_id == models.Chronicle.id)
+        .where(ranked_chronicles.c.rank <= limit)
+        .order_by(ranked_chronicles.c.link_id, models.Chronicle.id.desc())
+    ).all()
+
+    chronicles_by_link_id: dict[int, list[models.Chronicle]] = defaultdict(list)
+    for link_id, chronicle in rows:
+        chronicles_by_link_id[link_id].append(chronicle)
+    return chronicles_by_link_id
 
 
 def get_product_identifier(chronicle: models.Chronicle, product: offers_models.Product) -> str | None:

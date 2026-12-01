@@ -22,7 +22,6 @@ from pcapi.core.categories.genres.music import MUSIC_SUB_TYPES_LABEL_BY_CODE
 from pcapi.core.categories.genres.music import MUSIC_TYPES_LABEL_BY_CODE
 from pcapi.core.categories.genres.show import SHOW_SUB_TYPES_LABEL_BY_CODE
 from pcapi.core.categories.genres.show import SHOW_TYPES_LABEL_BY_CODE
-from pcapi.core.chronicles.api import get_offer_published_chronicles
 from pcapi.core.chronicles.models import Chronicle
 from pcapi.core.chronicles.models import ChronicleClubType
 from pcapi.core.finance.utils import to_cents
@@ -366,7 +365,7 @@ class OfferResponseV2(HttpBodyModel):
     withdrawalDetails: str | None = None
 
     @classmethod
-    def build(cls, offer: models.Offer) -> Self:
+    def build(cls, offer: models.Offer, published_chronicles: list[Chronicle]) -> Self:
         product: models.Product | None = offer.product
         if product:
             likes = product.likesCount or 0
@@ -442,10 +441,7 @@ class OfferResponseV2(HttpBodyModel):
             ),
             address=address_response,
             artists=artists,
-            chronicles=[
-                ChroniclePreviewV2.build(chronicle)
-                for chronicle in get_offer_published_chronicles(offer)[:MAX_PREVIEW_CHRONICLES]
-            ],
+            chronicles=[ChroniclePreviewV2.build(chronicle) for chronicle in published_chronicles],
             chronicles_count=chronicles_count,
             description=offer.description,
             expense_domains=get_expense_domains(offer),

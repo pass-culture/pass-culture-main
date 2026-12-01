@@ -13,6 +13,8 @@ from pcapi.core.chronicles import constants
 from pcapi.core.chronicles import factories as chronicles_factories
 from pcapi.core.chronicles import models
 from pcapi.core.offers import factories as offers_factories
+from pcapi.core.offers import models as offers_models
+from pcapi.core.testing import assert_num_queries
 from pcapi.core.users import factories as users_factories
 from pcapi.models import db
 
@@ -1094,3 +1096,97 @@ class ExtractOfferIdTest:
         result = api._extract_offer_id(form)
 
         assert result == offer_id
+
+
+@pytest.mark.usefixtures("db_session")
+class GetOfferPublishedChroniclesTest:
+    def test_limit_keeps_latest_chronicles(self):
+        offer = offers_factories.OfferFactory()
+        chronicles = chronicles_factories.ChronicleFactory.create_batch(
+            4, offers=[offer], isActive=True, isSocialMediaDiffusible=True
+        )
+
+        result = api.get_offer_published_chronicles(offer, limit=2)
+
+        assert [chronicle.id for chronicle in result] == [chronicles[3].id, chronicles[2].id]
+
+    def test_without_limit_returns_all_chronicles(self):
+        offer = offers_factories.OfferFactory()
+        chronicles_factories.ChronicleFactory.create_batch(
+            4, offers=[offer], isActive=True, isSocialMediaDiffusible=True
+        )
+
+        assert len(api.get_offer_published_chronicles(offer)) == 4
+
+
+@pytest.mark.usefixtures("db_session")
+class GetOffersPublishedChroniclesTest:
+    def test_returns_latest_published_chronicles_per_offer(self):
+        product = offers_factories.ProductFactory()
+        offer_with_product = offers_factories.OfferFactory(product=product)
+        other_offer_with_product = offers_factories.OfferFactory(product=product)
+        offer_without_product = offers_factories.OfferFactory()
+        offer_without_chronicle = offers_factories.OfferFactory()
+        product_chronicles = chronicles_factories.ChronicleFactory.create_batch(
+            3, products=[product], isActive=True, isSocialMediaDiffusible=True
+        )
+        offer_chronicles = chronicles_factories.ChronicleFactory.create_batch(
+            3, offers=[offer_without_product], isActive=True, isSocialMediaDiffusible=True
+        )
+        # Chronicles linked to the offer are ignored when the offer has a product
+        chronicles_factories.ChronicleFactory(offers=[offer_with_product], isActive=True, isSocialMediaDiffusible=True)
+        offers = [offer_with_product, other_offer_with_product, offer_without_product, offer_without_chronicle]
+
+        result = api.get_offers_published_chronicles(offers, limit=2)
+
+        expected_product_chronicle_ids = [product_chronicles[2].id, product_chronicles[1].id]
+        assert {offer_id: [chronicle.id for chronicle in chronicles] for offer_id, chronicles in result.items()} == {
+            offer_with_product.id: expected_product_chronicle_ids,
+            other_offer_with_product.id: expected_product_chronicle_ids,
+            offer_without_product.id: [offer_chronicles[2].id, offer_chronicles[1].id],
+            offer_without_chronicle.id: [],
+        }
+
+    def test_ignores_unpublished_chronicles(self):
+        product = offers_factories.ProductFactory()
+        offer_with_product = offers_factories.OfferFactory(product=product)
+        offer_without_product = offers_factories.OfferFactory()
+        published_chronicle = chronicles_factories.ChronicleFactory(
+            products=[product], offers=[offer_without_product], isActive=True, isSocialMediaDiffusible=True
+        )
+        chronicles_factories.ChronicleFactory(
+            products=[product], offers=[offer_without_product], isActive=False, isSocialMediaDiffusible=True
+        )
+        chronicles_factories.ChronicleFactory(
+            products=[product], offers=[offer_without_product], isActive=True, isSocialMediaDiffusible=False
+        )
+
+        result = api.get_offers_published_chronicles([offer_with_product, offer_without_product], limit=5)
+
+        assert result == {
+            offer_with_product.id: [published_chronicle],
+            offer_without_product.id: [published_chronicle],
+        }
+
+    def test_runs_one_query_per_link_type(self):
+        product = offers_factories.ProductFactory()
+        offers = offers_factories.OfferFactory.create_batch(
+            3, product=product
+        ) + offers_factories.OfferFactory.create_batch(3)
+        for offer in offers:
+            chronicles_factories.ChronicleFactory(offers=[offer], isActive=True, isSocialMediaDiffusible=True)
+        chronicles_factories.ChronicleFactory(products=[product], isActive=True, isSocialMediaDiffusible=True)
+        offers = (
+            db.session.query(offers_models.Offer)
+            .filter(offers_models.Offer.id.in_([offer.id for offer in offers]))
+            .all()
+        )
+
+        # 1. chronicles linked to products
+        # 2. chronicles linked to offers
+        with assert_num_queries(2, expire_session=False):
+            api.get_offers_published_chronicles(offers, limit=5)
+
+    def test_no_query_without_offers(self):
+        with assert_num_queries(0):
+            assert api.get_offers_published_chronicles([], limit=5) == {}
