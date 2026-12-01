@@ -70,10 +70,10 @@ class ConfigureSessionKeysTest:
                 assert current_app.config["SECRET_KEY"] == expected_key
                 assert current_app.config["SECRET_KEY_FALLBACKS"] == fallbacks
 
-    def test_with_only_secret_name_redis_fallback(self, clear_redis):
+    def test_with_only_secret_name_redis_fallback(self, redis):
         expected_key = "expected_key"
         fallbacks = ["key 1", "key 2"]
-        clear_redis.hset(
+        redis.hset(
             REDIS_KEY,
             mapping={
                 "123456": expected_key,
@@ -92,8 +92,8 @@ class ConfigureSessionKeysTest:
                 assert current_app.config["SECRET_KEY"] == expected_key
                 assert current_app.config["SECRET_KEY_FALLBACKS"] == fallbacks
 
-    def test_with_only_secret_name_no_redis_fallback(self, clear_redis):
-        clear_redis.delete(REDIS_KEY)
+    def test_with_only_secret_name_no_redis_fallback(self, redis):
+        redis.delete(REDIS_KEY)
         secret_manager = MagicMock()
         secret_manager.get_last_secret_versions.side_effect = SecretManagerException
         with patch("pcapi.core.users.sessions._common.SecretManagerBackend", return_value=secret_manager):

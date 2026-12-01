@@ -16,7 +16,6 @@ import sqlalchemy as sa
 import sqlalchemy.orm.exc as sa_orm_exc
 import time_machine
 from factory.faker import faker
-from flask import current_app
 
 import pcapi.core.artist.exceptions as artist_exceptions
 import pcapi.core.artist.factories as artist_factories
@@ -1394,7 +1393,7 @@ class CreateOfferTest:
 
         assert offer.offererAddressId is None
 
-    def test_create_offer_from_scratch(self, caplog):
+    def test_create_offer_from_scratch(self, caplog, redis):
         venue = offerers_factories.VenueFactory()
         offerer_address = offerers_factories.OfferLocationFactory(venue=venue)
 
@@ -1432,7 +1431,7 @@ class CreateOfferTest:
         assert offer_update_record.technical_message_id == "offer.created"
         assert offer_update_record.message == "Offer has been created"
 
-        assert current_app.redis_client.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {venue.bookingEmail}
+        assert redis.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {venue.bookingEmail}
 
     @pytest.mark.parametrize("domain", (None, nfd.DomainEnum.DANSE))
     def test_create_offer_by_nfd(self, domain):

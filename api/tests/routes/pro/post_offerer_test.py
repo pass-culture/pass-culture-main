@@ -1,7 +1,6 @@
 import json
 
 import pytest
-from flask import current_app
 
 import pcapi.core.history.constants as history_constants
 import pcapi.core.history.models as history_models
@@ -130,7 +129,7 @@ def test_user_can_create_offerer(client):
     assert pro.phoneNumber == "+33123456789"
 
 
-def test_when_no_address_is_provided(client):
+def test_when_no_address_is_provided(client, redis):
     pro = users_factories.ProFactory(
         lastConnectionDate=date_utils.get_naive_utc_now(),
     )
@@ -149,7 +148,7 @@ def test_when_no_address_is_provided(client):
     assert response.status_code == 201
     assert response.json["siren"] == "418166096"
     assert response.json["name"] == "MINISTERE DE LA CULTURE"
-    assert current_app.redis_client.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {pro.email}
+    assert redis.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {pro.email}
 
 
 def test_use_offerer_name_retrieved_from_sirene_api(client):

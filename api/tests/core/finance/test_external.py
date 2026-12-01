@@ -6,7 +6,6 @@ from unittest.mock import patch
 
 import pytest
 import time_machine
-from flask import current_app
 
 import pcapi.core.mails.testing as mails_testing
 from pcapi.core.finance import external
@@ -148,11 +147,10 @@ class PushInvoicesTest:
 
         assert invoice.status == expected_status
 
-    def test_push_invoices_doesnt_run_when_generating_invoices(self, caplog):
+    def test_push_invoices_doesnt_run_when_generating_invoices(self, caplog, redis):
         invoice = finance_factories.InvoiceFactory(
             status=finance_models.InvoiceStatus.PENDING, cashflows=[finance_factories.CashflowFactory()]
         )
-        redis = current_app.redis_client
         redis.set(REDIS_PUSH_INVOICE_LOCK, "1", ex=10)
 
         with caplog.at_level(logging.INFO):

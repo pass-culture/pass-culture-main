@@ -51,12 +51,12 @@ def test_change_password_validates_email(client: TestClient):
     assert brevo_data["attributes"]["IS_EMAIL_VALIDATED"]
 
 
-def test_fail_if_token_has_expired(client: TestClient, clear_redis):
+def test_fail_if_token_has_expired(client: TestClient, redis):
     user = users_factories.UserFactory(password="Old_P4ssword")
     token = token_utils.Token.create(
         token_utils.TokenType.RESET_PASSWORD, user_constants.RESET_PASSWORD_TOKEN_LIFE_TIME, user.id
     )
-    clear_redis.delete(token.get_redis_key(token_utils.TokenType.RESET_PASSWORD, user.id))
+    redis.delete(token.get_redis_key(token_utils.TokenType.RESET_PASSWORD, user.id))
     data = {"token": token.encoded_token, "newPassword": "N3W_p4ssw0rd"}
 
     response = client.post("/users/new-password", json=data)

@@ -1,7 +1,6 @@
 from unittest.mock import patch
 
 import pytest
-from flask import current_app
 
 from pcapi.core.categories.models import EacFormat
 from pcapi.core.educational import exceptions
@@ -90,7 +89,7 @@ def assert_offer_values(offer: models.CollectiveOffer, data, user, offerer):
 
 
 class Returns200Test:
-    def test_create_collective_offer(self, client):
+    def test_create_collective_offer(self, client, redis):
         venue = offerers_factories.VenueFactory()
         offerer = venue.managingOfferer
         user = offerers_factories.UserOffererFactory(offerer=offerer, user__email="user@example.com").user
@@ -105,7 +104,7 @@ class Returns200Test:
 
         assert_offer_values(offer, data, user, offerer)
 
-        assert current_app.redis_client.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {
+        assert redis.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {
             user.email,
         }
 

@@ -8,7 +8,6 @@ from operator import attrgetter
 from unittest.mock import patch
 
 import pytest
-from flask import current_app
 from flask import url_for
 from pypdf import PdfReader
 
@@ -398,7 +397,7 @@ class ActivateOrDeactivateOffererHelper(PostEndpointHelper):
     indexation_reason = NotImplemented
     default_form_data = {"comment": "Test"}
 
-    def test_should_update_brevo_contacts(self, authenticated_client):
+    def test_should_update_brevo_contacts(self, authenticated_client, redis):
         offerer = offerers_factories.OffererFactory(
             validationStatus=self.offerer_initial_status, isActive=self.offerer_initially_active
         )
@@ -408,7 +407,7 @@ class ActivateOrDeactivateOffererHelper(PostEndpointHelper):
         response = self.post_to_endpoint(authenticated_client, offerer_id=offerer.id, form=self.default_form_data)
         assert response.status_code == 303
 
-        assert current_app.redis_client.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {
+        assert redis.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {
             venue.bookingEmail,
             users_offerer[0].user.email,
             users_offerer[1].user.email,
@@ -637,7 +636,7 @@ class UpdateOffererTest(PostEndpointHelper):
     endpoint_kwargs = {"offerer_id": 1}
     needed_permission = perm_models.Permissions.MANAGE_PRO_ENTITY
 
-    def test_update_offerer(self, legit_user, authenticated_client):
+    def test_update_offerer(self, legit_user, authenticated_client, redis):
         offerer_to_edit = offerers_factories.OffererFactory()
         venues = offerers_factories.VenueFactory.create_batch(2, managingOfferer=offerer_to_edit)
         users_offerer = offerers_factories.UserOffererFactory.create_batch(2, offerer=offerer_to_edit)
@@ -677,15 +676,15 @@ class UpdateOffererTest(PostEndpointHelper):
         assert history_rows[0]["Type"] == "Modification des informations"
         assert f"Nom juridique : {old_name} → {offerer_to_edit.name}" in history_rows[0]["Commentaire"]
 
-        assert len(current_app.redis_client.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE)) == 4
-        assert current_app.redis_client.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {
+        assert len(redis.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE)) == 4
+        assert redis.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {
             venues[0].bookingEmail,
             venues[1].bookingEmail,
             users_offerer[0].user.email,
             users_offerer[1].user.email,
         }
 
-    def test_update_offerer_tags(self, legit_user, authenticated_client):
+    def test_update_offerer_tags(self, legit_user, authenticated_client, redis):
         offerer_to_edit = offerers_factories.OffererFactory()
         tag1 = offerers_factories.OffererTagFactory(label="Premier tag")
         tag2 = offerers_factories.OffererTagFactory(label="Deuxième tag")
@@ -713,8 +712,8 @@ class UpdateOffererTest(PostEndpointHelper):
         assert history_rows[0]["Auteur"] == legit_user.full_name
         assert "Premier tag → Deuxième tag, Troisième tag" in history_rows[0]["Commentaire"]
 
-        assert len(current_app.redis_client.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE)) == 1
-        assert current_app.redis_client.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {venue.bookingEmail}
+        assert len(redis.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE)) == 1
+        assert redis.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {venue.bookingEmail}
 
     def test_update_offerer_empty_name(self, legit_user, authenticated_client):
         offerer = offerers_factories.OffererFactory(name="Original")

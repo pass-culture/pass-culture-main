@@ -3,7 +3,6 @@ from decimal import Decimal
 from unittest.mock import patch
 
 import pytest
-from flask import current_app
 
 import pcapi.connectors.entreprise.exceptions as entreprise_exceptions
 import pcapi.core.educational.factories as educational_factories
@@ -56,7 +55,7 @@ def populate_missing_data_from_venue(venue_data: dict, venue: offerers_models.Ve
 
 
 class Returns200Test:
-    def test_should_update_venue(self, client) -> None:
+    def test_should_update_venue(self, client, redis) -> None:
         user_offerer = offerers_factories.UserOffererFactory(
             user__lastConnectionDate=date_utils.get_naive_utc_now(),
         )
@@ -138,7 +137,7 @@ class Returns200Test:
         assert response.json["volunteeringUrl"] == "https://www.jeveuxaider.gouv.fr/organisations/new-structure-name"
 
         # an update request should be sent to Zendesk
-        assert current_app.redis_client.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {venue.bookingEmail}
+        assert redis.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {venue.bookingEmail}
         assert external_testing.zendesk_sell_requests == [
             {
                 "action": "update",

@@ -71,13 +71,13 @@ class TokenTest:
         token.expire()
         assert token_tools.Token.get_expiration_date(self.token_type, self.user_id) is None
 
-    def test_get_expiration_date_expired_token(self, clear_redis):
+    def test_get_expiration_date_expired_token(self, redis):
         """if the token has been expired using expire_token, the expiration date should be None"""
         token = token_tools.Token.create(self.token_type, self.ttl, self.user_id, self.data)
         key = token.get_redis_key(self.token_type, self.user_id)
-        assert self.ttl.total_seconds() - 1 <= clear_redis.ttl(key) <= self.ttl.total_seconds()
+        assert self.ttl.total_seconds() - 1 <= redis.ttl(key) <= self.ttl.total_seconds()
 
-        clear_redis.delete(key)
+        redis.delete(key)
         assert token_tools.Token.get_expiration_date(self.token_type, self.user_id) is None
 
     def test_check_token_exists(self):
@@ -112,14 +112,14 @@ class TokenTest:
         with pytest.raises(InvalidToken):
             token_tools.Token.load_without_checking(encoded_token)
 
-    def test_check_token_is_expired(self, app, clear_redis):
+    def test_check_token_is_expired(self, app, redis):
         """if the token expiration date is in the past, an exception should be raised"""
         token = token_tools.Token.create(self.token_type, self.ttl, self.user_id, self.data)
         key = token.get_redis_key(self.token_type, self.user_id)
 
-        assert self.ttl.total_seconds() - 1 <= clear_redis.ttl(key) <= self.ttl.total_seconds()
+        assert self.ttl.total_seconds() - 1 <= redis.ttl(key) <= self.ttl.total_seconds()
 
-        clear_redis.delete(key)
+        redis.delete(key)
         with pytest.raises(InvalidToken):
             token.check(self.token_type, self.user_id)
 

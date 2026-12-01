@@ -5,7 +5,6 @@ from unittest.mock import patch
 import pytest
 import time_machine
 from dateutil.relativedelta import relativedelta
-from flask import current_app
 
 from pcapi.core.achievements.factories import AchievementFactory
 from pcapi.core.achievements.models import AchievementEnum
@@ -131,7 +130,7 @@ def test_email_should_not_be_blacklisted_in_brevo_by_default():
     assert brevo_testing.brevo_requests[0].get("emailBlacklisted") is False
 
 
-def test_update_external_pro_user():
+def test_update_external_pro_user(redis):
     user = ProFactory()
     assert user.email  # preload the user to avoid duplicated queries
 
@@ -139,7 +138,7 @@ def test_update_external_pro_user():
         update_external_user(user)
 
     assert len(batch_testing.requests) == 0
-    assert current_app.redis_client.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {user.email}
+    assert redis.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {user.email}
 
 
 def test_get_user_attributes_beneficiary_with_v1_deposit():

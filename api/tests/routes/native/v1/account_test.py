@@ -1650,11 +1650,11 @@ class ValidateEmailTest:
         user = db.session.get(users_models.User, user.id)
         assert user.email == self.old_email
 
-    def test_expired_token(self, app, client, clear_redis):
+    def test_expired_token(self, app, client, redis):
         user = users_factories.UserFactory(email=self.old_email)
         users_factories.UserFactory(email=self.new_email, isEmailValidated=True)
         token = self._initialize_token(user, app, self.new_email)
-        clear_redis.delete(token_utils.Token.get_redis_key(token_utils.TokenType.EMAIL_CHANGE_VALIDATION, user.id))
+        redis.delete(token_utils.Token.get_redis_key(token_utils.TokenType.EMAIL_CHANGE_VALIDATION, user.id))
 
         response = client.put("/native/v1/profile/email_update/validate", json={"token": token})
         assert response.status_code == 400
@@ -1685,11 +1685,11 @@ class CancelEmailChangeTest:
         assert get_email_update_latest_event(user).author == user
         assert user.account_state == users_models.AccountState.SUSPENDED
 
-    def test_cancel_email_change_expired_token(self, app, client, clear_redis):
+    def test_cancel_email_change_expired_token(self, app, client, redis):
         user = users_factories.UserFactory()
         token = self._initialize_token(user)
         key = token_utils.Token.get_redis_key(token_utils.TokenType.EMAIL_CHANGE_CONFIRMATION, user.id)
-        clear_redis.delete(key)
+        redis.delete(key)
 
         response = client.post("/native/v1/profile/email_update/cancel", json={"token": token})
         assert response.status_code == 401
