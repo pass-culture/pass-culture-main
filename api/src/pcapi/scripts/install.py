@@ -35,6 +35,7 @@ def install_commands(app: flask.Flask) -> None:
         "pcapi.scripts.install_data",
         "pcapi.scripts.generate_public_api_openapi_json",
         "pcapi.scripts.generate_native_api_openapi_json",
+        "pcapi.scripts.generate_adage_api_openapi_json",
         "pcapi.scripts.sandbox",
         "pcapi.utils.db",
         "pcapi.utils.human_ids",
