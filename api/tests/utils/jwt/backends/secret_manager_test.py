@@ -79,7 +79,7 @@ class InitializationTest:
             "1": "secret-with-id-one-with-at-least-32-bytes",
         }
 
-    def test_no_secret_manager_fallback_redis(self, clear_redis):
+    def test_no_secret_manager_fallback_redis(self):
         redis_mapping = {"123": "a key", "456": "another key"}
         current_app.redis_client.hset(REDIS_KEY, mapping=redis_mapping)
 
@@ -93,7 +93,7 @@ class InitializationTest:
         assert backend._current_key.kid == "456"
         assert backend._current_key.key == "another key"
 
-    def test_no_secret_manager_no_redis(self, clear_redis):
+    def test_no_secret_manager_no_redis(self):
         with mock.patch(
             "pcapi.utils.jwt.backends.secret_manager.SecretManagerBackend.get_last_secret_versions",
             side_effect=google_secret_manager.SecretManagerException,

@@ -130,7 +130,7 @@ def test_user_can_create_offerer(client):
     assert pro.phoneNumber == "+33123456789"
 
 
-def test_when_no_address_is_provided(client, clear_redis):
+def test_when_no_address_is_provided(client):
     pro = users_factories.ProFactory(
         lastConnectionDate=date_utils.get_naive_utc_now(),
     )

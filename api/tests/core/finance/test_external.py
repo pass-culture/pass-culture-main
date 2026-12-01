@@ -148,7 +148,7 @@ class PushInvoicesTest:
 
         assert invoice.status == expected_status
 
-    def test_push_invoices_doesnt_run_when_generating_invoices(self, clear_redis, caplog):
+    def test_push_invoices_doesnt_run_when_generating_invoices(self, caplog):
         invoice = finance_factories.InvoiceFactory(
             status=finance_models.InvoiceStatus.PENDING, cashflows=[finance_factories.CashflowFactory()]
         )

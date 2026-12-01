@@ -243,7 +243,7 @@ class ComputeArtistsMostRelevantImageTest:
         assert artist.computed_image == product_mediation.url
         mock_async_index_artist.assert_called_once_with([artist.id], reason=IndexationReason.ARTIST_IMAGE_UPDATE)
 
-    def test_process_artists_by_batch(self, app, clear_redis):
+    def test_process_artists_by_batch(self, app):
         artists = ArtistFactory.create_batch(5, image=None, computed_image=None)
         product_mediation = offers_factories.ProductMediationFactory()
         for artist in artists:

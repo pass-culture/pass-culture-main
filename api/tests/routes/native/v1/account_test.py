@@ -2149,7 +2149,7 @@ class SuspendAccountForSuspiciousLoginTest:
         assert response.status_code == 400
         assert response.json["reason"] == "Le token est invalide."
 
-    def test_error_when_token_is_expired(self, client, clear_redis):
+    def test_error_when_token_is_expired(self, client):
 
         current_time = date_utils.get_naive_utc_now()
         passed_expiration_date = (
