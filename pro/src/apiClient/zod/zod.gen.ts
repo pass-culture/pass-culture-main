@@ -866,7 +866,8 @@ export const zEligibilityDocument = z.enum([
     'SHOP_PICTURES',
     'SOUND_STUDIO_PICTURES',
     'CRIMINAL_RECORDS',
-    'DESCRIPTION'
+    'DESCRIPTION',
+    'OTHER'
 ]);
 
 /**

@@ -3,7 +3,7 @@ from dataclasses import asdict
 from pcapi.core.mails import testing as mails_testing
 from pcapi.core.mails.transactional import send_signup_simulation_summary_email
 from pcapi.core.mails.transactional.brevo_template_ids import TransactionalEmail
-from pcapi.core.offerers.structure_signup_api import EligibilityDocument
+from pcapi.core.offerers.models import EligibilityDocument
 
 
 class SignupSimulationSummaryTest:

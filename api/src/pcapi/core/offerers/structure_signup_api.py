@@ -34,18 +34,6 @@ APE_CODES_ENSEIGNEMENT_SUPERIEUR: typing.Final = {"8542Z", "8540Y"}
 APE_CODES_STUDIO_ENREGISTREMENT: typing.Final = {"5920Z", "5920Y"}
 
 
-class EligibilityDocument(enum.Enum):
-    WEBSITE = "WEBSITE"
-    RESUME_OR_PORTFOLIO = "RESUME_OR_PORTFOLIO"
-    DIPLOMAS = "DIPLOMAS"
-    SOUND_DESIGN_DIPLOMAS = "SOUND_DESIGN_DIPLOMAS"
-    PRICES = "PRICES"
-    SHOP_PICTURES = "SHOP_PICTURES"
-    SOUND_STUDIO_PICTURES = "SOUND_STUDIO_PICTURES"
-    CRIMINAL_RECORDS = "CRIMINAL_RECORDS"
-    DESCRIPTION = "DESCRIPTION"
-
-
 class SignupSimulationMessageLevel(enum.Enum):
     INFO = "INFO"
     ALERT = "ALERT"
@@ -87,7 +75,7 @@ MINOR_CONTACT_ACTIVITIES: typing.Final = {
 
 @dataclass
 class SignupSimulationResult:
-    documents: list[EligibilityDocument]
+    documents: list[offerers_models.EligibilityDocument]
     messages: list[SignupSimulationMessage]
 
 
@@ -111,11 +99,11 @@ def get_signup_documents(
     legal_category_code: str,
     is_open_to_public: bool,
     activity: offerers_models.Activity,
-) -> list[EligibilityDocument]:
+) -> list[offerers_models.EligibilityDocument]:
     """List the necessary documents for homologation depending on signup inputs and siret data"""
 
     # all structures must provide a website
-    eligibility_documents = [EligibilityDocument.WEBSITE]
+    eligibility_documents = [offerers_models.EligibilityDocument.WEBSITE]
 
     # public structures do not need any other document
     if (
@@ -126,34 +114,37 @@ def get_signup_documents(
         return eligibility_documents
 
     # all other structures need to provide an offer description
-    eligibility_documents.append(EligibilityDocument.DESCRIPTION)
+    eligibility_documents.append(offerers_models.EligibilityDocument.DESCRIPTION)
 
     # recording studio case
     if ape_code in APE_CODES_STUDIO_ENREGISTREMENT:
         eligibility_documents += [
-            EligibilityDocument.RESUME_OR_PORTFOLIO,
-            EligibilityDocument.PRICES,
-            EligibilityDocument.SOUND_DESIGN_DIPLOMAS,
-            EligibilityDocument.SOUND_STUDIO_PICTURES,
+            offerers_models.EligibilityDocument.RESUME_OR_PORTFOLIO,
+            offerers_models.EligibilityDocument.PRICES,
+            offerers_models.EligibilityDocument.SOUND_DESIGN_DIPLOMAS,
+            offerers_models.EligibilityDocument.SOUND_STUDIO_PICTURES,
         ]
 
         # additional document for single member recording studio
         if _is_single_member_structure(legal_category_code):
-            eligibility_documents.append(EligibilityDocument.CRIMINAL_RECORDS)
+            eligibility_documents.append(offerers_models.EligibilityDocument.CRIMINAL_RECORDS)
 
         return eligibility_documents
 
     # single member structure case
     if _is_single_member_structure(legal_category_code):
-        eligibility_documents += [EligibilityDocument.RESUME_OR_PORTFOLIO, EligibilityDocument.DIPLOMAS]
+        eligibility_documents += [
+            offerers_models.EligibilityDocument.RESUME_OR_PORTFOLIO,
+            offerers_models.EligibilityDocument.DIPLOMAS,
+        ]
 
         # additional document for single member structures that have contacts with minors
         if activity in MINOR_CONTACT_ACTIVITIES:
-            eligibility_documents.append(EligibilityDocument.CRIMINAL_RECORDS)
+            eligibility_documents.append(offerers_models.EligibilityDocument.CRIMINAL_RECORDS)
 
     # bookstore case
     if _is_bookstore(ape_code, activity) and is_open_to_public:
-        eligibility_documents.append(EligibilityDocument.SHOP_PICTURES)
+        eligibility_documents.append(offerers_models.EligibilityDocument.SHOP_PICTURES)
 
     return eligibility_documents
 

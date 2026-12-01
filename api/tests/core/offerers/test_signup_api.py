@@ -2,13 +2,13 @@ import pytest
 
 from pcapi import settings
 from pcapi.core.offerers.models import Activity
+from pcapi.core.offerers.models import EligibilityDocument
 from pcapi.core.offerers.models import StructureSimulationInfo
 from pcapi.core.offerers.models import TargetAudience
 from pcapi.core.offerers.structure_signup_api import BOOKSTORE_MESSAGE
 from pcapi.core.offerers.structure_signup_api import COLLECTIVE_MESSAGE
 from pcapi.core.offerers.structure_signup_api import MINOR_CONTACT_ACTIVITIES
 from pcapi.core.offerers.structure_signup_api import UNUSUAL_APE_CODE_MESSAGE
-from pcapi.core.offerers.structure_signup_api import EligibilityDocument
 from pcapi.core.offerers.structure_signup_api import build_signup_link
 from pcapi.core.offerers.structure_signup_api import get_signup_documents
 from pcapi.core.offerers.structure_signup_api import get_signup_messages

@@ -68,6 +68,12 @@ export const getDocumentCardContent = (
         title: 'Description détaillée de vos offres',
         description: 'Pour expliquer ce que vous souhaitez proposer',
       }
+    // this option should not appear in the simulator
+    case EligibilityDocument.OTHER:
+      return {
+        title: 'Autre',
+        description: '',
+      }
   }
 }
 
