@@ -7,7 +7,6 @@ from unittest import mock
 import pytest
 import time_machine
 from dateutil.relativedelta import relativedelta
-from flask import current_app
 
 import pcapi.core.mails.testing as mails_testing
 from pcapi import settings
@@ -213,7 +212,7 @@ class SuspendAccountTest:
         assert brevo_testing.brevo_requests[0]["email"] == user.email
         assert brevo_testing.brevo_requests[0]["action"] == "delete"
 
-    def test_suspend_beneficiary(self, clear_redis):
+    def test_suspend_beneficiary(self, redis):
         user = users_factories.BeneficiaryGrant18Factory()
         users_factories.NativeUserSessionFactory(user=user)
         cancellable_booking = bookings_factories.BookingFactory(user=user)
@@ -252,9 +251,7 @@ class SuspendAccountTest:
         assert brevo_testing.brevo_requests[0]["email"] == user.email
         assert brevo_testing.brevo_requests[0]["action"] == "delete"
         # update venue attributes after booking is canceled
-        assert current_app.redis_client.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {
-            cancellable_booking.venue.bookingEmail
-        }
+        assert redis.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {cancellable_booking.venue.bookingEmail}
 
     def test_suspend_pro(self):
         booking = bookings_factories.BookingFactory()

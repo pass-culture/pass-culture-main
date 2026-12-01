@@ -33,7 +33,7 @@ class TokenPatchValidateEmailTest:
         assert pro.email == self.new_email
         assert pro.email_history[0].author == pro
 
-    def test_expired_token(self, client: Any, clear_redis) -> None:
+    def test_expired_token(self, client: Any, redis) -> None:
         pro = users_factories.ProFactory(email=self.current_email)
         token = token_utils.Token.create(
             token_utils.TokenType.EMAIL_CHANGE_VALIDATION,
@@ -41,7 +41,7 @@ class TokenPatchValidateEmailTest:
             user_id=pro.id,
             data=self.token_data,
         )
-        clear_redis.delete(token_utils.Token.get_redis_key(token_utils.TokenType.EMAIL_CHANGE_VALIDATION, pro.id))
+        redis.delete(token_utils.Token.get_redis_key(token_utils.TokenType.EMAIL_CHANGE_VALIDATION, pro.id))
 
         response = client.patch("/users/validate_email", json={"token": token.encoded_token})
 

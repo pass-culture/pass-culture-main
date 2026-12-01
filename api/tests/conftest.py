@@ -203,7 +203,7 @@ def clear_outboxes():
         adage_api_testing.reset_requests()
 
 
-@pytest.fixture(autouse=True)
+@pytest.fixture(autouse=True, name="redis")
 def clear_redis(app):
     try:
         yield app.redis_client

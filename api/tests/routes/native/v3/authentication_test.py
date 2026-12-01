@@ -36,7 +36,7 @@ class SigninTest:
         "source": "app",
     }
 
-    def test_account_is_active_account_state(self, client, clear_redis):
+    def test_account_is_active_account_state(self, client, redis):
         data = {
             "identifier": "user@test.com",
             "password": settings.TEST_DEFAULT_PASSWORD,
@@ -54,15 +54,15 @@ class SigninTest:
         assert available_mfa["type"] == "OTP_MAIL"
 
         token = available_mfa["mfaToken"]
-        assert clear_redis.ttl(SESSION_KEY_PATTERN % token) in (899, 900)
-        session = json.loads(clear_redis.get(SESSION_KEY_PATTERN % token))
+        assert redis.ttl(SESSION_KEY_PATTERN % token) in (899, 900)
+        session = json.loads(redis.get(SESSION_KEY_PATTERN % token))
         assert session["user_id"] == user.id
         assert session["expiration"] == response.json["expiration"]
         assert set(session["available_second_factors"]) == {o["type"] for o in response.json["availableMfas"]}
         assert session["current_step"] is None
         assert session["device_info"] == DEVICE_INFO
 
-    def test_account_anonymized_user_request_blocked(self, client, clear_redis):
+    def test_account_anonymized_user_request_blocked(self, client, redis):
         data = {
             "identifier": "user@test.com",
             "password": settings.TEST_DEFAULT_PASSWORD,
@@ -76,9 +76,9 @@ class SigninTest:
 
         assert response.status_code == 400
         assert response.json == {"general": ["Identifiant ou Mot de passe incorrect"]}
-        assert clear_redis.keys(SESSION_KEY_PATTERN % "*") == []
+        assert redis.keys(SESSION_KEY_PATTERN % "*") == []
 
-    def test_account_deleted_account_blocked(self, client, clear_redis):
+    def test_account_deleted_account_blocked(self, client, redis):
         data = {
             "identifier": "user@test.com",
             "password": settings.TEST_DEFAULT_PASSWORD,
@@ -90,9 +90,9 @@ class SigninTest:
         response = client.post(self.url, json=data)
         assert response.status_code == 400
         assert response.json == {"general": ["Identifiant ou Mot de passe incorrect"]}
-        assert clear_redis.keys(SESSION_KEY_PATTERN % "*") == []
+        assert redis.keys(SESSION_KEY_PATTERN % "*") == []
 
-    def test_account_suspended_upon_user_request_can_continue(self, client, clear_redis):
+    def test_account_suspended_upon_user_request_can_continue(self, client, redis):
         data = {
             "identifier": "user@test.com",
             "password": settings.TEST_DEFAULT_PASSWORD,
@@ -106,7 +106,7 @@ class SigninTest:
         response = client.post(self.url, json=data)
         assert response.status_code == 200
 
-    def test_account_suspended_by_user_for_suspicious_login_can_continue(self, client, clear_redis):
+    def test_account_suspended_by_user_for_suspicious_login_can_continue(self, client, redis):
         data = {
             "identifier": "user@test.com",
             "password": settings.TEST_DEFAULT_PASSWORD,
@@ -120,7 +120,7 @@ class SigninTest:
         response = client.post(self.url, json=data)
         assert response.status_code == 200
 
-    def test_account_suspended_by_user_for_anonymization_can_continue(self, client, clear_redis):
+    def test_account_suspended_by_user_for_anonymization_can_continue(self, client, redis):
         data = {
             "identifier": "user@test.com",
             "password": settings.TEST_DEFAULT_PASSWORD,
@@ -134,7 +134,7 @@ class SigninTest:
         response = client.post(self.url, json=data)
         assert response.status_code == 200
 
-    def test_allow_inactive_user_sign(self, client, clear_redis):
+    def test_allow_inactive_user_sign(self, client, redis):
         data = {
             "identifier": "user@test.com",
             "password": settings.TEST_DEFAULT_PASSWORD,
@@ -145,7 +145,7 @@ class SigninTest:
         response = client.post(self.url, json=data)
         assert response.status_code == 200
 
-    def test_user_logs_in_with_wrong_password(self, client, caplog, clear_redis):
+    def test_user_logs_in_with_wrong_password(self, client, caplog, redis):
         data = {
             "identifier": "user@test.com",
             "password": settings.TEST_DEFAULT_PASSWORD,
@@ -160,11 +160,11 @@ class SigninTest:
         assert response.status_code == 400
         assert response.json == {"general": ["Identifiant ou Mot de passe incorrect"]}
         assert "Failed authentication attempt" in caplog.messages
-        assert clear_redis.keys(SESSION_KEY_PATTERN % "*") == []
+        assert redis.keys(SESSION_KEY_PATTERN % "*") == []
 
         assert _count_native_sessions(user.id) == 0
 
-    def test_unknown_user_logs_in(self, client, caplog, clear_redis):
+    def test_unknown_user_logs_in(self, client, caplog, redis):
         data = {
             "identifier": "user@test.com",
             "password": settings.TEST_DEFAULT_PASSWORD,
@@ -177,9 +177,9 @@ class SigninTest:
         assert response.status_code == 400
         assert response.json == {"general": ["Identifiant ou Mot de passe incorrect"]}
         assert "Failed authentication attempt" in caplog.messages
-        assert clear_redis.keys(SESSION_KEY_PATTERN % "*") == []
+        assert redis.keys(SESSION_KEY_PATTERN % "*") == []
 
-    def test_user_without_password_logs_in(self, client, caplog, clear_redis):
+    def test_user_without_password_logs_in(self, client, caplog, redis):
         user = users_factories.UserFactory(password=None, isActive=True)
 
         response = client.post(
@@ -194,9 +194,9 @@ class SigninTest:
         assert response.status_code == 400
         # generic message to prevent enumeration attack
         assert response.json == {"general": ["Identifiant ou Mot de passe incorrect"]}
-        assert clear_redis.keys(SESSION_KEY_PATTERN % "*") == []
+        assert redis.keys(SESSION_KEY_PATTERN % "*") == []
 
-    def test_user_logs_in_with_missing_fields(self, client, clear_redis):
+    def test_user_logs_in_with_missing_fields(self, client, redis):
         response = client.post(self.url, json={})
         assert response.status_code == 400
         assert response.json == {
@@ -204,14 +204,12 @@ class SigninTest:
             "password": ["Ce champ est obligatoire"],
             "deviceInfo": ["Ce champ est obligatoire"],
         }
-        assert clear_redis.keys(SESSION_KEY_PATTERN % "*") == []
+        assert redis.keys(SESSION_KEY_PATTERN % "*") == []
 
     @pytest.mark.settings(RECAPTCHA_IGNORE_VALIDATION=0)
     @pytest.mark.features(ENABLE_NATIVE_APP_RECAPTCHA=False)
     @patch("pcapi.connectors.api_recaptcha.get_token_validation_and_score")
-    def should_not_check_recaptcha_when_feature_flag_is_disabled(
-        self, mocked_recaptcha_validation, client, clear_redis
-    ):
+    def should_not_check_recaptcha_when_feature_flag_is_disabled(self, mocked_recaptcha_validation, client, redis):
         mocked_recaptcha_validation.return_value = {"success": False, "error-codes": []}
         data = {
             "identifier": "user@test.com",
@@ -228,7 +226,7 @@ class SigninTest:
     @pytest.mark.settings(RECAPTCHA_IGNORE_VALIDATION=0)
     @patch("pcapi.connectors.api_recaptcha.get_token_validation_and_score")
     @pytest.mark.parametrize("error", ["invalid-input-response", "timeout-or-duplicate"])
-    def test_fail_when_recaptcha_token_is_invalid(self, mocked_recaptcha_validation, error, client, clear_redis):
+    def test_fail_when_recaptcha_token_is_invalid(self, mocked_recaptcha_validation, error, client, redis):
         mocked_recaptcha_validation.return_value = {"success": False, "error-codes": [error]}
         data = {
             "identifier": "user@test.com",
@@ -242,10 +240,10 @@ class SigninTest:
 
         assert response.status_code == 401
         assert response.json == {"token": "Le token est invalide"}
-        assert clear_redis.keys(SESSION_KEY_PATTERN % "*") == []
+        assert redis.keys(SESSION_KEY_PATTERN % "*") == []
 
     @pytest.mark.settings(RECAPTCHA_IGNORE_VALIDATION=0)
-    def test_fail_when_recaptcha_token_is_missing(self, client, clear_redis):
+    def test_fail_when_recaptcha_token_is_missing(self, client, redis):
         data = {
             "identifier": "user@test.com",
             "password": settings.TEST_DEFAULT_PASSWORD,
@@ -257,10 +255,10 @@ class SigninTest:
 
         assert response.status_code == 401
         assert response.json == {"token": "Le token est invalide"}
-        assert clear_redis.keys(SESSION_KEY_PATTERN % "*") == []
+        assert redis.keys(SESSION_KEY_PATTERN % "*") == []
 
     @patch("pcapi.connectors.api_recaptcha.check_recaptcha_token_is_valid")
-    def test_success_when_recaptcha_token_is_valid(self, mocked_check_recaptcha_token_is_valid, client, clear_redis):
+    def test_success_when_recaptcha_token_is_valid(self, mocked_check_recaptcha_token_is_valid, client, redis):
         data = {
             "identifier": "user@test.com",
             "password": settings.TEST_DEFAULT_PASSWORD,
@@ -274,7 +272,7 @@ class SigninTest:
         mocked_check_recaptcha_token_is_valid.assert_called()
         assert response.status_code == 200
 
-    def test_fail_when_missing_device_info(self, client, clear_redis):
+    def test_fail_when_missing_device_info(self, client, redis):
         data = {
             "identifier": "user@test.com",
             "password": settings.TEST_DEFAULT_PASSWORD,
@@ -283,7 +281,7 @@ class SigninTest:
 
         response = client.post(self.url, json=data)
         assert response.status_code == 400
-        assert clear_redis.keys(SESSION_KEY_PATTERN % "*") == []
+        assert redis.keys(SESSION_KEY_PATTERN % "*") == []
 
         data = {
             "identifier": "user@test.com",
@@ -295,9 +293,9 @@ class SigninTest:
         }
         response = client.post(self.url, json=data)
         assert response.status_code == 400
-        assert clear_redis.keys(SESSION_KEY_PATTERN % "*") == []
+        assert redis.keys(SESSION_KEY_PATTERN % "*") == []
 
-    def test_fail_when_extra_device_info(self, client, clear_redis):
+    def test_fail_when_extra_device_info(self, client, redis):
         data = {
             "identifier": "user@test.com",
             "password": settings.TEST_DEFAULT_PASSWORD,
@@ -314,16 +312,16 @@ class SigninTest:
 
         response = client.post(self.url, json=data)
         assert response.status_code == 400
-        assert clear_redis.keys(SESSION_KEY_PATTERN % "*") == []
+        assert redis.keys(SESSION_KEY_PATTERN % "*") == []
 
-    def test_user_is_blocked(self, client, clear_redis):
+    def test_user_is_blocked(self, client, redis):
         data = {
             "identifier": "user@test.com",
             "password": settings.TEST_DEFAULT_PASSWORD,
             "device_info": self.device_info,
         }
         user = users_factories.UserFactory(email=data["identifier"], password=data["password"], isActive=True)
-        clear_redis.set(USER_BAN_REDIS_KEY % user.id, "1", ex=250)
+        redis.set(USER_BAN_REDIS_KEY % user.id, "1", ex=250)
 
         response = client.post(self.url, json=data)
         assert response.status_code == 403
@@ -331,7 +329,7 @@ class SigninTest:
         assert response.json["banExpiration"] >= (time.time() + 249)
         assert response.json["banExpiration"] <= (time.time() + 250)
 
-        assert clear_redis.keys(SESSION_KEY_PATTERN % "*") == []
+        assert redis.keys(SESSION_KEY_PATTERN % "*") == []
 
 
 def _count_native_sessions(user_id: int) -> int:
@@ -360,9 +358,9 @@ class OtpMfaHelper:
 class OtpMailChallengeTest(OtpMfaHelper):
     url = "/native/v3/otp/challenge"
 
-    def test_nominal(self, client, clear_redis):
+    def test_nominal(self, client, redis):
         user = users_factories.UserFactory()
-        self._generate_session(user.id, redis=clear_redis)
+        self._generate_session(user.id, redis=redis)
 
         response = client.post(self.url, json={"mfaToken": self.default_token})
         assert response.status_code == 200
@@ -376,7 +374,7 @@ class OtpMailChallengeTest(OtpMfaHelper):
         assert response.json["charCount"] == 6
 
         token = response.json["mfaToken"]
-        session = json.loads(clear_redis.get(SESSION_KEY_PATTERN % token))
+        session = json.loads(redis.get(SESSION_KEY_PATTERN % token))
         assert session["user_id"] == user.id
         assert session["expiration"] == response.json["expiration"]
         assert session["available_second_factors"] == ["OTP_MAIL"]
@@ -388,11 +386,11 @@ class OtpMailChallengeTest(OtpMfaHelper):
         assert len(mails_testing.outbox) == 1
         assert mails_testing.outbox[0]["template"] == dataclasses.asdict(TransactionalEmail.MFA_OTP_CHALLENGE.value)
 
-    def test_new_otp(self, client, clear_redis):
+    def test_new_otp(self, client, redis):
         user = users_factories.UserFactory()
         self._generate_session(
             user.id,
-            redis=clear_redis,
+            redis=redis,
             current_step={"otp": "AZERTY", "next_email_at": int(time.time()), "retry_left": 1},
         )
 
@@ -408,7 +406,7 @@ class OtpMailChallengeTest(OtpMfaHelper):
         assert response.json["charCount"] == 6
 
         token = response.json["mfaToken"]
-        session = json.loads(clear_redis.get(SESSION_KEY_PATTERN % token))
+        session = json.loads(redis.get(SESSION_KEY_PATTERN % token))
         assert session["user_id"] == user.id
         assert session["expiration"] == response.json["expiration"]
         assert session["available_second_factors"] == ["OTP_MAIL"]
@@ -420,11 +418,11 @@ class OtpMailChallengeTest(OtpMfaHelper):
         assert len(mails_testing.outbox) == 1
         assert mails_testing.outbox[0]["template"] == dataclasses.asdict(TransactionalEmail.MFA_OTP_CHALLENGE.value)
 
-    def test_new_otp_too_early(self, client, clear_redis):
+    def test_new_otp_too_early(self, client, redis):
         user = users_factories.UserFactory()
         self._generate_session(
             user.id,
-            redis=clear_redis,
+            redis=redis,
             current_step={
                 "otp": "AZERTY",
                 "next_email_at": 4102441200,  #  01/01/2100
@@ -440,21 +438,21 @@ class OtpMailChallengeTest(OtpMfaHelper):
         token = response.json["mfaToken"]
         assert token != self.default_token
 
-        session = json.loads(clear_redis.get(SESSION_KEY_PATTERN % token))
+        session = json.loads(redis.get(SESSION_KEY_PATTERN % token))
         assert session
 
         assert not mails_testing.outbox
 
-    def test_invalid_session(self, client, clear_redis):
+    def test_invalid_session(self, client, redis):
         response = client.post(self.url, json={"mfaToken": self.default_token})
 
         assert response.status_code == 401
-        assert clear_redis.keys("*") == []
+        assert redis.keys("*") == []
 
-    def test_user_blocked(self, client, clear_redis):
+    def test_user_blocked(self, client, redis):
         user = users_factories.UserFactory()
-        self._generate_session(user.id, redis=clear_redis)
-        clear_redis.set(USER_BAN_REDIS_KEY % user.id, "1", ex=250)
+        self._generate_session(user.id, redis=redis)
+        redis.set(USER_BAN_REDIS_KEY % user.id, "1", ex=250)
 
         response = client.post(self.url, json={"mfaToken": self.default_token})
         assert response.status_code == 403
@@ -462,21 +460,21 @@ class OtpMailChallengeTest(OtpMfaHelper):
         assert response.json["banExpiration"] >= (time.time() + 249)
         assert response.json["banExpiration"] <= (time.time() + 250)
 
-        assert clear_redis.keys(SESSION_KEY_PATTERN % "*") == []
-        assert clear_redis.ttl(USER_BAN_REDIS_KEY % user.id) in (249, 250)
+        assert redis.keys(SESSION_KEY_PATTERN % "*") == []
+        assert redis.ttl(USER_BAN_REDIS_KEY % user.id) in (249, 250)
 
         assert not mails_testing.outbox
 
-    def test_invalid_second_factor(self, client, clear_redis):
+    def test_invalid_second_factor(self, client, redis):
         user = users_factories.UserFactory()
         users_factories.NativeUserSessionFactory(user=user)
-        self._generate_session(user.id, redis=clear_redis, second_factor=[])
+        self._generate_session(user.id, redis=redis, second_factor=[])
 
         response = client.post(self.url, json={"mfaToken": self.default_token})
         assert response.status_code == 403
         assert response.json == {"token": ["Méthode d'authentification invalide"]}
-        assert clear_redis.keys(SESSION_KEY_PATTERN % "*") == []
-        assert clear_redis.exists(USER_BAN_REDIS_KEY % user.id)
+        assert redis.keys(SESSION_KEY_PATTERN % "*") == []
+        assert redis.exists(USER_BAN_REDIS_KEY % user.id)
         assert _count_native_sessions(user.id) == 0
 
         assert len(mails_testing.outbox) == 1
@@ -486,14 +484,14 @@ class OtpMailChallengeTest(OtpMfaHelper):
 class SubmitOtpMailTest(OtpMfaHelper):
     url = "/native/v3/otp/response"
 
-    def test_success(self, client, clear_redis):
+    def test_success(self, client, redis):
         user = users_factories.UserFactory(
             isActive=True,
             lastConnectionDate=datetime.datetime(2020, 1, 1),
         )
         self._generate_session(
             user.id,
-            redis=clear_redis,
+            redis=redis,
             current_step={"otp": "AZERTY", "next_email_at": int(time.time()) + 20, "retry_left": 1},
         )
 
@@ -508,19 +506,19 @@ class SubmitOtpMailTest(OtpMfaHelper):
         assert response.json["sessionTokens"]["accessToken"]
         assert response.json["sessionTokens"]["refreshToken"]
 
-        assert clear_redis.keys(SESSION_KEY_PATTERN % "*") == []
-        assert clear_redis.keys(USER_BAN_REDIS_KEY % "*") == []
+        assert redis.keys(SESSION_KEY_PATTERN % "*") == []
+        assert redis.keys(USER_BAN_REDIS_KEY % "*") == []
 
         assert user.lastConnectionDate.year > 2025
 
         assert _count_native_sessions(user.id) == 1
 
-    def test_wrong_otp(self, client, clear_redis):
+    def test_wrong_otp(self, client, redis):
         user = users_factories.UserFactory(isActive=True)
         users_factories.NativeUserSessionFactory(user=user)
         self._generate_session(
             user.id,
-            redis=clear_redis,
+            redis=redis,
             current_step={"otp": "AZERTY", "next_email_at": int(time.time()) + 20, "retry_left": 3},
         )
 
@@ -536,7 +534,7 @@ class SubmitOtpMailTest(OtpMfaHelper):
         assert not response.json["sessionTokens"]
 
         token = response.json["mfaToken"]
-        session = json.loads(clear_redis.get(SESSION_KEY_PATTERN % token))
+        session = json.loads(redis.get(SESSION_KEY_PATTERN % token))
 
         assert session["user_id"] == user.id
         assert session["expiration"] == response.json["expiration"]
@@ -546,15 +544,15 @@ class SubmitOtpMailTest(OtpMfaHelper):
             "next_email_at": response.json["nextEmailAt"],
             "retry_left": response.json["retryLeft"],
         }
-        assert clear_redis.keys(USER_BAN_REDIS_KEY % "*") == []
+        assert redis.keys(USER_BAN_REDIS_KEY % "*") == []
 
         assert _count_native_sessions(user.id) == 1  # user session is not deleted
 
-    def test_wrong_otp_no_retry(self, client, clear_redis):
+    def test_wrong_otp_no_retry(self, client, redis):
         user = users_factories.UserFactory(isActive=True)
         self._generate_session(
             user.id,
-            redis=clear_redis,
+            redis=redis,
             current_step={"otp": "AZERTY", "next_email_at": int(time.time()) + 20, "retry_left": 1},
         )
         users_factories.NativeUserSessionFactory(user=user)
@@ -563,85 +561,85 @@ class SubmitOtpMailTest(OtpMfaHelper):
 
         assert response.status_code == 403
         assert "banExpiration" in response.json
-        assert clear_redis.keys(SESSION_KEY_PATTERN % "*") == []
-        assert clear_redis.exists(USER_BAN_REDIS_KEY % user.id)
+        assert redis.keys(SESSION_KEY_PATTERN % "*") == []
+        assert redis.exists(USER_BAN_REDIS_KEY % user.id)
 
         assert _count_native_sessions(user.id) == 0
 
         assert len(mails_testing.outbox) == 1
         assert mails_testing.outbox[0]["template"] == dataclasses.asdict(TransactionalEmail.MFA_FAILED.value)
 
-    def test_invalid_token(self, client, clear_redis):
+    def test_invalid_token(self, client, redis):
         response = client.post(self.url, json={"response": "FALSE2", "mfaToken": self.default_token})
 
         assert response.status_code == 401
-        assert clear_redis.keys(SESSION_KEY_PATTERN % "*") == []
-        assert clear_redis.keys(USER_BAN_REDIS_KEY % "*") == []
+        assert redis.keys(SESSION_KEY_PATTERN % "*") == []
+        assert redis.keys(USER_BAN_REDIS_KEY % "*") == []
 
-    def test_user_blocked(self, client, clear_redis):
+    def test_user_blocked(self, client, redis):
         user = users_factories.UserFactory(isActive=True)
         self._generate_session(
             user.id,
-            redis=clear_redis,
+            redis=redis,
             current_step={"otp": "AZERTY", "next_email_at": int(time.time()) + 20, "retry_left": 3},
         )
-        clear_redis.set(USER_BAN_REDIS_KEY % user.id, "1", ex=12)
+        redis.set(USER_BAN_REDIS_KEY % user.id, "1", ex=12)
 
         response = client.post(self.url, json={"response": "AZERTY", "mfaToken": self.default_token})
 
         assert response.status_code == 403
-        assert clear_redis.keys(SESSION_KEY_PATTERN % "*") == []
-        assert clear_redis.exists(USER_BAN_REDIS_KEY % user.id)
+        assert redis.keys(SESSION_KEY_PATTERN % "*") == []
+        assert redis.exists(USER_BAN_REDIS_KEY % user.id)
 
-    def test_invalid_second_factor(self, client, clear_redis):
+    def test_invalid_second_factor(self, client, redis):
         user = users_factories.UserFactory(isActive=True)
         users_factories.NativeUserSessionFactory(user=user)
-        self._generate_session(user.id, redis=clear_redis, second_factor=[])
+        self._generate_session(user.id, redis=redis, second_factor=[])
 
         response = client.post(self.url, json={"response": "AZERTY", "mfaToken": self.default_token})
 
         assert response.status_code == 403
         assert response.json == {"token": ["Méthode d'authentification invalide"]}
-        assert clear_redis.keys(SESSION_KEY_PATTERN % "*") == []
-        assert clear_redis.exists(USER_BAN_REDIS_KEY % user.id)
+        assert redis.keys(SESSION_KEY_PATTERN % "*") == []
+        assert redis.exists(USER_BAN_REDIS_KEY % user.id)
 
         assert _count_native_sessions(user.id) == 0
 
         assert len(mails_testing.outbox) == 1
         assert mails_testing.outbox[0]["template"] == dataclasses.asdict(TransactionalEmail.MFA_FAILED.value)
 
-    def test_never_called_get(self, client, clear_redis):
+    def test_never_called_get(self, client, redis):
         user = users_factories.UserFactory(isActive=True)
         users_factories.NativeUserSessionFactory(user=user)
         self._generate_session(
             user.id,
-            redis=clear_redis,
+            redis=redis,
         )
 
         response = client.post(self.url, json={"response": "AZERTY", "mfaToken": self.default_token})
 
         assert response.status_code == 403
         assert response.json == {"general": ["Violation du workflow MFA"]}
-        assert clear_redis.keys(SESSION_KEY_PATTERN % "*") == []
-        assert clear_redis.exists(USER_BAN_REDIS_KEY % user.id)
+        assert redis.keys(SESSION_KEY_PATTERN % "*") == []
+        assert redis.exists(USER_BAN_REDIS_KEY % user.id)
 
         assert _count_native_sessions(user.id) == 0
 
         assert len(mails_testing.outbox) == 1
         assert mails_testing.outbox[0]["template"] == dataclasses.asdict(TransactionalEmail.MFA_FAILED.value)
 
-    def test_user_deleted(self, client, clear_redis):
+    def test_user_deleted(self, client, redis):
         self._generate_session(
             0,
-            redis=clear_redis,
+            redis=redis,
             current_step={"otp": "AZERTY", "next_email_at": int(time.time()) + 20, "retry_left": 3},
         )
 
         response = client.post(self.url, json={"response": "AZERTY", "mfaToken": self.default_token})
         assert response.status_code == 400
 
-        assert clear_redis.keys(SESSION_KEY_PATTERN % "*") == []
-        assert clear_redis.keys(USER_BAN_REDIS_KEY % "*") == []
+        assert redis.keys(SESSION_KEY_PATTERN % "*") == []
+        assert redis.keys(USER_BAN_REDIS_KEY % "*") == []
 
 
 class ScenarioTest:
@@ -655,7 +653,7 @@ class ScenarioTest:
         "source": "app",
     }
 
-    def test_mail_otp(self, client, clear_redis):
+    def test_mail_otp(self, client, redis):
         data = {
             "identifier": "user@test.com",
             "password": settings.TEST_DEFAULT_PASSWORD,
@@ -686,7 +684,7 @@ class ScenarioTest:
 
         # send good answer
         token = response.json["mfaToken"]
-        session = json.loads(clear_redis.get(SESSION_KEY_PATTERN % token))
+        session = json.loads(redis.get(SESSION_KEY_PATTERN % token))
         otp = session["current_step"]["otp"]
         response = client.post("/native/v3/otp/response", json={"response": otp, "mfaToken": token})
         assert response.status_code == 200

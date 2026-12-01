@@ -4,7 +4,6 @@ from unittest import mock
 
 import jwt
 import pytest
-from flask import current_app
 from redis.exceptions import ConnectionError
 
 from pcapi import settings
@@ -79,9 +78,9 @@ class InitializationTest:
             "1": "secret-with-id-one-with-at-least-32-bytes",
         }
 
-    def test_no_secret_manager_fallback_redis(self):
+    def test_no_secret_manager_fallback_redis(self, redis):
         redis_mapping = {"123": "a key", "456": "another key"}
-        current_app.redis_client.hset(REDIS_KEY, mapping=redis_mapping)
+        redis.hset(REDIS_KEY, mapping=redis_mapping)
 
         with mock.patch(
             "pcapi.utils.jwt.backends.secret_manager.SecretManagerBackend.get_last_secret_versions",

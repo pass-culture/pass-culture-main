@@ -6,7 +6,6 @@ from unittest import mock
 import dateutil
 import pytest
 import time_machine
-from flask import current_app
 
 from pcapi.core.educational import exceptions
 from pcapi.core.educational import factories
@@ -623,7 +622,7 @@ class CheckAllowedActionTest:
 
 @pytest.mark.usefixtures("db_session")
 class MoveCollectiveOfferTest:
-    def test_move_collective_offer_with_confirmed_booking(self):
+    def test_move_collective_offer_with_confirmed_booking(self, redis):
         offer = factories.CollectiveOfferOnAddressVenueLocationFactory()
         source_venue = offer.venue
         booking = factories.PendingCollectiveBookingFactory(collectiveStock=offer.collectiveStock)
@@ -639,12 +638,12 @@ class MoveCollectiveOfferTest:
         assert booking.offerer == destination_venue.managingOfferer
         assert booking.venue == destination_venue
 
-        assert current_app.redis_client.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {
+        assert redis.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {
             source_venue.bookingEmail,
             destination_venue.bookingEmail,
         }
 
-    def test_move_collective_offer_with_used_booking(self):
+    def test_move_collective_offer_with_used_booking(self, redis):
         offer = factories.CollectiveOfferOnOtherAddressLocationFactory()
         source_venue = offer.venue
         booking = factories.UsedCollectiveBookingFactory(collectiveStock=offer.collectiveStock)
@@ -667,12 +666,12 @@ class MoveCollectiveOfferTest:
         assert booking.finance_events[0].venue == destination_venue
         assert booking.finance_events[0].pricingPoint == destination_venue
 
-        assert current_app.redis_client.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {
+        assert redis.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {
             source_venue.bookingEmail,
             destination_venue.bookingEmail,
         }
 
-    def test_move_collective_offer_with_used_booking_no_destination_pricing_point(self):
+    def test_move_collective_offer_with_used_booking_no_destination_pricing_point(self, redis):
         offer = factories.CollectiveOfferOnOtherAddressLocationFactory()
         source_venue = offer.venue
         booking = factories.UsedCollectiveBookingFactory(collectiveStock=offer.collectiveStock)
@@ -695,7 +694,7 @@ class MoveCollectiveOfferTest:
         assert booking.finance_events[0].venue == destination_venue
         assert booking.finance_events[0].pricingPoint is None
 
-        assert current_app.redis_client.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {
+        assert redis.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {
             source_venue.bookingEmail,
             destination_venue.bookingEmail,
         }
@@ -772,7 +771,7 @@ class MoveCollectiveOfferTest:
 @pytest.mark.usefixtures("db_session")
 class MoveCollectiveOfferTemplateTest:
     @mock.patch("pcapi.core.search.async_index_collective_offer_template_ids")
-    def test_move_collective_offer_template(self, mock_async_index_collective_offer_template_ids):
+    def test_move_collective_offer_template(self, mock_async_index_collective_offer_template_ids, redis):
         template = factories.CollectiveOfferTemplateOnOtherAddressLocationFactory()
         source_venue = template.venue
         destination_venue = offerers_factories.VenueFactory()
@@ -784,7 +783,7 @@ class MoveCollectiveOfferTemplateTest:
         assert template.venue == destination_venue
         assert template.offererAddress.venue == destination_venue
 
-        assert current_app.redis_client.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {
+        assert redis.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {
             source_venue.bookingEmail,
             destination_venue.bookingEmail,
         }

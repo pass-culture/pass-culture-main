@@ -2662,8 +2662,8 @@ class ExtractBeneficiaryDataCommandTest(StorageFolderManager):
     storage_folder = settings.LOCAL_STORAGE_DIR / settings.GCP_GDPR_EXTRACT_BUCKET / settings.GCP_GDPR_EXTRACT_FOLDER
 
     @mock.patch("pcapi.core.users.gdpr_api.generate_pdf_from_html", return_value=b"content of a pdf")
-    def test_nominal(self, generate_pdf_mock, clear_redis):
-        clear_redis.set(users_constants.GDPR_EXTRACT_DATA_COUNTER, "3")
+    def test_nominal(self, generate_pdf_mock, redis):
+        redis.set(users_constants.GDPR_EXTRACT_DATA_COUNTER, "3")
         extract = users_factories.GdprUserDataExtractBeneficiaryFactory()
         with time_machine.travel("2023-12-15 10:11:00"):
             with assert_num_queries(self.expected_queries):
@@ -2671,40 +2671,40 @@ class ExtractBeneficiaryDataCommandTest(StorageFolderManager):
 
         db.session.refresh(extract)
         assert result == True
-        assert not clear_redis.exists(users_constants.GDPR_EXTRACT_DATA_LOCK)
-        assert clear_redis.get(users_constants.GDPR_EXTRACT_DATA_COUNTER) == "4"
+        assert not redis.exists(users_constants.GDPR_EXTRACT_DATA_LOCK)
+        assert redis.get(users_constants.GDPR_EXTRACT_DATA_COUNTER) == "4"
         assert (self.storage_folder / f"{extract.id}.zip").exists()
         assert extract.dateProcessed is not None
 
-    def test_not_processing_expired_extract(self, clear_redis):
+    def test_not_processing_expired_extract(self, redis):
         extract = users_factories.GdprUserDataExtractBeneficiaryFactory(
             dateCreated=datetime.datetime(2023, 12, 5),
         )
-        clear_redis.set(users_constants.GDPR_EXTRACT_DATA_COUNTER, "3")
+        redis.set(users_constants.GDPR_EXTRACT_DATA_COUNTER, "3")
         with time_machine.travel("2023-12-15 10:11:00"):
             with assert_num_queries(1):
                 result = gdpr_api.extract_beneficiary_data_command()
 
         db.session.refresh(extract)
         assert result == False
-        assert not clear_redis.exists(users_constants.GDPR_EXTRACT_DATA_LOCK)
-        assert clear_redis.get(users_constants.GDPR_EXTRACT_DATA_COUNTER) == "3"
+        assert not redis.exists(users_constants.GDPR_EXTRACT_DATA_LOCK)
+        assert redis.get(users_constants.GDPR_EXTRACT_DATA_COUNTER) == "3"
         assert not (self.storage_folder / f"{extract.id}.zip").exists()
         assert extract.dateProcessed is None
 
-    def test_nothing_to_process(self, clear_redis):
-        clear_redis.set(users_constants.GDPR_EXTRACT_DATA_COUNTER, "3")
+    def test_nothing_to_process(self, redis):
+        redis.set(users_constants.GDPR_EXTRACT_DATA_COUNTER, "3")
         with time_machine.travel("2023-12-15 10:11:00"):
             with assert_num_queries(1):
                 result = gdpr_api.extract_beneficiary_data_command()
 
         assert result == False
-        assert not clear_redis.exists(users_constants.GDPR_EXTRACT_DATA_LOCK)
-        assert clear_redis.get(users_constants.GDPR_EXTRACT_DATA_COUNTER) == "3"
+        assert not redis.exists(users_constants.GDPR_EXTRACT_DATA_LOCK)
+        assert redis.get(users_constants.GDPR_EXTRACT_DATA_COUNTER) == "3"
 
-    def test_lock_already_taken(self, clear_redis):
-        clear_redis.set(users_constants.GDPR_EXTRACT_DATA_LOCK, "locked", ex=123)
-        clear_redis.set(users_constants.GDPR_EXTRACT_DATA_COUNTER, "3")
+    def test_lock_already_taken(self, redis):
+        redis.set(users_constants.GDPR_EXTRACT_DATA_LOCK, "locked", ex=123)
+        redis.set(users_constants.GDPR_EXTRACT_DATA_COUNTER, "3")
         extract = users_factories.GdprUserDataExtractBeneficiaryFactory()
         with time_machine.travel("2023-12-15 10:11:00"):
             with assert_num_queries(0):
@@ -2712,14 +2712,14 @@ class ExtractBeneficiaryDataCommandTest(StorageFolderManager):
 
         db.session.refresh(extract)
         assert result == False
-        assert clear_redis.get(users_constants.GDPR_EXTRACT_DATA_LOCK) == "locked"
-        assert 0 < clear_redis.ttl(users_constants.GDPR_EXTRACT_DATA_LOCK) <= 123
-        assert clear_redis.get(users_constants.GDPR_EXTRACT_DATA_COUNTER) == "3"
+        assert redis.get(users_constants.GDPR_EXTRACT_DATA_LOCK) == "locked"
+        assert 0 < redis.ttl(users_constants.GDPR_EXTRACT_DATA_LOCK) <= 123
+        assert redis.get(users_constants.GDPR_EXTRACT_DATA_COUNTER) == "3"
         assert not (self.storage_folder / f"{extract.id}.zip").exists()
         assert extract.dateProcessed is None
 
-    def test_counter_overflow(self, clear_redis):
-        clear_redis.set(users_constants.GDPR_EXTRACT_DATA_COUNTER, settings.GDPR_MAX_EXTRACT_PER_DAY)
+    def test_counter_overflow(self, redis):
+        redis.set(users_constants.GDPR_EXTRACT_DATA_COUNTER, settings.GDPR_MAX_EXTRACT_PER_DAY)
         extract = users_factories.GdprUserDataExtractBeneficiaryFactory()
         with time_machine.travel("2023-12-15 10:11:00"):
             with assert_num_queries(0):
@@ -2727,15 +2727,15 @@ class ExtractBeneficiaryDataCommandTest(StorageFolderManager):
 
         db.session.refresh(extract)
         assert result == False
-        assert not clear_redis.exists(users_constants.GDPR_EXTRACT_DATA_LOCK)
-        assert clear_redis.get(users_constants.GDPR_EXTRACT_DATA_COUNTER) == str(settings.GDPR_MAX_EXTRACT_PER_DAY)
+        assert not redis.exists(users_constants.GDPR_EXTRACT_DATA_LOCK)
+        assert redis.get(users_constants.GDPR_EXTRACT_DATA_COUNTER) == str(settings.GDPR_MAX_EXTRACT_PER_DAY)
         assert not (self.storage_folder / f"{extract.id}.zip").exists()
         assert extract.dateProcessed is None
 
     @mock.patch("pcapi.core.users.gdpr_api.generate_pdf_from_html", return_value=b"content of a pdf")
-    def test_reset_counter_at_midnight(self, generate_pdf_mock, clear_redis):
+    def test_reset_counter_at_midnight(self, generate_pdf_mock, redis):
         extract = users_factories.GdprUserDataExtractBeneficiaryFactory()
-        clear_redis.set(users_constants.GDPR_EXTRACT_DATA_COUNTER, settings.GDPR_MAX_EXTRACT_PER_DAY)
+        redis.set(users_constants.GDPR_EXTRACT_DATA_COUNTER, settings.GDPR_MAX_EXTRACT_PER_DAY)
 
         with time_machine.travel("2023-12-15 00:01:00"):
             with assert_num_queries(self.expected_queries):
@@ -2743,14 +2743,14 @@ class ExtractBeneficiaryDataCommandTest(StorageFolderManager):
 
         db.session.refresh(extract)
         assert result == True
-        assert not clear_redis.exists(users_constants.GDPR_EXTRACT_DATA_LOCK)
-        assert clear_redis.get(users_constants.GDPR_EXTRACT_DATA_COUNTER) == "1"
+        assert not redis.exists(users_constants.GDPR_EXTRACT_DATA_LOCK)
+        assert redis.get(users_constants.GDPR_EXTRACT_DATA_COUNTER) == "1"
         assert (self.storage_folder / f"{extract.id}.zip").exists()
         assert extract.dateProcessed is not None
 
     @mock.patch("pcapi.core.users.gdpr_api.generate_pdf_from_html", side_effect=ValueError)
-    def test_extract_failed(self, generate_pdf_mock, clear_redis):
-        clear_redis.set(users_constants.GDPR_EXTRACT_DATA_COUNTER, "3")
+    def test_extract_failed(self, generate_pdf_mock, redis):
+        redis.set(users_constants.GDPR_EXTRACT_DATA_COUNTER, "3")
         users_factories.GdprUserDataExtractBeneficiaryFactory()
 
         with time_machine.travel("2023-12-15 10:11:00"):
@@ -2759,8 +2759,8 @@ class ExtractBeneficiaryDataCommandTest(StorageFolderManager):
                 with pytest.raises(ValueError):
                     gdpr_api.extract_beneficiary_data_command()
 
-        assert not clear_redis.exists(users_constants.GDPR_EXTRACT_DATA_LOCK)
-        assert clear_redis.get(users_constants.GDPR_EXTRACT_DATA_COUNTER) == "3"
+        assert not redis.exists(users_constants.GDPR_EXTRACT_DATA_LOCK)
+        assert redis.get(users_constants.GDPR_EXTRACT_DATA_COUNTER) == "3"
 
 
 class BypassEmailConfirmationTest:

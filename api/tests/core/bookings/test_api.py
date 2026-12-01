@@ -9,7 +9,6 @@ from unittest.mock import patch
 
 import pytest
 import sqlalchemy.exc
-from flask import current_app
 from sqlalchemy import create_engine
 from sqlalchemy.sql import text
 
@@ -2479,7 +2478,7 @@ def test_voucher_is_displayed(is_digital, is_external, subcategory_id, expected)
 
 @pytest.mark.usefixtures("db_session")
 class MoveBookingTest:
-    def test_move_confirmed_booking(self):
+    def test_move_confirmed_booking(self, redis):
         booking = bookings_factories.BookingFactory()
         source_venue = booking.venue
         destination_venue = offerers_factories.VenueFactory()
@@ -2491,12 +2490,12 @@ class MoveBookingTest:
         assert booking.offerer == destination_venue.managingOfferer
         assert booking.venue == destination_venue
 
-        assert current_app.redis_client.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {
+        assert redis.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {
             source_venue.bookingEmail,
             destination_venue.bookingEmail,
         }
 
-    def test_move_used_booking(self):
+    def test_move_used_booking(self, redis):
         booking = bookings_factories.UsedBookingFactory()
         source_venue = booking.venue
         finance_factories.PricingFactory(booking=booking)
@@ -2515,12 +2514,12 @@ class MoveBookingTest:
         assert booking.finance_events[0].venue == destination_venue
         assert booking.finance_events[0].pricingPoint == destination_venue
 
-        assert current_app.redis_client.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {
+        assert redis.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {
             source_venue.bookingEmail,
             destination_venue.bookingEmail,
         }
 
-    def test_move_used_booking_no_destination_pricing_point(self):
+    def test_move_used_booking_no_destination_pricing_point(self, redis):
         booking = bookings_factories.UsedBookingFactory()
         source_venue = booking.venue
         finance_factories.PricingFactory(booking=booking)
@@ -2539,7 +2538,7 @@ class MoveBookingTest:
         assert booking.finance_events[0].venue == destination_venue
         assert booking.finance_events[0].pricingPoint is None
 
-        assert current_app.redis_client.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {
+        assert redis.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {
             source_venue.bookingEmail,
             destination_venue.bookingEmail,
         }
