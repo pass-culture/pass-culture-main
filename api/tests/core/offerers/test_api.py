@@ -5413,9 +5413,12 @@ class NotifyTaggedVenuesStillClosedTest:
         offerers_api.notify_tagged_venues_still_closed(30)
         assert not mails_testing.outbox
 
+    @time_machine.travel("2025-06-01 10:00:00")
     def test_send_email_as_expected(self):
+        SIRET = "01020302600013"
+        PUBLIC_NAME = "Le Petit Traintrain"
         two_months_ago = datetime.datetime.now(datetime.UTC) - datetime.timedelta(days=60)
-        venue = offerers_factories.VenueFactory()
+        venue = offerers_factories.VenueFactory(siret=SIRET, publicName=PUBLIC_NAME)
         history_factories.ActionHistoryFactory(
             venueId=venue.id, actionType=history_constants.ActionType.VENUE_ADD_CLOSURE_TAG, actionDate=two_months_ago
         )
@@ -5427,6 +5430,11 @@ class NotifyTaggedVenuesStillClosedTest:
             TransactionalEmail.VENUE_STILL_NOT_CLOSED_REMINDER.value
         )
         assert mails_testing.outbox[0]["To"] == venue.bookingEmail
+        assert mails_testing.outbox[0]["params"] == {
+            "SIRET": SIRET,
+            "VENUE_DETECTED_AS_CLOSED_DATE": "mercredi 2 avril 2025 12h00",
+            "VENUE_PUBLIC_NAME": "Le Petit Traintrain",
+        }
 
 
 class ForceCloseVenueAfterClosureTagTest:
