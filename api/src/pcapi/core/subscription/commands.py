@@ -134,7 +134,7 @@ def recover_started_bonus_credit_applications() -> None:
     hour_in_paris = datetime.datetime.now(tz=date_utils.PARIS_TZ).hour
     is_night = hour_in_paris < 8 or 21 < hour_in_paris
     if is_night:
-        rate_limit_margin = 0.95
+        rate_limit_margin = 0.85
     else:
         rate_limit_margin = 0.5
 
