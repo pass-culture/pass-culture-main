@@ -57,7 +57,7 @@ class GetListLogsTest(GetEndpointHelper):
             ("USER_LOGIN", "users", "login"),
         ],
     )
-    def test_search_type(self, authenticated_client, clear_redis, search_type, feature, action):
+    def test_search_type(self, authenticated_client, search_type, feature, action):
         query_args = {
             "search_type": search_type,
         }
@@ -82,7 +82,7 @@ class GetListLogsTest(GetEndpointHelper):
             },
         ]
 
-    def test_search_end_date(self, authenticated_client, clear_redis):
+    def test_search_end_date(self, authenticated_client):
 
         query_args = {
             "search_type": "OFFER_CREATION",
@@ -102,7 +102,7 @@ class GetListLogsTest(GetEndpointHelper):
         assert search_data["original_start_date"] == search_data["start_date"]
         assert "last_insert_id" in search_data
 
-    def test_search_start_date(self, authenticated_client, clear_redis):
+    def test_search_start_date(self, authenticated_client):
         query_args = {
             "search_type": "OFFER_CREATION",
             "search-0-search_field": "LOG_DATE",
@@ -135,7 +135,7 @@ class GetListLogsTest(GetEndpointHelper):
             ("USER", "jsonPayload.extra.user_id"),
         ],
     )
-    def test_search_integer(self, authenticated_client, clear_redis, requested_field, expected_field):
+    def test_search_integer(self, authenticated_client, requested_field, expected_field):
         expected_search = {
             "field": expected_field,
             "operator": "=",
@@ -157,7 +157,7 @@ class GetListLogsTest(GetEndpointHelper):
         assert search_data
         assert expected_search in search_data["filters"]
 
-    def test_search_provider(self, authenticated_client, clear_redis):
+    def test_search_provider(self, authenticated_client):
         expected_search = {
             "field": "jsonPayload.extra.provider_id",
             "operator": "=",
@@ -179,7 +179,7 @@ class GetListLogsTest(GetEndpointHelper):
         assert search_data
         assert expected_search in search_data["filters"]
 
-    def test_search_venue(self, authenticated_client, clear_redis):
+    def test_search_venue(self, authenticated_client):
         expected_search = {
             "field": "jsonPayload.extra.venue_id",
             "operator": "=",
@@ -221,7 +221,7 @@ class GetListLogsRowsTest(GetEndpointHelper):
         assert search_data
         return token, search_data
 
-    def test_simple_filters(self, authenticated_client, clear_redis):
+    def test_simple_filters(self, authenticated_client):
         user = users_factories.BeneficiaryFactory()
         impersonator = users_factories.AdminFactory()
         backend_mock = MagicMock()
@@ -284,7 +284,7 @@ class GetListLogsRowsTest(GetEndpointHelper):
             limit=10,
         )
 
-    def test_auto_update(self, authenticated_client, clear_redis):
+    def test_auto_update(self, authenticated_client):
         backend_mock = MagicMock()
         backend_mock.get_logs.return_value = [
             Log(
@@ -345,7 +345,7 @@ class GetListLogsRowsTest(GetEndpointHelper):
             limit=10,
         )
 
-    def test_rate_limited(self, authenticated_client, clear_redis):
+    def test_rate_limited(self, authenticated_client):
         rate_limit_timeout = 5544332211
         backend_mock = MagicMock()
         backend_mock.get_logs.side_effect = RateLimitExceeded(wait_until=rate_limit_timeout)

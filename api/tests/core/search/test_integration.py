@@ -13,7 +13,7 @@ from pcapi.core.search.models import IndexationReason
 pytestmark = pytest.mark.usefixtures("db_session")
 
 
-def test_offer_indexation_on_booking_cycle(app, clear_redis):
+def test_offer_indexation_on_booking_cycle(app):
     beneficiary = users_factories.BeneficiaryGrant18Factory()
     stock = offers_factories.StockFactory(quantity=1)
     offer = stock.offer
@@ -35,7 +35,7 @@ def test_offer_indexation_on_booking_cycle(app, clear_redis):
 
 
 @pytest.mark.features(ENABLE_EXPERIMENTAL_ASYNC_OFFER_INDEXING=False)
-def test_offer_indexation_on_artist_cycle_legacy(app, clear_redis):
+def test_offer_indexation_on_artist_cycle_legacy(app):
     artist = artist_factories.ArtistFactory()
     product = offers_factories.ProductFactory()
     artist_factories.ArtistProductLinkFactory(artist_id=artist.id, product_id=product.id)
@@ -51,7 +51,7 @@ def test_offer_indexation_on_artist_cycle_legacy(app, clear_redis):
 
 
 @pytest.mark.features(ENABLE_EXPERIMENTAL_ASYNC_OFFER_INDEXING=True)
-def test_offer_indexation_on_artist_cycle(app, clear_redis):
+def test_offer_indexation_on_artist_cycle(app):
     artist = artist_factories.ArtistFactory()
     product = offers_factories.ProductFactory()
     artist_factories.ArtistProductLinkFactory(artist_id=artist.id, product_id=product.id)
@@ -68,7 +68,7 @@ def test_offer_indexation_on_artist_cycle(app, clear_redis):
 
 
 @pytest.mark.features(ENABLE_EXPERIMENTAL_ASYNC_OFFER_INDEXING=False)
-def test_offer_indexation_on_venue_cycle_legacy(app, clear_redis):
+def test_offer_indexation_on_venue_cycle_legacy(app):
     stock = offers_factories.StockFactory(quantity=1)
     offer = stock.offer
     venue = offer.venue
@@ -82,7 +82,7 @@ def test_offer_indexation_on_venue_cycle_legacy(app, clear_redis):
 
 
 @pytest.mark.features(ENABLE_EXPERIMENTAL_ASYNC_OFFER_INDEXING=True)
-def test_offer_indexation_on_venue_cycle(app, clear_redis):
+def test_offer_indexation_on_venue_cycle(app):
     stock = offers_factories.StockFactory(quantity=1)
     offer = stock.offer
     venue = offer.venue
@@ -96,7 +96,7 @@ def test_offer_indexation_on_venue_cycle(app, clear_redis):
     assert not app.redis_client.smembers(search.redis_queues.REDIS_VENUE_IDS_FOR_OFFERS_NAME)
 
 
-def test_artist_indexation_on_offer_cycle(app, clear_redis):
+def test_artist_indexation_on_offer_cycle(app):
     beneficiary = users_factories.BeneficiaryGrant18Factory()
     artist = artist_factories.ArtistFactory()
     product = offers_factories.ProductFactory()
@@ -118,7 +118,7 @@ def test_artist_indexation_on_offer_cycle(app, clear_redis):
     assert search_testing.search_store["artists"] == {}
 
 
-def test_venue_indexation_cycle(app, clear_redis):
+def test_venue_indexation_cycle(app):
     venue = offerers_factories.VenueFactory(isPermanent=True)
     offers_factories.EventStockFactory(offer__venue=venue)
     assert search_testing.search_store["venues"] == {}

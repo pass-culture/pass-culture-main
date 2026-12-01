@@ -35,11 +35,11 @@ class DeleteExpiredSessionsTest:
 
 
 class ConfigureSessionKeysTest:
-    def test_with_no_configuration(self, clear_redis):
+    def test_with_no_configuration(self):
         with pytest.raises(ValueError):
             _common.configure_session_keys(default_session_key="", session_keys_secret="", redis_key=REDIS_KEY)
 
-    def test_with_only_default_key(self, clear_redis):
+    def test_with_only_default_key(self):
         expected_key = "expected_key"
         with patch("pcapi.core.users.sessions._common.flask.current_app") as current_app:
             current_app.config = {}
@@ -49,7 +49,7 @@ class ConfigureSessionKeysTest:
             assert current_app.config["SECRET_KEY"] == expected_key
             assert "SECRET_KEY_FALLBACKS" not in current_app.config
 
-    def test_with_only_secret_name(self, clear_redis):
+    def test_with_only_secret_name(self):
         expected_key = "expected_key"
         fallbacks = ["key 1", "key 2"]
         secret_manager_values = [
@@ -102,7 +102,7 @@ class ConfigureSessionKeysTest:
                     default_session_key="", session_keys_secret="key/secret/manager", redis_key=REDIS_KEY
                 )
 
-    def test_with_secret_name_and_default_key(self, clear_redis):
+    def test_with_secret_name_and_default_key(self):
         expected_key = "expected_key"
         legacy_key = "legacy key"
         fallbacks = ["key 1", "key 2", legacy_key]
@@ -124,7 +124,7 @@ class ConfigureSessionKeysTest:
                 assert current_app.config["SECRET_KEY"] == expected_key
                 assert current_app.config["SECRET_KEY_FALLBACKS"] == fallbacks
 
-    def test_with_only_secret_name_no_redis(self, clear_redis):
+    def test_with_only_secret_name_no_redis(self):
         expected_key = "expected_key"
         fallbacks = ["key 1", "key 2"]
         secret_manager_values = [

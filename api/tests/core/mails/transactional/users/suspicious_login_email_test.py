@@ -27,7 +27,7 @@ class BrevoSuspiciousLoginEmailTest:
         dateCreated=datetime(2023, 5, 29, 17, 5, 0),
     )
 
-    def setup_method(self, clear_redis):
+    def setup_method(self):
         self.user = users_factories.UserFactory()
         current_time = date_utils.get_naive_utc_now()
         with time_machine.travel(current_time):
@@ -90,7 +90,7 @@ class BrevoSuspiciousLoginEmailTest:
         )
         assert suspicious_email_data.params["ACCOUNT_SECURING_LINK"] == ACCOUNT_SECURING_LINK
 
-    def should_send_suspicious_login_email(self, clear_redis):
+    def should_send_suspicious_login_email(self):
         send_suspicious_login_email(
             self.user, self.login_info, self.account_suspension_token, self.reset_password_token
         )
@@ -139,7 +139,7 @@ class BrevoSuspiciousLoginEmailTest:
         assert mails_testing.outbox[0]["params"]["ACCOUNT_SECURING_LINK"] == ACCOUNT_SECURING_LINK
 
     @time_machine.travel("2023-06-08 14:10:00")
-    def should_send_suspicious_login_email_with_date_when_no_login_info(self, clear_redis):
+    def should_send_suspicious_login_email_with_date_when_no_login_info(self):
         send_suspicious_login_email(
             self.user,
             login_info=None,
@@ -152,7 +152,7 @@ class BrevoSuspiciousLoginEmailTest:
         assert mails_testing.outbox[0]["params"]["LOGIN_DATE"] == "08/06/2023"
         assert mails_testing.outbox[0]["params"]["LOGIN_TIME"] == "16h10"
 
-    def should_send_suspicious_login_email_for_user_living_in_domtom(self, clear_redis):
+    def should_send_suspicious_login_email_for_user_living_in_domtom(self):
         self.user.departementCode = "987"
         send_suspicious_login_email(
             self.user, self.login_info, self.account_suspension_token, self.reset_password_token
@@ -167,7 +167,7 @@ class BrevoSuspiciousLoginEmailTest:
         assert mails_testing.outbox[0]["params"]["LOGIN_TIME"] == "07h05"
 
     @time_machine.travel("2023-06-08 3:15:00")
-    def should_send_suspicious_login_email_for_user_living_in_domtom_with_date_when_no_login_info(self, clear_redis):
+    def should_send_suspicious_login_email_for_user_living_in_domtom_with_date_when_no_login_info(self):
         self.user.departementCode = "972"
         send_suspicious_login_email(
             self.user,

@@ -364,7 +364,6 @@ class UnsuspendAccountTest:
 
 
 @pytest.mark.usefixtures("db_session")
-@pytest.mark.usefixtures("clear_redis")
 class ChangeUserEmailTest:
     old_email = "oldemail@mail.com"
     new_email = "newemail@mail.com"
@@ -1900,7 +1899,6 @@ class RecentSuspiciousLoginsTest:
         assert users_api.get_recent_suspicious_logins(user) == [untrusted_login]
 
 
-@pytest.mark.usefixtures("clear_redis")
 class CreateSuspiciousLoginEmailTokenTest:
     @time_machine.travel("2023-06-19 10:30:00", tick=False)
     def should_encode_login_info_in_token(self):

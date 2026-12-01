@@ -1394,7 +1394,7 @@ class CreateOfferTest:
 
         assert offer.offererAddressId is None
 
-    def test_create_offer_from_scratch(self, caplog, clear_redis):
+    def test_create_offer_from_scratch(self, caplog):
         venue = offerers_factories.VenueFactory()
         offerer_address = offerers_factories.OfferLocationFactory(venue=venue)
 

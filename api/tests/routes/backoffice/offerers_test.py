@@ -398,7 +398,7 @@ class ActivateOrDeactivateOffererHelper(PostEndpointHelper):
     indexation_reason = NotImplemented
     default_form_data = {"comment": "Test"}
 
-    def test_should_update_brevo_contacts(self, authenticated_client, clear_redis):
+    def test_should_update_brevo_contacts(self, authenticated_client):
         offerer = offerers_factories.OffererFactory(
             validationStatus=self.offerer_initial_status, isActive=self.offerer_initially_active
         )
@@ -637,7 +637,7 @@ class UpdateOffererTest(PostEndpointHelper):
     endpoint_kwargs = {"offerer_id": 1}
     needed_permission = perm_models.Permissions.MANAGE_PRO_ENTITY
 
-    def test_update_offerer(self, legit_user, authenticated_client, clear_redis):
+    def test_update_offerer(self, legit_user, authenticated_client):
         offerer_to_edit = offerers_factories.OffererFactory()
         venues = offerers_factories.VenueFactory.create_batch(2, managingOfferer=offerer_to_edit)
         users_offerer = offerers_factories.UserOffererFactory.create_batch(2, offerer=offerer_to_edit)
@@ -685,7 +685,7 @@ class UpdateOffererTest(PostEndpointHelper):
             users_offerer[1].user.email,
         }
 
-    def test_update_offerer_tags(self, legit_user, authenticated_client, clear_redis):
+    def test_update_offerer_tags(self, legit_user, authenticated_client):
         offerer_to_edit = offerers_factories.OffererFactory()
         tag1 = offerers_factories.OffererTagFactory(label="Premier tag")
         tag2 = offerers_factories.OffererTagFactory(label="Deuxième tag")

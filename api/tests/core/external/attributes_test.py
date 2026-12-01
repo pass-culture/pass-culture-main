@@ -9,7 +9,7 @@ from pcapi.core.external.attributes.queue import add_email_to_async_pro_attribut
 from pcapi.core.external.attributes.queue import update_pro_attributes
 
 
-def test_update_pro_attributes(app, clear_redis, caplog):
+def test_update_pro_attributes(app, caplog):
     add_email_to_async_pro_attributes_update("wilkommen@example.com")
     add_email_to_async_pro_attributes_update("bienvenue@example.com")
     add_email_to_async_pro_attributes_update("welcome@example.com")
@@ -24,7 +24,7 @@ def test_update_pro_attributes(app, clear_redis, caplog):
     assert app.redis_client.get(REDIS_BACKUP_EMAIL_TO_UPDATE) is None
 
 
-def test_update_pro_attributes_with_backup(app, clear_redis, caplog):
+def test_update_pro_attributes_with_backup(app, caplog):
     app.redis_client.set(REDIS_BACKUP_EMAIL_TO_UPDATE, "nemoubliezpas@example.com")
     add_email_to_async_pro_attributes_update("wilkommen@example.com")
     add_email_to_async_pro_attributes_update("bienvenue@example.com")
@@ -40,7 +40,7 @@ def test_update_pro_attributes_with_backup(app, clear_redis, caplog):
 
 
 @patch("pcapi.core.external.attributes.queue.get_pro_attributes", side_effect=ValueError)
-def test_update_pro_attributes_exception_fills_backup(mock_get_pro_attributes, app, clear_redis, caplog):
+def test_update_pro_attributes_exception_fills_backup(mock_get_pro_attributes, app, caplog):
     add_email_to_async_pro_attributes_update("wilkommen@example.com")
     add_email_to_async_pro_attributes_update("bienvenue@example.com")
 

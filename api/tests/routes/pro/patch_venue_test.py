@@ -56,7 +56,7 @@ def populate_missing_data_from_venue(venue_data: dict, venue: offerers_models.Ve
 
 
 class Returns200Test:
-    def test_should_update_venue(self, client, clear_redis) -> None:
+    def test_should_update_venue(self, client) -> None:
         user_offerer = offerers_factories.UserOffererFactory(
             user__lastConnectionDate=date_utils.get_naive_utc_now(),
         )

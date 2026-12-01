@@ -90,7 +90,7 @@ def assert_offer_values(offer: models.CollectiveOffer, data, user, offerer):
 
 
 class Returns200Test:
-    def test_create_collective_offer(self, client, clear_redis):
+    def test_create_collective_offer(self, client):
         venue = offerers_factories.VenueFactory()
         offerer = venue.managingOfferer
         user = offerers_factories.UserOffererFactory(offerer=offerer, user__email="user@example.com").user

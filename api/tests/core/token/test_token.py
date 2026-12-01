@@ -159,7 +159,7 @@ class TokenTest:
 
 class SecureTokenTest:
     @pytest.mark.parametrize("ttl", [30, timedelta(seconds=30)])
-    def test_create_token_with_ttl(self, app, clear_redis, ttl):
+    def test_create_token_with_ttl(self, app, ttl):
         data = {"int": 12, "str": "Ça c'est pas de l'ascii 😉"}
 
         token = token_tools.create_token(token_type=token_tools.TokenType.CONNECT_AS, data=data, ttl=ttl)
@@ -169,7 +169,7 @@ class SecureTokenTest:
         assert len(token) == 86
 
     @pytest.mark.parametrize("ttl", [30, timedelta(seconds=30)])
-    def test_create_token_with_int_at(self, app, clear_redis, ttl):
+    def test_create_token_with_int_at(self, app, ttl):
         data = {"int": 12, "str": "Ça c'est pas de l'ascii 😉"}
         at = int(time.time()) + ttl if isinstance(ttl, int) else datetime.now() + ttl
 
@@ -179,14 +179,14 @@ class SecureTokenTest:
         assert 29 <= app.redis_client.ttl(redis_key) <= 30
         assert len(token) == 86
 
-    def test_create_token_without_data_at(self, app, clear_redis):
+    def test_create_token_without_data_at(self, app):
         token = token_tools.create_token(token_type=token_tools.TokenType.CONNECT_AS, ttl=10)
 
         redis_key = token_tools._get_token_key(token_type=token_tools.TokenType.CONNECT_AS, token=token)
         assert 9 <= app.redis_client.ttl(redis_key) <= 10
         assert len(token) == 86
 
-    def test_retrieve_token_with_data(self, app, clear_redis):
+    def test_retrieve_token_with_data(self, app):
         data = {"int": 12, "str": "Ça c'est pas de l'ascii 😉"}
         original_token = token_tools.create_token(token_type=token_tools.TokenType.CONNECT_AS, data=data, ttl=3)
 
@@ -197,7 +197,7 @@ class SecureTokenTest:
         assert token_data["int"] == data["int"]
         assert token_data["str"] == data["str"]
 
-    def test_retrieve_token_without_data(self, app, clear_redis):
+    def test_retrieve_token_without_data(self, app):
         original_token = token_tools.create_token(token_type=token_tools.TokenType.CONNECT_AS, ttl=3)
 
         data = token_tools.load_token(token_type=token_tools.TokenType.CONNECT_AS, token=original_token)
@@ -206,7 +206,7 @@ class SecureTokenTest:
         assert app.redis_client.ttl(redis_key) == -2
         assert data == {}
 
-    def test_retrieve_unknown_token(self, app, clear_redis):
+    def test_retrieve_unknown_token(self, app):
         # create token
         original_token = token_tools.create_token(token_type=token_tools.TokenType.CONNECT_AS, ttl=3)
         redis_key = token_tools._get_token_key(token_type=token_tools.TokenType.CONNECT_AS, token=original_token)
@@ -217,7 +217,7 @@ class SecureTokenTest:
             token_tools.load_token(token_type=token_tools.TokenType.CONNECT_AS, token=original_token)
 
     @pytest.mark.parametrize("ttl", [-1, timedelta(seconds=-1)])
-    def test_negative_ttl(self, app, clear_redis, ttl):
+    def test_negative_ttl(self, app, ttl):
         with pytest.raises(ValueError):
             token_tools.create_token(token_type=token_tools.TokenType.CONNECT_AS, ttl=ttl)
 
@@ -225,7 +225,7 @@ class SecureTokenTest:
         assert app.redis_client.keys(redis_key) == []
 
     @pytest.mark.parametrize("ttl", [-1, timedelta(seconds=-1)])
-    def test_past_at(self, app, clear_redis, ttl):
+    def test_past_at(self, app, ttl):
         at = int(time.time()) + ttl if isinstance(ttl, int) else datetime.now() + ttl
 
         with pytest.raises(ValueError):
@@ -234,14 +234,14 @@ class SecureTokenTest:
         redis_key = token_tools._get_token_key(token_type=token_tools.TokenType.CONNECT_AS, token="*")
         assert app.redis_client.keys(redis_key) == []
 
-    def test_ttl_and_at(self, app, clear_redis):
+    def test_ttl_and_at(self, app):
         with pytest.raises(ValueError):
             token_tools.create_token(token_type=token_tools.TokenType.CONNECT_AS, ttl=10, at=10)
 
         redis_key = token_tools._get_token_key(token_type=token_tools.TokenType.CONNECT_AS, token="*")
         assert app.redis_client.keys(redis_key) == []
 
-    def test_no_expiration(self, app, clear_redis):
+    def test_no_expiration(self, app):
         with pytest.raises(ValueError):
             token_tools.create_token(token_type=token_tools.TokenType.CONNECT_AS)
 

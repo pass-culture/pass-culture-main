@@ -131,7 +131,7 @@ def test_email_should_not_be_blacklisted_in_brevo_by_default():
     assert brevo_testing.brevo_requests[0].get("emailBlacklisted") is False
 
 
-def test_update_external_pro_user(clear_redis):
+def test_update_external_pro_user():
     user = ProFactory()
     assert user.email  # preload the user to avoid duplicated queries
 
