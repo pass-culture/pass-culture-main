@@ -1,0 +1,2548 @@
+{
+    "components": {
+        "schemas": {
+            "AdageContact": {
+                "properties": {
+                    "email": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Email"
+                    },
+                    "phone": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Phone"
+                    }
+                },
+                "required": [
+                    "email",
+                    "phone"
+                ],
+                "title": "AdageContact",
+                "type": "object"
+            },
+            "AdageRedactor": {
+                "properties": {
+                    "email": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Email"
+                    },
+                    "redactorCivility": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Redactorcivility"
+                    },
+                    "redactorFirstName": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Redactorfirstname"
+                    },
+                    "redactorLastName": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Redactorlastname"
+                    }
+                },
+                "required": [
+                    "email",
+                    "redactorCivility",
+                    "redactorFirstName",
+                    "redactorLastName"
+                ],
+                "title": "AdageRedactor",
+                "type": "object"
+            },
+            "AdditionalFeeResponseV2": {
+                "additionalProperties": false,
+                "properties": {
+                    "amount": {
+                        "title": "Amount",
+                        "type": "number"
+                    },
+                    "label": {
+                        "title": "Label",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "label",
+                    "amount"
+                ],
+                "title": "AdditionalFeeResponseV2",
+                "type": "object"
+            },
+            "CollectiveBookingCancellationReasons": {
+                "enum": [
+                    "OFFERER",
+                    "BENEFICIARY",
+                    "EXPIRED",
+                    "FRAUD",
+                    "FRAUD_SUSPICION",
+                    "FRAUD_INAPPROPRIATE",
+                    "REFUSED_BY_INSTITUTE",
+                    "REFUSED_BY_HEADMASTER",
+                    "PUBLIC_API",
+                    "FINANCE_INCIDENT",
+                    "BACKOFFICE",
+                    "BACKOFFICE_EVENT_CANCELLED",
+                    "BACKOFFICE_OFFER_MODIFIED",
+                    "BACKOFFICE_OFFER_WITH_WRONG_INFORMATION",
+                    "BACKOFFICE_OFFERER_BUSINESS_CLOSED",
+                    "OFFERER_CONNECT_AS",
+                    "OFFERER_CLOSED",
+                    "VENUE_CLOSED"
+                ],
+                "title": "CollectiveBookingCancellationReasons",
+                "type": "string"
+            },
+            "CollectiveBookingStatus": {
+                "enum": [
+                    "PENDING",
+                    "CONFIRMED",
+                    "USED",
+                    "CANCELLED",
+                    "PENDING_REIMBURSEMENT",
+                    "REIMBURSED"
+                ],
+                "title": "CollectiveBookingStatus",
+                "type": "string"
+            },
+            "EacFormat": {
+                "enum": [
+                    "Atelier de pratique",
+                    "Concert",
+                    "Conf\u00e9rence, rencontre",
+                    "Festival, salon, congr\u00e8s",
+                    "Projection audiovisuelle",
+                    "Repr\u00e9sentation",
+                    "Visite guid\u00e9e",
+                    "Visite libre"
+                ],
+                "title": "EacFormat",
+                "type": "string"
+            },
+            "EducationalBookingPerYearResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "UAICode": {
+                        "title": "Uaicode",
+                        "type": "string"
+                    },
+                    "additionalDetails": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Additionaldetails"
+                    },
+                    "additionalFees": {
+                        "items": {
+                            "$ref": "#/components/schemas/AdditionalFeeResponseV2"
+                        },
+                        "title": "Additionalfees",
+                        "type": "array"
+                    },
+                    "cancellationReason": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/CollectiveBookingCancellationReasons"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "confirmationDate": {
+                        "anyOf": [
+                            {
+                                "format": "date-time",
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Confirmationdate"
+                    },
+                    "confirmationLimitDate": {
+                        "format": "date-time",
+                        "title": "Confirmationlimitdate",
+                        "type": "string"
+                    },
+                    "domainIds": {
+                        "items": {
+                            "type": "integer"
+                        },
+                        "title": "Domainids",
+                        "type": "array"
+                    },
+                    "domainLabels": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "title": "Domainlabels",
+                        "type": "array"
+                    },
+                    "endDatetime": {
+                        "format": "date-time",
+                        "title": "Enddatetime",
+                        "type": "string"
+                    },
+                    "formats": {
+                        "items": {
+                            "$ref": "#/components/schemas/EacFormat"
+                        },
+                        "title": "Formats",
+                        "type": "array"
+                    },
+                    "id": {
+                        "title": "Id",
+                        "type": "integer"
+                    },
+                    "name": {
+                        "title": "Name",
+                        "type": "string"
+                    },
+                    "numberOfTeachers": {
+                        "title": "Numberofteachers",
+                        "type": "integer"
+                    },
+                    "numberOfTickets": {
+                        "title": "Numberoftickets",
+                        "type": "integer"
+                    },
+                    "offererName": {
+                        "title": "Offerername",
+                        "type": "string"
+                    },
+                    "price": {
+                        "title": "Price",
+                        "type": "number"
+                    },
+                    "redactorEmail": {
+                        "title": "Redactoremail",
+                        "type": "string"
+                    },
+                    "servicePrice": {
+                        "title": "Serviceprice",
+                        "type": "number"
+                    },
+                    "startDatetime": {
+                        "format": "date-time",
+                        "title": "Startdatetime",
+                        "type": "string"
+                    },
+                    "status": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/CollectiveBookingStatus"
+                            },
+                            {
+                                "const": "REFUSED",
+                                "type": "string"
+                            }
+                        ],
+                        "title": "Status"
+                    },
+                    "venueId": {
+                        "title": "Venueid",
+                        "type": "integer"
+                    },
+                    "venueName": {
+                        "title": "Venuename",
+                        "type": "string"
+                    },
+                    "venueTimezone": {
+                        "title": "Venuetimezone",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "UAICode",
+                    "status",
+                    "additionalDetails",
+                    "cancellationReason",
+                    "confirmationDate",
+                    "confirmationLimitDate",
+                    "numberOfTickets",
+                    "numberOfTeachers",
+                    "price",
+                    "servicePrice",
+                    "additionalFees",
+                    "startDatetime",
+                    "endDatetime",
+                    "venueTimezone",
+                    "name",
+                    "redactorEmail",
+                    "domainIds",
+                    "domainLabels",
+                    "venueId",
+                    "venueName",
+                    "offererName",
+                    "formats"
+                ],
+                "title": "EducationalBookingPerYearResponse",
+                "type": "object"
+            },
+            "EducationalBookingResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "UAICode": {
+                        "description": "Educational institution UAI code",
+                        "title": "Uaicode",
+                        "type": "string"
+                    },
+                    "accessibility": {
+                        "description": "Accessibility of the offer",
+                        "title": "Accessibility",
+                        "type": "string"
+                    },
+                    "additionalDetails": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Practical information on the offer",
+                        "title": "Additionaldetails"
+                    },
+                    "additionalFees": {
+                        "description": "Fees related to transport, accommodation...",
+                        "items": {
+                            "$ref": "#/components/schemas/AdditionalFeeResponseV2"
+                        },
+                        "title": "Additionalfees",
+                        "type": "array"
+                    },
+                    "address": {
+                        "description": "Adresse of event",
+                        "title": "Address",
+                        "type": "string"
+                    },
+                    "cancellationDate": {
+                        "anyOf": [
+                            {
+                                "format": "date-time",
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Date of cancellation if prebooking is cancelled",
+                        "title": "Cancellationdate"
+                    },
+                    "cancellationLimitDate": {
+                        "anyOf": [
+                            {
+                                "format": "date-time",
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Limit date to cancel the prebooking",
+                        "title": "Cancellationlimitdate"
+                    },
+                    "cancellationReason": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/CollectiveBookingCancellationReasons"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Reason when a prebooking order is cancelled"
+                    },
+                    "confirmationDate": {
+                        "anyOf": [
+                            {
+                                "format": "date-time",
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Date of confirmation if prebooking is confirmed",
+                        "title": "Confirmationdate"
+                    },
+                    "confirmationLimitDate": {
+                        "description": "Limit date to confirm the prebooking",
+                        "format": "date-time",
+                        "title": "Confirmationlimitdate",
+                        "type": "string"
+                    },
+                    "contact": {
+                        "$ref": "#/components/schemas/AdageContact",
+                        "description": "Contact of the prebooking"
+                    },
+                    "creationDate": {
+                        "format": "date-time",
+                        "title": "Creationdate",
+                        "type": "string"
+                    },
+                    "description": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Offer description",
+                        "title": "Description"
+                    },
+                    "domainIds": {
+                        "items": {
+                            "type": "integer"
+                        },
+                        "title": "Domainids",
+                        "type": "array"
+                    },
+                    "domainLabels": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "title": "Domainlabels",
+                        "type": "array"
+                    },
+                    "durationMinutes": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Offer's duration in minutes",
+                        "title": "Durationminutes"
+                    },
+                    "endDatetime": {
+                        "description": "End date of event",
+                        "format": "date-time",
+                        "title": "Enddatetime",
+                        "type": "string"
+                    },
+                    "formats": {
+                        "items": {
+                            "$ref": "#/components/schemas/EacFormat"
+                        },
+                        "title": "Formats",
+                        "type": "array"
+                    },
+                    "id": {
+                        "description": "pass Culture's prebooking id",
+                        "title": "Id",
+                        "type": "integer"
+                    },
+                    "imageCredit": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Credit for the source image",
+                        "title": "Imagecredit"
+                    },
+                    "imageUrl": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Url for offer image",
+                        "title": "Imageurl"
+                    },
+                    "interventionArea": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "title": "Interventionarea",
+                        "type": "array"
+                    },
+                    "name": {
+                        "description": "Name of event",
+                        "title": "Name",
+                        "type": "string"
+                    },
+                    "numberOfTeachers": {
+                        "description": "Number of adults accompanying the students",
+                        "title": "Numberofteachers",
+                        "type": "integer"
+                    },
+                    "numberOfTickets": {
+                        "description": "Number of students",
+                        "title": "Numberoftickets",
+                        "type": "integer"
+                    },
+                    "offererName": {
+                        "title": "Offerername",
+                        "type": "string"
+                    },
+                    "participants": {
+                        "description": "List of class levels which can participate",
+                        "items": {
+                            "type": "string"
+                        },
+                        "title": "Participants",
+                        "type": "array"
+                    },
+                    "price": {
+                        "description": "Total price of the prebooking",
+                        "title": "Price",
+                        "type": "number"
+                    },
+                    "priceDetail": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Offer's stock price detail",
+                        "title": "Pricedetail"
+                    },
+                    "redactor": {
+                        "$ref": "#/components/schemas/AdageRedactor"
+                    },
+                    "servicePrice": {
+                        "description": "Total price minus the additional fees",
+                        "title": "Serviceprice",
+                        "type": "number"
+                    },
+                    "startDatetime": {
+                        "description": "Start date of event",
+                        "format": "date-time",
+                        "title": "Startdatetime",
+                        "type": "string"
+                    },
+                    "status": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/CollectiveBookingStatus"
+                            },
+                            {
+                                "const": "REFUSED",
+                                "type": "string"
+                            }
+                        ],
+                        "title": "Status"
+                    },
+                    "venueId": {
+                        "title": "Venueid",
+                        "type": "integer"
+                    },
+                    "venueName": {
+                        "description": "Name of cultural venue proposing the event",
+                        "title": "Venuename",
+                        "type": "string"
+                    },
+                    "venueTimezone": {
+                        "title": "Venuetimezone",
+                        "type": "string"
+                    },
+                    "yearId": {
+                        "description": "Shared year id",
+                        "title": "Yearid",
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "accessibility",
+                    "address",
+                    "startDatetime",
+                    "endDatetime",
+                    "cancellationDate",
+                    "cancellationLimitDate",
+                    "confirmationDate",
+                    "confirmationLimitDate",
+                    "contact",
+                    "creationDate",
+                    "description",
+                    "additionalDetails",
+                    "durationMinutes",
+                    "id",
+                    "venueName",
+                    "name",
+                    "numberOfTickets",
+                    "numberOfTeachers",
+                    "price",
+                    "servicePrice",
+                    "additionalFees",
+                    "redactor",
+                    "UAICode",
+                    "yearId",
+                    "status",
+                    "cancellationReason",
+                    "participants",
+                    "priceDetail",
+                    "venueTimezone",
+                    "domainIds",
+                    "domainLabels",
+                    "interventionArea",
+                    "imageCredit",
+                    "imageUrl",
+                    "venueId",
+                    "offererName",
+                    "formats"
+                ],
+                "title": "Prebooking detailed response",
+                "type": "object"
+            },
+            "EducationalBookingsPerYearResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "bookings": {
+                        "items": {
+                            "$ref": "#/components/schemas/EducationalBookingPerYearResponse"
+                        },
+                        "title": "Bookings",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "bookings"
+                ],
+                "title": "EducationalBookingsPerYearResponse",
+                "type": "object"
+            },
+            "EducationalBookingsResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "prebookings": {
+                        "items": {
+                            "$ref": "#/components/schemas/EducationalBookingResponse"
+                        },
+                        "title": "Prebookings",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "prebookings"
+                ],
+                "title": "List of prebookings",
+                "type": "object"
+            },
+            "EducationalDepositPeriodResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "end": {
+                        "format": "date-time",
+                        "title": "End",
+                        "type": "string"
+                    },
+                    "start": {
+                        "format": "date-time",
+                        "title": "Start",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "start",
+                    "end"
+                ],
+                "title": "EducationalDepositPeriodResponse",
+                "type": "object"
+            },
+            "EducationalDepositResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "deposit": {
+                        "title": "Deposit",
+                        "type": "number"
+                    },
+                    "isFinal": {
+                        "title": "Isfinal",
+                        "type": "boolean"
+                    },
+                    "period": {
+                        "$ref": "#/components/schemas/EducationalDepositPeriodResponse"
+                    },
+                    "uai": {
+                        "title": "Uai",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "uai",
+                    "deposit",
+                    "isFinal",
+                    "period"
+                ],
+                "title": "EducationalDepositResponse",
+                "type": "object"
+            },
+            "EducationalDepositsResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "deposits": {
+                        "items": {
+                            "$ref": "#/components/schemas/EducationalDepositResponse"
+                        },
+                        "title": "Deposits",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "deposits"
+                ],
+                "title": "List of deposit",
+                "type": "object"
+            },
+            "EducationalInstitutionDepositResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "credit": {
+                        "description": "Total credit granted to the educational institution",
+                        "title": "Credit",
+                        "type": "number"
+                    },
+                    "isFinal": {
+                        "description": "Flag to know if the credit has been approved and is now final",
+                        "title": "Isfinal",
+                        "type": "boolean"
+                    },
+                    "period": {
+                        "$ref": "#/components/schemas/EducationalDepositPeriodResponse",
+                        "description": "Period of this deposit"
+                    }
+                },
+                "required": [
+                    "credit",
+                    "isFinal",
+                    "period"
+                ],
+                "title": "EducationalInstitutionDepositResponse",
+                "type": "object"
+            },
+            "EducationalInstitutionResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "deposits": {
+                        "items": {
+                            "$ref": "#/components/schemas/EducationalInstitutionDepositResponse"
+                        },
+                        "title": "Deposits",
+                        "type": "array"
+                    },
+                    "prebookings": {
+                        "items": {
+                            "$ref": "#/components/schemas/EducationalBookingResponse"
+                        },
+                        "title": "Prebookings",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "prebookings",
+                    "deposits"
+                ],
+                "title": "School response model",
+                "type": "object"
+            },
+            "GetAllBookingsPerYearQueryModel": {
+                "additionalProperties": false,
+                "properties": {
+                    "page": {
+                        "anyOf": [
+                            {
+                                "exclusiveMinimum": 0,
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Page"
+                    },
+                    "per_page": {
+                        "anyOf": [
+                            {
+                                "exclusiveMinimum": 0,
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Per Page"
+                    }
+                },
+                "title": "GetAllBookingsPerYearQueryModel",
+                "type": "object"
+            },
+            "GetAllVenuesQueryModel": {
+                "additionalProperties": false,
+                "properties": {
+                    "page": {
+                        "anyOf": [
+                            {
+                                "exclusiveMinimum": 0,
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Page"
+                    },
+                    "per_page": {
+                        "anyOf": [
+                            {
+                                "exclusiveMinimum": 0,
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Per Page"
+                    }
+                },
+                "title": "GetAllVenuesQueryModel",
+                "type": "object"
+            },
+            "GetEducationalBookingsQueryModel": {
+                "additionalProperties": false,
+                "properties": {
+                    "redactorEmail": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Email of querying redactor",
+                        "title": "Redactoremail"
+                    }
+                },
+                "title": "Prebookings query filters",
+                "type": "object"
+            },
+            "GetRelativeVenuesQueryModel": {
+                "additionalProperties": false,
+                "properties": {
+                    "getRelative": {
+                        "default": false,
+                        "title": "Getrelative",
+                        "type": "boolean"
+                    }
+                },
+                "title": "GetRelativeVenuesQueryModel",
+                "type": "object"
+            },
+            "GetVenuesResponseModel": {
+                "additionalProperties": false,
+                "properties": {
+                    "venues": {
+                        "items": {
+                            "$ref": "#/components/schemas/VenueModel"
+                        },
+                        "title": "Venues",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "venues"
+                ],
+                "title": "GetVenuesResponseModel",
+                "type": "object"
+            },
+            "MergeInstitutionPrebookingsModel": {
+                "additionalProperties": false,
+                "properties": {
+                    "bookings_ids": {
+                        "items": {
+                            "type": "integer"
+                        },
+                        "title": "Bookings Ids",
+                        "type": "array"
+                    },
+                    "destination_uai": {
+                        "title": "Destination Uai",
+                        "type": "string"
+                    },
+                    "source_uai": {
+                        "title": "Source Uai",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "source_uai",
+                    "destination_uai",
+                    "bookings_ids"
+                ],
+                "title": "MergeInstitutionPrebookingsModel",
+                "type": "object"
+            },
+            "MergeInstitutionPrebookingsResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "movedBookingIds": {
+                        "items": {
+                            "type": "integer"
+                        },
+                        "title": "Movedbookingids",
+                        "type": "array"
+                    },
+                    "notMovedBookingIds": {
+                        "items": {
+                            "type": "integer"
+                        },
+                        "title": "Notmovedbookingids",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "movedBookingIds",
+                    "notMovedBookingIds"
+                ],
+                "title": "MergeInstitutionPrebookingsResponse",
+                "type": "object"
+            },
+            "OffererModel": {
+                "additionalProperties": false,
+                "properties": {
+                    "id": {
+                        "title": "Id",
+                        "type": "integer"
+                    },
+                    "name": {
+                        "title": "Name",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name"
+                ],
+                "title": "OffererModel",
+                "type": "object"
+            },
+            "PostAdageCulturalPartnerModel": {
+                "additionalProperties": false,
+                "properties": {
+                    "academieId": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Academieid"
+                    },
+                    "academieLibelle": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Academielibelle"
+                    },
+                    "actif": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Actif"
+                    },
+                    "adresse": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Adresse"
+                    },
+                    "communeDepartement": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Communedepartement"
+                    },
+                    "communeId": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Communeid"
+                    },
+                    "communeLibelle": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Communelibelle"
+                    },
+                    "dateModification": {
+                        "format": "date-time",
+                        "title": "Datemodification",
+                        "type": "string"
+                    },
+                    "domaineIds": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Domaineids"
+                    },
+                    "domaines": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Domaines"
+                    },
+                    "id": {
+                        "title": "Id",
+                        "type": "integer"
+                    },
+                    "labelId": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Labelid"
+                    },
+                    "labelLibelle": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Labellibelle"
+                    },
+                    "latitude": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Latitude"
+                    },
+                    "libelle": {
+                        "title": "Libelle",
+                        "type": "string"
+                    },
+                    "longitude": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Longitude"
+                    },
+                    "regionId": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Regionid"
+                    },
+                    "regionLibelle": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Regionlibelle"
+                    },
+                    "siret": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Siret"
+                    },
+                    "siteWeb": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Siteweb"
+                    },
+                    "statutId": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Statutid"
+                    },
+                    "statutLibelle": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Statutlibelle"
+                    },
+                    "synchroPass": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Synchropass"
+                    },
+                    "typeIcone": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Typeicone"
+                    },
+                    "typeId": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Typeid"
+                    },
+                    "typeLibelle": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Typelibelle"
+                    },
+                    "venueId": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Venueid"
+                    }
+                },
+                "required": [
+                    "id",
+                    "libelle",
+                    "dateModification"
+                ],
+                "title": "PostAdageCulturalPartnerModel",
+                "type": "object"
+            },
+            "ValidationError": {
+                "description": "Model of a validation error response.",
+                "items": {
+                    "$ref": "#/components/schemas/ValidationErrorElement"
+                },
+                "title": "ValidationError",
+                "type": "array"
+            },
+            "ValidationErrorElement": {
+                "description": "Model of a validation error response element.",
+                "properties": {
+                    "ctx": {
+                        "title": "Error context",
+                        "type": "object"
+                    },
+                    "loc": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "title": "Missing field name",
+                        "type": "array"
+                    },
+                    "msg": {
+                        "title": "Error message",
+                        "type": "string"
+                    },
+                    "type": {
+                        "title": "Error type",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "loc",
+                    "msg",
+                    "type"
+                ],
+                "title": "ValidationErrorElement",
+                "type": "object"
+            },
+            "VenueDomain": {
+                "additionalProperties": false,
+                "properties": {
+                    "id": {
+                        "title": "Id",
+                        "type": "integer"
+                    },
+                    "name": {
+                        "title": "Name",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name"
+                ],
+                "title": "VenueDomain",
+                "type": "object"
+            },
+            "VenueLabelModel": {
+                "additionalProperties": false,
+                "properties": {
+                    "id": {
+                        "title": "Id",
+                        "type": "integer"
+                    },
+                    "name": {
+                        "title": "Name",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name"
+                ],
+                "title": "VenueLabelModel",
+                "type": "object"
+            },
+            "VenueModel": {
+                "additionalProperties": false,
+                "properties": {
+                    "adageId": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Adageid"
+                    },
+                    "address": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Address"
+                    },
+                    "audioDisabilityCompliant": {
+                        "anyOf": [
+                            {
+                                "type": "boolean"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Audiodisabilitycompliant"
+                    },
+                    "bannerMeta": {
+                        "anyOf": [
+                            {
+                                "additionalProperties": true,
+                                "type": "object"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Bannermeta"
+                    },
+                    "bannerUrl": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Bannerurl"
+                    },
+                    "city": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "City"
+                    },
+                    "collectiveDescription": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Collectivedescription"
+                    },
+                    "description": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Description"
+                    },
+                    "domains": {
+                        "items": {
+                            "$ref": "#/components/schemas/VenueDomain"
+                        },
+                        "title": "Domains",
+                        "type": "array"
+                    },
+                    "email": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Email"
+                    },
+                    "id": {
+                        "title": "Id",
+                        "type": "integer"
+                    },
+                    "inseeCode": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Inseecode"
+                    },
+                    "interventionArea": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "title": "Interventionarea",
+                        "type": "array"
+                    },
+                    "isPermanent": {
+                        "title": "Ispermanent",
+                        "type": "boolean"
+                    },
+                    "label": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/VenueLabelModel"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "latitude": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Latitude"
+                    },
+                    "longitude": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Longitude"
+                    },
+                    "mentalDisabilityCompliant": {
+                        "anyOf": [
+                            {
+                                "type": "boolean"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Mentaldisabilitycompliant"
+                    },
+                    "motorDisabilityCompliant": {
+                        "anyOf": [
+                            {
+                                "type": "boolean"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Motordisabilitycompliant"
+                    },
+                    "name": {
+                        "title": "Name",
+                        "type": "string"
+                    },
+                    "network": {
+                        "anyOf": [
+                            {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": "array"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Network"
+                    },
+                    "offerer": {
+                        "$ref": "#/components/schemas/OffererModel"
+                    },
+                    "phoneNumber": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Phonenumber"
+                    },
+                    "publicName": {
+                        "title": "Publicname",
+                        "type": "string"
+                    },
+                    "siren": {
+                        "title": "Siren",
+                        "type": "string"
+                    },
+                    "siret": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Siret"
+                    },
+                    "statusId": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Statusid"
+                    },
+                    "visualDisabilityCompliant": {
+                        "anyOf": [
+                            {
+                                "type": "boolean"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Visualdisabilitycompliant"
+                    },
+                    "website": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Website"
+                    }
+                },
+                "required": [
+                    "name",
+                    "siret",
+                    "address",
+                    "latitude",
+                    "longitude",
+                    "city",
+                    "inseeCode",
+                    "publicName",
+                    "description",
+                    "collectiveDescription",
+                    "id",
+                    "adageId",
+                    "email",
+                    "website",
+                    "phoneNumber",
+                    "audioDisabilityCompliant",
+                    "mentalDisabilityCompliant",
+                    "motorDisabilityCompliant",
+                    "visualDisabilityCompliant",
+                    "domains",
+                    "interventionArea",
+                    "network",
+                    "statusId",
+                    "label",
+                    "siren",
+                    "isPermanent",
+                    "offerer",
+                    "bannerUrl",
+                    "bannerMeta"
+                ],
+                "title": "VenueModel",
+                "type": "object"
+            }
+        },
+        "securitySchemes": {
+            "ApiKeyAuth": {
+                "description": "API key shared by Adage and pass Culture",
+                "scheme": "bearer",
+                "type": "http"
+            }
+        }
+    },
+    "info": {
+        "title": "Service API Document",
+        "version": "0.1.0"
+    },
+    "openapi": "3.1.0",
+    "paths": {
+        "/adage/v1/cultural-partners": {
+            "post": {
+                "description": "",
+                "operationId": "post__adage_v1_cultural-partners",
+                "parameters": [],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PostAdageCulturalPartnerModel"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Not Found"
+                    },
+                    "422": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        },
+                        "description": "Unprocessable Content"
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "summary": "post_educational_partners <POST>",
+                "tags": []
+            }
+        },
+        "/adage/v1/prebookings/move": {
+            "post": {
+                "description": "",
+                "operationId": "post__adage_v1_prebookings_move",
+                "parameters": [],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MergeInstitutionPrebookingsModel"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MergeInstitutionPrebookingsResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Not Found"
+                    },
+                    "422": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        },
+                        "description": "Unprocessable Content"
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "summary": "merge_institution_prebookings <POST>",
+                "tags": [
+                    "merge institution"
+                ]
+            }
+        },
+        "/adage/v1/prebookings/{educational_booking_id}/confirm": {
+            "post": {
+                "description": "",
+                "operationId": "post__adage_v1_prebookings_{educational_booking_id}_confirm",
+                "parameters": [
+                    {
+                        "description": "",
+                        "in": "path",
+                        "name": "educational_booking_id",
+                        "required": true,
+                        "schema": {
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EducationalBookingResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Not Found"
+                    },
+                    "422": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        },
+                        "description": "Unprocessable Content"
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "summary": "confirm_prebooking <POST>",
+                "tags": [
+                    "change prebookings"
+                ]
+            }
+        },
+        "/adage/v1/prebookings/{educational_booking_id}/refuse": {
+            "post": {
+                "description": "Can only work if prebooking is confirmed or pending, is not yet used and still refusable.",
+                "operationId": "post__adage_v1_prebookings_{educational_booking_id}_refuse",
+                "parameters": [
+                    {
+                        "description": "",
+                        "in": "path",
+                        "name": "educational_booking_id",
+                        "required": true,
+                        "schema": {
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EducationalBookingResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Not Found"
+                    },
+                    "422": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        },
+                        "description": "Unprocessable Content"
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "summary": "Refuse a prebooking confirmation",
+                "tags": [
+                    "change prebookings",
+                    "change bookings"
+                ]
+            }
+        },
+        "/adage/v1/venues": {
+            "get": {
+                "description": "",
+                "operationId": "get__adage_v1_venues",
+                "parameters": [
+                    {
+                        "description": "",
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "exclusiveMinimum": 0,
+                                    "type": "integer"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "default": null,
+                            "title": "Page"
+                        }
+                    },
+                    {
+                        "description": "",
+                        "in": "query",
+                        "name": "per_page",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "exclusiveMinimum": 0,
+                                    "type": "integer"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "default": null,
+                            "title": "Per Page"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GetVenuesResponseModel"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "422": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        },
+                        "description": "Unprocessable Content"
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "summary": "get_all_venues <GET>",
+                "tags": [
+                    "get all venues"
+                ]
+            }
+        },
+        "/adage/v1/venues/id/{venue_id}": {
+            "get": {
+                "description": "",
+                "operationId": "get__adage_v1_venues_id_{venue_id}",
+                "parameters": [
+                    {
+                        "description": "",
+                        "in": "path",
+                        "name": "venue_id",
+                        "required": true,
+                        "schema": {
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/VenueModel"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Not Found"
+                    },
+                    "422": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        },
+                        "description": "Unprocessable Content"
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "summary": "get_venue_by_id <GET>",
+                "tags": [
+                    "get venue"
+                ]
+            }
+        },
+        "/adage/v1/venues/name/{venues_name}": {
+            "get": {
+                "description": "",
+                "operationId": "get__adage_v1_venues_name_{venues_name}",
+                "parameters": [
+                    {
+                        "description": "",
+                        "in": "path",
+                        "name": "venues_name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "",
+                        "in": "query",
+                        "name": "getRelative",
+                        "required": false,
+                        "schema": {
+                            "default": false,
+                            "title": "Getrelative",
+                            "type": "boolean"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GetVenuesResponseModel"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Not Found"
+                    },
+                    "422": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        },
+                        "description": "Unprocessable Content"
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "summary": "get_venues_from_name <GET>",
+                "tags": [
+                    "get venues"
+                ]
+            }
+        },
+        "/adage/v1/venues/relative/id/{venue_id}": {
+            "get": {
+                "description": "",
+                "operationId": "get__adage_v1_venues_relative_id_{venue_id}",
+                "parameters": [
+                    {
+                        "description": "",
+                        "in": "path",
+                        "name": "venue_id",
+                        "required": true,
+                        "schema": {
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GetVenuesResponseModel"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Not Found"
+                    },
+                    "422": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        },
+                        "description": "Unprocessable Content"
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "summary": "get_relative_venues_by_id <GET>",
+                "tags": [
+                    "get venue"
+                ]
+            }
+        },
+        "/adage/v1/venues/{venues_siret}": {
+            "get": {
+                "description": "",
+                "operationId": "get__adage_v1_venues_{venues_siret}",
+                "parameters": [
+                    {
+                        "description": "",
+                        "in": "path",
+                        "name": "venues_siret",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "",
+                        "in": "query",
+                        "name": "getRelative",
+                        "required": false,
+                        "schema": {
+                            "default": false,
+                            "title": "Getrelative",
+                            "type": "boolean"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GetVenuesResponseModel"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Not Found"
+                    },
+                    "422": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        },
+                        "description": "Unprocessable Content"
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "summary": "get_venues_from_siret <GET>",
+                "tags": [
+                    "get venues"
+                ]
+            }
+        },
+        "/adage/v1/years/{educational_year_id}/prebookings": {
+            "get": {
+                "description": "",
+                "operationId": "get__adage_v1_years_{educational_year_id}_prebookings",
+                "parameters": [
+                    {
+                        "description": "",
+                        "in": "path",
+                        "name": "educational_year_id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "",
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "exclusiveMinimum": 0,
+                                    "type": "integer"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "default": null,
+                            "title": "Page"
+                        }
+                    },
+                    {
+                        "description": "",
+                        "in": "query",
+                        "name": "per_page",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "exclusiveMinimum": 0,
+                                    "type": "integer"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "default": null,
+                            "title": "Per Page"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EducationalBookingsPerYearResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "422": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        },
+                        "description": "Unprocessable Content"
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "summary": "get_all_bookings_per_year <GET>",
+                "tags": [
+                    "get bookings per year"
+                ]
+            }
+        },
+        "/adage/v1/years/{year_id}/deposits": {
+            "get": {
+                "description": "",
+                "operationId": "get__adage_v1_years_{year_id}_deposits",
+                "parameters": [
+                    {
+                        "description": "",
+                        "in": "path",
+                        "name": "year_id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EducationalDepositsResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "422": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        },
+                        "description": "Unprocessable Content"
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "summary": "get_educational_deposit <GET>",
+                "tags": []
+            }
+        },
+        "/adage/v1/years/{year_id}/educational_institution/{uai_code}": {
+            "get": {
+                "description": "",
+                "operationId": "get__adage_v1_years_{year_id}_educational_institution_{uai_code}",
+                "parameters": [
+                    {
+                        "description": "",
+                        "in": "path",
+                        "name": "year_id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "",
+                        "in": "path",
+                        "name": "uai_code",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EducationalInstitutionResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Not Found"
+                    },
+                    "422": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        },
+                        "description": "Unprocessable Content"
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "summary": "get_educational_institution <GET>",
+                "tags": [
+                    "get educational institution"
+                ]
+            }
+        },
+        "/adage/v1/years/{year_id}/educational_institution/{uai_code}/prebookings": {
+            "get": {
+                "description": "",
+                "operationId": "get__adage_v1_years_{year_id}_educational_institution_{uai_code}_prebookings",
+                "parameters": [
+                    {
+                        "description": "",
+                        "in": "path",
+                        "name": "year_id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "",
+                        "in": "path",
+                        "name": "uai_code",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Email of querying redactor",
+                        "in": "query",
+                        "name": "redactorEmail",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "default": null,
+                            "description": "Email of querying redactor",
+                            "title": "Redactoremail"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EducationalBookingsResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "422": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        },
+                        "description": "Unprocessable Content"
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "summary": "get_educational_bookings <GET>",
+                "tags": [
+                    "get prebookings"
+                ]
+            }
+        }
+    },
+    "security": [],
+    "tags": [
+        {
+            "name": "get educational institution"
+        },
+        {
+            "name": "get prebookings"
+        },
+        {
+            "name": "change prebookings"
+        },
+        {
+            "name": "change bookings"
+        },
+        {
+            "name": "get bookings per year"
+        },
+        {
+            "name": "merge institution"
+        },
+        {
+            "name": "get venues"
+        },
+        {
+            "name": "get all venues"
+        },
+        {
+            "name": "get venue"
+        }
+    ]
+}
