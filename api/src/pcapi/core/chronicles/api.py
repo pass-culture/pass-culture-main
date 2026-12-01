@@ -478,9 +478,9 @@ def _get_latest_published_chronicles(
     if not link_ids:
         return {}
 
-    # One LATERAL subquery per link id with ORDER BY ... LIMIT, so that PostgreSQL reads only
-    # the latest chronicles of each link through the existing indexes. A row_number() window
-    # over all link ids made the planner scan the whole chronicle table.
+    # One LATERAL subquery per link id, ordered and limited on the link table so that PostgreSQL
+    # reads the (link id, chronicle id) unique index backwards. The publication filter is an EXISTS
+    # rather than a join: a join lets the planner walk the whole chronicle primary key instead.
     link_ids_table = (
         sa.func.unnest(sa.cast(sa.bindparam("link_ids", sorted(link_ids)), postgresql.ARRAY(sa.BigInteger)))
         .table_valued("link_id")
@@ -489,8 +489,10 @@ def _get_latest_published_chronicles(
     published_chronicle = sa_orm.aliased(models.Chronicle, name="published_chronicle")
     latest_chronicles = (
         sa.select(link_chronicle_id_column.label("chronicle_id"))
-        .join(published_chronicle, published_chronicle.id == link_chronicle_id_column)
-        .where(link_id_column == link_ids_table.c.link_id, published_chronicle.isPublished)
+        .where(
+            link_id_column == link_ids_table.c.link_id,
+            sa.exists().where(published_chronicle.id == link_chronicle_id_column, published_chronicle.isPublished),
+        )
         .order_by(link_chronicle_id_column.desc())
         .limit(limit)
         .lateral("latest_chronicles")
