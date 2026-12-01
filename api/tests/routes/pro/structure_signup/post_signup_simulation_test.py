@@ -4,7 +4,7 @@ from unittest.mock import patch
 import pytest
 
 from pcapi.connectors.entreprise import exceptions as sirene_exceptions
-from pcapi.core.offerers.structure_signup_api import EligibilityDocument
+from pcapi.core.offerers.models import EligibilityDocument
 from pcapi.core.offerers.structure_signup_api import SignupSimulationMessageLevel
 from pcapi.core.offerers.structure_signup_api import SignupSimulationMessageType
 

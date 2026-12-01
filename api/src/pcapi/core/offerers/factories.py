@@ -4,11 +4,11 @@ import typing
 
 import factory
 
-import pcapi.core.educational.models as educational_models
-import pcapi.core.geography.factories as geography_factories
-import pcapi.core.users.factories as users_factories
 from pcapi.connectors.acceslibre import ExpectedFieldsEnum as acceslibre_enum
+from pcapi.core.educational import models as educational_models
 from pcapi.core.factories import BaseFactory
+from pcapi.core.geography import factories as geography_factories
+from pcapi.core.users import factories as users_factories
 from pcapi.models import db
 from pcapi.models.validation_status_mixin import ValidationStatus
 from pcapi.utils import crypto
@@ -509,3 +509,19 @@ class NonPaymentNoticeFactory(BaseFactory[models.NonPaymentNotice]):
     dateReceived = factory.LazyFunction(lambda: datetime.date.today() - datetime.timedelta(days=3))
     noticeType = models.NoticeType.UNPAID_AMOUNT_NOTICE
     reference = factory.Sequence("TEST{}".format)
+
+
+class VenueEligibilityDocumentFactory(BaseFactory[models.VenueEligibilityDocument]):
+    class Meta:
+        model = models.VenueEligibilityDocument
+
+    venue = factory.SubFactory(VenueFactory, dateCreated=factory.SelfAttribute("..dateProvided"))
+    type = models.EligibilityDocument.RESUME_OR_PORTFOLIO
+    status = models.EligibilityDocumentStatus.PROVIDED
+    refusalReason = None
+    name = None
+    comment = None
+    dateProvided = factory.LazyFunction(lambda: date_utils.get_naive_utc_now() - datetime.timedelta(days=3))
+    dateRequested = None
+    dateCreated = factory.SelfAttribute("dateProvided")
+    dateUpdated = factory.SelfAttribute("dateProvided")

@@ -30,7 +30,7 @@ class SignupSimulationMessageModel(HttpBodyModel):
 
 
 class SignupSimulationResponseModel(HttpBodyModel):
-    eligibility_documents: list[structure_signup_api.EligibilityDocument]
+    eligibility_documents: list[offerers_models.EligibilityDocument]
     messages: list[SignupSimulationMessageModel]
 
 

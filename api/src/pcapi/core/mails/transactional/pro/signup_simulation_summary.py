@@ -6,7 +6,7 @@ from pcapi.core.mails.transactional.brevo_template_ids import TransactionalEmail
 
 
 if typing.TYPE_CHECKING:
-    from pcapi.core.offerers.structure_signup_api import EligibilityDocument
+    from pcapi.core.offerers.models import EligibilityDocument
 
 
 def get_signup_simulation_summary_email_data(

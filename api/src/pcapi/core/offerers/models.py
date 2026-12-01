@@ -533,6 +533,10 @@ class Venue(PcObject, Model, HasThumbMixin, AccessibilityMixin, SoftDeletableMix
         "FavoriteVenue", foreign_keys="FavoriteVenue.venueId", back_populates="venue"
     )
 
+    eligibilityDocuments: sa_orm.Mapped[list["VenueEligibilityDocument"]] = sa_orm.relationship(
+        "VenueEligibilityDocument", foreign_keys="VenueEligibilityDocument.venueId", back_populates="venue"
+    )
+
     __table_args__ = (
         sa.CheckConstraint("(siret IS NOT NULL) OR (comment IS NOT NULL)", name="check_has_siret_or_comment"),
         sa.Index(
@@ -1764,3 +1768,69 @@ class NonPaymentNotice(PcObject, Model):
 class NoticeRecipientType(enum.Enum):
     SGC = "Service Gestion Comptable"
     PRO = "Partenaire Culturel"
+
+
+class EligibilityDocument(enum.Enum):
+    WEBSITE = "WEBSITE"
+    RESUME_OR_PORTFOLIO = "RESUME_OR_PORTFOLIO"
+    DIPLOMAS = "DIPLOMAS"
+    SOUND_DESIGN_DIPLOMAS = "SOUND_DESIGN_DIPLOMAS"
+    PRICES = "PRICES"
+    SHOP_PICTURES = "SHOP_PICTURES"
+    SOUND_STUDIO_PICTURES = "SOUND_STUDIO_PICTURES"
+    CRIMINAL_RECORDS = "CRIMINAL_RECORDS"
+    DESCRIPTION = "DESCRIPTION"
+    OTHER = "OTHER"  # this should only be used by the homologation team when requesting a doc
+
+
+class EligibilityDocumentStatus(enum.Enum):
+    PROVIDED = "PROVIDED"  # uploaded by the cultural partner
+    REQUESTED = "REQUESTED"  # requested of the cultural partner by the homologation team
+    ACCEPTED = "ACCEPTED"  # accepted by the homologation team
+    REFUSED = "REFUSED"  # refused by the homologation team
+    IGNORED = "IGNORED"  # deemed unnecessary by the homologation team
+
+
+class EligibilityDocumentRefusalReason(enum.Enum):
+    NON_COMPLIANT = "NON_COMPLIANT"
+    POOR_QUALITY = "POOR_QUALITY"
+    OUTDATED = "OUTDATED"
+    INVALID_HOLDER = "INVALID_HOLDER"
+
+
+class VenueEligibilityDocument(PcObject, Model):
+    __tablename__ = "venue_eligibility_document"
+
+    venueId: sa_orm.Mapped[int] = sa_orm.mapped_column(
+        sa.BigInteger, sa.ForeignKey("venue.id"), nullable=False, index=True
+    )
+    venue: sa_orm.Mapped["Venue"] = sa_orm.relationship(
+        "Venue", foreign_keys=[venueId], back_populates="eligibilityDocuments"
+    )
+
+    type: sa_orm.Mapped[EligibilityDocument] = sa_orm.mapped_column(
+        db_utils.MagicEnum(EligibilityDocument), nullable=False
+    )
+    status: sa_orm.Mapped[EligibilityDocumentStatus] = sa_orm.mapped_column(
+        db_utils.MagicEnum(EligibilityDocumentStatus), nullable=False
+    )
+    refusalReason: sa_orm.Mapped[EligibilityDocumentRefusalReason | None] = sa_orm.mapped_column(
+        db_utils.MagicEnum(EligibilityDocumentRefusalReason), nullable=True
+    )
+
+    # filled by the homologation team when requesting a document with type = OTHER
+    name: sa_orm.Mapped[str | None] = sa_orm.mapped_column(sa.Text, nullable=True)
+    # filled by the homologation team for the cultural partner
+    comment: sa_orm.Mapped[str | None] = sa_orm.mapped_column(sa.Text, nullable=True)
+
+    # upload by cultural partner date
+    dateProvided: sa_orm.Mapped[datetime | None] = sa_orm.mapped_column(sa.DateTime, nullable=True)
+    # request by homologation team date
+    dateRequested: sa_orm.Mapped[datetime | None] = sa_orm.mapped_column(sa.DateTime, nullable=True)
+
+    dateCreated: sa_orm.Mapped[datetime] = sa_orm.mapped_column(
+        sa.DateTime, nullable=False, default=date_utils.get_naive_utc_now
+    )
+    dateUpdated: sa_orm.Mapped[datetime] = sa_orm.mapped_column(
+        sa.DateTime, nullable=False, default=date_utils.get_naive_utc_now, onupdate=date_utils.get_naive_utc_now
+    )
