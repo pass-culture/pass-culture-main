@@ -424,13 +424,15 @@ class TopArtistsPlaylistTest:
     def test_skips_ineligible_artists(self, requests_mock, client):
         blacklisted = artist_factories.ArtistFactory(is_blacklisted=True)
         _link_artist_to_bookable_offer(blacklisted)
-        without_offer = artist_factories.ArtistFactory()
+        # a zero app search score means that the artist has no bookable offer
+        without_score = artist_factories.ArtistFactory(app_search_score=0)
+        _link_artist_to_bookable_offer(without_score)
         eligible = artist_factories.ArtistFactory()
         _link_artist_to_bookable_offer(eligible)
         unknown_id = "00000000-0000-0000-0000-000000000001"
         requests_mock.get(
             "https://example.com/recommendation/playlist_top_artists/MUSIQUE",
-            json={"playlist_artists": [blacklisted.id, without_offer.id, unknown_id, eligible.id]},
+            json={"playlist_artists": [blacklisted.id, without_score.id, unknown_id, eligible.id]},
         )
 
         # Fetch eligible artists
@@ -439,6 +441,23 @@ class TopArtistsPlaylistTest:
             assert response.status_code == 200
 
         assert [artist["id"] for artist in response.json["artists"]] == [eligible.id]
+
+    @pytest.mark.settings(
+        RECOMMENDATION_BACKEND="pcapi.connectors.recommendation.HttpBackend",
+        RECOMMENDATION_API_URL="https://example.com/recommendation/",
+    )
+    def test_relies_on_app_search_score_and_not_on_offers(self, requests_mock, client):
+        # the offers are too expensive to check: the app search score is trusted instead
+        artist = artist_factories.ArtistFactory(app_search_score=1)
+        requests_mock.get(
+            "https://example.com/recommendation/playlist_top_artists/MUSIQUE",
+            json={"playlist_artists": [artist.id]},
+        )
+
+        response = client.get("/native/v1/recommendation/top_artists_playlist/musique")
+
+        assert response.status_code == 200
+        assert [artist["id"] for artist in response.json["artists"]] == [artist.id]
 
     @pytest.mark.settings(
         RECOMMENDATION_BACKEND="pcapi.connectors.recommendation.HttpBackend",

@@ -101,7 +101,7 @@ def top_artists_playlist(search_group_name: str) -> serializers.TopArtistsPlayli
     ds_response = json.loads(raw_response)
     artist_ids = ds_response.get("playlist_artists", [])
 
-    artists = {artist.id: artist for artist in get_artists_by_ids(artist_ids)}
+    artists = {artist.id: artist for artist in get_artists_by_ids(artist_ids, by_app_search_score=True)}
 
     return serializers.TopArtistsPlaylistResponse(
         artists=[

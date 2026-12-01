@@ -44,16 +44,29 @@ def get_filtered_artists_for_search(search_value: str) -> list[models.Artist]:
     )
 
 
-def get_artists_by_ids(artist_ids: list[str]) -> list[models.Artist]:
-    """Fetch eligible artists by IDs, preserving no particular order (caller is responsible for ordering)."""
-    return (
-        db.session.query(models.Artist)
-        .filter(
-            models.Artist.id.in_(artist_ids),
-            get_artist_search_eligibility_subquery(),
+def get_artists_by_ids(artist_ids: list[str], by_app_search_score: bool = False) -> list[models.Artist]:
+    """
+    Fetch eligible artists by IDs, preserving no particular order (caller is responsible for ordering).
+
+    Testing eligibility can be done by 2 ways:
+        - by_app_search_score = True: search by app_search_score. If this score is zero, artist is not eligible
+        - by_app_search_score = False: search by eligibility query. Legacy way
+
+    app_search_score is still an experimental feature.
+    """
+    query = select(models.Artist).filter(models.Artist.id.in_(artist_ids))
+
+    if by_app_search_score:
+        query = query.filter(
+            sa.not_(models.Artist.is_blacklisted),
+            models.Artist.app_search_score > 0,
         )
-        .all()
-    )
+    else:
+        query = query.filter(get_artist_search_eligibility_subquery())
+
+    results = db.session.execute(query).scalars()
+
+    return list(results)
 
 
 def get_artist_by_music_platform_id(platform: str, platform_id: str) -> models.Artist | None:
