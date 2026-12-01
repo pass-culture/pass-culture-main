@@ -32,5 +32,5 @@ class BonusCreditRecoveryCommandTest:
 
         mocked_recover_applications.assert_called_with(
             cutoff_time=datetime.datetime(2026, 10, 10, 1, 0),
-            page_size=int(settings.PARTICULIER_API_RATE_LIMIT_THRESHOLD * 0.95),
+            page_size=int(settings.PARTICULIER_API_RATE_LIMIT_THRESHOLD * 0.85),
         )
