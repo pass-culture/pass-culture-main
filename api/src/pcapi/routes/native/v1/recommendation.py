@@ -76,10 +76,10 @@ def playlist(
     query: serializers.PlaylistRequestQuery,
     body: serializers.PlaylistRequestBody,
 ) -> serializers.PlaylistResponse:
+    if body.is_qpi:
+        user_cultural_survey = get_user_cultural_survey(current_user.id)
+        body.qpi_answers = user_cultural_survey.answers if user_cultural_survey else None
     try:
-        if body.is_qpi:
-            user_cultural_survey = get_user_cultural_survey(current_user.id)
-            body.qpi_answers = user_cultural_survey.answers if user_cultural_survey else []
         response = recommendation_api.get_playlist(
             current_user,
             params=query.model_dump(),
