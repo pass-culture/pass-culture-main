@@ -3,10 +3,8 @@ import logging
 from pcapi.core.bookings import exceptions as bookings_exceptions
 from pcapi.core.educational import exceptions
 from pcapi.core.educational import repository as educational_repository
-from pcapi.core.educational import schemas as educational_schemas
 from pcapi.core.educational.api import booking as educational_api_booking
 from pcapi.core.educational.api.institution import create_missing_educational_institution_from_adage
-from pcapi.core.educational.serialization.collective_booking import serialize_collective_booking
 from pcapi.models.api_errors import ApiErrors
 from pcapi.routes.adage.security import adage_api_key_required
 from pcapi.routes.adage.v1.educational_institution import educational_institution_path
@@ -25,19 +23,19 @@ logger = logging.getLogger(__name__)
 @atomic()
 @adage_api_key_required
 @spectree_serialize(
-    api=blueprint.api, response_model=educational_schemas.EducationalBookingsResponse, tags=("get prebookings",)
+    api=blueprint.api, response_model=collective_booking.EducationalBookingsResponse, tags=("get prebookings",)
 )
 def get_educational_bookings(
     query: collective_booking.GetEducationalBookingsQueryModel, year_id: str, uai_code: str
-) -> educational_schemas.EducationalBookingsResponse:
+) -> collective_booking.EducationalBookingsResponse:
     educational_bookings = educational_repository.find_collective_bookings_for_adage(
         uai_code=uai_code,
         year_id=year_id,
         redactor_email=query.redactorEmail,
     )
 
-    return educational_schemas.EducationalBookingsResponse(
-        prebookings=[serialize_collective_booking(booking) for booking in educational_bookings]
+    return collective_booking.EducationalBookingsResponse(
+        prebookings=[collective_booking.EducationalBookingResponse.build(booking) for booking in educational_bookings]
     )
 
 
@@ -74,11 +72,11 @@ def confirm_prebooking(educational_booking_id: int) -> collective_booking.Educat
 @adage_api_key_required
 @spectree_serialize(
     api=blueprint.api,
-    response_model=educational_schemas.EducationalBookingResponse,
+    response_model=collective_booking.EducationalBookingResponse,
     on_error_statuses=[404, 422],
     tags=("change prebookings", "change bookings"),
 )
-def refuse_pre_booking(educational_booking_id: int) -> educational_schemas.EducationalBookingResponse:
+def refuse_pre_booking(educational_booking_id: int) -> collective_booking.EducationalBookingResponse:
     """Refuse a prebooking confirmation
 
     Can only work if prebooking is confirmed or pending,
@@ -91,7 +89,8 @@ def refuse_pre_booking(educational_booking_id: int) -> educational_schemas.Educa
         raise ApiErrors({"code": "EDUCATIONAL_BOOKING_NOT_REFUSABLE"}, status_code=422)
     except exceptions.CollectiveBookingAlreadyCancelled:
         raise ApiErrors({"code": "EDUCATIONAL_BOOKING_ALREADY_CANCELLED"}, status_code=422)
-    return serialize_collective_booking(educational_booking)
+
+    return collective_booking.EducationalBookingResponse.build(educational_booking)
 
 
 @blueprint.adage_v1.route("/years/<string:educational_year_id>/prebookings", methods=["GET"])
