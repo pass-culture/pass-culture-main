@@ -24,6 +24,7 @@ from alembic.config import Config
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from faker import Faker
+from flask import Blueprint
 from flask import Flask
 from flask import g
 from flask.testing import FlaskClient
@@ -129,6 +130,10 @@ def build_backoffice_app():
         yield app
 
 
+# used to test adage_api_key_required
+test_adage_blueprint = Blueprint("test_adage_blueprint", __name__, url_prefix="/test-adage/v1")
+
+
 def build_main_app():
     from pcapi.app import create_app
 
@@ -141,6 +146,7 @@ def build_main_app():
         # Needed to test that /v2/bookings accepts invalid json
         app.register_blueprint(test_bookings_blueprint, url_prefix="/v2")
         app.register_blueprint(test_extended_spec_tree_blueprint)
+        app.register_blueprint(test_adage_blueprint)
 
         yield app
 
@@ -272,7 +278,9 @@ def client_fixture(app: Flask):
 @pytest.fixture
 def ubble_mocker(settings) -> typing.Callable:
     @contextlib.contextmanager
-    def ubble_mock(identification_id: str, response: str, method="get", mocker: requests_mock.Mocker = None) -> None:
+    def ubble_mock(
+        identification_id: str, response: str, method="get", mocker: requests_mock.Mocker = None
+    ) -> typing.Generator[None]:
         url = f"{settings.UBBLE_API_URL}/identifications/{identification_id}/"
 
         if mocker is None:
