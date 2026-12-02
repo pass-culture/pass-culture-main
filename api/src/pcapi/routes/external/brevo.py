@@ -1,4 +1,3 @@
-import json
 import logging
 from decimal import Decimal
 
@@ -7,9 +6,10 @@ from flask import request
 from sqlalchemy.orm import joinedload
 from sqlalchemy.orm import load_only
 
-import pcapi.connectors.recommendation as recommendation_api
 import pcapi.core.geography.repository as geography_repository
 from pcapi import settings
+from pcapi.connectors.recommendations import api as recommendation_api
+from pcapi.connectors.recommendations import exceptions as recommendation_exc
 from pcapi.connectors.serialization.brevo_serializers import brevo_webhook
 from pcapi.connectors.serialization.brevo_serializers import require_brevo_token_as_query_param
 from pcapi.core.categories import subcategories
@@ -213,21 +213,15 @@ def _brevo_get_user_recommendations(user_id: int) -> serializers.BrevoOffersResp
 
 def _get_offer_ids_from_recommendation_api(user: User, params: dict | None, body: dict | None) -> list[int]:
     try:
-        raw_response = recommendation_api.get_playlist(user, params=params, body=body)
-    except (recommendation_api.RecommendationApiException, recommendation_api.RecommendationApiTimeoutException) as exc:
-        logger.error("Request to recommendation API failed", extra={"error": str(exc)})
+        response = recommendation_api.get_playlist(user, params=params, body=body)
+    except (recommendation_exc.ApiException, recommendation_exc.ApiTimeoutException) as exc:
+        logger.error("Request to recommendation API failed", extra={"error": exc.errors})
         raise ApiErrors(status_code=503)
 
-    try:
-        decoded = json.loads(raw_response.decode(encoding="utf-8"))
-    except json.decoder.JSONDecodeError as exc:
-        logger.error(
-            "Failed decoding recommendation API response",
-            extra={"error": str(exc), "response": raw_response.decode(encoding="utf-8")},
-        )
-        raise ApiErrors(status_code=500)
+    if response is None:
+        return []
 
-    return [int(offer_id) for offer_id in decoded.get("playlist_recommended_offers", [])]
+    return [int(offer_id) for offer_id in response.playlist_recommended_offers]
 
 
 def _old_brevo_get_user_recommendations(user_id: int) -> serializers.BrevoOffersResponse:
@@ -240,19 +234,16 @@ def _old_brevo_get_user_recommendations(user_id: int) -> serializers.BrevoOffers
         logger.info("Couldn't find user location", extra={"user_id": user.id})
 
     try:
-        raw_response = recommendation_api.get_playlist(user, params=user_location)
-    except recommendation_api.RecommendationApiTimeoutException:
+        response = recommendation_api.get_playlist(user, params=user_location)
+    except recommendation_exc.ApiTimeoutException:
         raise ApiErrors(status_code=504)
-    except recommendation_api.RecommendationApiException:
+    except recommendation_exc.ApiException:
         raise ApiErrors(status_code=502)
 
-    try:
-        decoded = json.loads(raw_response.decode(encoding="utf-8"))
-    except json.decoder.JSONDecodeError as exc:
-        logger.error("Failed decoding recommendation API response: %s", str(exc))
-        raise ApiErrors(status_code=500)
+    if response is None:
+        return serializers.BrevoOffersResponse(offers=[])
 
-    offer_ids = [int(offer_id) for offer_id in decoded.get("playlist_recommended_offers", [])]
+    offer_ids = [int(offer_id) for offer_id in response.playlist_recommended_offers]
     offer_ids = offer_ids[: settings.BREVO_NUMBER_OF_OFFERS_IN_EXTERNAL_FEED]
     offers = (
         db.session.query(offers_models.Offer)

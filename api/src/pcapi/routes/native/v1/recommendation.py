@@ -2,8 +2,8 @@ import logging
 
 from flask_login import current_user
 
+from pcapi.connectors.recommendations import api as recommendation_api
 from pcapi.connectors.recommendations import exceptions as recommendations_exc
-from pcapi.connectors.recommendations import get_recommandation_backend
 from pcapi.core.artist.repository import get_artists_by_ids
 from pcapi.models.api_errors import ApiErrors
 from pcapi.routes.native import blueprint
@@ -24,7 +24,7 @@ def similar_offers(
 ) -> serializers.SimilarOffersResponse:
     user = current_user if not current_user.is_anonymous else None
     try:
-        response = get_recommandation_backend().get_similar_offers(
+        response = recommendation_api.get_similar_offers(
             offer_id,
             user,
             params=query.model_dump(mode="json"),
@@ -36,7 +36,10 @@ def similar_offers(
         logger.warning("Recommendation API error for similar_offers", extra={"errors": e.errors})
         raise ApiErrors({"code": e.code}, status_code=502) from e
     if not response:
-        return serializers.SimilarOffersResponse(results=[], params=serializers.RecommendationApiParams())
+        return serializers.SimilarOffersResponse(
+            results=[],
+            params=serializers.RecommendationApiParams(),
+        )
 
     return serializers.SimilarOffersResponse.model_validate(response)
 
@@ -49,7 +52,7 @@ def offer_page_playlists(
 ) -> serializers.OfferPagePlaylistResponse:
     user = current_user if not current_user.is_anonymous else None
     try:
-        response = get_recommandation_backend().get_offer_page_playlists(
+        response = recommendation_api.get_offer_page_playlists(
             offer_id,
             user,
             params=query.model_dump(mode="json"),
@@ -73,7 +76,7 @@ def playlist(
     body: serializers.PlaylistRequestBody,
 ) -> serializers.PlaylistResponse:
     try:
-        response = get_recommandation_backend().get_playlist(
+        response = recommendation_api.get_playlist(
             current_user,
             params=query.model_dump(),
             body=body.model_dump(),
@@ -96,7 +99,7 @@ def playlist(
 @spectree_serialize(api=blueprint.api, response_model=serializers.TopArtistsPlaylistResponse)
 def top_artists_playlist(search_group_name: str) -> serializers.TopArtistsPlaylistResponse:
     try:
-        response = get_recommandation_backend().get_top_artists_playlist(search_group_name)
+        response = recommendation_api.get_top_artists_playlist(search_group_name)
     except recommendations_exc.ApiValidationException as e:
         raise ApiErrors({"code": e.code}, status_code=400) from e
     except recommendations_exc.ApiTimeoutException as e:

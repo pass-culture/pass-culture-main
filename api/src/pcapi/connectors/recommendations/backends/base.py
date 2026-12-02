@@ -10,8 +10,8 @@ class RecommendationBaseBackend(ABC):
     def get_similar_offers(
         self,
         offer_id: int,
-        user: users_models.User | None,
-        params: dict,
+        user: users_models.User | None = None,
+        params: dict | None = None,
     ) -> models.SimilarOffersResponse | None:
         raise NotImplementedError()
 
@@ -19,7 +19,7 @@ class RecommendationBaseBackend(ABC):
     def get_similar_artists(
         self,
         artist_id: str,
-        params: dict,
+        params: dict | None = None,
     ) -> models.SimilarArtistsResponse | None:
         raise NotImplementedError()
 
@@ -27,8 +27,8 @@ class RecommendationBaseBackend(ABC):
     def get_playlist(
         self,
         user: users_models.User,
-        params: dict,
-        body: dict,
+        params: dict | None = None,
+        body: dict | None = None,
     ) -> models.PlaylistResponse | None:
         raise NotImplementedError()
 
@@ -43,7 +43,7 @@ class RecommendationBaseBackend(ABC):
     def get_offer_page_playlists(
         self,
         offer_id: int,
-        user: users_models.User | None,
-        params: dict,
+        user: users_models.User | None = None,
+        params: dict | None = None,
     ) -> models.OfferPagePlaylistResponse | None:
         raise NotImplementedError()

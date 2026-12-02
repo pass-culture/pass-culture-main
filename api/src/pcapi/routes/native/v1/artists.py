@@ -3,8 +3,8 @@ import uuid
 
 from flask import abort
 
+from pcapi.connectors.recommendations import api as recommendation_api
 from pcapi.connectors.recommendations import exceptions as recommendations_exc
-from pcapi.connectors.recommendations import get_recommandation_backend
 from pcapi.core.artist import repository as artist_repository
 from pcapi.core.artist.models import Artist
 from pcapi.models import db
@@ -43,7 +43,7 @@ def get_similar_artists(artist_id: str) -> serializers.SimilarArtistsResponse:
         abort(400)
 
     try:
-        raw = get_recommandation_backend().get_similar_artists(artist_id, {})
+        response = recommendation_api.get_similar_artists(artist_id, {})
     except recommendations_exc.ApiTimeoutException:
         logger.warning("Recommendation API timeout for similar_artists", extra={"artist_id": artist_id})
         return serializers.SimilarArtistsResponse(artists=[])
@@ -54,7 +54,7 @@ def get_similar_artists(artist_id: str) -> serializers.SimilarArtistsResponse:
         )
         return serializers.SimilarArtistsResponse(artists=[])
 
-    artist_ids = [item.artist_id_match for item in raw.similar_artists] if raw else []
+    artist_ids = [item.artist_id_match for item in response.similar_artists] if response else []
 
     if not artist_ids:
         return serializers.SimilarArtistsResponse(artists=[])

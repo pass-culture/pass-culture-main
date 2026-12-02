@@ -26,8 +26,8 @@ class LocalBackend(RecommendationBaseBackend):
     def get_similar_offers(
         self,
         offer_id: int,
-        user: users_models.User | None,
-        params: dict,
+        user: users_models.User | None = None,
+        params: dict | None = None,
     ) -> models.SimilarOffersResponse:
         response = {
             "results": _random_ids(Offer.id, 3),
@@ -42,8 +42,8 @@ class LocalBackend(RecommendationBaseBackend):
     def get_offer_page_playlists(
         self,
         offer_id: int,
-        user: users_models.User | None,
-        params: dict,
+        user: users_models.User | None = None,
+        params: dict | None = None,
     ) -> models.OfferPagePlaylistResponse:
         response = {
             "offer_id": str(offer_id),
@@ -81,7 +81,7 @@ class LocalBackend(RecommendationBaseBackend):
     def get_similar_artists(
         self,
         artist_id: str,
-        params: dict,
+        params: dict | None = None,
     ) -> models.SimilarArtistsResponse:
         response = {
             "similar_artists": [{"artist_id_match": id_} for id_ in _random_ids(Artist.id, 3)],
@@ -95,8 +95,8 @@ class LocalBackend(RecommendationBaseBackend):
     def get_playlist(
         self,
         user: users_models.User,
-        params: dict,
-        body: dict,
+        params: dict | None = None,
+        body: dict | None = None,
     ) -> models.PlaylistResponse:
         response = {
             "playlist_recommended_offers": _random_ids(Offer.id, 3),

@@ -52,7 +52,7 @@ class SimilarOffersTest:
         assert response.json["results"] == ["320", "321", "322"]
 
     @pytest.mark.settings(
-        RECOMMENDATION_BACKEND="pcapi.connectors.recommendation.HttpBackend",
+        RECOMMENDATION_BACKEND="HttpBackend",
         RECOMMENDATION_API_URL="https://example.com/recommendation/",
     )
     def test_forward_params_to_recommendation_api(self, requests_mock, client):
@@ -77,7 +77,7 @@ class SimilarOffersTest:
         assert explicit_response.json["results"] == default_response.json["results"]
 
     @pytest.mark.settings(
-        RECOMMENDATION_BACKEND="pcapi.connectors.recommendation.HttpBackend",
+        RECOMMENDATION_BACKEND="HttpBackend",
         RECOMMENDATION_API_URL="https://example.com/recommendation/",
     )
     def test_retrieval_model_defaults_to_coreservation(self, requests_mock, client):
@@ -90,7 +90,7 @@ class SimilarOffersTest:
         assert query["retrieval_model"] == "coreservation"
 
     @pytest.mark.settings(
-        RECOMMENDATION_BACKEND="pcapi.connectors.recommendation.HttpBackend",
+        RECOMMENDATION_BACKEND="HttpBackend",
         RECOMMENDATION_API_URL="https://example.com/recommendation/",
     )
     def test_retrieval_model_graph_is_forwarded(self, requests_mock, client):
@@ -106,7 +106,7 @@ class SimilarOffersTest:
         assert query["retrieval_model"] == "graph"
 
     @pytest.mark.settings(
-        RECOMMENDATION_BACKEND="pcapi.connectors.recommendation.HttpBackend",
+        RECOMMENDATION_BACKEND="HttpBackend",
         RECOMMENDATION_API_URL="https://example.com/recommendation/",
     )
     def test_forward_params_as_list_to_recommendation_api(self, requests_mock, client):
@@ -125,7 +125,7 @@ class SimilarOffersTest:
         ]
 
     @pytest.mark.settings(
-        RECOMMENDATION_BACKEND="pcapi.connectors.recommendation.HttpBackend",
+        RECOMMENDATION_BACKEND="HttpBackend",
         RECOMMENDATION_API_URL="https://example.com/recommendation/",
     )
     def test_timeout_error(self, requests_mock, client):
@@ -139,7 +139,7 @@ class SimilarOffersTest:
         assert response.json == {"code": "RECOMMENDATION_API_TIMEOUT"}
 
     @pytest.mark.settings(
-        RECOMMENDATION_BACKEND="pcapi.connectors.recommendation.HttpBackend",
+        RECOMMENDATION_BACKEND="HttpBackend",
         RECOMMENDATION_API_URL="https://example.com/recommendation/",
     )
     def test_generic_error(self, requests_mock, client):
@@ -153,7 +153,7 @@ class SimilarOffersTest:
         assert response.json == {"code": "RECOMMENDATION_API_ERROR"}
 
     @pytest.mark.settings(
-        RECOMMENDATION_BACKEND="pcapi.connectors.recommendation.HttpBackend",
+        RECOMMENDATION_BACKEND="HttpBackend",
         RECOMMENDATION_API_URL="https://example.com/recommendation/",
     )
     def test_http_error_details_are_logged_but_not_returned(self, requests_mock, client, caplog):
@@ -172,7 +172,7 @@ class SimilarOffersTest:
         assert record.extra["errors"] == {"api_error": "internal model error", "api_status_code": 500}
 
     @pytest.mark.settings(
-        RECOMMENDATION_BACKEND="pcapi.connectors.recommendation.HttpBackend",
+        RECOMMENDATION_BACKEND="HttpBackend",
         RECOMMENDATION_API_URL="https://example.com/recommendation/",
     )
     def test_from_cache_field_is_forwarded(self, requests_mock, client):
@@ -236,7 +236,7 @@ class PlaylistTest:
         assert response.json["playlistRecommendedOffers"] == ["300", "301", "302"]
 
     @pytest.mark.settings(
-        RECOMMENDATION_BACKEND="pcapi.connectors.recommendation.HttpBackend",
+        RECOMMENDATION_BACKEND="HttpBackend",
         RECOMMENDATION_API_URL="https://example.com/recommendation/",
     )
     def test_forward_params_to_recommendation_api(self, requests_mock, client, db_session):
@@ -255,7 +255,7 @@ class PlaylistTest:
         assert body["is_event"] is True
 
     @pytest.mark.settings(
-        RECOMMENDATION_BACKEND="pcapi.connectors.recommendation.HttpBackend",
+        RECOMMENDATION_BACKEND="HttpBackend",
         RECOMMENDATION_API_URL="https://example.com/recommendation/",
     )
     @pytest.mark.parametrize("is_qpi", [True, False])
@@ -273,7 +273,7 @@ class PlaylistTest:
         assert body["is_qpi"] is is_qpi
 
     @pytest.mark.settings(
-        RECOMMENDATION_BACKEND="pcapi.connectors.recommendation.HttpBackend",
+        RECOMMENDATION_BACKEND="HttpBackend",
         RECOMMENDATION_API_URL="https://example.com/recommendation/",
     )
     @pytest.mark.parametrize("payload", [{"isEvent": True}, {"isEvent": True, "isQpi": None}])
@@ -318,7 +318,7 @@ class PlaylistTest:
         }
 
     @pytest.mark.settings(
-        RECOMMENDATION_BACKEND="pcapi.connectors.recommendation.HttpBackend",
+        RECOMMENDATION_BACKEND="HttpBackend",
         RECOMMENDATION_API_URL="https://example.com/recommendation/",
     )
     @pytest.mark.parametrize("invalid_value", ["not a boolean", 2, []])
@@ -333,7 +333,7 @@ class PlaylistTest:
         assert not mocked.called
 
     @pytest.mark.settings(
-        RECOMMENDATION_BACKEND="pcapi.connectors.recommendation.HttpBackend",
+        RECOMMENDATION_BACKEND="HttpBackend",
         RECOMMENDATION_API_URL="https://example.com/recommendation/",
     )
     def test_timeout_error(self, requests_mock, client, db_session):
@@ -352,7 +352,7 @@ class PlaylistTest:
         assert response.json == {"code": "RECOMMENDATION_API_TIMEOUT"}
 
     @pytest.mark.settings(
-        RECOMMENDATION_BACKEND="pcapi.connectors.recommendation.HttpBackend",
+        RECOMMENDATION_BACKEND="HttpBackend",
         RECOMMENDATION_API_URL="https://example.com/recommendation/",
     )
     def test_generic_error(self, requests_mock, client, db_session):
@@ -371,7 +371,7 @@ class PlaylistTest:
         assert response.json == {"code": "RECOMMENDATION_API_ERROR"}
 
     @pytest.mark.settings(
-        RECOMMENDATION_BACKEND="pcapi.connectors.recommendation.HttpBackend",
+        RECOMMENDATION_BACKEND="HttpBackend",
         RECOMMENDATION_API_URL="https://example.com/recommendation/",
     )
     def test_from_cache_field_is_forwarded(self, requests_mock, client, db_session):
@@ -409,7 +409,7 @@ def _link_artist_to_bookable_offer(artist):
 
 class TopArtistsPlaylistTest:
     @pytest.mark.settings(
-        RECOMMENDATION_BACKEND="pcapi.connectors.recommendation.HttpBackend",
+        RECOMMENDATION_BACKEND="HttpBackend",
         RECOMMENDATION_API_URL="https://example.com/recommendation/",
     )
     def test_returns_artists_in_recommendation_api_order(self, requests_mock, client):
@@ -438,7 +438,7 @@ class TopArtistsPlaylistTest:
         }
 
     @pytest.mark.settings(
-        RECOMMENDATION_BACKEND="pcapi.connectors.recommendation.HttpBackend",
+        RECOMMENDATION_BACKEND="HttpBackend",
         RECOMMENDATION_API_URL="https://example.com/recommendation/",
     )
     def test_skips_ineligible_artists(self, requests_mock, client):
@@ -461,7 +461,7 @@ class TopArtistsPlaylistTest:
         assert [artist["id"] for artist in response.json["artists"]] == [eligible.id]
 
     @pytest.mark.settings(
-        RECOMMENDATION_BACKEND="pcapi.connectors.recommendation.HttpBackend",
+        RECOMMENDATION_BACKEND="HttpBackend",
         RECOMMENDATION_API_URL="https://example.com/recommendation/",
     )
     def test_empty_playlist(self, requests_mock, client):
@@ -476,7 +476,7 @@ class TopArtistsPlaylistTest:
         assert response.json == {"artists": []}
 
     @pytest.mark.settings(
-        RECOMMENDATION_BACKEND="pcapi.connectors.recommendation.HttpBackend",
+        RECOMMENDATION_BACKEND="HttpBackend",
         RECOMMENDATION_API_URL="https://example.com/recommendation/",
     )
     def test_empty_response_body(self, requests_mock, client):
@@ -496,7 +496,7 @@ class TopArtistsPlaylistTest:
         assert response.json == {"code": "RECOMMENDATION_API_VALIDATION"}
 
     @pytest.mark.settings(
-        RECOMMENDATION_BACKEND="pcapi.connectors.recommendation.HttpBackend",
+        RECOMMENDATION_BACKEND="HttpBackend",
         RECOMMENDATION_API_URL="https://example.com/recommendation/",
     )
     def test_timeout_error(self, requests_mock, client):
@@ -510,7 +510,7 @@ class TopArtistsPlaylistTest:
         assert response.json == {"code": "RECOMMENDATION_API_TIMEOUT"}
 
     @pytest.mark.settings(
-        RECOMMENDATION_BACKEND="pcapi.connectors.recommendation.HttpBackend",
+        RECOMMENDATION_BACKEND="HttpBackend",
         RECOMMENDATION_API_URL="https://example.com/recommendation/",
     )
     def test_generic_error(self, requests_mock, client):

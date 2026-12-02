@@ -4,9 +4,9 @@ import warnings
 from urllib3.exceptions import InsecureRequestWarning
 
 from pcapi import settings
-from pcapi.connectors.recommendation import TOP_ARTISTS_CATEGORIES
 from pcapi.connectors.recommendations import models
 from pcapi.connectors.recommendations.backends.base import RecommendationBaseBackend
+from pcapi.connectors.recommendations.constants import TOP_ARTISTS_CATEGORIES
 from pcapi.connectors.recommendations.exceptions import ApiException
 from pcapi.connectors.recommendations.exceptions import ApiTimeoutException
 from pcapi.connectors.recommendations.exceptions import ApiValidationException
@@ -72,12 +72,16 @@ class HttpBackend(RecommendationBaseBackend):
     def get_similar_offers(
         self,
         offer_id: int,
-        user: users_models.User | None,
-        params: dict,
+        user: users_models.User | None = None,
+        params: dict | None = None,
     ) -> models.SimilarOffersResponse | None:
         path = f"/similar_offers/{offer_id}"
-        params = {**params, "user_id": str(user.id) if user else None}
-        data = self._request("get", path, params=params)
+        params = {**(params or {}), "user_id": str(user.id) if user else None}
+        data = self._request(
+            "get",
+            path,
+            params=params,
+        )
 
         if data is None:
             return None
@@ -87,10 +91,14 @@ class HttpBackend(RecommendationBaseBackend):
     def get_similar_artists(
         self,
         artist_id: str,
-        params: dict,
+        params: dict | None = None,
     ) -> models.SimilarArtistsResponse | None:
         path = f"/similar_artists/{artist_id}"
-        data = self._request("get", path, params=params)
+        data = self._request(
+            "get",
+            path,
+            params=params or {},
+        )
 
         if data is None:
             return None
@@ -100,11 +108,16 @@ class HttpBackend(RecommendationBaseBackend):
     def get_playlist(
         self,
         user: users_models.User,
-        params: dict,
-        body: dict,
+        params: dict | None = None,
+        body: dict | None = None,
     ) -> models.PlaylistResponse | None:
         path = f"/playlist_recommendation/{user.id}"
-        data = self._request("post", path, params=params, body=body)
+        data = self._request(
+            "post",
+            path,
+            params=params or {},
+            body=body or {},
+        )
 
         if data is None:
             return None
@@ -121,7 +134,11 @@ class HttpBackend(RecommendationBaseBackend):
             raise ApiValidationException
 
         path = f"/playlist_top_artists/{name}"
-        data = self._request("get", path, params={})
+        data = self._request(
+            "get",
+            path,
+            params={},
+        )
 
         if data is None:
             return None
@@ -131,12 +148,16 @@ class HttpBackend(RecommendationBaseBackend):
     def get_offer_page_playlists(
         self,
         offer_id: int,
-        user: users_models.User | None,
-        params: dict,
+        user: users_models.User | None = None,
+        params: dict | None = None,
     ) -> models.OfferPagePlaylistResponse | None:
         path = f"/offer_page_playlists/{offer_id}"
-        params = {**params, "user_id": str(user.id) if user else None}
-        data = self._request("get", path, params=params)
+        params = {**(params or {}), "user_id": str(user.id) if user else None}
+        data = self._request(
+            "get",
+            path,
+            params=params,
+        )
 
         if data is None:
             return None

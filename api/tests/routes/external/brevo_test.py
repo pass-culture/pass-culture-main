@@ -5,8 +5,9 @@ from unittest.mock import patch
 import pytest
 
 from pcapi import settings
-from pcapi.connectors.recommendation import RecommendationApiException
-from pcapi.connectors.recommendation import RecommendationApiTimeoutException
+from pcapi.connectors.recommendations import models as recommendations_models
+from pcapi.connectors.recommendations.exceptions import ApiException
+from pcapi.connectors.recommendations.exceptions import ApiTimeoutException
 from pcapi.core.categories import subcategories
 from pcapi.core.history import constants as history_constants
 from pcapi.core.history import models as history_models
@@ -132,8 +133,8 @@ class GetUserRecommendationsTest:
     headers = {"Authorization": "Bearer secret"}
 
     @patch(
-        "pcapi.connectors.recommendation.get_playlist",
-        return_value=b'{"playlist_recommended_offers": ["1", "2"], "params": {}}',
+        "pcapi.connectors.recommendations.api.get_playlist",
+        return_value=recommendations_models.PlaylistResponse(playlist_recommended_offers=["1", "2"], params={}),
     )
     def test_get_user_recommendations(self, get_playlist_mock, client):
         user = BeneficiaryFactory(id=1)
@@ -191,8 +192,8 @@ class GetUserRecommendationsTest:
         ]
 
     @patch(
-        "pcapi.connectors.recommendation.get_playlist",
-        return_value=b'{"playlist_recommended_offers": ["1"], "params": {}}',
+        "pcapi.connectors.recommendations.api.get_playlist",
+        return_value=recommendations_models.PlaylistResponse(playlist_recommended_offers=["1"], params={}),
     )
     def test_calls_without_filters_if_not_enough_offers_returned(self, get_playlist_mock, client):
         user = BeneficiaryFactory()
@@ -246,7 +247,7 @@ class GetUserRecommendationsTest:
 
     @pytest.mark.settings(
         BREVO_WEBHOOK_SECRET="secret",
-        RECOMMENDATION_BACKEND="pcapi.connectors.recommendation.HttpBackend",
+        RECOMMENDATION_BACKEND="HttpBackend",
         RECOMMENDATION_API_URL="https://recommendation.api",
     )
     def test_recommendation_api_payload_is_serializable(self, requests_mock, client):
@@ -273,21 +274,30 @@ class GetUserRecommendationsTest:
 
         assert response.status_code == 404
 
-    @patch("pcapi.connectors.recommendation.get_playlist", return_value=b"invalid JSON}")
-    def test_fails_on_decode_error(self, _get_playlist_mock, client):
+    @pytest.mark.settings(
+        BREVO_WEBHOOK_SECRET="secret",
+        RECOMMENDATION_BACKEND="HttpBackend",
+        RECOMMENDATION_API_URL="https://recommendation.api",
+    )
+    def test_fails_on_decode_error(self, requests_mock, client):
         user_id = UserFactory(id=1).id
+        requests_mock.post(
+            RECOMMENDATION_API_URL + f"/playlist_recommendation/{user_id}",
+            text="invalid JSON}",
+        )
+
         response = client.get(f"/webhooks/brevo/recommendations/{user_id}", headers=self.headers)
 
         assert response.status_code == 500
 
-    @patch("pcapi.connectors.recommendation.get_playlist", side_effect=RecommendationApiException)
+    @patch("pcapi.connectors.recommendations.api.get_playlist", side_effect=ApiException)
     def test_fails_on_api_error(self, _get_playlist_mock, client):
         user_id = UserFactory(id=1).id
         response = client.get(f"/webhooks/brevo/recommendations/{user_id}", headers=self.headers)
 
         assert response.status_code == 503
 
-    @patch("pcapi.connectors.recommendation.get_playlist", side_effect=RecommendationApiTimeoutException)
+    @patch("pcapi.connectors.recommendations.api.get_playlist", side_effect=ApiTimeoutException)
     def test_fails_on_api_timeout(self, _get_playlist_mock, client):
         user_id = UserFactory(id=1).id
         response = client.get(f"/webhooks/brevo/recommendations/{user_id}", headers=self.headers)
