@@ -3,8 +3,8 @@ name: 0 [CD] Create major release
 on:
   schedule:
     # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onschedule
-    # “At 08:27 on every day-of-week from Monday through Friday.”
-    - cron: "27 8 * * 1-5"
+    # At 19:00 on Sunday and every day-of-week from Monday through Thursday
+    - cron: "0 19 * * 0,1-4"
       timezone: "Europe/Paris"
   workflow_dispatch:
 
