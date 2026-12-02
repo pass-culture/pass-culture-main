@@ -1,6 +1,9 @@
 allowBuilds:
   core-js: false
 
+minimumReleaseAgeExclude:
+  - cross-spawn@7.1.0
+
 overrides:
   dompurify: '>=3.4.17'
   joi: '^17.13.9'
@@ -20,3 +23,8 @@ overrides:
   postcss-selector-parser: ^6.1.5
   fast-uri: ^3.1.9
   fast-xml-parser: ^5.12.0
+  websocket-driver: '>=0.8.1'
+  http-proxy-middleware: '>=2.0.12'
+  ws: '>=7.5.14'
+  cross-spawn: '>=7.1.0'
+  terser: '>=5.51.3'

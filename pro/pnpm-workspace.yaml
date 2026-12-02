@@ -8,6 +8,7 @@ allowBuilds:
 minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   - '@pass-culture/design-system'
+  - cross-spawn@7.1.0
 
 overrides:
   esbuild@>=0.17.0 <0.28.1: '>=0.28.1'
@@ -20,3 +21,6 @@ overrides:
   minimatch: '>=11.0.1'
   brace-expansion: '>=2.1.7'
   '@vitest/mocker': ^4.1.12
+  cross-spawn: '>=7.1.0'
+  glob: '>=14.0.6'
+  terser: '>=5.51.3'
