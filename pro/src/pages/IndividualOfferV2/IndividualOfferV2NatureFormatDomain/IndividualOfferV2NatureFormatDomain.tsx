@@ -1,6 +1,6 @@
 import { FormProvider, useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router'
-import useSWR from 'swr'
+import useSWR from 'swr/immutable'
 
 import { api } from '@/apiClient/api'
 import { type FormatEnum, NatureEnum } from '@/apiClient/v1'

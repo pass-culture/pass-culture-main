@@ -43,8 +43,10 @@ describe('IndividualOfferWizard', () => {
     expect(await screen.findByTestId('lateral-panel')).toBeInTheDocument()
   })
 
-  it('should not render when the offer is not set', () => {
+  it('should not render when the offer is not set', async () => {
     renderOffer('/onboarding')
+
+    await waitForElementToBeRemoved(() => screen.queryAllByTestId('spinner'))
     expect(screen.queryByTestId('lateral-panel')).not.toBeInTheDocument()
   })
 })

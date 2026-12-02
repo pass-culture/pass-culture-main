@@ -77,6 +77,9 @@ describe('<IndividualOfferV2NatureFormatDomain />', () => {
     vi.spyOn(api, 'getNatureFormatDomain').mockImplementation(
       () => new Promise(() => {})
     )
+    vi.spyOn(api, 'getCategories').mockImplementation(
+      () => new Promise(() => {})
+    )
 
     renderIndividualOfferV2NatureFormatDomain()
 

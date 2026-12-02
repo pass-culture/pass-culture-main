@@ -4,16 +4,14 @@ import useSWR from 'swr'
 
 import { api } from '@/apiClient/api'
 import { GetVenueAddressesWithOffersOption } from '@/apiClient/v1'
-import {
-  GET_CATEGORIES_QUERY_KEY,
-  GET_OFFERS_QUERY_KEY,
-} from '@/commons/config/swrQueryKeys'
+import { GET_OFFERS_QUERY_KEY } from '@/commons/config/swrQueryKeys'
 import { HeadlineOfferContextProvider } from '@/commons/context/HeadlineOfferContext/HeadlineOfferContext'
 import { DEFAULT_PAGE } from '@/commons/core/Offers/constants'
 import { useQuerySearchFilters } from '@/commons/core/Offers/hooks/useQuerySearchFilters'
 import { computeIndividualOffersUrl } from '@/commons/core/Offers/utils/computeIndividualOffersUrl'
 import type { Audience } from '@/commons/core/shared/types'
 import { formatAndOrderAddresses } from '@/commons/format/venuesService'
+import { useCategories } from '@/commons/hooks/swr/useCategories'
 import { useVenueAddresses } from '@/commons/hooks/swr/useVenueAddresses'
 import { useAppSelector } from '@/commons/hooks/useAppSelector'
 import { useSnackBar } from '@/commons/hooks/useSnackBar'
@@ -40,11 +38,7 @@ export const IndividualOffers = () => {
   const currentPageNumber = finalSearchFilters.page ?? DEFAULT_PAGE
   const navigate = useNavigate()
 
-  const categoriesQuery = useSWR(
-    [GET_CATEGORIES_QUERY_KEY],
-    () => api.getCategories(),
-    { fallbackData: { categories: [], subcategories: [] } }
-  )
+  const categoriesQuery = useCategories()
 
   const categoriesOptions = sortByLabel(
     (categoriesQuery.data?.categories ?? [])

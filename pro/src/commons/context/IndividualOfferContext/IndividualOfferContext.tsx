@@ -11,10 +11,10 @@ import type {
 } from '@/apiClient/v1'
 import {
   GET_ACTIVE_VENUE_OFFER_BY_EAN_QUERY_KEY,
-  GET_CATEGORIES_QUERY_KEY,
   GET_OFFER_QUERY_KEY,
 } from '@/commons/config/swrQueryKeys'
 import { isOfferProductBasedButNotSynchronized } from '@/commons/core/Offers/utils/typology'
+import { useCategories } from '@/commons/hooks/swr/useCategories'
 import { useAppSelector } from '@/commons/hooks/useAppSelector'
 import { ensureSelectedPartnerVenue } from '@/commons/store/user/selectors'
 import { Spinner } from '@/ui-kit/Spinner/Spinner'
@@ -113,11 +113,7 @@ export const IndividualOfferContextProvider = ({
     }
   )
 
-  const categoriesQuery = useSWR(
-    [GET_CATEGORIES_QUERY_KEY],
-    () => api.getCategories(),
-    { fallbackData: { categories: [], subcategories: [] } }
-  )
+  const categoriesQuery = useCategories()
 
   //  Only consider a puslished offer that is different from the one we are editing or creating now
   const publishedOfferWithSameEAN =
