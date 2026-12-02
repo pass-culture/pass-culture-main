@@ -1,6 +1,6 @@
 import type { GetVenueResponseModel } from '@/apiClient/v1'
 import { useEducationalDomains } from '@/commons/hooks/swr/useEducationalDomains'
-import { DisplayableActivityMap } from '@/commons/mappings/DisplayableActivity'
+import { ActivityMap } from '@/commons/mappings/Activity'
 import { pluralizeFr } from '@/commons/utils/pluralize'
 import { SummaryDescriptionList } from '@/ui-kit/SummaryLayout/SummaryDescriptionList'
 
@@ -26,7 +26,7 @@ export const ActivityDetailsReadOnly = ({
           ? [
               {
                 title: 'Activité',
-                text: DisplayableActivityMap.get(venue.activity),
+                text: ActivityMap.get(venue.activity),
               },
             ]
           : []),

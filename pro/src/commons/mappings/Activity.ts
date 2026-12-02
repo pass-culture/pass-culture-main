@@ -1,8 +1,8 @@
-import { DisplayableActivity } from '@/apiClient/v1'
+import { Activity } from '@/apiClient/v1'
 
 import { createMap } from '.'
 
-export const DisplayableActivityMap = createMap(
+export const ActivityMap = createMap(
   {
     ART_GALLERY: 'Galerie d’art',
     ARTISTIC_COMPANY: 'Compagnie artistique',
@@ -37,6 +37,6 @@ export const DisplayableActivityMap = createMap(
     TOURIST_INFORMATION_CENTRE: 'Office de tourisme',
     TRAVELLING_CINEMA: 'Cinéma itinérant',
   },
-  DisplayableActivity,
-  'DisplayableActivity'
+  Activity,
+  'Activity'
 )

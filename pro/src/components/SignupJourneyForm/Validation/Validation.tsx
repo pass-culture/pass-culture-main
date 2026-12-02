@@ -26,7 +26,7 @@ import { useAppDispatch } from '@/commons/hooks/useAppDispatch'
 import { useAppSelector } from '@/commons/hooks/useAppSelector'
 import { useInitReCaptcha } from '@/commons/hooks/useInitReCaptcha'
 import { useSnackBar } from '@/commons/hooks/useSnackBar'
-import { DisplayableActivityMap } from '@/commons/mappings/DisplayableActivity'
+import { ActivityMap } from '@/commons/mappings/Activity'
 import { initializeUser } from '@/commons/store/user/dispatchers/initializeUser'
 import { ensureCurrentUser } from '@/commons/store/user/selectors'
 import { formatPhoneNumber } from '@/commons/utils/formatPhoneNumber'
@@ -110,7 +110,7 @@ export const Validation = (): JSX.Element | undefined => {
     return
   }
 
-  const activityLabel = DisplayableActivityMap.get(activity.activity) ?? ''
+  const activityLabel = ActivityMap.get(activity.activity) ?? ''
 
   const onSubmit = async () => {
     setLoading(true)

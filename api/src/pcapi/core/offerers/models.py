@@ -294,11 +294,6 @@ ActivityNotOpenToPublic: enum.EnumType = enum.Enum(  # type: ignore[misc]
 )
 
 
-DisplayableActivity: enum.EnumType = enum.Enum(  # type: ignore[misc]
-    "DisplayableActivity", {x.name: x.value for x in Activity}
-)
-
-
 @dataclass(kw_only=True, frozen=True, slots=True)
 class StructureSimulationInfo:
     siret: str

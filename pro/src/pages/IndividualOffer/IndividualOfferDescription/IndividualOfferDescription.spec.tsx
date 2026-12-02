@@ -7,8 +7,8 @@ import { axe } from 'vitest-axe'
 
 import { api } from '@/apiClient/api'
 import {
+  Activity,
   ArtistType,
-  DisplayableActivity,
   type GetVenueResponseModel,
   OfferStatus,
   SubcategoryIdEnum,
@@ -701,7 +701,7 @@ describe('<IndividualOfferDescription />', () => {
                 currentUser: sharedCurrentUserFactory(),
                 selectedPartnerVenue: makeGetVenueResponseModel({
                   id: 2,
-                  activity: DisplayableActivity.RECORD_STORE,
+                  activity: Activity.RECORD_STORE,
                 }),
               },
             },
@@ -734,7 +734,7 @@ describe('<IndividualOfferDescription />', () => {
                 currentUser: sharedCurrentUserFactory(),
                 selectedPartnerVenue: makeGetVenueResponseModel({
                   id: 3,
-                  activity: DisplayableActivity.FESTIVAL,
+                  activity: Activity.FESTIVAL,
                 }),
               },
             },
@@ -1099,7 +1099,7 @@ describe('<IndividualOfferDescription />', () => {
               currentUser: sharedCurrentUserFactory(),
               selectedPartnerVenue: makeGetVenueResponseModel({
                 id: 1,
-                activity: DisplayableActivity.MUSEUM,
+                activity: Activity.MUSEUM,
               }),
             },
           },
@@ -1118,7 +1118,7 @@ describe('<IndividualOfferDescription />', () => {
               currentUser: sharedCurrentUserFactory(),
               selectedPartnerVenue: makeGetVenueResponseModel({
                 id: 1,
-                activity: DisplayableActivity.MUSEUM,
+                activity: Activity.MUSEUM,
               }),
             },
           },
@@ -1139,7 +1139,7 @@ describe('<IndividualOfferDescription />', () => {
               currentUser: sharedCurrentUserFactory(),
               selectedPartnerVenue: makeGetVenueResponseModel({
                 id: 1,
-                activity: DisplayableActivity.RECORD_STORE,
+                activity: Activity.RECORD_STORE,
               }),
             },
           },
@@ -1173,7 +1173,7 @@ describe('<IndividualOfferDescription />', () => {
                 currentUser: sharedCurrentUserFactory(),
                 selectedPartnerVenue: makeGetVenueResponseModel({
                   id: 1,
-                  activity: DisplayableActivity.MUSEUM,
+                  activity: Activity.MUSEUM,
                 }),
               },
             },

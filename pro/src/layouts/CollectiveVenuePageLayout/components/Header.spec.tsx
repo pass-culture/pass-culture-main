@@ -5,14 +5,14 @@ import { forwardRef } from 'react'
 import { api } from '@/apiClient/api'
 import * as apiHelpers from '@/apiClient/helpers'
 import {
-  DisplayableActivity,
+  Activity,
   type GetVenueResponseModel,
   VenueState,
 } from '@/apiClient/v1'
 import * as useAnalytics from '@/app/App/analytics/firebase'
 import { Events } from '@/commons/core/FirebaseEvents/constants'
 import * as useSnackBar from '@/commons/hooks/useSnackBar'
-import { DisplayableActivityMap } from '@/commons/mappings/DisplayableActivity'
+import { ActivityMap } from '@/commons/mappings/Activity'
 import { imageFileFactory } from '@/commons/utils/factories/imageUploadArgsFactories'
 import { sharedCurrentUserFactory } from '@/commons/utils/factories/storeFactories'
 import { makeGetVenueResponseModel } from '@/commons/utils/factories/venueFactories'
@@ -113,11 +113,11 @@ describe('Header', () => {
   })
 
   it('should display the venue public name and activity label', () => {
-    renderHeader('partnerPage', { activity: DisplayableActivity.FESTIVAL })
+    renderHeader('partnerPage', { activity: Activity.FESTIVAL })
 
     expect(screen.getByText('Nom public de la structure 1')).toBeInTheDocument()
     expect(
-      screen.getByText(DisplayableActivityMap.get('FESTIVAL') ?? '')
+      screen.getByText(ActivityMap.get('FESTIVAL') ?? '')
     ).toBeInTheDocument()
   })
 
@@ -125,7 +125,7 @@ describe('Header', () => {
     renderHeader('partnerPage', { activity: null })
 
     expect(
-      screen.queryByText(DisplayableActivityMap.get('OTHER') ?? '')
+      screen.queryByText(ActivityMap.get('OTHER') ?? '')
     ).not.toBeInTheDocument()
   })
 

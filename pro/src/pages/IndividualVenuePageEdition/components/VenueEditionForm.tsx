@@ -76,7 +76,7 @@ export const VenueEditionForm = ({ venue }: VenueFormProps) => {
           venue.openingHours !== null,
           {
             // Cast is needed because "GAMES_CENTRE" is present in
-            // `DisplayableActivity` but not in ActivityOpenToPublic | ActivityNotOpenToPublic
+            // `Activity` but not in ActivityOpenToPublic | ActivityNotOpenToPublic
             activity: venue.activity as
               | ActivityOpenToPublic
               | ActivityNotOpenToPublic

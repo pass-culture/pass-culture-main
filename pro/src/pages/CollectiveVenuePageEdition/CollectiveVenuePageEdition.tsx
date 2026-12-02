@@ -16,7 +16,7 @@ import { useAppDispatch } from '@/commons/hooks/useAppDispatch'
 import { useAppSelector } from '@/commons/hooks/useAppSelector'
 import { useFormNavigationGuard } from '@/commons/hooks/useFormNavigationGuard/useFormNavigationGuard'
 import { useSnackBar } from '@/commons/hooks/useSnackBar'
-import { DisplayableActivityMap } from '@/commons/mappings/DisplayableActivity'
+import { ActivityMap } from '@/commons/mappings/Activity'
 import { setSelectedPartnerVenue } from '@/commons/store/user/reducer'
 import { ensureSelectedPartnerVenue } from '@/commons/store/user/selectors'
 import { pluralizeFr } from '@/commons/utils/pluralize'
@@ -170,9 +170,7 @@ export const CollectiveVenuePageEdition = (): JSX.Element | null => {
                   <DefinitionList.Term>Activité</DefinitionList.Term>
                   <DefinitionList.Definition>
                     {selectedPartnerVenue.activity
-                      ? DisplayableActivityMap.get(
-                          selectedPartnerVenue.activity
-                        )
+                      ? ActivityMap.get(selectedPartnerVenue.activity)
                       : 'Non renseignée'}
                   </DefinitionList.Definition>
                 </DefinitionList.Row>

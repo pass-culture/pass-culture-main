@@ -16,6 +16,6 @@ export const extractInitialValuesFromVenue = (
       domain.id.toString()
     ),
     collectiveInterventionArea: venue.collectiveInterventionArea ?? [],
-    activity: venue.activity as CollectiveVenuePageValues['activity'], // Force is needed because of "GAMES_CENTRE" which is present in `DisplayableActivity`, but not in `ActivityOpenToPublic | ActivityNotOpenToPublic`
+    activity: venue.activity as CollectiveVenuePageValues['activity'], // Force is needed because of "GAMES_CENTRE" which is present in `Activity`, but not in `ActivityOpenToPublic | ActivityNotOpenToPublic`
   }
 }

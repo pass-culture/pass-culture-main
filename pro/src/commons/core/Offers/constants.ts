@@ -1,4 +1,4 @@
-import { DisplayableActivity, WithdrawalTypeEnum } from '@/apiClient/v1'
+import { Activity, WithdrawalTypeEnum } from '@/apiClient/v1'
 import type { SelectOption } from '@/commons/custom_types/form'
 import type { IndividualOffersFilters } from '@/pages/IndividualOffers/common/types'
 
@@ -89,11 +89,11 @@ export enum COLLECTIVE_OFFER_SUBTYPE_DUPLICATE {
 }
 
 export const CULTURAL_OUTREACH_ALLOWED_ACTIVITIES = new Set([
-  DisplayableActivity.PRODUCTION_OR_PROMOTION_COMPANY,
-  DisplayableActivity.ARTISTIC_COMPANY,
-  DisplayableActivity.PERFORMANCE_HALL,
-  DisplayableActivity.MUSEUM,
-  DisplayableActivity.HERITAGE_SITE,
-  DisplayableActivity.LIBRARY,
-  DisplayableActivity.CULTURAL_MEDIATION,
+  Activity.PRODUCTION_OR_PROMOTION_COMPANY,
+  Activity.ARTISTIC_COMPANY,
+  Activity.PERFORMANCE_HALL,
+  Activity.MUSEUM,
+  Activity.HERITAGE_SITE,
+  Activity.LIBRARY,
+  Activity.CULTURAL_MEDIATION,
 ])

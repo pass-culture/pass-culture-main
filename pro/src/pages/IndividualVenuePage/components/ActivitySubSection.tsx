@@ -1,6 +1,6 @@
 import { useEducationalDomains } from '@/commons/hooks/swr/useEducationalDomains'
 import { useAppSelector } from '@/commons/hooks/useAppSelector'
-import { DisplayableActivityMap } from '@/commons/mappings/DisplayableActivity'
+import { ActivityMap } from '@/commons/mappings/Activity'
 import { ensureSelectedPartnerVenue } from '@/commons/store/user/selectors'
 import { pluralizeFr } from '@/commons/utils/pluralize'
 import { toStringOrNull } from '@/commons/utils/toStringOrNull'
@@ -26,9 +26,7 @@ export const ActivitySubSection = () => {
             ? [
                 {
                   title: 'Activité',
-                  text: DisplayableActivityMap.get(
-                    selectedPartnerVenue.activity
-                  ),
+                  text: ActivityMap.get(selectedPartnerVenue.activity),
                 },
               ]
             : []),

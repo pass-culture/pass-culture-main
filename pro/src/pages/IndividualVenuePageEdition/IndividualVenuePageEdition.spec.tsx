@@ -10,7 +10,7 @@ import * as apiAdresse from '@/apiClient/adresse/apiAdresse'
 import { api } from '@/apiClient/api'
 import type { ApiRequestOptions, ApiResult } from '@/apiClient/compat'
 import { ApiError } from '@/apiClient/compat'
-import { DisplayableActivity, type GetVenueResponseModel } from '@/apiClient/v1'
+import { Activity, type GetVenueResponseModel } from '@/apiClient/v1'
 import * as useAnalytics from '@/app/App/analytics/firebase'
 import { Events } from '@/commons/core/FirebaseEvents/constants'
 import { getVolunteeringUrlError } from '@/commons/core/VenueEdition/getVolunteeringUrlError'
@@ -519,7 +519,7 @@ describe('IndividualVenuePageEdition', () => {
           visualDisabilityCompliant: null,
           motorDisabilityCompliant: null,
           isOpenToPublic: false,
-          activity: DisplayableActivity.FESTIVAL,
+          activity: Activity.FESTIVAL,
           collectiveDomains: [{ id: 1, name: 'FESTIVAL' }],
         })
 

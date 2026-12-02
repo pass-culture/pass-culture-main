@@ -2,11 +2,11 @@ import { screen } from '@testing-library/react'
 import { axe } from 'vitest-axe'
 
 import {
-  DisplayableActivity,
+  Activity,
   type GetVenueResponseModel,
   StudentLevels,
 } from '@/apiClient/v1'
-import { DisplayableActivityMap } from '@/commons/mappings/DisplayableActivity'
+import { ActivityMap } from '@/commons/mappings/Activity'
 import { sharedCurrentUserFactory } from '@/commons/utils/factories/storeFactories'
 import { makeGetVenueResponseModel } from '@/commons/utils/factories/venueFactories'
 import { renderWithProviders } from '@/commons/utils/renderWithProviders'
@@ -61,7 +61,7 @@ describe('CollectiveVenuePage', () => {
 
   it('should display the populated collective data', () => {
     renderCollectiveVenuePage({
-      activity: DisplayableActivity.FESTIVAL,
+      activity: Activity.FESTIVAL,
       collectiveDescription: 'Notre démarche EAC',
       collectiveStudents: [StudentLevels.COLL_GE_6E, StudentLevels.COLL_GE_5E],
       collectiveWebsite: 'https://example.com',
@@ -76,9 +76,7 @@ describe('CollectiveVenuePage', () => {
     })
 
     expect(screen.getByText(/Activité/)).toBeVisible()
-    expect(
-      screen.getByText(DisplayableActivityMap.get('FESTIVAL') ?? '')
-    ).toBeVisible()
+    expect(screen.getByText(ActivityMap.get('FESTIVAL') ?? '')).toBeVisible()
     expect(screen.getByText('Notre démarche EAC')).toBeVisible()
     expect(screen.getByText('Collège - 6e, Collège - 5e')).toBeVisible()
     expect(screen.getByText('https://example.com')).toBeVisible()
