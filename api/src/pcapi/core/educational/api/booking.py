@@ -1,5 +1,6 @@
 import datetime
 import logging
+import warnings
 from functools import partial
 
 import sqlalchemy.orm as sa_orm
@@ -21,6 +22,7 @@ from pcapi.core.mails import transactional as transactional_mails
 from pcapi.models import db
 from pcapi.utils import date as date_utils
 from pcapi.utils.transaction_manager import atomic
+from pcapi.utils.transaction_manager import is_managed_transaction
 from pcapi.utils.transaction_manager import mark_transaction_as_invalid
 from pcapi.utils.transaction_manager import on_commit
 
@@ -439,9 +441,11 @@ def handle_expired_collective_bookings() -> None:
         _cancel_expired_collective_bookings()
     except Exception as e:
         logger.exception("Error in cancel_expired_collective_bookings : %s", e)
+        return
 
     try:
-        _notify_offerers_of_expired_collective_bookings()
+        with atomic():
+            _notify_offerers_of_expired_collective_bookings()
     except Exception as e:
         logger.exception("Error in notify_offerers_of_expired_collective_bookings : %s", e)
 
@@ -450,6 +454,11 @@ def handle_expired_collective_bookings() -> None:
 
 def _cancel_expired_collective_bookings(batch_size: int = 500) -> None:
     logger.info("[cancel_expired_collective_bookings] Start")
+    if is_managed_transaction():
+        warnings.warn(
+            "Don't use _cancel_expired_collective_bookings in atomic bloc - it may hold locks for a while",
+            RuntimeWarning,
+        )
 
     expiring_collective_bookings_query = repository.find_expiring_collective_bookings_query()
     expiring_booking_ids = [
@@ -458,28 +467,28 @@ def _cancel_expired_collective_bookings(batch_size: int = 500) -> None:
 
     logger.info("[cancel_expired_collective_bookings] %d expiring bookings to cancel", len(expiring_booking_ids))
 
-    # we commit here to make sure there is no unexpected objects in SQLA cache before the update,
+    # we flush here to make sure there is no unexpected objects in SQLA cache before the update,
     # as we use synchronize_session=False
-    db.session.commit()
+    db.session.flush()
 
     updated_total = 0
     start_index = 0
 
     while start_index < len(expiring_booking_ids):
-        booking_to_update_ids = expiring_booking_ids[start_index : start_index + batch_size]
-        updated = (
-            db.session.query(models.CollectiveBooking)
-            .filter(models.CollectiveBooking.id.in_(booking_to_update_ids))
-            .update(
-                {
-                    "status": models.CollectiveBookingStatus.CANCELLED,
-                    "cancellationReason": models.CollectiveBookingCancellationReasons.EXPIRED,
-                    "cancellationDate": date_utils.get_naive_utc_now(),
-                },
-                synchronize_session=False,
+        with atomic():
+            booking_to_update_ids = expiring_booking_ids[start_index : start_index + batch_size]
+            updated = (
+                db.session.query(models.CollectiveBooking)
+                .filter(models.CollectiveBooking.id.in_(booking_to_update_ids))
+                .update(
+                    {
+                        "status": models.CollectiveBookingStatus.CANCELLED,
+                        "cancellationReason": models.CollectiveBookingCancellationReasons.EXPIRED,
+                        "cancellationDate": date_utils.get_naive_utc_now(),
+                    },
+                    synchronize_session=False,
+                )
             )
-        )
-        db.session.commit()
 
         logger.info(
             "[cancel_expired_collective_bookings] %d Bookings have been cancelled in this batch",

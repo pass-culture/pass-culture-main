@@ -1,4 +1,5 @@
 import datetime
+import warnings
 
 import pytest
 
@@ -16,6 +17,7 @@ from pcapi.utils.date import default_timezone_to_local_datetime
 from pcapi.utils.date import get_date_formatted_for_email
 from pcapi.utils.date import get_time_formatted_for_email
 from pcapi.utils.mailing import get_event_datetime
+from pcapi.utils.transaction_manager import atomic
 
 
 pytestmark = pytest.mark.usefixtures("db_session")
@@ -134,6 +136,14 @@ class CancelExpiredCollectiveBookingsTest:
 
         assert expired_pending_collective_booking.status == educational_models.CollectiveBookingStatus.CANCELLED
         assert non_expired_pending_collective_booking.status == educational_models.CollectiveBookingStatus.PENDING
+
+    def test_handle_expired_bookings_should_raise_warning_within_an_atomic_bloc(self) -> None:
+        with warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter("always")
+            with atomic():
+                educational_booking_api.handle_expired_collective_bookings()
+            assert len(w) == 1
+            assert issubclass(w[-1].category, RuntimeWarning)
 
     def test_queries_performance_collective_bookings(self) -> None:
         now = date_utils.get_naive_utc_now()
