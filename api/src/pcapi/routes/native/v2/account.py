@@ -31,14 +31,29 @@ def get_email_update_status() -> serializers.EmailUpdateStatusResponse:
     if not latest_email_update_event:
         raise api_errors.ResourceNotFoundError
 
-    new_email_selection_token: token_utils.Token | None = None
-    reset_password_token: token_utils.Token | None = None
+    valid_email_selection_token = None
+    valid_reset_password_token = None
     if latest_email_update_event.eventType == users_models.EmailHistoryEventTypeEnum.CONFIRMATION:
-        new_email_selection_token = token_utils.Token.get_token(
+        valid_email_selection_token = token_utils.get_last_valid_token(
             token_utils.TokenType.EMAIL_CHANGE_NEW_EMAIL_SELECTION, current_user.id
         )
+        if not valid_email_selection_token:
+            new_email_selection_token = token_utils.Token.get_token(
+                token_utils.TokenType.EMAIL_CHANGE_NEW_EMAIL_SELECTION, current_user.id
+            )
+            if new_email_selection_token:
+                valid_email_selection_token = new_email_selection_token.encoded_token
+
         if current_user.password is None:
-            reset_password_token = token_utils.Token.get_token(token_utils.TokenType.RESET_PASSWORD, current_user.id)
+            valid_reset_password_token = token_utils.get_last_valid_token(
+                token_utils.TokenType.RESET_PASSWORD, current_user.id
+            )
+            if not valid_email_selection_token:
+                reset_password_token = token_utils.Token.get_token(
+                    token_utils.TokenType.RESET_PASSWORD, current_user.id
+                )
+                if reset_password_token:
+                    valid_reset_password_token = reset_password_token.encoded_token
 
     has_recently_reset_password = token_utils.Token.token_exists(
         token_utils.TokenType.RECENTLY_RESET_PASSWORD, current_user.id
@@ -46,12 +61,30 @@ def get_email_update_status() -> serializers.EmailUpdateStatusResponse:
 
     return serializers.EmailUpdateStatusResponse(
         new_email=latest_email_update_event.newEmail,
-        expired=(email_api.get_active_token_expiration(current_user) or datetime.min) < date_utils.get_naive_utc_now(),
+        expired=(
+            _get_active_secure_token_expiration(current_user.id)
+            or email_api.get_active_token_expiration(current_user)
+            or datetime.min
+        )
+        < date_utils.get_naive_utc_now(),
         status=latest_email_update_event.eventType,
-        token=new_email_selection_token.encoded_token if new_email_selection_token else None,
-        reset_password_token=reset_password_token.encoded_token if reset_password_token else None,
+        token=valid_email_selection_token,
+        reset_password_token=valid_reset_password_token,
         has_recently_reset_password=has_recently_reset_password,
     )
+
+
+def _get_active_secure_token_expiration(user_id: int) -> datetime | None:
+    token_types = (
+        token_utils.TokenType.EMAIL_CHANGE_CONFIRMATION,
+        token_utils.TokenType.EMAIL_CHANGE_NEW_EMAIL_SELECTION,
+        token_utils.TokenType.EMAIL_CHANGE_VALIDATION,
+    )
+    for token_type in token_types:
+        expiration_date = token_utils.get_last_valid_token_ttl(token_type, str(user_id))
+        if expiration_date:
+            return expiration_date
+    return None
 
 
 @blueprint.native_route("/profile/update_email", version="v2", methods=["POST"])
@@ -87,11 +120,11 @@ def confirm_email_update(
     if user.password is None:
         reset_password_token, _ = api.create_reset_password_secure_token(user.id)
 
-    new_email_selection_token = token_utils.Token.create(
+    new_email_selection_token = token_utils.create_token(
         token_utils.TokenType.EMAIL_CHANGE_NEW_EMAIL_SELECTION,
-        constants.EMAIL_CHANGE_TOKEN_LIFE_TIME,
-        user_id=user.id,
-    ).encoded_token
+        ttl=constants.EMAIL_CHANGE_TOKEN_LIFE_TIME,
+        unique_suffix=str(user.id),
+    )
     tokens = create_user_jwt_tokens(
         user=user,
         device_info=body.device_info,

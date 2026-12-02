@@ -51,23 +51,23 @@ def send_confirmation_email_for_email_change(user: models.User) -> None:
     Send an email with the link"""
 
     expiration_date = generate_email_change_token_expiration_date()
-    encoded_token = token_utils.Token.create(
+    email_change_confirmation_token = token_utils.create_token(
         token_utils.TokenType.EMAIL_CHANGE_CONFIRMATION,
-        constants.EMAIL_CHANGE_TOKEN_LIFE_TIME,
-        user.id,
-    ).encoded_token
+        ttl=constants.EMAIL_CHANGE_TOKEN_LIFE_TIME,
+        unique_suffix=str(user.id),
+    )
 
     link_for_email_change_confirmation = _build_link_for_email_change_action(
         EmailChangeAction.CONFIRMATION,
         new_email=None,
         expiration_date=expiration_date,
-        token=encoded_token,
+        token=email_change_confirmation_token,
     )
     link_for_email_change_cancellation = _build_link_for_email_change_action(
         EmailChangeAction.CANCELLATION,
         new_email=None,
         expiration_date=expiration_date,
-        token=encoded_token,
+        token=email_change_confirmation_token,
     )
     transactional_mails.send_confirmation_email_change_email(
         user,
@@ -78,18 +78,18 @@ def send_confirmation_email_for_email_change(user: models.User) -> None:
 
 def generate_and_send_beneficiary_validation_email_for_email_change(user: models.User, new_email: str) -> None:
     expiration_date = generate_email_change_token_expiration_date()
-    encoded_token = token_utils.Token.create(
-        token_utils.TokenType.EMAIL_CHANGE_VALIDATION,
-        constants.EMAIL_CHANGE_TOKEN_LIFE_TIME,
-        user_id=user.id,
+    email_change_validation_token = token_utils.create_token(
+        token_utils.TokenType.EMAIL_CHANGE_CONFIRMATION,
         data={"new_email": new_email},
-    ).encoded_token
+        ttl=constants.EMAIL_CHANGE_TOKEN_LIFE_TIME,
+        unique_suffix=str(user.id),
+    )
 
     link_for_email_change_validation = _build_link_for_email_change_action(
         EmailChangeAction.VALIDATION,
         new_email,
         expiration_date,
-        token=encoded_token,
+        token=email_change_validation_token,
     )
 
     transactional_mails.send_validation_email_change_email(
@@ -130,6 +130,8 @@ def confirm_new_email_selection_and_send_mail(
 
 def confirm_email_update_request(encoded_token: str) -> models.User:
     """Confirm the email update request of the token's owner, thus also the author."""
+    try:
+        token = token_utils.Token
     token = token_utils.Token.load_and_check(encoded_token, token_utils.TokenType.EMAIL_CHANGE_CONFIRMATION)
     user = db.session.get(models.User, token.user_id)
     if not user:

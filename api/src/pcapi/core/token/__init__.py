@@ -326,6 +326,15 @@ def get_last_valid_token(token_type: TokenType, unique_suffix: str) -> str | Non
     return get_redis_client().get(unique_key)
 
 
+def get_last_valid_token_ttl(token_type: TokenType, unique_suffix: str) -> datetime | None:
+    unique_key = _get_unique_key(token_type, unique_suffix)
+    ttl = get_redis_client().ttl(unique_key)
+    if ttl < 0:
+        # -2 if doesn't exist, -1 if no expiration
+        return None
+    return date_utils.get_naive_utc_now() + timedelta(seconds=ttl)
+
+
 PASSWORDLESS_REDIS_KEY_TEMPLATE = "pcapi:token:%(type_)s:%(key_suffix)s"
 
 
