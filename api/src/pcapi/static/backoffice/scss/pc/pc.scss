@@ -153,5 +153,9 @@ body {
   }
 }
 .title2 {
-  @include title1;
+  @include title2;
+
+  .badge {
+      font-family: Inter;
+  }
 }
