@@ -39,7 +39,6 @@ test.describe('Create individual offers with nature and format (WIP_NFD)', () =>
     await page
       .getByRole('radio', { name: 'Instrument et matériel de musique' })
       .click()
-    await expect(page.getByText(NATURE_FORMAT_TAG)).toBeVisible()
 
     await checkAccessibility()
     await page.getByRole('button', { name: 'Étape suivante' }).click()
@@ -47,6 +46,7 @@ test.describe('Create individual offers with nature and format (WIP_NFD)', () =>
     await expect(page).toHaveURL(
       /\/offre\/individuelle\/v2\/creation\/description$/
     )
+    await expect(page.getByText(NATURE_FORMAT_TAG)).toBeVisible()
     await page.getByLabel(/Titre du bien/).fill(OFFER_TITLE)
     await page
       .getByLabel(/Description/)
@@ -88,7 +88,7 @@ test.describe('Create individual offers with nature and format (WIP_NFD)', () =>
     await clickSaveAndContinue(page)
     await expectSummaryPage(page)
 
-    await clickSaveAndContinue(page)
+    await page.getByRole('button', { name: 'Étape suivante' }).click()
     await expect(page).toHaveURL(
       /\/offre\/individuelle\/v2\/\d+\/creation\/publication$/
     )

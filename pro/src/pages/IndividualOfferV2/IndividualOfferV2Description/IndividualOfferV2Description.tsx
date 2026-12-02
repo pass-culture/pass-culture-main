@@ -418,7 +418,7 @@ const IndividualOfferV2Description = (): JSX.Element => {
                 type="submit"
                 color={ButtonColor.BRAND}
                 variant={ButtonVariant.PRIMARY}
-                label="Étape suivante"
+                label="Enregistrer et continuer"
                 icon={strokeRightIcon}
                 iconPosition={IconPositionEnum.RIGHT}
                 disabled={

@@ -38,8 +38,8 @@ const IndividualOfferV2Summary = () => {
   const { pathname } = useLocation()
   const isOnboarding = pathname.includes('onboarding')
   const { natureLabel, formatLabel } = useNatureFormatLabels(
-    offer?.nature,
-    offer?.format
+    offer?.nature ?? null,
+    offer?.format ?? null
   )
 
   const handlePreviousStep = () => {

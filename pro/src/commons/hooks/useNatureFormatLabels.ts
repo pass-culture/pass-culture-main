@@ -5,8 +5,8 @@ import type { FormatEnum, NatureEnum } from '@/apiClient/v1'
 import { GET_NFD_QUERY_KEY } from '@/commons/config/swrQueryKeys'
 
 export const useNatureFormatLabels = (
-  nature: NatureEnum | null | undefined,
-  format: FormatEnum | null | undefined
+  nature: NatureEnum | null,
+  format: FormatEnum | null
 ) => {
   const { data, error, isLoading } = useSWR([GET_NFD_QUERY_KEY], () =>
     api.getNatureFormatDomain()
