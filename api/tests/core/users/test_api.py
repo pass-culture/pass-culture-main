@@ -1,5 +1,6 @@
 import dataclasses
 import datetime
+import json
 import logging
 from decimal import Decimal
 from unittest import mock
@@ -10,6 +11,7 @@ from dateutil.relativedelta import relativedelta
 
 import pcapi.core.mails.testing as mails_testing
 from pcapi import settings
+from pcapi.core import token as token_utils
 from pcapi.core.bookings import api as bookings_api
 from pcapi.core.bookings import exceptions as bookings_exceptions
 from pcapi.core.bookings import factories as bookings_factories
@@ -1898,7 +1900,7 @@ class RecentSuspiciousLoginsTest:
 
 class CreateSuspiciousLoginEmailTokenTest:
     @time_machine.travel("2023-06-19 10:30:00", tick=False)
-    def should_encode_login_info_in_token(self):
+    def test_encode_login_info_in_token(self, redis):
         user = users_factories.UserFactory()
         login_info = users_models.LoginDeviceHistory(
             deviceId="2E429592-2446-425F-9A62-D6983F375B3B",
@@ -1910,26 +1912,32 @@ class CreateSuspiciousLoginEmailTokenTest:
 
         token = users_api.create_suspicious_login_email_token(login_info, user.id)
 
-        assert token.data == {
+        token_key = f"pcapi:token:{token_utils.TokenType.SUSPENSION_SUSPICIOUS_LOGIN.value}:{token}"
+        token_data = json.loads(redis.get(token_key))
+        assert token_data == {
+            "user_id": user.id,
             "dateCreated": "2023-06-19T10:30:00.000000Z",
             "location": "Paris",
             "source": "iPhone 13",
             "os": "iOS",
         }
-        assert token.get_expiration_date_from_token() == datetime.datetime(2023, 6, 26, 10, 30)
 
-        assert token.user_id == user.id
+        assert (
+            datetime.timedelta(seconds=redis.ttl(token_key)) == users_constants.SUSPICIOUS_LOGIN_EMAIL_TOKEN_LIFE_TIME
+        )
 
     @time_machine.travel("2023-06-02 16:10:00", tick=False)
-    def should_encode_date_and_user_id_in_token_when_no_login_info(self):
+    def test_encode_date_and_user_id_in_token_when_no_login_info(self, redis):
         user = users_factories.UserFactory()
 
         token = users_api.create_suspicious_login_email_token(None, user.id)
 
-        assert token.data == {
+        token_key = f"pcapi:token:{token_utils.TokenType.SUSPENSION_SUSPICIOUS_LOGIN.value}:{token}"
+        token_data = json.loads(redis.get(token_key))
+        assert token_data == {
+            "user_id": user.id,
             "dateCreated": "2023-06-02T16:10:00.000000Z",
         }
-        assert token.user_id == user.id
 
 
 class DeleteOldTrustedDevicesTest:
