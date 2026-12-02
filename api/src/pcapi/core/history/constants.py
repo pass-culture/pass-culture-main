@@ -64,6 +64,7 @@ class ActionType(enum.Enum):
     VENUE_CLOSED = "VENUE_CLOSED"
     VENUE_REOPENED = "VENUE_REOPENED"
     VENUE_ADD_CLOSURE_TAG = "VENUE_ADD_CLOSURE_TAG"
+    VENUE_CLOSURE_NOTIFICATION = "VENUE_CLOSURE_NOTIFICATION"
 
     # Permissions role changes:
     ROLE_PERMISSIONS_CHANGED = "ROLE_PERMISSIONS_CHANGED"
@@ -139,6 +140,7 @@ ACTION_TYPE_TO_STRING = {
     ActionType.VENUE_CLOSED: "Fermeture du partenaire culturel",
     ActionType.VENUE_REOPENED: "Réouverture du partenaire culturel",
     ActionType.VENUE_ADD_CLOSURE_TAG: "Le partenaire culturel devrait être fermé (SIRET)",
+    ActionType.VENUE_CLOSURE_NOTIFICATION: "Notification pour fermeture envoyée",
     ActionType.VENUE_REGULARIZATION: "Régularisation des partenaires culturels",
     ActionType.VENUE_SOFT_DELETED: "Suppression réversible",
     ActionType.VENUE_REIMBURSEMENT_SUSPENDED: "Blocage des remboursements",
