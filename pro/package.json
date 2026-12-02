@@ -11,6 +11,7 @@
     "build:staging": "vite build --mode staging",
     "build:production": "vite build --mode production",
     "build:integration": "vite build --mode integration",
+    "check:bundle-budget": "node scripts/checkBundleBudget.js",
     "typecheck": "tsgo -b",
     "generate:api:client:local": "./scripts/generate_api_client_local_next.sh",
     "generate:api:client:local:no:docker": "PCAPI_HOST=localhost:5001 ./scripts/generate_api_client_local_next.sh",

@@ -52,6 +52,47 @@ jobs:
       - run: pnpm lint
       - run: pnpm lint:scss-checkunused
 
+  check-bundle-budget:
+    name: Bundle size budget
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6.1.0
+        with:
+          package_json_file: pro/package.json
+
+      - name: Use Node.js
+        uses: actions/setup-node@v7.0.0
+        with:
+          cache: pnpm
+          node-version-file: "pro/package.json"
+          cache-dependency-path: "pro/pnpm-lock.yaml"
+      - uses: pass-culture/common-workflows/actions/setup-safe-chain@setup-pcsi/v1.0
+      - name: "Cache the node_modules"
+        id: "pnpm-modules-cache"
+        uses: pass-culture-github-actions/cache@v1.0.0
+        with:
+          compression-method: "gzip"
+          bucket: ${{ vars.CACHE_BUCKET }}
+          path: |
+            **/node_modules
+          key: v1-pnpm-pro-dependency-cache-${{ runner.os }}-${{ hashFiles('pro/pnpm-lock.yaml') }}
+          restore-keys: |
+            v1-pnpm-pro-dependency-cache-${{ runner.os }}-${{ hashFiles('pro/pnpm-lock.yaml') }}
+      - name: "Install dependencies (3 attempts)"
+        uses: nick-fields/retry@v4.0.0
+        with:
+          timeout_minutes: 2
+          max_attempts: 3
+          command: |
+            cd pro
+            pnpm ci
+
+      - run: pnpm build
+      - run: pnpm check:bundle-budget
+
   run-unit-tests:
     name: Unit tests
     runs-on: ubuntu-latest
