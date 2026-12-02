@@ -24,6 +24,9 @@ export const IndividualOfferV2 = () => {
       dispatch(resetNFD())
     }
   }, [dispatch])
+  const isSummary = useMatch(
+    '/offre/individuelle/v2/:offerId/creation/recapitulatif'
+  )
 
   return (
     <IndividualOfferContextProvider>
@@ -47,13 +50,18 @@ export const IndividualOfferV2 = () => {
                 {
                   id: 'tarifs-modalites',
                   label: 'Tarif et modalités',
-                  url: '/offre/individuelle/v2/:offerId/creation/tarifs-modalites',
+                  url: `${offerPathPrefix}/creation/tarifs-modalites`,
                 },
                 {
                   id: 'recapitulatif',
                   label: 'Récapitulatif',
+                  url: `${offerPathPrefix}/creation/recapitulatif`,
                 },
-                { id: 'publication', label: 'Publication' },
+                {
+                  id: 'publication',
+                  label: 'Publication',
+                  url: `${offerPathPrefix}/creation/publication`,
+                },
               ]}
             />
           </div>

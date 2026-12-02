@@ -27,7 +27,9 @@ export enum INDIVIDUAL_OFFER_WIZARD_STEP_IDS {
   BOOKINGS = 'reservations',
   DESCRIPTION_V2 = 'description_v2',
   TARIFS_V2 = 'tarifs_v2',
+  SUMMARY_V2 = 'recapitulatif_v2',
   NFD = 'nfd',
+  PUBLICATION_V2 = 'publication_v2',
 }
 
 export const OFFER_WITHDRAWAL_TYPE_LABELS = {
