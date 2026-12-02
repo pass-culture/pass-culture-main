@@ -230,12 +230,22 @@ def _get_token_key(token_type: TokenType, token: str) -> str:
     return f"pcapi:token:{token_type.value}:{token}"
 
 
+def _get_unique_key(token_type: TokenType, unique_suffix: str) -> str:
+    return f"pcapi:token:{token_type.value}:last:{unique_suffix}"
+
+
 def create_token(
-    token_type: TokenType, data: dict | None = None, *, ttl: timedelta | int = 0, at: datetime | int = 0
+    token_type: TokenType,
+    data: dict | None = None,
+    *,
+    ttl: timedelta | int = 0,
+    at: datetime | int = 0,
+    unique_suffix: str | None = None,
 ) -> str:
     """
     Create a single use secure token that emphasis on security over any other concerns
 
+    unique_suffix prevents validation of the previous keys created with the same (token_type, unique_suffix) args
     ttl can be either a timedelta or an int in seconds
     at can be either a datetime or an timestamp
 
@@ -266,25 +276,48 @@ def create_token(
     token = secrets.token_urlsafe(64)
     raw_data = json.dumps(data or {})
     key = _get_token_key(token_type, token)
+
+    if unique_suffix is not None:
+        unique_key = _get_unique_key(token_type, unique_suffix)
+        get_redis_client().set(unique_key, token, **expiration)  # type: ignore [arg-type]
+
     get_redis_client().set(key, raw_data, **expiration)  # type: ignore [arg-type]
     return token
 
 
-def load_token(token_type: TokenType, token: str) -> dict:
+def load_token(token_type: TokenType, token: str, unique_suffix: str | None = None) -> dict:
     """
-    Retrieve a token's content and delete it
+    Retrieve a token's content and delete it.
+
+    unique_suffix only loads the last token for a given (token_type, unique_suffix) tuple
 
     raises `InvalidToken` if the token is not found in redis
     """
     if not token:
         raise ValueError("Cannot check an empty token")
 
+    redis_client = get_redis_client()
     key = _get_token_key(token_type, token)
-    raw_data = get_redis_client().getdel(key)
+    if not unique_suffix:
+        raw_data = redis_client.getdel(key)
+    else:
+        unique_key = _get_unique_key(token_type, unique_suffix)
+        with redis_client.pipeline(transaction=True) as pipeline:
+            pipeline.get(unique_key)
+            pipeline.getdel(key)
+
+            last_valid_token, raw_data = pipeline.execute()
+
+        if token != last_valid_token:
+            raw_data = None
+        else:
+            redis_client.delete(unique_key)
+
     if not raw_data:
         # add robustness against timing attacks
         time.sleep(random.random())
         raise users_exceptions.InvalidToken()
+
     return json.loads(raw_data)
 
 
