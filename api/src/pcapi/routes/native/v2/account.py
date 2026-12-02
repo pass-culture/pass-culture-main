@@ -85,7 +85,7 @@ def confirm_email_update(
 
     reset_password_token = None
     if user.password is None:
-        reset_password_token = api.create_reset_password_token(user).encoded_token
+        reset_password_token, _ = api.create_reset_password_secure_token(user.id)
 
     new_email_selection_token = token_utils.Token.create(
         token_utils.TokenType.EMAIL_CHANGE_NEW_EMAIL_SELECTION,
@@ -108,7 +108,7 @@ def confirm_email_update(
 @spectree_serialize(on_success_status=204, api=blueprint.api)
 @atomic()
 def select_new_password(body: authentication_serializers.ResetPasswordRequest) -> None:
-    user = api.reset_password_with_token(body.new_password, body.reset_password_token)
+    user = api.reset_password_with_secure_token(body.new_password, body.reset_password_token)
     api.create_recently_reset_password_token(user)
 
 

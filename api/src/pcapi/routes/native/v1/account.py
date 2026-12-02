@@ -322,7 +322,7 @@ def resend_email_validation(body: serializers.ResendEmailValidationRequest) -> N
         return
 
     if user.isEmailValidated:
-        api.request_password_reset(user)
+        api.request_secure_password_reset(user)
     else:
         api.request_email_confirmation(user)
 

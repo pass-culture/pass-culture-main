@@ -1,8 +1,11 @@
 import copy
+import json
 import logging
+import secrets
 import uuid
 from datetime import datetime
 from unittest.mock import patch
+from urllib import parse
 
 import pytest
 import time_machine
@@ -993,11 +996,7 @@ class RequestResetPasswordTest:
 
     @patch("pcapi.connectors.api_recaptcha.check_native_app_recaptcha_token")
     @pytest.mark.features(ENABLE_NATIVE_APP_RECAPTCHA=True)
-    def test_request_reset_password_with_recaptcha_ok(
-        self,
-        mock_check_native_app_recaptcha_token,
-        client,
-    ):
+    def test_request_reset_password_with_recaptcha_ok(self, mock_check_native_app_recaptcha_token, client, clear_redis):
         email = "existing_user@example.com"
         data = {"email": email}
         user = users_factories.UserFactory(email=email)
@@ -1005,16 +1004,20 @@ class RequestResetPasswordTest:
         mock_check_native_app_recaptcha_token.return_value = None
 
         response = client.post("/native/v1/request_password_reset", json=data)
+        assert response.status_code == 204, response.json
 
         mock_check_native_app_recaptcha_token.assert_called_once()
-        assert response.status_code == 204
 
-        assert token_utils.Token.token_exists(token_utils.TokenType.RESET_PASSWORD, user.id)
+        # assert token_utils.Token.token_exists(token_utils.TokenType.RESET_PASSWORD, user.id)
 
         assert len(mails_testing.outbox) == 1
-        assert mails_testing.outbox[0]["params"]["RESET_PASSWORD_LINK"]
+        reset_password_link = mails_testing.outbox[0]["params"]["RESET_PASSWORD_LINK"]
+        assert reset_password_link
 
-    def test_request_reset_password_for_existing_email(self, client):
+        token = parse.parse_qs(parse.urlparse(reset_password_link).query)["token"][0]
+        assert json.loads(clear_redis.get(f"pcapi:token:reset_password:{token}")) == {"user_id": user.id}
+
+    def test_request_reset_password_for_existing_email(self, client, clear_redis):
         email = "existing_user@example.com"
         data = {"email": email}
         user = users_factories.UserFactory(email=email)
@@ -1023,9 +1026,12 @@ class RequestResetPasswordTest:
 
         assert response.status_code == 204
 
-        assert token_utils.Token.token_exists(token_utils.TokenType.RESET_PASSWORD, user.id)
         assert len(mails_testing.outbox) == 1
-        assert mails_testing.outbox[0]["params"]["RESET_PASSWORD_LINK"]
+        reset_password_link = mails_testing.outbox[0]["params"]["RESET_PASSWORD_LINK"]
+        assert reset_password_link
+
+        token = parse.parse_qs(parse.urlparse(reset_password_link).query)["token"][0]
+        assert json.loads(clear_redis.get(f"pcapi:token:reset_password:{token}")) == {"user_id": user.id}
 
     def test_request_reset_password_rate_limit(self, client):
         email = "hello@example.com"
@@ -1041,6 +1047,11 @@ class RequestResetPasswordTest:
 
 @pytest.mark.settings(USE_FAST_AND_INSECURE_PASSWORD_HASHING_ALGORITHM=1)
 class ResetPasswordTest:
+    default_token = secrets.token_urlsafe(64)
+
+    def _generate_secure_token(self, user_id, redis):
+        redis.set(f"pcapi:token:reset_password:{self.default_token}", json.dumps({"user_id": user_id}))
+
     def test_reset_password_with_not_valid_token(self, client):
         data = {"reset_password_token": "unknown_token", "new_password": "new_password"}
         user = users_factories.UserFactory()
@@ -1051,19 +1062,16 @@ class ResetPasswordTest:
         assert response.status_code == 400
         assert user.password == old_password
 
-    def test_reset_password_success(self, client):
+    def test_reset_password_success(self, client, clear_redis):
         new_password = "New_password1998!"
 
         user = users_factories.UserFactory()
-        token = token_utils.Token.create(
-            token_utils.TokenType.RESET_PASSWORD, users_constants.RESET_PASSWORD_TOKEN_LIFE_TIME, user_id=user.id
-        )
+        self._generate_secure_token(user.id, clear_redis)
 
-        data = {"reset_password_token": token.encoded_token, "new_password": new_password}
+        data = {"reset_password_token": self.default_token, "new_password": new_password}
         response = client.post("/native/v1/reset_password", json=data)
 
         assert response.status_code == 200
-        db.session.refresh(user)
         assert user.password == crypto.hash_password(new_password)
 
         # Ensure the access token is valid
@@ -1087,16 +1095,14 @@ class ResetPasswordTest:
         )
         assert refresh_response.status_code == 200
 
-    def test_change_password_with_extra_device_info(self, client):
+    def test_change_password_with_extra_device_info(self, client, clear_redis):
         new_password = "New_password1998!"
 
         user = users_factories.UserFactory()
-        token = token_utils.Token.create(
-            token_utils.TokenType.RESET_PASSWORD, users_constants.RESET_PASSWORD_TOKEN_LIFE_TIME, user_id=user.id
-        )
+        self._generate_secure_token(user.id, clear_redis)
 
         data = {
-            "resetPasswordToken": token.encoded_token,
+            "resetPasswordToken": self.default_token,
             "newPassword": new_password,
             "deviceInfo": {
                 "os": "Windows XP",
@@ -1107,30 +1113,25 @@ class ResetPasswordTest:
                 "screenZoomLevel": None,
             },
         }
-
         response = client.post("/native/v1/reset_password", json=data)
-
         assert response.status_code == 200, response.json
-        db.session.refresh(user)
+
         assert user.password == crypto.hash_password(new_password)
 
     @patch("pcapi.core.subscription.dms.api.try_dms_orphan_adoption")
-    def test_reset_password_for_unvalidated_email(self, try_dms_orphan_adoption_mock, client):
+    def test_reset_password_for_unvalidated_email(self, try_dms_orphan_adoption_mock, client, clear_redis):
         new_password = "New_password1998!"
 
         user = users_factories.UserFactory(isEmailValidated=False)
-        token = token_utils.Token.create(
-            token_utils.TokenType.RESET_PASSWORD, users_constants.RESET_PASSWORD_TOKEN_LIFE_TIME, user_id=user.id
-        )
+        self._generate_secure_token(user.id, clear_redis)
 
-        data = {"reset_password_token": token.encoded_token, "new_password": new_password}
+        data = {"reset_password_token": self.default_token, "new_password": new_password}
         response = client.post("/native/v1/reset_password", json=data)
-
         assert response.status_code == 200
-        db.session.refresh(user)
+
         assert user.password == crypto.hash_password(new_password)
-        try_dms_orphan_adoption_mock.assert_called_once_with(user)
         assert user.isEmailValidated
+        try_dms_orphan_adoption_mock.assert_called_once_with(user)
 
         # Ensure the access token is valid
         access_token = response.json["accessToken"]
@@ -1220,37 +1221,40 @@ class ResetPasswordTest:
 
 
 class InactiveAccountRequestResetPasswordTest:
-    def test_suspended_upon_user_request(self, client):
+    def test_suspended_upon_user_request(self, client, clear_redis):
         user = users_factories.UserFactory(email="existing_user@example.com", isActive=False)
         history_factories.SuspendedUserActionHistoryFactory(
             user=user, reason=users_constants.SuspensionReason.UPON_USER_REQUEST
         )
 
         response = client.post("/native/v1/request_password_reset", json={"email": user.email})
-        self.assert_email_is_sent(response, user)
+        self.assert_email_is_sent(response, user, clear_redis)
 
-    def test_suspended_account(self, client):
+    def test_suspended_account(self, client, clear_redis):
         user = users_factories.UserFactory(email="existing_user@example.com", isActive=False)
         history_factories.SuspendedUserActionHistoryFactory(
             user=user, reason=users_constants.SuspensionReason.FRAUD_SUSPICION
         )
 
         response = client.post("/native/v1/request_password_reset", json={"email": user.email})
-        self.assert_email_is_sent(response, user)
+        self.assert_email_is_sent(response, user, clear_redis)
 
-    def test_deleted_account(self, client):
+    def test_deleted_account(self, client, clear_redis):
         user = users_factories.UserFactory(email="existing_user@example.com", isActive=False)
         history_factories.SuspendedUserActionHistoryFactory(user=user, reason=users_constants.SuspensionReason.DELETED)
 
         response = client.post("/native/v1/request_password_reset", json={"email": user.email})
-        self.assert_email_is_sent(response, user)
+        self.assert_email_is_sent(response, user, clear_redis)
 
-    def assert_email_is_sent(self, response, user):
+    def assert_email_is_sent(self, response, user, clear_redis):
         assert response.status_code == 204
 
-        assert token_utils.Token.token_exists(token_utils.TokenType.RESET_PASSWORD, user.id)
         assert len(mails_testing.outbox) == 1
-        assert mails_testing.outbox[0]["params"]["RESET_PASSWORD_LINK"]
+        reset_password_link = mails_testing.outbox[0]["params"]["RESET_PASSWORD_LINK"]
+        assert reset_password_link
+
+        token = parse.parse_qs(parse.urlparse(reset_password_link).query)["token"][0]
+        assert json.loads(clear_redis.get(f"pcapi:token:reset_password:{token}")) == {"user_id": user.id}
 
 
 class EmailValidationTest:

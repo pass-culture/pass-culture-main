@@ -321,6 +321,11 @@ def load_token(token_type: TokenType, token: str, unique_suffix: str | None = No
     return json.loads(raw_data)
 
 
+def get_last_valid_token(token_type: TokenType, unique_suffix: str) -> str | None:
+    unique_key = _get_unique_key(token_type, unique_suffix)
+    return get_redis_client().get(unique_key)
+
+
 PASSWORDLESS_REDIS_KEY_TEMPLATE = "pcapi:token:%(type_)s:%(key_suffix)s"
 
 

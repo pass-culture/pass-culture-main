@@ -128,7 +128,7 @@ def request_password_reset(body: RequestPasswordResetRequest) -> None:
         )
 
     user = find_user_by_email(body.email)
-    users_api.request_password_reset(user)
+    users_api.request_secure_password_reset(user)
 
 
 @blueprint.native_route("/reset_password", methods=["POST"])
@@ -137,7 +137,7 @@ def request_password_reset(body: RequestPasswordResetRequest) -> None:
 )
 @atomic()
 def reset_password(body: ResetPasswordRequest) -> ResetPasswordResponse:
-    user = users_api.reset_password_with_token(body.new_password, body.reset_password_token)
+    user = users_api.reset_password_with_secure_token(body.new_password, body.reset_password_token)
     tokens = create_user_jwt_tokens(user=user, device_info=body.device_info)
     return ResetPasswordResponse(
         access_token=tokens.access,
