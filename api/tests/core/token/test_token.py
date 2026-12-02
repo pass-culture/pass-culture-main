@@ -169,6 +169,22 @@ class SecureTokenTest:
         assert len(token) == 86
 
     @pytest.mark.parametrize("ttl", [30, timedelta(seconds=30)])
+    def test_create_unique_token_with_ttl(self, app, ttl):
+        data = {"int": 12, "str": "Ça c'est pas de l'ascii 😉"}
+
+        token = token_tools.create_token(
+            token_type=token_tools.TokenType.CONNECT_AS, data=data, ttl=ttl, unique_suffix="{user_id}"
+        )
+
+        redis_key = token_tools._get_token_key(token_type=token_tools.TokenType.CONNECT_AS, token=token)
+        assert 29 <= app.redis_client.ttl(redis_key) <= 30
+        assert len(token) == 86
+
+        unique_key = token_tools._get_unique_key(token_type=token_tools.TokenType.CONNECT_AS, unique_suffix="{user_id}")
+        assert 29 <= app.redis_client.ttl(unique_key) <= 30
+        assert app.redis_client.get(unique_key) == token
+
+    @pytest.mark.parametrize("ttl", [30, timedelta(seconds=30)])
     def test_create_token_with_int_at(self, app, ttl):
         data = {"int": 12, "str": "Ça c'est pas de l'ascii 😉"}
         at = int(time.time()) + ttl if isinstance(ttl, int) else datetime.now() + ttl
@@ -203,6 +219,29 @@ class SecureTokenTest:
         data = token_tools.load_token(token_type=token_tools.TokenType.CONNECT_AS, token=original_token)
 
         redis_key = token_tools._get_token_key(token_type=token_tools.TokenType.CONNECT_AS, token=original_token)
+        assert app.redis_client.ttl(redis_key) == -2
+        assert data == {}
+
+    def test_retrieve_unique_token_after_a_failed_attempt(self, app):
+        invalidated_token = token_tools.create_token(
+            token_type=token_tools.TokenType.CONNECT_AS, ttl=3, unique_suffix="{user_id}"
+        )
+        valid_token = token_tools.create_token(
+            token_type=token_tools.TokenType.CONNECT_AS, ttl=3, unique_suffix="{user_id}"
+        )
+
+        # fail once with the invalidated token
+        with pytest.raises(InvalidToken):
+            token_tools.load_token(
+                token_type=token_tools.TokenType.CONNECT_AS, token=invalidated_token, unique_suffix="{user_id}"
+            )
+
+        # succeed with the valid one
+        data = token_tools.load_token(
+            token_type=token_tools.TokenType.CONNECT_AS, token=valid_token, unique_suffix="{user_id}"
+        )
+
+        redis_key = token_tools._get_token_key(token_type=token_tools.TokenType.CONNECT_AS, token=valid_token)
         assert app.redis_client.ttl(redis_key) == -2
         assert data == {}
 
