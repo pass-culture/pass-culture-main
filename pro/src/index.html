@@ -32,6 +32,20 @@
     <link rel="shortcut icon" href="/icon/app-icon-iphone.png" />
     <link rel="apple-touch-icon" href="/icon/app-icon-iphone.png" />
 
+    <!--
+      Open the connections of the first requests while the page is loading:
+      the API, the error tracking and the cookie consent banner (jsdelivr).
+      Requests with credentials (cookies) and without use separate connections,
+      so they are preconnected with and without the `crossorigin` attribute.
+    -->
+    <% if (apiOrigin) { %>
+    <link rel="preconnect" href="<%- apiOrigin %>" />
+    <link rel="preconnect" href="<%- apiOrigin %>" crossorigin />
+    <% } %> <% if (sentryOrigin) { %>
+    <link rel="preconnect" href="<%- sentryOrigin %>" crossorigin />
+    <% } %>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <!-- The following line is the placeholder where the fonts preloads are injected on build -->
     <!-- inject:preload-design-system-fonts --><!-- endinject -->
 
