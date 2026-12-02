@@ -106,6 +106,9 @@ jobs:
     env:
           APP_VERSION: ${{ needs.version.outputs.APP_VERSION }}
     steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       - name: Install passdirector
         uses: pass-culture/common-workflows/actions/setup-passdirector@setup-passdirector/v1.0.0
         with:
@@ -117,6 +120,13 @@ jobs:
         with:
           service_account: ${{ vars.PCAPI_CI_SERVICE_ACCOUNT }}
           workload_identity_provider: ${{ vars.WORKLOAD_IDENTITY_PRD }}
+      - name: Authenticate to GKE cluster
+        uses: google-github-actions/get-gke-credentials@v3.0.0
+        with:
+          cluster_name: gke-infra-prd-eu9
+          project_id: pc-infra-prd
+          location: europe-west9
+          use_dns_based_endpoint: true
       - name: Ensure version is ready
         shell: bash
         run: |
