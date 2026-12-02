@@ -2041,6 +2041,15 @@ export const zListThingOffersQueryModel = z.object({
 });
 
 /**
+ * OfferStatusGroup
+ */
+export const zOfferStatusGroup = z.enum([
+    'LIVE',
+    'AWAITING',
+    'ARCHIVED'
+]);
+
+/**
  * OffererMemberStatus
  */
 export const zOffererMemberStatus = z.enum(['validated', 'pending']);
@@ -2058,6 +2067,35 @@ export const zGetOffererMemberResponseModel = z.object({
  */
 export const zGetOffererMembersResponseModel = z.object({
     members: z.array(zGetOffererMemberResponseModel)
+});
+
+/**
+ * OffersCountResponseModel
+ */
+export const zOffersCountResponseModel = z.object({
+    countByStatusGroup: z.record(z.string(), z.int()).nullable(),
+    total: z.int(),
+    totalIsCapped: z.boolean()
+});
+
+/**
+ * OffersCountsQueryModel
+ */
+export const zOffersCountsQueryModel = z.object({
+    creationMode: zCreationMode.nullish().default(null),
+    isDigital: z.boolean().nullish().default(null),
+    nameOrEan: z.string().nullish().default(null),
+    periodBeginningDate: z.iso.date().nullish().default(null),
+    periodEndingDate: z.iso.date().nullish().default(null),
+    venueId: z.int()
+});
+
+/**
+ * OffersCountsResponseModel
+ */
+export const zOffersCountsResponseModel = z.object({
+    events: zOffersCountResponseModel,
+    things: zOffersCountResponseModel
 });
 
 /**
@@ -4363,6 +4401,20 @@ export const zPatchAllOffersActiveStatusBody = zPatchAllOffersActiveStatusBodyMo
  * OK
  */
 export const zGetCategoriesResponse = zCategoriesResponseModel;
+
+export const zGetOffersCountsQuery = z.object({
+    venueId: z.int(),
+    nameOrEan: z.string().nullish().default(null),
+    creationMode: zCreationMode.nullish().default(null),
+    isDigital: z.boolean().nullish().default(null),
+    periodBeginningDate: z.iso.date().nullish().default(null),
+    periodEndingDate: z.iso.date().nullish().default(null)
+});
+
+/**
+ * OK
+ */
+export const zGetOffersCountsResponse = zOffersCountsResponseModel;
 
 export const zDeleteDraftOffersBody = zDeleteOfferRequestBody;
 
