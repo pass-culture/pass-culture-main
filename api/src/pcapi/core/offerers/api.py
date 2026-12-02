@@ -3918,25 +3918,58 @@ def detect_unexpected_venue_status(apply: bool, days_count: int) -> None:
             logger.warning("Venue is closed but SIRET data says it is open", extra={"venue_id": venue.id})
 
 
+def _has_venue_already_been_notified(venue: models.Venue) -> bool:
+    closure_types = (
+        history_constants.ActionType.VENUE_ADD_CLOSURE_TAG,
+        history_constants.ActionType.VENUE_CLOSURE_NOTIFICATION,
+    )
+
+    closure_events = [event for event in venue.action_history if event.actionType in closure_types]
+    closure_events = sorted(closure_events, key=lambda e: e.actionDate, reverse=True)
+
+    try:
+        return closure_events[0].actionType == history_constants.ActionType.VENUE_CLOSURE_NOTIFICATION
+    except IndexError:
+        return False
+
+
 def notify_tagged_venues_still_closed(days_count: int) -> None:
-    for event in history_repository.get_events_regarding_venue_closure_before(days_count):
-        if not event.venue.bookingEmail:
+    query = history_repository.get_events_regarding_venue_closure_before(days_count)
+    query = query.options(
+        sa_orm.selectinload(history_models.ActionHistory.venue)
+        .selectinload(offerers_models.Venue.offererAddress)
+        .joinedload(offerers_models.OffererAddress.address)
+    )
+
+    for event in query:
+        if not event.venue.bookingEmail or _has_venue_already_been_notified(event.venue):
             continue
 
         event_date = utc_datetime_to_department_timezone(
             event.actionDate, event.venue.offererAddress.address.departmentCode
         )
 
-        send(
-            recipients=[event.venue.bookingEmail],
-            data=mails_models.TransactionalEmailData(
-                template=TransactionalEmail.VENUE_STILL_NOT_CLOSED_REMINDER.value,
-                params={
-                    "VENUE_DETECTED_AS_CLOSED_DATE": f"{get_date_formatted_for_email(event_date)} {get_time_formatted_for_email(event_date)}",
-                    "SIRET": event.venue.siret,
-                    "VENUE_PUBLIC_NAME": event.venue.publicName,
-                },
-            ),
+        db.session.add(
+            history_api.add_action(
+                action_type=history_constants.ActionType.VENUE_CLOSURE_NOTIFICATION,
+                author=None,
+                venue=event.venue,
+            )
+        )
+
+        on_commit(
+            partial(
+                send,
+                recipients=[event.venue.bookingEmail],
+                data=mails_models.TransactionalEmailData(
+                    template=TransactionalEmail.VENUE_STILL_NOT_CLOSED_REMINDER.value,
+                    params={
+                        "VENUE_DETECTED_AS_CLOSED_DATE": f"{get_date_formatted_for_email(event_date)} {get_time_formatted_for_email(event_date)}",
+                        "SIRET": event.venue.siret,
+                        "VENUE_PUBLIC_NAME": event.venue.publicName,
+                    },
+                ),
+            )
         )
 
 

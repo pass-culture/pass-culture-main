@@ -216,9 +216,11 @@ def detect_unexpected_venue_status(days_count: int, apply: bool = False) -> None
 
 @blueprint.cli.command("notify_tagged_venues_still_closed")
 @click.option("--days-count", type=int, default=30, help="How many days to search for")
+@click.option("--apply", is_flag=True)
 def notify_tagged_venues_still_closed(days_count: int, apply: bool = False) -> None:
-    offerers_api.notify_tagged_venues_still_closed(days_count)
-    logger.info("notify_tagged_venues_still_closed... done. days count: %d", days_count)
+    with atomic(apply=apply):
+        offerers_api.notify_tagged_venues_still_closed(days_count)
+        on_commit(partial(logger.info, "notify_tagged_venues_still_closed... done.", extra={"days_count": days_count}))
 
 
 @blueprint.cli.command("force_close_venue_after_closure_tag")

@@ -34,5 +34,5 @@ def get_events_regarding_venue_closure_before(days_count: int) -> Query:
         .filter(models.ActionHistory.actionType == constants.ActionType.VENUE_ADD_CLOSURE_TAG)
         .filter(models.ActionHistory.actionDate <= before)
         .filter(offerers_models.Venue.is_open)
-        .options(sa_orm.selectinload(models.ActionHistory.venue))
+        .options(sa_orm.selectinload(models.ActionHistory.venue).selectinload(offerers_models.Venue.action_history))
     )
