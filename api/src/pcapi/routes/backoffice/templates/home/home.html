@@ -38,7 +38,7 @@
 {% block page %}
   <div class="py-4 px-5">
     <div class="mt-5">
-      <h1>Bonjour {{ current_user.firstName | empty_string_if_null }} !</h1>
+      <h1 class="title1">Bonjour {{ current_user.firstName | empty_string_if_null }} !</h1>
     </div>
     {% if has_permission("PRO_FRAUD_ACTIONS") %}
       <div class="row row-cols-4 g-3 py-4">
