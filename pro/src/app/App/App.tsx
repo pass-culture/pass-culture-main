@@ -1,5 +1,5 @@
 import { Outlet, useLocation, useNavigate } from 'react-router'
-import { SWRConfig } from 'swr'
+import { SWRConfig, type SWRConfiguration } from 'swr'
 
 import { isErrorAPIError } from '@/apiClient/helpers'
 import { GET_DATA_ERROR_MESSAGE } from '@/commons/core/shared/constants'
@@ -19,6 +19,35 @@ import { useLogNavigation } from './hook/useLogNavigation'
 import { usePageTitle } from './hook/usePageTitle'
 
 window.beamer_config = { product_id: 'vjbiYuMS52566', lazy: true }
+
+const RETRYABLE_CLIENT_ERROR_STATUSES = [408, 429]
+
+// By default SWR retries every error indefinitely (with an exponential backoff).
+// A client error (4xx) would give the same answer, except for a timeout or a rate limit.
+const onErrorRetry: SWRConfiguration['onErrorRetry'] = (
+  error,
+  key,
+  config,
+  revalidate,
+  revalidateOpts
+) => {
+  if (
+    isErrorAPIError(error) &&
+    error.status >= 400 &&
+    error.status < 500 &&
+    !RETRYABLE_CLIENT_ERROR_STATUSES.includes(error.status)
+  ) {
+    return
+  }
+
+  SWRConfig.defaultValue.onErrorRetry(
+    error,
+    key,
+    config,
+    revalidate,
+    revalidateOpts
+  )
+}
 
 export const App = (): JSX.Element | null => {
   const navigate = useNavigate()
@@ -56,6 +85,7 @@ export const App = (): JSX.Element | null => {
             }
             snackBar.error(GET_DATA_ERROR_MESSAGE)
           },
+          onErrorRetry,
           revalidateOnFocus: false,
         }}
       >

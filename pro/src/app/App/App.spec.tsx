@@ -204,4 +204,55 @@ describe('App', () => {
     expect(snackBarError).toHaveBeenCalledWith(GET_DATA_ERROR_MESSAGE)
     expect(screen.queryByText('404 page')).not.toBeInTheDocument()
   })
+
+  describe('retries', () => {
+    const renderBrokenPageAndWait = async () => {
+      renderApp({
+        initialRouterEntries: ['/broken-page'],
+        user: sharedCurrentUserFactory({ hasUserOfferer: true }),
+      })
+
+      expect(await screen.findByText('broken page')).toBeInTheDocument()
+      // SWR waits at most ~15s before its first retry
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(60_000)
+      })
+    }
+
+    beforeEach(() => {
+      vi.useFakeTimers({ shouldAdvanceTime: true })
+    })
+
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    it.each([403, 422])(
+      'should not retry the call when the api answers a %i client error',
+      async (status) => {
+        const getOffer = vi.spyOn(api, 'getOffer').mockRejectedValue({
+          status,
+          name: 'ApiError',
+          message: 'client error',
+        })
+
+        await renderBrokenPageAndWait()
+
+        expect(getOffer).toHaveBeenCalledTimes(1)
+      }
+    )
+
+    it.each([408, 429, 500])(
+      'should retry the call when the api answers a %i error',
+      async (status) => {
+        const getOffer = vi
+          .spyOn(api, 'getOffer')
+          .mockRejectedValue({ status, name: 'ApiError', message: 'retryable' })
+
+        await renderBrokenPageAndWait()
+
+        expect(getOffer.mock.calls.length).toBeGreaterThan(1)
+      }
+    )
+  })
 })
