@@ -1,5 +1,8 @@
 import dataclasses
+import json
 import logging
+import secrets
+import urllib
 from datetime import date
 from datetime import datetime
 from datetime import timedelta
@@ -996,7 +999,7 @@ class AccountCreationEmailExistsTest:
             "marketingEmailSubscription": True,
         }
 
-    def assert_email_sent(self, response, user):
+    def assert_email_sent(self, response, user, redis):
         """
         An email sent here implies:
             1. an OK http status code returned by the api
@@ -1008,40 +1011,44 @@ class AccountCreationEmailExistsTest:
         assert len(mails_testing.outbox) == 1
         assert mails_testing.outbox[0]["template"] == dataclasses.asdict(TransactionalEmail.EMAIL_ALREADY_EXISTS.value)
 
-        assert token_utils.Token.token_exists(token_utils.TokenType.RESET_PASSWORD, user.id)
+        reset_password_link = mails_testing.outbox[0]["params"]["RESET_PASSWORD_LINK"]
+        assert reset_password_link
 
-    def test_active_account(self, client):
+        token = urllib.parse.parse_qs(urllib.parse.urlparse(reset_password_link).query)["token"][0]
+        assert json.loads(redis.get(f"pcapi:token:reset_password:{token}")) == {"user_id": user.id}
+
+    def test_active_account(self, client, redis):
         user = users_factories.UserFactory(email=self.identifier)
 
         response = client.post("/native/v1/account", json=self.data)
-        self.assert_email_sent(response, user)
+        self.assert_email_sent(response, user, redis)
 
-    def test_suspended_by_fraud_account(self, client):
+    def test_suspended_by_fraud_account(self, client, redis):
         user = users_factories.UserFactory(email=self.identifier, isActive=False)
         history_factories.SuspendedUserActionHistoryFactory(
             user=user, reason=users_constants.SuspensionReason.FRAUD_SUSPICION
         )
 
         response = client.post("/native/v1/account", json=self.data)
-        self.assert_email_sent(response, user)
+        self.assert_email_sent(response, user, redis)
 
-    def test_suspended_upon_user_request_account(self, client):
+    def test_suspended_upon_user_request_account(self, client, redis):
         user = users_factories.UserFactory(email=self.identifier, isActive=False)
         history_factories.SuspendedUserActionHistoryFactory(
             user=user, reason=users_constants.SuspensionReason.UPON_USER_REQUEST
         )
 
         response = client.post("/native/v1/account", json=self.data)
-        self.assert_email_sent(response, user)
+        self.assert_email_sent(response, user, redis)
 
-    def test_deleted_account(self, client):
+    def test_deleted_account(self, client, redis):
         user = users_factories.UserFactory(email=self.identifier, isActive=False)
         history_factories.SuspendedUserActionHistoryFactory(user=user, reason=users_constants.SuspensionReason.DELETED)
 
         response = client.post("/native/v1/account", json=self.data)
-        self.assert_email_sent(response, user)
+        self.assert_email_sent(response, user, redis)
 
-    def test_email_exists_but_not_validated(self, client):
+    def test_email_exists_but_not_validated(self, client, redis):
         user = users_factories.UserFactory(email=self.identifier, isEmailValidated=False)
         token_utils.Token.create(
             type_=token_utils.TokenType.SIGNUP_EMAIL_CONFIRMATION,
@@ -1049,7 +1056,7 @@ class AccountCreationEmailExistsTest:
             user_id=user.id,
         )
         response = client.post("/native/v1/account", json=self.data)
-        self.assert_email_sent(response, user)
+        self.assert_email_sent(response, user, redis)
 
 
 class AccountCreationWithSSOTest:
@@ -1637,6 +1644,7 @@ class ResetRecreditAmountToShowTest:
 
 
 class ValidateEmailTest:
+    default_token = secrets.token_urlsafe(64)
     old_email = "old@email.com"
     new_email = "new@email.com"
 
@@ -1647,6 +1655,40 @@ class ValidateEmailTest:
             user_id=user.id,
             data={"new_email": new_email},
         ).encoded_token
+
+    def test_validate_email_with_secure_token(self, client, redis):
+        user = users_factories.UserFactory(email=self.old_email)
+        redis.set(
+            f"pcapi:token:{token_utils.TokenType.EMAIL_CHANGE_VALIDATION.value}:{self.default_token}",
+            json.dumps({"user_id": user.id, "new_email": self.new_email}),
+            ex=users_constants.EMAIL_CHANGE_TOKEN_LIFE_TIME,
+        )
+        response = client.put("/native/v1/profile/email_update/validate", json={"token": self.default_token})
+
+        assert response.status_code == 200
+        access_token = response.json["accessToken"]
+        client.auth_header = {"Authorization": f"Bearer {access_token}"}
+        protected_response = client.get("/native/v1/me")
+        assert protected_response.status_code == 200
+
+        refresh_token = response.json["refreshToken"]
+        client.auth_header = {"Authorization": f"Bearer {refresh_token}"}
+        refresh_response = client.post(
+            "/native/v2/refresh_access_token",
+            json={
+                "device_info": {
+                    "device_id": "idv_qwerty1234",
+                    "os": "testOS",
+                    "source": "somthing",
+                },
+            },
+        )
+        assert refresh_response.status_code == 200
+
+        user = db.session.get(users_models.User, user.id)
+        assert user.email == self.new_email
+        assert user.email_history[0].eventType == users_models.EmailHistoryEventTypeEnum.VALIDATION
+        assert user.email_history[0].author == user
 
     def test_validate_email(self, app, client):
         user = users_factories.UserFactory(email=self.old_email)
@@ -1751,6 +1793,8 @@ class ValidateEmailTest:
 
 
 class CancelEmailChangeTest:
+    default_token = secrets.token_urlsafe(64)
+
     def _initialize_token(self, user):
         return token_utils.Token.create(
             type_=token_utils.TokenType.EMAIL_CHANGE_CONFIRMATION,
@@ -1759,14 +1803,36 @@ class CancelEmailChangeTest:
             data={"new_email": "example@example.com"},
         ).encoded_token
 
-    def test_cancel_email_change(self, app, client):
+    def test_cancel_email_change_with_secure_token(self, client, redis):
+        user = users_factories.UserFactory()
+        token = self.default_token
+        redis.set(
+            f"pcapi:token:{token_utils.TokenType.EMAIL_CHANGE_CONFIRMATION.value}:{token}",
+            json.dumps({"user_id": user.id, "new_email": "example@example.com"}),
+            ex=users_constants.EMAIL_CHANGE_TOKEN_LIFE_TIME,
+        )
+
+        response = client.post("/native/v1/profile/email_update/cancel", json={"token": token})
+
+        assert response.status_code == 204
+        assert not redis.exists(f"pcapi:token:{token_utils.TokenType.EMAIL_CHANGE_CONFIRMATION.value}:{token}")
+        assert mails_testing.outbox[0]["params"]["FIRSTNAME"] == user.firstName
+        assert get_email_update_latest_event(user).newEmail == "example@example.com"
+        assert get_email_update_latest_event(user).eventType == users_models.EmailHistoryEventTypeEnum.CANCELLATION
+        assert get_email_update_latest_event(user).author == user
+        assert user.account_state == users_models.AccountState.SUSPENDED
+
+    def test_cancel_email_change(self, app, client, redis):
         user = users_factories.UserFactory()
         token = self._initialize_token(user)
 
         response = client.post("/native/v1/profile/email_update/cancel", json={"token": token})
+
         assert response.status_code == 204
         assert not token_utils.Token.token_exists(token_utils.TokenType.EMAIL_CHANGE_CONFIRMATION, user.id)
+        assert not redis.exists(f"pcapi:token:{token_utils.TokenType.EMAIL_CHANGE_CONFIRMATION.value}:{token}")
         assert mails_testing.outbox[0]["params"]["FIRSTNAME"] == user.firstName
+        assert get_email_update_latest_event(user).newEmail == "example@example.com"
         assert get_email_update_latest_event(user).eventType == users_models.EmailHistoryEventTypeEnum.CANCELLATION
         assert get_email_update_latest_event(user).author == user
         assert user.account_state == users_models.AccountState.SUSPENDED
@@ -2218,6 +2284,8 @@ class UnsuspendAccountTest:
 
 
 class SuspendAccountForSuspiciousLoginTest:
+    default_token = secrets.token_urlsafe(64)
+
     def test_error_when_token_is_invalid(self, client):
         response = client.post("/native/v1/account/suspend_for_suspicious_login", {"token": "abc"})
 
@@ -2265,16 +2333,16 @@ class SuspendAccountForSuspiciousLoginTest:
 
         assert response.status_code == 404
 
-    def test_suspend_account_for_suspicious_login(self, client):
+    def test_suspend_account_for_suspicious_login_with_secure_token(self, client, redis):
         booking = booking_factories.BookingFactory()
         user = booking.user
-        token = token_utils.Token.create(
-            token_utils.TokenType.SUSPENSION_SUSPICIOUS_LOGIN,
-            ttl=users_constants.SUSPICIOUS_LOGIN_EMAIL_TOKEN_LIFE_TIME,
-            user_id=user.id,
+        redis.set(
+            f"pcapi:token:{token_utils.TokenType.SUSPENSION_SUSPICIOUS_LOGIN.value}:{self.default_token}",
+            json.dumps({"user_id": user.id}),
+            ex=users_constants.SUSPICIOUS_LOGIN_EMAIL_TOKEN_LIFE_TIME,
         )
 
-        response = client.post("/native/v1/account/suspend_for_suspicious_login", {"token": token.encoded_token})
+        response = client.post("/native/v1/account/suspend_for_suspicious_login", {"token": self.default_token})
 
         assert response.status_code == 204
         assert booking.status == BookingStatus.CANCELLED
@@ -2285,6 +2353,60 @@ class SuspendAccountForSuspiciousLoginTest:
         assert len(user.suspension_action_history) == 1
         assert user.suspension_action_history[0].userId == user.id
         assert user.suspension_action_history[0].authorUserId == user.id
+
+    def test_suspend_account_for_suspicious_login(self, client):
+        booking = booking_factories.BookingFactory()
+        user = booking.user
+        token = token_utils.Token.create(
+            token_utils.TokenType.SUSPENSION_SUSPICIOUS_LOGIN,
+            ttl=users_constants.SUSPICIOUS_LOGIN_EMAIL_TOKEN_LIFE_TIME,
+            user_id=user.id,
+        ).encoded_token
+
+        response = client.post("/native/v1/account/suspend_for_suspicious_login", {"token": token})
+
+        assert response.status_code == 204
+        assert booking.status == BookingStatus.CANCELLED
+        db.session.refresh(user)
+        assert not user.isActive
+        assert user.suspension_reason == users_constants.SuspensionReason.SUSPICIOUS_LOGIN_REPORTED_BY_USER
+        assert user.suspension_date
+        assert len(user.suspension_action_history) == 1
+        assert user.suspension_action_history[0].userId == user.id
+        assert user.suspension_action_history[0].authorUserId == user.id
+
+
+class AccountSuspensionTokenValidationTest:
+    default_token = secrets.token_urlsafe(64)
+
+    def test_validate_suspension_token(self, client):
+        user = users_factories.UserFactory()
+        token = token_utils.Token.create(
+            token_utils.TokenType.SUSPENSION_SUSPICIOUS_LOGIN,
+            users_constants.SUSPICIOUS_LOGIN_EMAIL_TOKEN_LIFE_TIME,
+            user_id=user.id,
+        ).encoded_token
+
+        response = client.get(f"/native/v1/account/suspend/token_validation/{token}")
+
+        assert response.status_code == 204, response.json
+        assert user.isActive
+        assert not token_utils.Token.token_exists(token_utils.TokenType.SUSPENSION_SUSPICIOUS_LOGIN, user.id)
+
+    def test_validate_suspension_token_with_secure_token(self, client, redis):
+        user = users_factories.UserFactory()
+        token = self.default_token
+        redis.set(
+            f"pcapi:token:{token_utils.TokenType.SUSPENSION_SUSPICIOUS_LOGIN.value}:{token}",
+            json.dumps({"user_id": user.id}),
+            ex=users_constants.SUSPICIOUS_LOGIN_EMAIL_TOKEN_LIFE_TIME,
+        )
+
+        response = client.get(f"/native/v1/account/suspend/token_validation/{token}")
+
+        assert response.status_code == 204, response.json
+        assert user.isActive
+        assert not redis.exists(f"pcapi:token:{token_utils.TokenType.SUSPENSION_SUSPICIOUS_LOGIN.value}:{token}")
 
 
 class SuspendAccountForHackSuspicionTest:

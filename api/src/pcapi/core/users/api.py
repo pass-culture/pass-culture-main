@@ -3,9 +3,11 @@ import enum
 import logging
 import re
 import typing
+import warnings
 from dataclasses import asdict
 from decimal import Decimal
 
+import pydantic
 import sqlalchemy as sa
 import sqlalchemy.orm as sa_orm
 from dateutil.relativedelta import relativedelta
@@ -49,7 +51,6 @@ from pcapi.core.users import sessions
 from pcapi.core.users.password_utils import check_password_strength
 from pcapi.core.users.password_utils import random_password
 from pcapi.models import db
-from pcapi.models.api_errors import ApiErrors
 from pcapi.routes.serialization import users as users_serialization
 from pcapi.utils import phone_number as phone_number_utils
 from pcapi.utils import string as string_utils
@@ -84,6 +85,25 @@ class SingleSignOnProviders(enum.StrEnum):
 logger = logging.getLogger(__name__)
 
 
+class ResetPasswordTokenData(pydantic.BaseModel):
+    user_id: int
+
+
+def create_reset_password_secure_token(
+    user_id: int, expiration: datetime.datetime | None = None
+) -> tuple[str, datetime.datetime]:
+    token_time_to_live = (
+        date_utils.get_naive_utc_now() - expiration if expiration else constants.RESET_PASSWORD_TOKEN_LIFE_TIME
+    )
+    expiration_datetime = date_utils.get_naive_utc_now() + token_time_to_live
+    return token_utils.create_token(
+        token_utils.TokenType.RESET_PASSWORD,
+        data=ResetPasswordTokenData(user_id=user_id).model_dump(mode="json"),
+        ttl=token_time_to_live,
+    ), expiration_datetime
+
+
+@warnings.deprecated("use create_reset_password_secure_token instead", category=None)
 def create_reset_password_token(user: models.User, expiration: datetime.datetime | None = None) -> token_utils.Token:
     return token_utils.Token.create(
         token_utils.TokenType.RESET_PASSWORD,
@@ -92,12 +112,12 @@ def create_reset_password_token(user: models.User, expiration: datetime.datetime
     )
 
 
-def create_recently_reset_password_token(user: models.User) -> token_utils.Token:
+def create_recently_reset_password_token(user: models.User) -> str:
     """Used to display a specific step during email change, in the mobile app"""
-    return token_utils.Token.create(
+    return token_utils.create_token(
         token_utils.TokenType.RECENTLY_RESET_PASSWORD,
-        constants.RESET_PASSWORD_TOKEN_LIFE_TIME,
-        user.id,
+        ttl=constants.RESET_PASSWORD_TOKEN_LIFE_TIME,
+        unique_suffix=str(user.id),
     )
 
 
@@ -313,6 +333,15 @@ def increment_email_resends_count(email: str) -> None:
         get_redis_client().expire(email_validation_resends_key, settings.EMAIL_RESENDS_TTL)
 
 
+def request_secure_password_reset(user: models.User | None, reason: constants.SuspensionReason | None = None) -> None:
+    if not user:
+        return
+
+    token, expiration_datetime = create_reset_password_secure_token(user.id)
+    transactional_mails.send_secure_reset_password_mail(token, user, expiration_datetime, reason)
+
+
+@warnings.deprecated("use request_secure_password_reset instead", category=None)
 def request_password_reset(user: models.User | None, reason: constants.SuspensionReason | None = None) -> None:
     if not user:
         return
@@ -321,16 +350,21 @@ def request_password_reset(user: models.User | None, reason: constants.Suspensio
     transactional_mails.send_reset_password_email_to_user(token, reason)
 
 
-def reset_password_with_token(new_password: str, encoded_reset_password_token: str) -> models.User:
+def reset_password_with_secure_token(new_password: str, encoded_reset_password_token: str) -> models.User:
     check_password_strength("newPassword", new_password)
-    token = None
     try:
-        token = token_utils.Token.load_and_check(encoded_reset_password_token, token_utils.TokenType.RESET_PASSWORD)
-        user = db.session.get(models.User, token.user_id)
+        data_dict = token_utils.load_token(token_utils.TokenType.RESET_PASSWORD, encoded_reset_password_token)
+        data = ResetPasswordTokenData.model_validate(data_dict)
+        user_id = data.user_id
     except exceptions.InvalidToken:
-        raise ApiErrors({"token": ["Le token de changement de mot de passe est invalide."]})
+        token = token_utils.Token.load_and_check(encoded_reset_password_token, token_utils.TokenType.RESET_PASSWORD)
+        user_id = token.user_id
+        token.expire()
 
-    assert user  # helps mypy
+    user = users_repository.find_user_by_id(user_id)
+    if not user:
+        raise exceptions.UserDoesNotExist()
+
     user.setPassword(new_password)
     sessions.disconnect_native_user_sessions(user.id)
 
@@ -343,17 +377,12 @@ def reset_password_with_token(new_password: str, encoded_reset_password_token: s
                 "An unexpected error occurred while trying to link dms orphan to user", extra={"user_id": user.id}
             )
 
-    if token:
-        token.expire()
-
-    db.session.flush()
-
     return user
 
 
 def handle_create_account_with_existing_email(user: models.User) -> None:
-    token = create_reset_password_token(user)
-    transactional_mails.send_email_already_exists_email(token)
+    token, expiration_datetime = create_reset_password_secure_token(user.id)
+    transactional_mails.send_email_already_exists_email(token, user, expiration_datetime)
 
 
 def check_can_unsuspend(user: models.User) -> None:
@@ -567,7 +596,7 @@ def unsuspend_account(
         transactional_mails.send_unsuspension_email(user)
 
     if suspension_reason == constants.SuspensionReason.SUSPICIOUS_LOGIN_REPORTED_BY_USER:
-        request_password_reset(user, constants.SuspensionReason.SUSPICIOUS_LOGIN_REPORTED_BY_USER)
+        request_secure_password_reset(user, constants.SuspensionReason.SUSPICIOUS_LOGIN_REPORTED_BY_USER)
 
 
 def check_email_address_does_not_exist(email: str) -> None:
@@ -1284,30 +1313,27 @@ def get_recent_suspicious_logins(user: models.User) -> list[models.LoginDeviceHi
     return recent_suspicious_logins
 
 
-def create_suspicious_login_email_token(
-    login_info: models.LoginDeviceHistory | None, user_id: int
-) -> token_utils.Token:
+def create_suspicious_login_email_token(login_info: models.LoginDeviceHistory | None, user_id: int) -> str:
     if login_info is None:
-        return token_utils.Token.create(
+        return token_utils.create_token(
             token_utils.TokenType.SUSPENSION_SUSPICIOUS_LOGIN,
-            constants.SUSPICIOUS_LOGIN_EMAIL_TOKEN_LIFE_TIME,
-            user_id,
-            {"dateCreated": date_utils.get_naive_utc_now().strftime(date_utils.DATE_ISO_FORMAT)},
+            {"user_id": user_id, "dateCreated": date_utils.get_naive_utc_now().strftime(date_utils.DATE_ISO_FORMAT)},
+            ttl=constants.SUSPICIOUS_LOGIN_EMAIL_TOKEN_LIFE_TIME,
         )
 
     passed_ttl = date_utils.get_naive_utc_now() - login_info.dateCreated
     remaining_ttl = constants.SUSPICIOUS_LOGIN_EMAIL_TOKEN_LIFE_TIME - passed_ttl
 
-    return token_utils.Token.create(
+    return token_utils.create_token(
         token_utils.TokenType.SUSPENSION_SUSPICIOUS_LOGIN,
-        remaining_ttl,
-        user_id,
         {
+            "user_id": user_id,
             "dateCreated": login_info.dateCreated.strftime(date_utils.DATE_ISO_FORMAT),
             "location": login_info.location,
             "os": login_info.os,
             "source": login_info.source,
         },
+        ttl=remaining_ttl,
     )
 
 
@@ -1327,9 +1353,9 @@ def save_device_info_and_notify_user(user: models.User, device_info: "DeviceInfo
 
     if should_send_suspicious_login_email:
         account_suspension_token = create_suspicious_login_email_token(login_history, user.id)
-        reset_password_token = create_reset_password_token(user)
-        transactional_mails.send_suspicious_login_email(
-            user, login_history, account_suspension_token, reset_password_token
+        reset_password_token, expiration_datetime = create_reset_password_secure_token(user.id)
+        transactional_mails.send_secure_suspicious_login_email(
+            user, login_history, account_suspension_token, reset_password_token, expiration_datetime
         )
 
 

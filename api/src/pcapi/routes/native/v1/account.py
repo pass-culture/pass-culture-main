@@ -134,20 +134,26 @@ def cancel_email_update(body: serializers.ChangeBeneficiaryEmailBody) -> None:
 @spectree_serialize(response_model=serializers.ChangeBeneficiaryEmailResponse, on_success_status=200, api=blueprint.api)
 def validate_user_email(body: serializers.ChangeBeneficiaryEmailBody) -> serializers.ChangeBeneficiaryEmailResponse:
     try:
-        token = token_utils.Token.load_and_check(
-            encoded_token=body.token,
-            type_=token_utils.TokenType.EMAIL_CHANGE_VALIDATION,
-        )
+        token_data = token_utils.load_token(token_utils.TokenType.EMAIL_CHANGE_VALIDATION, body.token)
+        user_id = token_data["user_id"]
     except exceptions.InvalidToken:
-        raise api_errors.ApiErrors(
-            {"code": "INVALID_TOKEN", "message": "Token invalide"},
-            status_code=400,
-        )
-    token.expire()
-    user = get_or_404(users_models.User, token.user_id)
+        try:
+            token = token_utils.Token.load_and_check(
+                encoded_token=body.token,
+                type_=token_utils.TokenType.EMAIL_CHANGE_VALIDATION,
+            )
+            user_id = token.user_id
+            token_data = token.data
+            token.expire()
+        except exceptions.InvalidToken:
+            raise api_errors.ApiErrors(
+                {"code": "INVALID_TOKEN", "message": "Token invalide"},
+                status_code=400,
+            )
+    user = get_or_404(users_models.User, user_id)
 
     try:
-        email_api.update.validate_email_update_request(user=user, author=user, new_email=token.data["new_email"])
+        email_api.update.validate_email_update_request(user=user, author=user, new_email=token_data["new_email"])
     except pydantic_v1.ValidationError:
         raise api_errors.ApiErrors(
             {"code": "INVALID_EMAIL", "message": "Adresse email invalide"},
@@ -322,7 +328,7 @@ def resend_email_validation(body: serializers.ResendEmailValidationRequest) -> N
         return
 
     if user.isEmailValidated:
-        api.request_password_reset(user)
+        api.request_secure_password_reset(user)
     else:
         api.request_email_confirmation(user)
 
@@ -365,14 +371,20 @@ def suspend_account_for_hack_suspicion() -> None:
 @spectree_serialize(api=blueprint.api, on_success_status=204, on_error_statuses=[400, 401, 404])
 def suspend_account_for_suspicious_login(body: serializers.SuspendAccountForSuspiciousLoginRequest) -> None:
     try:
-        token = token_utils.Token.load_and_check(body.token, token_utils.TokenType.SUSPENSION_SUSPICIOUS_LOGIN)
-        user = db.session.query(users_models.User).filter_by(id=token.user_id).one()
-    except sa_orm.exc.NoResultFound:
-        raise api_errors.ResourceNotFoundError()
-    except exceptions.ExpiredToken:
-        raise api_errors.ApiErrors({"reason": "Le token a expiré."}, status_code=401)
+        token_data = token_utils.load_token(token_utils.TokenType.SUSPENSION_SUSPICIOUS_LOGIN, body.token)
+        user = db.session.query(users_models.User).filter_by(id=token_data["user_id"]).one()
+    except sa_orm.exc.NoResultFound as e:
+        raise api_errors.ResourceNotFoundError() from e
     except exceptions.InvalidToken:
-        raise api_errors.ApiErrors({"reason": "Le token est invalide."})
+        try:
+            token = token_utils.Token.load_and_check(body.token, token_utils.TokenType.SUSPENSION_SUSPICIOUS_LOGIN)
+            user = db.session.query(users_models.User).filter_by(id=token.user_id).one()
+        except sa_orm.exc.NoResultFound as e:
+            raise api_errors.ResourceNotFoundError() from e
+        except exceptions.ExpiredToken as e:
+            raise api_errors.ApiErrors({"reason": "Le token a expiré."}, status_code=401) from e
+        except exceptions.InvalidToken as e:
+            raise api_errors.ApiErrors({"reason": "Le token est invalide."}) from e
     api.suspend_account(user, reason=constants.SuspensionReason.SUSPICIOUS_LOGIN_REPORTED_BY_USER, actor=user)
 
 
@@ -380,9 +392,13 @@ def suspend_account_for_suspicious_login(body: serializers.SuspendAccountForSusp
 @spectree_serialize(on_success_status=204, api=blueprint.api, on_error_statuses=[400, 401])
 def account_suspension_token_validation(token: str) -> None:
     try:
-        token_utils.Token.load_and_check(token, token_utils.TokenType.SUSPENSION_SUSPICIOUS_LOGIN)
+        token_utils.load_token(token_utils.TokenType.SUSPENSION_SUSPICIOUS_LOGIN, token)
     except exceptions.InvalidToken:
-        raise api_errors.ApiErrors({"reason": "Le token est invalide."})
+        try:
+            current_token = token_utils.Token.load_and_check(token, token_utils.TokenType.SUSPENSION_SUSPICIOUS_LOGIN)
+            current_token.expire()
+        except exceptions.InvalidToken as e:
+            raise api_errors.ApiErrors({"reason": "Le token est invalide."}) from e
 
 
 @blueprint.native_route("/account/anonymize", methods=["POST"])

@@ -128,7 +128,7 @@ def request_password_reset(body: RequestPasswordResetRequest) -> None:
         )
 
     user = find_user_by_email(body.email)
-    users_api.request_password_reset(user)
+    users_api.request_secure_password_reset(user)
 
 
 @blueprint.native_route("/reset_password", methods=["POST"])
@@ -137,7 +137,11 @@ def request_password_reset(body: RequestPasswordResetRequest) -> None:
 )
 @atomic()
 def reset_password(body: ResetPasswordRequest) -> ResetPasswordResponse:
-    user = users_api.reset_password_with_token(body.new_password, body.reset_password_token)
+    try:
+        user = users_api.reset_password_with_secure_token(body.new_password, body.reset_password_token)
+    except users_exceptions.InvalidToken as e:
+        raise api_errors.ApiErrors({"token": ["Le token de changement de mot de passe est invalide."]}) from e
+
     tokens = create_user_jwt_tokens(user=user, device_info=body.device_info)
     return ResetPasswordResponse(
         access_token=tokens.access,
@@ -174,14 +178,21 @@ def change_password(body: ChangePasswordRequest) -> None:
 @spectree_serialize(on_success_status=200, api=blueprint.api, response_model=ValidateEmailResponse)
 def validate_email(body: ValidateEmailRequest) -> ValidateEmailResponse:
     try:
-        token = token_utils.Token.load_and_check(
-            body.email_validation_token, token_utils.TokenType.SIGNUP_EMAIL_CONFIRMATION
+        token_data = token_utils.load_token(
+            token_utils.TokenType.SIGNUP_EMAIL_CONFIRMATION, body.email_validation_token
         )
+        user_id = token_data["user_id"]
     except users_exceptions.InvalidToken:
-        raise ApiErrors({"token": ["Le token de validation d'email est invalide."]})
+        try:
+            token = token_utils.Token.load_and_check(
+                body.email_validation_token, token_utils.TokenType.SIGNUP_EMAIL_CONFIRMATION
+            )
+            token.expire()
+            user_id = token.user_id
+        except users_exceptions.InvalidToken:
+            raise ApiErrors({"token": ["Le token de validation d'email est invalide."]})
 
-    token.expire()
-    user = db.session.get(User, token.user_id)
+    user = db.session.get(User, user_id)
     assert user  # helps mypy
 
     user.isEmailValidated = True
