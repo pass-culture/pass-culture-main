@@ -11,7 +11,7 @@ import fullMoreIcon from '@/icons/full-more.svg'
 import fullTrashIcon from '@/icons/full-trash.svg'
 import { ApiSelect } from '@/ui-kit/form/ApiSelect/ApiSelect'
 
-import type { DescriptionFormValues } from '../../../../../../../IndividualOfferV2/IndividualOfferV2Description/validationSchemaV2'
+import type { DescriptionFormValues } from '../../../../../../../IndividualOfferV2/IndividualOfferV2Description/utils/validationSchemaV2'
 import type { DetailsFormValues } from '../../../validationSchema'
 import styles from './ArtistField.module.scss'
 import avatarPlaceholder from './assets/avatar_placeholder.png'

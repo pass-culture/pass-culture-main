@@ -4,20 +4,8 @@ import { FieldEnum } from '@/apiClient/v1'
 
 import {
   HasCapability,
-  hasCapability,
   OfferCapabilityProvider,
 } from './offerCapabilityContext'
-
-describe('hasCapability', () => {
-  it('should return whether the capability is in the list', () => {
-    expect(
-      hasCapability([FieldEnum.TITLE_BIEN, FieldEnum.EAN], FieldEnum.EAN)
-    ).toBe(true)
-    expect(
-      hasCapability([FieldEnum.TITLE_BIEN, FieldEnum.EAN], FieldEnum.AUTHOR)
-    ).toBe(false)
-  })
-})
 
 describe('HasCapability', () => {
   it('should render children when the capability is present', () => {

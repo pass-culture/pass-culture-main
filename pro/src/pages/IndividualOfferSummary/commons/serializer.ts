@@ -59,6 +59,7 @@ const getMusicData = (
   }
 }
 
+// TODO (cmoinier) remove subcategory and defaultValue handling once WIP_NFD is done
 const serializerOfferSubCategoryFields = (
   offer: GetIndividualOfferResponseModelV2,
   subCategory?: SubcategoryResponseModel,
@@ -77,7 +78,7 @@ const serializerOfferSubCategoryFields = (
   ean: string
   durationMinutes: string
 } => {
-  if (subCategory === undefined) {
+  if (subCategory === undefined && !offer.nature) {
     return {
       author: '',
       stageDirector: '',
@@ -109,7 +110,7 @@ const serializerOfferSubCategoryFields = (
   )
 
   const defaultValue = (fieldName: string) =>
-    subCategory.conditionalFields.includes(fieldName) ? ' - ' : ''
+    subCategory?.conditionalFields.includes(fieldName) ? ' - ' : ''
   return {
     author: serializeArtist(
       offer,
@@ -141,17 +142,17 @@ const serializerOfferSubCategoryFields = (
       offer.durationMinutes?.toString() || defaultValue('durationMinutes'),
   }
 }
-
+// TODO (cmoinier) remove categories and subcategories once WIP_NFD is done
 export const serializeOfferSectionData = (
   offer: GetIndividualOfferResponseModelV2,
-  categories: CategoryResponseModel[],
-  subCategories: SubcategoryResponseModel[],
+  categories?: CategoryResponseModel[],
+  subCategories?: SubcategoryResponseModel[],
   musicTypes?: GetMusicTypesResponse
 ) => {
-  const offerSubCategory = subCategories.find(
+  const offerSubCategory = subCategories?.find(
     (s) => s.id === offer.subcategoryId
   )
-  const offerCategory = categories.find(
+  const offerCategory = categories?.find(
     (c) => c.id === offerSubCategory?.categoryId
   )
   const baseOffer = {

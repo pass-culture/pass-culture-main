@@ -18,6 +18,7 @@ interface AccessibleItem {
 interface AccessibilitySummarySectionProps {
   accessibleItem: AccessibleItem
   accessibleWording: string
+  sectionTitle?: string
   callout?: ReactNode
   shouldShowDivider: boolean
   isSubSubSection?: boolean
@@ -26,6 +27,7 @@ interface AccessibilitySummarySectionProps {
 export const AccessibilitySummarySection = ({
   accessibleItem,
   accessibleWording,
+  sectionTitle = 'Modalités d’accessibilité',
   callout,
   shouldShowDivider,
   isSubSubSection = false,
@@ -78,15 +80,12 @@ export const AccessibilitySummarySection = ({
   )
 
   return isSubSubSection ? (
-    <SummarySubSection
-      title="Modalités d’accessibilité"
-      shouldShowDivider={false}
-    >
+    <SummarySubSection title={sectionTitle} shouldShowDivider={false}>
       {sectionContent}
     </SummarySubSection>
   ) : (
     <SummarySubSection
-      title="Modalités d’accessibilité"
+      title={sectionTitle}
       shouldShowDivider={shouldShowDivider}
     >
       {sectionContent}

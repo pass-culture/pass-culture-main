@@ -57,7 +57,11 @@ export const IndividualOfferV2 = () => {
               ]}
             />
           </div>
-          <div className={styles['content']}>
+          <div
+            className={cn(styles['content'], {
+              [styles['content-wide']]: isSummary,
+            })}
+          >
             <Outlet />
           </div>
         </div>

@@ -7,10 +7,10 @@ import {
 import { isOfferDisabled } from '@/commons/core/Offers/utils/isOfferDisabled'
 import { isOfferSynchronized } from '@/commons/core/Offers/utils/typology'
 import { withVenueHelpers } from '@/commons/utils/withVenueHelpers'
-import { DEFAULT_DESCRIPTION_FORM_VALUES } from '@/pages/IndividualOfferV2/IndividualOfferV2Description/constants'
+import { DEFAULT_DESCRIPTION_FORM_VALUES } from '@/pages/IndividualOfferV2/IndividualOfferV2Description/utils/constants'
 
-import { DEFAULT_DETAILS_FORM_VALUES } from '../../IndividualOffer/IndividualOfferDescription/components/DetailsForm/constants'
-import { getInitialArtistOfferLinks } from '../../IndividualOffer/IndividualOfferDescription/components/DetailsForm/utils'
+import { DEFAULT_DETAILS_FORM_VALUES } from '../../../IndividualOffer/IndividualOfferDescription/components/DetailsForm/constants'
+import { getInitialArtistOfferLinks } from '../../../IndividualOffer/IndividualOfferDescription/components/DetailsForm/utils'
 import type { DescriptionFormValues } from './validationSchemaV2'
 
 export function getFormV2ReadOnlyFields(

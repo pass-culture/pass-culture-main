@@ -33,4 +33,8 @@ $max-width-percentage: 100%;
   .content {
     max-width: $min-width;
   }
+
+  .content-wide {
+    max-width: none;
+  }
 }

@@ -2,9 +2,6 @@ import { createContext, type ReactNode, useContext } from 'react'
 
 import type { FieldEnum } from '@/apiClient/v1'
 
-export const hasCapability = (capabilities: FieldEnum[], name: FieldEnum) =>
-  capabilities.includes(name)
-
 const CapabilityContext = createContext<FieldEnum[]>([])
 
 export const OfferCapabilityProvider = ({
@@ -28,7 +25,7 @@ export const HasCapability = ({
 }) => {
   const capabilities = useContext(CapabilityContext)
 
-  if (!hasCapability(capabilities, name)) {
+  if (!capabilities.includes(name)) {
     return null
   }
 

@@ -55,16 +55,16 @@ import strokeLeftIcon from '@/icons/stroke-left.svg'
 import strokeRightIcon from '@/icons/stroke-right.svg'
 import { useIndividualOfferImageUpload } from '@/pages/IndividualOffer/commons/useIndividualOfferImageUpload'
 import { getAfterSubmitPath } from '@/pages/IndividualOffer/commons/utils/getAfterSubmitPath'
-import { DEFAULT_DESCRIPTION_FORM_VALUES } from '@/pages/IndividualOfferV2/IndividualOfferV2Description/constants'
+import { DEFAULT_DESCRIPTION_FORM_VALUES } from '@/pages/IndividualOfferV2/IndividualOfferV2Description/utils/constants'
 import {
   getFormV2ReadOnlyFields,
   getInitialValuesFromOfferV2,
-} from '@/pages/IndividualOfferV2/IndividualOfferV2Description/utilsV2'
+} from '@/pages/IndividualOfferV2/IndividualOfferV2Description/utils/utilsV2'
 import {
   type DescriptionFormInputValues,
   type DescriptionFormValues,
   getValidationSchema,
-} from '@/pages/IndividualOfferV2/IndividualOfferV2Description/validationSchemaV2'
+} from '@/pages/IndividualOfferV2/IndividualOfferV2Description/utils/validationSchemaV2'
 import { TextArea } from '@/ui-kit/form/TextArea/TextArea'
 import { Spinner } from '@/ui-kit/Spinner/Spinner'
 
@@ -75,7 +75,7 @@ import {
   serializeDescriptionPatchData,
   serializeDescriptionPostData,
   serializeDescriptionResetPatchData,
-} from './serializers'
+} from './utils/serializers'
 
 const IndividualOfferV2Description = (): JSX.Element => {
   const { offer } = useIndividualOfferContext()
