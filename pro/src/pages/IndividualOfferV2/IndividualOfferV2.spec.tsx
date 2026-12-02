@@ -73,6 +73,20 @@ describe('<IndividualOfferV2 />', () => {
       categories: [],
       subcategories: [],
     })
+    vi.spyOn(api, 'getNatureFormatDomain').mockResolvedValue([
+      {
+        nature: NatureEnum.BIEN,
+        label: 'Bien',
+        formats: [
+          { format: FormatEnum.LIVRE_PAPIER, label: 'Livre', domains: [] },
+          {
+            format: FormatEnum.INSTRUMENT_DE_MUSIQUE,
+            label: 'Instrument et matériel de musique',
+            domains: [],
+          },
+        ],
+      },
+    ])
   })
 
   it('should keep nature and format in the store', async () => {
@@ -84,6 +98,7 @@ describe('<IndividualOfferV2 />', () => {
     expect(screen.getByLabelText('Format')).toHaveTextContent(
       FormatEnum.LIVRE_PAPIER
     )
+    expect(await screen.findByText('Bien / Livre')).toBeInTheDocument()
   })
 
   it('should reset the selection when leaving the creation flow', async () => {
@@ -148,6 +163,41 @@ describe('<IndividualOfferV2 />', () => {
   it('should start with an empty selection', async () => {
     await renderSelection()
 
+    expect(screen.getByLabelText('Nature')).toBeEmptyDOMElement()
+    expect(screen.getByLabelText('Format')).toBeEmptyDOMElement()
+    expect(screen.queryByText(/undefined/)).not.toBeInTheDocument()
+  })
+
+  it('displays the offer labels when the Redux selection is empty', async () => {
+    vi.spyOn(api, 'getOffer').mockResolvedValue(
+      getIndividualOfferFactory({
+        id: 12,
+        nature: NatureEnum.BIEN,
+        format: FormatEnum.INSTRUMENT_DE_MUSIQUE,
+      })
+    )
+    renderWithProviders(null, {
+      initialRouterEntries: ['/offre/individuelle/v2/12/creation/description'],
+      routes: [
+        {
+          path: '/offre/individuelle/v2',
+          element: <IndividualOfferV2 />,
+          children: [
+            { path: ':offerId/creation/description', element: <Selection /> },
+          ],
+        },
+      ],
+      storeOverrides: {
+        user: {
+          currentUser: sharedCurrentUserFactory(),
+          selectedPartnerVenue: makeGetVenueResponseModel({ id: 1 }),
+        },
+      },
+    })
+
+    expect(
+      await screen.findByText('Bien / Instrument et matériel de musique')
+    ).toBeInTheDocument()
     expect(screen.getByLabelText('Nature')).toBeEmptyDOMElement()
     expect(screen.getByLabelText('Format')).toBeEmptyDOMElement()
   })

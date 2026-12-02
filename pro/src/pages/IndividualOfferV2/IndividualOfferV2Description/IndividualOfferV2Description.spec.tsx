@@ -171,6 +171,7 @@ describe('<IndividualOfferV2Description />', () => {
 
     beforeEach(() => {
       vi.spyOn(api, 'getOffer').mockResolvedValue(offer)
+      vi.spyOn(api, 'getNatureFormatDomain').mockResolvedValue([])
       vi.spyOn(api, 'getCapabilities').mockResolvedValue({
         capabilities: [FieldEnum.TITLE_BIEN],
         mandatoryFields: [FieldEnum.TITLE],
