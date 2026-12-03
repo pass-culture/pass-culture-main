@@ -95,7 +95,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-  "commitizen==4.19.3",
+  "commitizen==4.20.1",
   "debugpy==1.8.22",
   "djlint==1.54.0",
   "ipdb==0.13.13",
