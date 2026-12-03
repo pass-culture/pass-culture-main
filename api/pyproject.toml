@@ -18,7 +18,7 @@ dependencies = [
   "boto3==1.44.5",
   "brevo-python==5.1.0",
   "celery[redis] ==5.7.0",
-  "certifi ==2026.10.23",
+  "certifi==2026.11.20",
   "click==8.5.1",
   "clickhouse-connect[sqlalchemy]==1.13.0",
   "cryptography==50.0.2",
