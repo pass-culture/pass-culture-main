@@ -70,7 +70,7 @@ def push_invoice_debt_cancellation(invoice_id: int, old_bank_account_id: int, ba
         bank_account_id=str(old_bank_account_id),
         invoice_date=date_utils.get_naive_utc_now(),
     )
-    return backend.push_invoice(payload)
+    return backend.push_invoice(invoice_payload=payload, is_debt_transfer=True)
 
 
 def push_invoice_debt_recreation(invoice_id: int, old_bank_account_id: int, bank_account_id: int) -> dict | None:
@@ -94,7 +94,7 @@ def push_invoice_debt_recreation(invoice_id: int, old_bank_account_id: int, bank
         bank_account_id=str(bank_account_id),
         invoice_date=date_utils.get_naive_utc_now(),
     )
-    return backend.push_invoice(payload)
+    return backend.push_invoice(invoice_payload=payload, is_debt_transfer=True)
 
 
 def push_bank_account(bank_account_id: int) -> dict | None:
@@ -127,7 +127,7 @@ def get_settlements(from_date: datetime.date | None, to_date: datetime.date | No
     return backend.get_settlements(from_date, to_date)
 
 
-def get_time_to_sleep_between_two_sync_requests() -> int:
+def get_minimum_delay_between_two_sync_requests() -> int:
     backend = _get_backend()
     return backend.time_to_sleep_between_two_sync_requests
 

@@ -85,7 +85,7 @@ class DummyFinanceBackendTest:
                 finance_factories.CashflowFactory(batch__cutoff=datetime.date(2026, 5, 30), batch__label="VIRXXX")
             ]
         )
-        finance_backend.push_invoice(invoice.id)
+        res = finance_backend.push_invoice(invoice.id)
         assert (
             InvoicePayload(
                 invoice_id=invoice.id,
@@ -97,6 +97,7 @@ class DummyFinanceBackendTest:
             )
             in dummy_invoices
         )
+        assert res["is_debt_transfer"] is False
 
     def test_push_invoice_debt_cancellation(self):
         now = date_utils.get_naive_utc_now()
@@ -108,7 +109,7 @@ class DummyFinanceBackendTest:
         new_bank_account = offerers_factories.VenueBankAccountLinkFactory().bankAccount
 
         with time_machine.travel(now, tick=False):
-            finance_backend.push_invoice_debt_cancellation(invoice.id, old_bank_account.id, new_bank_account.id)
+            res = finance_backend.push_invoice_debt_cancellation(invoice.id, old_bank_account.id, new_bank_account.id)
         assert (
             InvoicePayload(
                 invoice_id=invoice.id,
@@ -120,6 +121,7 @@ class DummyFinanceBackendTest:
             )
             in dummy_invoices
         )
+        assert res["is_debt_transfer"] is True
 
     def test_push_invoice_debt_recreation(self):
         now = date_utils.get_naive_utc_now()
@@ -131,7 +133,7 @@ class DummyFinanceBackendTest:
         new_bank_account = offerers_factories.VenueBankAccountLinkFactory().bankAccount
 
         with time_machine.travel(now, tick=False):
-            finance_backend.push_invoice_debt_recreation(invoice.id, old_bank_account.id, new_bank_account.id)
+            res = finance_backend.push_invoice_debt_recreation(invoice.id, old_bank_account.id, new_bank_account.id)
         assert (
             InvoicePayload(
                 invoice_id=invoice.id,
@@ -143,6 +145,7 @@ class DummyFinanceBackendTest:
             )
             in dummy_invoices
         )
+        assert res["is_debt_transfer"] is True
 
     def test_push_invoice_multiple_debt_cancellation(self):
         now = date_utils.get_naive_utc_now()
@@ -158,7 +161,7 @@ class DummyFinanceBackendTest:
         new_bank_account = offerers_factories.VenueBankAccountLinkFactory().bankAccount
 
         with time_machine.travel(now, tick=False):
-            finance_backend.push_invoice_debt_cancellation(invoice.id, older_bank_account.id, new_bank_account.id)
+            res = finance_backend.push_invoice_debt_cancellation(invoice.id, older_bank_account.id, new_bank_account.id)
         assert (
             InvoicePayload(
                 invoice_id=invoice.id,
@@ -170,6 +173,7 @@ class DummyFinanceBackendTest:
             )
             in dummy_invoices
         )
+        assert res["is_debt_transfer"] is True
 
     def test_push_bank_account(self):
         bank_account = finance_factories.BankAccountFactory()
