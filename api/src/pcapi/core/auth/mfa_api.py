@@ -195,33 +195,34 @@ def load_auth_session(token: str, second_factor: authentication.SecondFactor) ->
     return session
 
 
-def get_or_renew_otp_mail_step(session: MfaAuthSession) -> tuple[OtpMailStep, bool]:
-    """Return the current step of the session, and whether a new email has been sent"""
-    if session.current_step and session.current_step.next_email_at > time.time():
-        return session.current_step, False
+def can_send_next_email(step: OtpMailStep) -> bool:
+    return step.next_email_at <= time.time()
 
+
+def renew_otp_mail_step(session: MfaAuthSession) -> OtpMailStep:
     otp_characters: list[str] = []
     for i in range(settings.NATIVE_APP_AUTHENTICATION_OTP_LENGTH):
         otp_characters.append(secrets.choice(settings.NATIVE_APP_AUTHENTICATION_OTP_CHARACTERS))
     otp = "".join(otp_characters)
-
-    user = users_repository.find_user_by_id(session.user_id)
-    if not user:
-        raise users_exceptions.UserDoesNotExist()
-
-    mfa_mails.send_otp_by_email(user, otp)
 
     if session.current_step:
         retry_left = session.current_step.retry_left
     else:
         retry_left = settings.NATIVE_APP_AUTHENTICATION_OTP_RETRY
 
-    session.current_step = OtpMailStep(
+    return OtpMailStep(
         otp=otp,
         next_email_at=int(time.time()) + settings.NATIVE_APP_AUTHENTICATION_OTP_RENEWAL_EMAIL,
         retry_left=retry_left,
     )
-    return session.current_step, True
+
+
+def send_otp_to_user(user_id: int, otp: str) -> None:
+    user = users_repository.find_user_by_id(user_id)
+    if not user:
+        raise users_exceptions.UserDoesNotExist()
+
+    mfa_mails.send_otp_by_email(user, otp)
 
 
 def get_otp_mail_step(session: MfaAuthSession) -> OtpMailStep:

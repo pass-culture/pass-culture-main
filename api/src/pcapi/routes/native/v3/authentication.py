@@ -1,5 +1,4 @@
 import flask
-from werkzeug.exceptions import NotFound
 
 from pcapi.connectors import api_recaptcha
 from pcapi.core.auth import mfa_api
@@ -99,10 +98,20 @@ def otp_challenge(body: authentication.OtpChallengeRequestV3) -> flask.Response:
     except mfa_api.MultifactorAuthenticationViolation as exc:
         return _block_user_connection(exc)
 
-    try:
-        step, new_email_sent = mfa_api.get_or_renew_otp_mail_step(session)
-    except users_exceptions.UserDoesNotExist as exc:
-        raise NotFound() from exc
+    if session.current_step and not mfa_api.can_send_next_email(session.current_step):
+        step = session.current_step
+        new_email_sent = False
+    else:
+        step = mfa_api.renew_otp_mail_step(session)
+        session.current_step = step
+
+        try:
+            mfa_api.send_otp_to_user(session.user_id, step.otp)
+        except users_exceptions.UserDoesNotExist as exc:
+            raise ApiErrors({"token": ["Token invalide"]}, status_code=401) from exc
+
+        new_email_sent = True
+
     try:
         token = mfa_api.save_auth_session(session)
     except mfa_api.MultifactorAuthenticationExpiredSession as exc:
