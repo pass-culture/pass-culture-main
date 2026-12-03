@@ -27,6 +27,7 @@ from pcapi.core.finance import exceptions as finance_exceptions
 from pcapi.core.finance import models as finance_models
 from pcapi.core.geography import models as geography_models
 from pcapi.core.mails import transactional as transactional_mails
+from pcapi.core.mails.transactional.utils import get_offer_recipients
 from pcapi.core.offerers import constants as offerers_constants
 from pcapi.core.offerers import models as offerers_models
 from pcapi.core.offers import models as offers_models
@@ -773,12 +774,7 @@ def _batch_validate_or_reject_collective_offers(
 
             collective_offer_update_succeed_ids.append(collective_offer.id)
 
-            recipients = (
-                [collective_offer.venue.bookingEmail]
-                if collective_offer.venue.bookingEmail
-                else [recipient.user.email for recipient in collective_offer.venue.managingOfferer.UserOfferers]
-            )
-
+            recipients = get_offer_recipients(collective_offer)
             offer_data = transactional_mails.get_email_data_from_offer(
                 collective_offer, old_validation_status, new_validation_status
             )
