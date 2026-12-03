@@ -20,7 +20,7 @@ import { usePageTitle } from './hook/usePageTitle'
 
 window.beamer_config = { product_id: 'vjbiYuMS52566', lazy: true }
 
-const RETRYABLE_CLIENT_ERROR_STATUSES = [408, 429]
+const RETRYABLE_CLIENT_ERROR_STATUSES = new Set([408, 429])
 
 // By default SWR retries every error indefinitely (with an exponential backoff).
 // A client error (4xx) would give the same answer, except for a timeout or a rate limit.
@@ -35,7 +35,7 @@ const onErrorRetry: SWRConfiguration['onErrorRetry'] = (
     isErrorAPIError(error) &&
     error.status >= 400 &&
     error.status < 500 &&
-    !RETRYABLE_CLIENT_ERROR_STATUSES.includes(error.status)
+    !RETRYABLE_CLIENT_ERROR_STATUSES.has(error.status)
   ) {
     return
   }
