@@ -3,7 +3,7 @@
 {% extends "layouts/admin.html" %}
 {% block main_content %}
   <div class="container">
-    <h2>Rôles et permissions</h2>
+    <h2 class="title2">Rôles et permissions</h2>
     <div class="mt-4">
       {% call tabs.build_details_tabs_wrapper() %}
         {{ tabs.build_details_tab('matrix', 'Matrice des droits', active_tab == "matrix") }}
