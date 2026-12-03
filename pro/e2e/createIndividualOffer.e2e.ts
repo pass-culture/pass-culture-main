@@ -8,7 +8,6 @@ import {
   mockAddressSearch,
 } from './helpers/address'
 import {
-  isGetCategoriesResponse,
   isGetOfferResponse,
   isGetOffersResponse,
   isPatchOffersResponse,
@@ -229,7 +228,6 @@ test.describe('Create individual offers new flow', () => {
 
     await Promise.all([
       page.waitForResponse(isGetOffersResponse),
-      page.waitForResponse(isGetCategoriesResponse),
       page.getByText('Accéder à la liste des offres').click(),
     ])
 
@@ -308,7 +306,6 @@ test.describe('Create individual offers new flow', () => {
 
     await Promise.all([
       page.waitForResponse(isGetOffersResponse),
-      page.waitForResponse(isGetCategoriesResponse),
       page.getByText('Accéder à la liste des offres').click(),
     ])
     await expect(

@@ -24,14 +24,6 @@ export function isPostOfferResponse(response: Response) {
   )
 }
 
-export function isGetCategoriesResponse(response: Response) {
-  return (
-    response.url().includes('/offers/categories') &&
-    response.request().method() === 'GET' &&
-    response.status() === 200
-  )
-}
-
 export function isPatchOffersResponse(response: Response) {
   return (
     response.url().includes('/offers/') &&

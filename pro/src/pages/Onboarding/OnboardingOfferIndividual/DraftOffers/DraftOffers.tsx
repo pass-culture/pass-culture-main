@@ -1,12 +1,9 @@
-import useSWR from 'swr'
-
-import { api } from '@/apiClient/api'
 import type {
   CategoryResponseModel,
   ListOffersOfferResponseModel,
   SubcategoryResponseModel,
 } from '@/apiClient/v1'
-import { GET_CATEGORIES_QUERY_KEY } from '@/commons/config/swrQueryKeys'
+import { useCategories } from '@/commons/hooks/swr/useCategories'
 import strokOfferIcon from '@/icons/stroke-offer.svg'
 import { CardLink } from '@/ui-kit/CardLink/CardLink'
 import { Spinner } from '@/ui-kit/Spinner/Spinner'
@@ -28,11 +25,7 @@ const extractOfferCategoriesData = (
 }
 
 export const DraftOffers = ({ offers }: DraftOffersProps): JSX.Element => {
-  const categoriesQuery = useSWR(
-    [GET_CATEGORIES_QUERY_KEY],
-    () => api.getCategories(),
-    { fallbackData: { categories: [], subcategories: [] } }
-  )
+  const categoriesQuery = useCategories()
 
   if (categoriesQuery.isLoading) {
     return <Spinner />

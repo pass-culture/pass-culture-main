@@ -2,7 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useRef } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router'
-import useSWR, { useSWRConfig } from 'swr'
+import { useSWRConfig } from 'swr'
+import useSWRImmutable from 'swr/immutable'
 
 import { api } from '@/apiClient/api'
 import { getHumanReadableApiError, isErrorAPIError } from '@/apiClient/helpers'
@@ -121,7 +122,7 @@ const IndividualOfferV2Description = (): JSX.Element => {
     !!offer.format &&
     offer.capabilities.length > 0
 
-  const { data, isLoading } = useSWR(
+  const { data, isLoading } = useSWRImmutable(
     !hasOfferCapabilities && nature && format
       ? [GET_CAPABILITIES_QUERY_KEY, nature, format]
       : null,
