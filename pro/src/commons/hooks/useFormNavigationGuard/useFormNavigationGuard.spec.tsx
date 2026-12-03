@@ -684,12 +684,12 @@ describe('useFormNavigationGuard', () => {
       )
 
       await waitFor(() => {
-        expect(onSubmitMock).toHaveBeenCalledOnce()
+        expect(result.current.location.pathname).toBe('/another-page')
       })
 
+      expect(onSubmitMock).toHaveBeenCalledOnce()
       expect(blocker.proceed).toHaveBeenCalledOnce()
       expect(blocker.reset).toHaveBeenCalledOnce()
-      expect(result.current.location.pathname).toBe('/another-page')
       expect(result.current.location.search).toBe('?foo=bar')
       expect(result.current.location.hash).toBe('#hash')
 
