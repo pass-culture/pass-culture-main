@@ -193,6 +193,7 @@ def _create_nc_new_offerer() -> None:
     )
     offerers_factories.CaledonianVenueFactory.create(
         managingOfferer=offerer,
+        validationStatus=offerers_models.VenueValidationStatus.PENDING,
         pricing_point="self",
         name="Lieu avec RIDET à Thio",
         siret=siren_utils.ridet_to_siret("1230002001"),

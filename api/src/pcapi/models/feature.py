@@ -147,6 +147,7 @@ class FeatureToggle(enum.Enum):
     WIP_VALIDATE_OFFER_BEFORE_PUBLISHING = (
         "Active la validation des données d'une offre avant sa publication sur le portail pro"
     )
+    WIP_VALIDATE_VENUES = "Basculer l'homologation sur les partenaires culturels"
 
     def is_active(self) -> bool:
         if flask.has_request_context():
@@ -206,6 +207,7 @@ FEATURES_DISABLED_BY_DEFAULT: tuple[FeatureToggle, ...] = (
     FeatureToggle.WIP_HOME_STATS_V2,
     FeatureToggle.WIP_INDIVIDUAL_OFFERS_LIST_V2,
     FeatureToggle.WIP_NFD,
+    FeatureToggle.WIP_VALIDATE_VENUES,
     # Please keep alphabetic order
 )
 
