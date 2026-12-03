@@ -11,6 +11,7 @@ import pytest
 import sqlalchemy as sa
 import sqlalchemy.orm as sa_orm
 import time_machine
+from prometheus_client import REGISTRY
 
 from pcapi import settings
 from pcapi.connectors import youtube
@@ -100,6 +101,7 @@ class PostEventTest(PublicAPIVenueEndpointHelper):
             response = self.make_request(plain_api_key, json_body=json_body)
 
         assert response.status_code == 200
+
         created_offer = db.session.query(offers_models.Offer).one()
         assert created_offer.name == "Le champ des possibles"
         assert created_offer.venue == venue_provider.venue
@@ -126,6 +128,20 @@ class PostEventTest(PublicAPIVenueEndpointHelper):
         assert created_offer.offererAddressId != created_offer.venue.offererAddress.id
         assert created_offer.offererAddress.addressId == created_offer.venue.offererAddress.addressId
         assert created_offer.offererAddress.label is None
+
+        create_offer_requests_total = REGISTRY.get_sample_value(
+            "create_offer_requests_total",
+            labels={
+                "origin": "provider_event",
+                "provider_id": str(venue_provider.provider.id),
+                "provider_label": str(venue_provider.provider.name),
+                "subcategory_id": str(json_body["categoryRelatedFields"]["category"]),
+                "status": "success",
+                "error_type": "None",
+            },
+        )
+
+        assert create_offer_requests_total == 1
 
     @time_machine.travel(now_datetime_with_tz, tick=False)
     def test_live_music_event_minimal_body(self):
@@ -823,6 +839,19 @@ class PostEventTest(PublicAPIVenueEndpointHelper):
         assert response.json == {
             "location.AddressLocation.addressId": [f"There is no address with id {not_existing_address_id}"]
         }
+        create_offer_requests_total = REGISTRY.get_sample_value(
+            "create_offer_requests_total",
+            labels={
+                "origin": "provider_event",
+                "provider_id": str(venue_provider.provider.id),
+                "provider_label": str(venue_provider.provider.name),
+                "subcategory_id": str(payload["categoryRelatedFields"]["category"]),
+                "status": "failure",
+                "error_type": "ResourceNotFoundError",
+            },
+        )
+
+        assert create_offer_requests_total == 1
 
     def test_event_with_address_extra_field_are_not_allowed(self):
         plain_api_key, venue_provider = self.setup_active_venue_provider(provider_has_ticketing_urls=False)
@@ -934,6 +963,19 @@ class PostEventTest(PublicAPIVenueEndpointHelper):
                 "This video cannot be found on youtube. It is most likely a private video. Please check your URL."
             ]
         }
+        create_offer_requests_total = REGISTRY.get_sample_value(
+            "create_offer_requests_total",
+            labels={
+                "origin": "provider_event",
+                "provider_id": str(venue_provider.provider.id),
+                "provider_label": str(venue_provider.provider.name),
+                "subcategory_id": str(payload["categoryRelatedFields"]["category"]),
+                "status": "failure",
+                "error_type": "OfferException",
+            },
+        )
+
+        assert create_offer_requests_total == 1
 
     @pytest.mark.parametrize(
         "partial_request_json, expected_response_json",
@@ -1107,6 +1149,19 @@ class PostEventTest(PublicAPIVenueEndpointHelper):
         assert response.json == {
             "global": "You cannot create an event with `has_ticket=true` because you dont have a ticketing service enabled (neither at provider level nor at venue level)."
         }
+        create_offer_requests_total = REGISTRY.get_sample_value(
+            "create_offer_requests_total",
+            labels={
+                "origin": "provider_event",
+                "provider_id": str(venue_provider.provider.id),
+                "provider_label": str(venue_provider.provider.name),
+                "subcategory_id": str(payload["categoryRelatedFields"]["category"]),
+                "status": "failure",
+                "error_type": "NoTiketingFound",
+            },
+        )
+
+        assert create_offer_requests_total == 1
 
     def test_should_not_raise_if_id_at_provider_is_none(self):
         plain_api_key, venue_provider = self.setup_active_venue_provider()
@@ -1132,6 +1187,19 @@ class PostEventTest(PublicAPIVenueEndpointHelper):
 
         assert response.status_code == 400
         assert response.json == {"location.venueId": ["Resource cannot be found"]}
+        create_offer_requests_total = REGISTRY.get_sample_value(
+            "create_offer_requests_total",
+            labels={
+                "origin": "provider_event",
+                "provider_id": str(venue_provider.provider.id),
+                "provider_label": str(venue_provider.provider.name),
+                "subcategory_id": str(self._get_base_payload(venue_id=venue_id)["categoryRelatedFields"]["category"]),
+                "status": "failure",
+                "error_type": "VenueNotFound",
+            },
+        )
+
+        assert create_offer_requests_total == 1
 
     def test_should_raise_error_if_duration_is_superior_to_twenty_four_hours(self):
         plain_api_key, venue_provider = self.setup_active_venue_provider()
@@ -1146,6 +1214,19 @@ class PostEventTest(PublicAPIVenueEndpointHelper):
                 "The duration must be under 1440 minutes (24 hours). For events lasting 24 hours or more (e.g., a 3-day festival pass), please leave this field empty."
             ]
         }
+        create_offer_requests_total = REGISTRY.get_sample_value(
+            "create_offer_requests_total",
+            labels={
+                "origin": "provider_event",
+                "provider_id": str(venue_provider.provider.id),
+                "provider_label": str(venue_provider.provider.name),
+                "subcategory_id": str(payload["categoryRelatedFields"]["category"]),
+                "status": "failure",
+                "error_type": "OfferException",
+            },
+        )
+
+        assert create_offer_requests_total == 1
 
     def test_event_identifies_venue_location(self):
         plain_api_key, venue_provider = self.setup_active_venue_provider()

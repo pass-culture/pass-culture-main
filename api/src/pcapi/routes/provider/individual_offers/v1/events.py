@@ -14,6 +14,7 @@ from pcapi.core.geography import models as geography_models
 from pcapi.core.offerers import repository as offerers_repository
 from pcapi.core.offers import api as offers_api
 from pcapi.core.offers import exceptions as offers_exceptions
+from pcapi.core.offers import metrics as offers_metrics
 from pcapi.core.offers import models as offers_models
 from pcapi.core.offers import repository as offers_repository
 from pcapi.core.offers import schemas as offers_schemas
@@ -77,11 +78,23 @@ def post_event_offer(body: events_serializers.EventOfferCreation) -> events_seri
     """
     venue_provider = authorization.get_venue_provider_or_raise_404(body.location.venue_id)
     venue = offerers_repository.find_venue_by_id(body.location.venue_id)
+    metrics_data = {
+        "origin": "provider_event",
+        "provider_id": current_api_key.provider.id,
+        "provider_label": current_api_key.provider.name,
+        "subcategory_id": body.category_related_fields.subcategory_id,
+    }
     if not venue:
+        offers_metrics.create_offer_requests_counter.labels(
+            status="failure", error_type="VenueNotFound", **metrics_data
+        ).inc()
         raise api_errors.ApiErrors({"location.venueId": ["Resource cannot be found"]})
     venue = utils.get_venue_with_offerer_address(body.location.venue_id)
 
     if body.has_ticket and not (venue_provider.provider.hasTicketingService or venue_provider.hasTicketingService):
+        offers_metrics.create_offer_requests_counter.labels(
+            status="failure", error_type="NoTiketingFound", **metrics_data
+        ).inc()
         raise api_errors.ApiErrors(
             {
                 "global": "You cannot create an event with `has_ticket=true` because you dont have a ticketing service enabled (neither at provider level nor at venue level)."
@@ -161,9 +174,15 @@ def post_event_offer(body: events_serializers.EventOfferCreation) -> events_seri
             booking_allowed_datetime=body.booking_allowed_datetime,
         )
         db.session.flush()
+    except Exception as error:
+        offers_metrics.create_offer_requests_counter.labels(
+            status="failure", error_type=type(error).__name__, **metrics_data
+        ).inc()
+        if isinstance(error, offers_exceptions.OfferException):
+            raise api_errors.ApiErrors(error.errors)
+        raise
 
-    except offers_exceptions.OfferException as error:
-        raise api_errors.ApiErrors(error.errors)
+    offers_metrics.create_offer_requests_counter.labels(status="success", error_type="None", **metrics_data).inc()
 
     return events_serializers.EventOfferResponse.build_event_offer(created_offer)
 
