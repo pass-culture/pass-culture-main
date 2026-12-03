@@ -14,8 +14,8 @@ import {
 import { Card } from '@/ui-kit/Card/Card'
 
 import { HomepageVariant } from '../types'
-import collective from './assets/collective.png'
-import individual from './assets/individual.png'
+import collective from './assets/collective.webp'
+import individual from './assets/individual.webp'
 import styles from './WebinarCard.module.scss'
 
 export const WEBINAR_LINKS = {

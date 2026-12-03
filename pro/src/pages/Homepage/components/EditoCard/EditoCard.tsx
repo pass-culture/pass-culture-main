@@ -15,9 +15,9 @@ import {
 import { Card } from '@/ui-kit/Card/Card'
 
 import { ModalHighlight } from '../HighlightHome/ModalHighlight/ModalHighlight'
-import cultureSurvey from './assets/culture-survey.jpg'
-import headlineOffer from './assets/headline-offer.png'
-import highlightOffer from './assets/highlight-offer.png'
+import cultureSurvey from './assets/culture-survey.webp'
+import headlineOffer from './assets/headline-offer.webp'
+import highlightOffer from './assets/highlight-offer.webp'
 import { EditoCardItem } from './components/EditoCardItem'
 import styles from './EditoCard.module.scss'
 
