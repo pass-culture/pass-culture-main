@@ -13,7 +13,7 @@ import {
   CancelablePromise,
 } from '@/apiClient/compat'
 import {
-  DisplayableActivity,
+  Activity,
   type GetIndividualOfferResponseModelV2,
   OfferStatus,
   SimplifiedBankAccountStatus,
@@ -940,7 +940,7 @@ describe('IndividualOfferSummaryScreen', () => {
               currentUser: sharedCurrentUserFactory(),
               selectedPartnerVenue: makeGetVenueResponseModel({
                 id: offerBase.venue.id,
-                activity: DisplayableActivity.MUSEUM,
+                activity: Activity.MUSEUM,
               }),
             },
           },
@@ -965,7 +965,7 @@ describe('IndividualOfferSummaryScreen', () => {
               currentUser: sharedCurrentUserFactory(),
               selectedPartnerVenue: makeGetVenueResponseModel({
                 id: offerBase.venue.id,
-                activity: DisplayableActivity.MUSEUM,
+                activity: Activity.MUSEUM,
               }),
             },
           },
@@ -991,7 +991,7 @@ describe('IndividualOfferSummaryScreen', () => {
               currentUser: sharedCurrentUserFactory(),
               selectedPartnerVenue: makeGetVenueResponseModel({
                 id: offerBase.venue.id,
-                activity: DisplayableActivity.RECORD_STORE,
+                activity: Activity.RECORD_STORE,
               }),
             },
           },

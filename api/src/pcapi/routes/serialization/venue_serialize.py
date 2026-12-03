@@ -99,7 +99,7 @@ class GetVenueResponseModel(HttpBodyModel):
     isOpenToPublic: bool
     publicName: str
     withdrawalDetails: str | None
-    activity: offerers_models.DisplayableActivity | None
+    activity: offerers_models.Activity | None
     dateCreated: datetime
     id: int
     bannerMeta: venue_banners_serialize.BannerMetaModel | None
@@ -184,7 +184,7 @@ class GetVenueResponseModel(HttpBodyModel):
 
         dms_application = venue.last_collective_dms_application
         return cls(
-            activity=offerers_models.DisplayableActivity[venue.activity.name],
+            activity=venue.activity,
             bannerUrl=venue.bannerUrl,
             name=venue.name,
             contact=venue.contact,  # type: ignore [arg-type]

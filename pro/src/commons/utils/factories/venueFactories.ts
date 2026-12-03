@@ -1,5 +1,5 @@
 import {
-  DisplayableActivity,
+  Activity,
   type GetVenueAddressResponseModel,
   type GetVenueManagingOffererResponseModel,
   type GetVenueResponseModel,
@@ -99,7 +99,7 @@ export const makeGetVenueResponseModel = <
     motorDisabilityCompliant: false,
     name: `Nom de la structure ${override.id}`,
     publicName: `Nom public de la structure ${override.id}`,
-    activity: DisplayableActivity.OTHER,
+    activity: Activity.OTHER,
     pricingPoint: null,
     siret: null,
     visualDisabilityCompliant: false,

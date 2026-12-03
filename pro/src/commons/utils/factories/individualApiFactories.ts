@@ -1,5 +1,6 @@
 /* istanbul ignore file: Those are test helpers, their coverage is not relevant */
 import {
+  Activity,
   BankAccountApplicationStatus,
   type BankAccountResponseModel,
   BookingOfferType,
@@ -7,7 +8,6 @@ import {
   type BookingRecapResponseStockModel,
   BookingRecapStatus,
   type CategoryResponseModel,
-  DisplayableActivity,
   type GetBookingResponse,
   type GetIndividualOfferResponseModelV2,
   type GetOfferExposureResponseModel,
@@ -357,7 +357,7 @@ export const defaultGetOffererResponseModel: GetOffererResponseModel = {
 
 export const defaultGetOffererVenueResponseModel: GetOffererVenueResponseModel =
   {
-    activity: DisplayableActivity.OTHER,
+    activity: Activity.OTHER,
     lastCollectiveDmsApplication: null,
     hasAdageId: false,
     hasCreatedOffer: false,
@@ -376,7 +376,7 @@ export const defaultGetOffererVenueResponseModel: GetOffererVenueResponseModel =
 
 export const defaultGetOffererVenueResponseModelNew: GetOffererVenueResponseModelNew =
   {
-    activity: DisplayableActivity.OTHER,
+    activity: Activity.OTHER,
     lastCollectiveDmsApplication: null,
     hasAdageId: false,
     hasCreatedOffer: false,

@@ -1,5 +1,5 @@
 import { useAppSelector } from '@/commons/hooks/useAppSelector'
-import { DisplayableActivityMap } from '@/commons/mappings/DisplayableActivity'
+import { ActivityMap } from '@/commons/mappings/Activity'
 import { ensureSelectedPartnerVenue } from '@/commons/store/user/selectors'
 import { formatPhoneNumber } from '@/commons/utils/formatPhoneNumber'
 import { pluralizeFr } from '@/commons/utils/pluralize'
@@ -47,10 +47,7 @@ export const CollectiveVenuePage = () => {
               ? [
                   {
                     title: 'Activité',
-                    text:
-                      DisplayableActivityMap.get(
-                        selectedPartnerVenue.activity
-                      ) ?? '',
+                    text: ActivityMap.get(selectedPartnerVenue.activity) ?? '',
                   },
                 ]
               : []),

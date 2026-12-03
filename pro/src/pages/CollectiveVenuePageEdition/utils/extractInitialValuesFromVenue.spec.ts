@@ -1,6 +1,6 @@
 import {
+  Activity,
   ActivityOpenToPublic,
-  DisplayableActivity,
   type GetVenueResponseModel,
   StudentLevels,
 } from '@/apiClient/v1'
@@ -35,7 +35,7 @@ describe('extractInitialValuesFromVenue', () => {
         StudentLevels.CAP_2E_ANN_E,
       ],
       collectiveWebsite: null,
-      activity: DisplayableActivity.CINEMA,
+      activity: Activity.CINEMA,
     }
 
     expect(extractInitialValuesFromVenue(venue)).toStrictEqual({

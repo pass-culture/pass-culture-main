@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import {
-  DisplayableActivity,
+  Activity,
   type GetProductInformations,
   SubcategoryIdEnum,
 } from '@/apiClient/v1'
@@ -52,7 +52,7 @@ const IndividualOfferDescription = (): JSX.Element | null => {
     CULTURAL_OUTREACH_ALLOWED_ACTIVITIES.has(selectedPartnerVenue.activity)
 
   const isEanSearchInputDisplayed =
-    selectedPartnerVenue.activity === DisplayableActivity.RECORD_STORE &&
+    selectedPartnerVenue.activity === Activity.RECORD_STORE &&
     mode === OFFER_WIZARD_MODE.CREATION
 
   const updateProduct = (product: GetProductInformations | null) => {

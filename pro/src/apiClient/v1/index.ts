@@ -139,6 +139,7 @@ export {
   validateUser,
 } from './sdk.gen'
 export {
+  Activity,
   ActivityNotOpenToPublic,
   ActivityOpenToPublic,
   type AggregatedRevenueModel,
@@ -209,7 +210,6 @@ export {
   type DeleteOfferRequestBody,
   type DeleteStockListBody,
   type DetachedVenueResponseModel,
-  DisplayableActivity,
   DomainEnum,
   type DomainResponseModel,
   type DownloadBookingsQueryModel,

@@ -7,6 +7,7 @@ from pcapi.core.bookings import models as bookings_models
 from pcapi.core.finance import factories as finance_factories
 from pcapi.core.finance import models as finance_models
 from pcapi.core.geography import factories as geography_factories
+from pcapi.core.offerers import models as offerers_models
 from pcapi.core.users import factories as users_factories
 from pcapi.core.users import models as users_models
 from pcapi.routes.backoffice import filters
@@ -166,3 +167,8 @@ class FormatCountTest:
         assert filters.format_count(100) == "100"
         assert filters.format_count(1000) == "1\u202f000"
         assert filters.format_count(12345678) == "12\u202f345\u202f678"
+
+
+class FormatActivityTest:
+    def test_mapping_is_full(self):
+        assert filters.ACTIVITY_MAPPING.keys() == set(offerers_models.Activity)

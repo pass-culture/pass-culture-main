@@ -3,12 +3,12 @@ import type { SWRResponse } from 'swr'
 import { axe } from 'vitest-axe'
 
 import {
-  DisplayableActivity,
+  Activity,
   type EducationalDomainsResponseModel,
   type GetVenueResponseModel,
 } from '@/apiClient/v1'
 import * as useEducationalDomainsModule from '@/commons/hooks/swr/useEducationalDomains'
-import { DisplayableActivityMap } from '@/commons/mappings/DisplayableActivity'
+import { ActivityMap } from '@/commons/mappings/Activity'
 import { sharedCurrentUserFactory } from '@/commons/utils/factories/storeFactories'
 import { makeGetVenueResponseModel } from '@/commons/utils/factories/venueFactories'
 import { renderWithProviders } from '@/commons/utils/renderWithProviders'
@@ -42,7 +42,7 @@ describe('ActivitySubSection', () => {
     mockEducationalDomains([{ id: 1, name: 'Danse', nationalPrograms: [] }])
 
     const { container } = renderActivitySubSection({
-      activity: DisplayableActivity.CULTURAL_MEDIATION,
+      activity: Activity.CULTURAL_MEDIATION,
       collectiveDomains: [{ id: 1, name: 'Danse' }],
       description: 'Ma description',
     })
@@ -54,7 +54,7 @@ describe('ActivitySubSection', () => {
     mockEducationalDomains([{ id: 1, name: 'Danse', nationalPrograms: [] }])
 
     renderActivitySubSection({
-      activity: DisplayableActivity.CULTURAL_MEDIATION,
+      activity: Activity.CULTURAL_MEDIATION,
       collectiveDomains: [{ id: 1, name: 'Danse' }],
       description: 'Ma description',
     })
@@ -74,7 +74,7 @@ describe('ActivitySubSection', () => {
     })
 
     expect(
-      screen.queryByText(DisplayableActivityMap.get('OTHER') ?? '')
+      screen.queryByText(ActivityMap.get('OTHER') ?? '')
     ).not.toBeInTheDocument()
     expect(screen.getByText(/Description/)).toBeVisible()
     expect(screen.getByText('Non renseignée')).toBeVisible()

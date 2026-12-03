@@ -2244,7 +2244,7 @@ def format_postal_code_to_departement_code(postal_code: str | int) -> str:
     return postal_code_utils.PostalCode(str(postal_code)).get_departement_code()
 
 
-# Keep consistency with pro/src/commons/mappings/DisplayableActivity.ts
+# Keep consistency with pro/src/commons/mappings/Activity.ts
 ACTIVITY_MAPPING = {
     offerers_models.Activity.ART_GALLERY: "Galerie d’art",
     offerers_models.Activity.ARTISTIC_COMPANY: "Compagnie artistique",
@@ -2279,11 +2279,8 @@ ACTIVITY_MAPPING = {
 }
 
 
-# TODO(pro-activation): remove None activity once all are filled
-def format_activity(activity: offerers_models.Activity | None) -> str:
-    if not activity:
-        return ACTIVITY_MAPPING[offerers_models.Activity.OTHER]
-    return ACTIVITY_MAPPING.get(activity, activity.name)
+def format_activity(activity: offerers_models.Activity) -> str:
+    return ACTIVITY_MAPPING[activity]
 
 
 def format_log_severity(severity: LogSeverity) -> str:

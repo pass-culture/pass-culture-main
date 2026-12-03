@@ -1,6 +1,6 @@
 import {
+  Activity,
   ArtistType,
-  DisplayableActivity,
   type OfferExtraDataV2,
   OfferStatus,
   VenueState,
@@ -19,7 +19,7 @@ const closedVenue = makeGetVenueResponseModel({
 })
 const museumVenue = makeGetVenueResponseModel({
   id: 3,
-  activity: DisplayableActivity.MUSEUM,
+  activity: Activity.MUSEUM,
 })
 
 const allFieldsExceptAccessibility = Object.keys(DEFAULT_DETAILS_FORM_VALUES)

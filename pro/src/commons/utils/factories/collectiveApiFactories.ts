@@ -3,6 +3,7 @@
 import { add, addDays } from 'date-fns'
 
 import {
+  Activity,
   CollectiveBookingStatus,
   CollectiveLocationType,
   CollectiveOfferAllowedAction,
@@ -10,7 +11,6 @@ import {
   type CollectiveOfferResponseModel,
   CollectiveOfferTemplateAllowedAction,
   type CollectiveOfferTemplateResponseModel,
-  DisplayableActivity,
   type DMSApplicationForEAC,
   DMSApplicationstatus,
   EacFormat,
@@ -358,7 +358,7 @@ export const defaultGetVenue: GetVenueResponseModel = {
   motorDisabilityCompliant: false,
   name: 'Nom de la structure',
   publicName: 'Nom public de la structure',
-  activity: DisplayableActivity.CULTURAL_CENTRE,
+  activity: Activity.CULTURAL_CENTRE,
   pricingPoint: null,
   visualDisabilityCompliant: true,
   isCaledonian: false,

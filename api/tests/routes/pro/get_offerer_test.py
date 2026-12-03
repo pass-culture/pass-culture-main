@@ -79,7 +79,7 @@ class GetOffererTest:
             "isValidated": offerer.isValidated,
             "managedVenues": [
                 {
-                    "activity": offerers_models.DisplayableActivity.FESTIVAL.name
+                    "activity": offerers_models.Activity.FESTIVAL.name
                     if venue == venue_3
                     else offerers_models.Activity.OTHER.name,
                     "bannerMeta": venue.bannerMeta,

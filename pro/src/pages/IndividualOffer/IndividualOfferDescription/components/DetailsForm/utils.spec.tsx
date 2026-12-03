@@ -1,7 +1,7 @@
 import {
+  Activity,
   type ArtistOfferLinkResponseModelV2,
   ArtistType,
-  DisplayableActivity,
   OfferStatus,
   SubcategoryIdEnum,
   VenueState,
@@ -424,7 +424,7 @@ describe('getFormReadOnlyFields', () => {
         false,
         makeGetVenueResponseModel({
           id: 1,
-          activity: DisplayableActivity.MUSEUM,
+          activity: Activity.MUSEUM,
         })
       )
     ).toStrictEqual(expectedValues)

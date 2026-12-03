@@ -8,7 +8,7 @@ import { buildInitialVenueImageValues } from '@/commons/core/Venue/utils/buildIn
 import { useAppSelector } from '@/commons/hooks/useAppSelector'
 import { useSnackBar } from '@/commons/hooks/useSnackBar'
 import { useSyncVenueCache } from '@/commons/hooks/useSyncVenueCache'
-import { DisplayableActivityMap } from '@/commons/mappings/DisplayableActivity'
+import { ActivityMap } from '@/commons/mappings/Activity'
 import { ensureSelectedPartnerVenue } from '@/commons/store/user/selectors'
 import { WEBAPP_URL } from '@/commons/utils/config'
 import {
@@ -205,7 +205,7 @@ export const Header = ({ context }: Readonly<HeaderProps>) => {
         <div className={styles['venue-details-main']}>
           <p className={styles['venue-type']}>
             {selectedPartnerVenue.activity &&
-              DisplayableActivityMap.get(selectedPartnerVenue.activity)}
+              ActivityMap.get(selectedPartnerVenue.activity)}
           </p>
           <h2 className={styles['venue-name']}>
             {selectedPartnerVenue.publicName}

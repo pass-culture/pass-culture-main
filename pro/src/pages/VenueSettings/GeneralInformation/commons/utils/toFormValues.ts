@@ -34,7 +34,7 @@ export const toFormValues = ({
       : humanizeSiret(venue.siret ?? ''),
     withdrawalDetails: venue.withdrawalDetails ?? '',
     isOpenToPublic: venue.isOpenToPublic.toString(),
-    activity: venue.activity as VenueSettingsFormValues['activity'], // Force is needed because of "GAMES_CENTRE" which is present in `DisplayableActivity`, but not in `ActivityOpenToPublic`
+    activity: venue.activity as VenueSettingsFormValues['activity'], // Force is needed because of "GAMES_CENTRE" which is present in `Activity`, but not in `ActivityOpenToPublic`
     culturalDomains: venue.collectiveDomains.map((domain) => domain.name),
     description: venue.description ?? '',
     accessibility: getAccessibilityInfoFromVenue(venue).accessibility,

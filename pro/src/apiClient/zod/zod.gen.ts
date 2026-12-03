@@ -3,6 +3,45 @@
 import * as z from 'zod';
 
 /**
+ * Activity
+ *
+ * Venue's Activity is the main business activity of an ERP (open to public) structure
+ * For a non-ERP structure, the business is described through the Venue's list of EducationalDomain (venue.collectiveDomains)
+ */
+export const zActivity = z.enum([
+    'ART_GALLERY',
+    'ARTISTIC_COMPANY',
+    'ARTISTIC_PRACTICE',
+    'ARTS_CENTRE',
+    'BOOKSTORE',
+    'CINEMA',
+    'COMMUNITY_CENTRE',
+    'CREATIVE_ARTS_STORE',
+    'CULTURAL_CENTRE',
+    'CULTURAL_MEDIATION',
+    'DISTRIBUTION_STORE',
+    'FESTIVAL',
+    'GAMES_CENTRE',
+    'HERITAGE_SITE',
+    'HIGHER_EDUCATION_INSTITUTION',
+    'LIBRARY',
+    'MUNICIPALITY_CULTURAL_DEPARTMENT',
+    'MUSEUM',
+    'MUSIC_INSTRUMENT_STORE',
+    'OTHER',
+    'PERFORMANCE_HALL',
+    'PRESS_OR_MEDIA',
+    'PRODUCTION_OR_PROMOTION_COMPANY',
+    'PUBLISHING_HOUSE',
+    'RADIO_OR_MUSIC_STREAMING',
+    'RECORD_STORE',
+    'SCIENTIFIC_CULTURE',
+    'TELEVISION_OR_VIDEO_STREAMING',
+    'TOURIST_INFORMATION_CENTRE',
+    'TRAVELLING_CINEMA'
+]);
+
+/**
  * ActivityNotOpenToPublic
  */
 export const zActivityNotOpenToPublic = z.enum([
@@ -690,42 +729,6 @@ export const zDetachedVenueResponseModel = z.object({
     id: z.int(),
     publicName: z.string()
 });
-
-/**
- * DisplayableActivity
- */
-export const zDisplayableActivity = z.enum([
-    'ART_GALLERY',
-    'ARTISTIC_COMPANY',
-    'ARTISTIC_PRACTICE',
-    'ARTS_CENTRE',
-    'BOOKSTORE',
-    'CINEMA',
-    'COMMUNITY_CENTRE',
-    'CREATIVE_ARTS_STORE',
-    'CULTURAL_CENTRE',
-    'CULTURAL_MEDIATION',
-    'DISTRIBUTION_STORE',
-    'FESTIVAL',
-    'GAMES_CENTRE',
-    'HERITAGE_SITE',
-    'HIGHER_EDUCATION_INSTITUTION',
-    'LIBRARY',
-    'MUNICIPALITY_CULTURAL_DEPARTMENT',
-    'MUSEUM',
-    'MUSIC_INSTRUMENT_STORE',
-    'OTHER',
-    'PERFORMANCE_HALL',
-    'PRESS_OR_MEDIA',
-    'PRODUCTION_OR_PROMOTION_COMPANY',
-    'PUBLISHING_HOUSE',
-    'RADIO_OR_MUSIC_STREAMING',
-    'RECORD_STORE',
-    'SCIENTIFIC_CULTURE',
-    'TELEVISION_OR_VIDEO_STREAMING',
-    'TOURIST_INFORMATION_CENTRE',
-    'TRAVELLING_CINEMA'
-]);
 
 /**
  * DomainEnum
@@ -3333,7 +3336,7 @@ export const zVenueState = z.enum(['CLOSED']);
  * GetOffererVenueResponseModel
  */
 export const zGetOffererVenueResponseModel = z.object({
-    activity: zDisplayableActivity.nullable(),
+    activity: zActivity.nullable(),
     bannerMeta: zBannerMetaModel.nullable(),
     bannerUrl: z.string().nullable(),
     bookingEmail: z.string().nullable(),
@@ -3587,7 +3590,7 @@ export const zEditVenueBodyModel = z.object({
  * GetVenueResponseModel
  */
 export const zGetVenueResponseModel = z.object({
-    activity: zDisplayableActivity.nullable(),
+    activity: zActivity.nullable(),
     adageInscriptionDate: z.iso.datetime().nullable(),
     allowedOnAdage: z.boolean(),
     audioDisabilityCompliant: z.boolean().nullable(),

@@ -31,7 +31,7 @@ class GetOffererVenueResponseModel(HttpBodyModel):
     id: int
     public_name: str
     siret: str | None
-    activity: offerers_models.DisplayableActivity | None
+    activity: offerers_models.Activity | None
     withdrawal_details: str | None
     last_collective_dms_application: venue_collective_serialize.DMSApplicationForEAC | None
     has_venue_providers: bool
@@ -48,7 +48,7 @@ class GetOffererVenueResponseModel(HttpBodyModel):
     ) -> "GetOffererVenueResponseModel":
         dms_application = venue.last_collective_dms_application
         return cls(
-            activity=offerers_models.DisplayableActivity[venue.activity.name],
+            activity=venue.activity,
             banner_meta=venue.bannerMeta,  # type: ignore [arg-type]
             banner_url=venue.bannerUrl,
             booking_email=venue.bookingEmail,

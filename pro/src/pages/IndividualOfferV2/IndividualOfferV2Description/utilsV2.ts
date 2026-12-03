@@ -1,5 +1,5 @@
 import {
-  DisplayableActivity,
+  Activity,
   type GetIndividualOfferResponseModelV2,
   type GetVenueResponseModel,
   type OfferExtraDataV2,
@@ -41,7 +41,7 @@ export function getFormV2ReadOnlyFields(
     // To unblock the synchronization of EPNs we, for now,
     // authorize the edition of synchronized offers' name and description
     // when the venue is a MUSEUM
-    if (venue.activity === DisplayableActivity.MUSEUM) {
+    if (venue.activity === Activity.MUSEUM) {
       return allFieldsExceptAccessibility.filter(
         (field) =>
           field !== 'name' &&

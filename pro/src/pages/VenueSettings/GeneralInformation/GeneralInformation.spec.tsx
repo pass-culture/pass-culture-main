@@ -11,7 +11,7 @@ import {
   type ApiResult,
 } from '@/apiClient/compat'
 import {
-  DisplayableActivity,
+  Activity,
   type GetVenueResponseModel,
   VenueState,
 } from '@/apiClient/v1'
@@ -279,7 +279,7 @@ describe('GeneralInformation', () => {
 
       renderGeneralInformation({
         id: 1,
-        activity: DisplayableActivity.FESTIVAL,
+        activity: Activity.FESTIVAL,
         collectiveDomains: [{ id: 1, name: 'Danse' }],
         location: {
           ...defaultGetVenue.location,
@@ -321,7 +321,7 @@ describe('GeneralInformation', () => {
 
       renderGeneralInformation({
         id: 1,
-        activity: DisplayableActivity.FESTIVAL,
+        activity: Activity.FESTIVAL,
         collectiveDomains: [{ id: 1, name: 'Danse' }],
       })
 
@@ -355,7 +355,7 @@ describe('GeneralInformation', () => {
       renderGeneralInformation({
         id: 1,
         isOpenToPublic: true,
-        activity: DisplayableActivity.FESTIVAL,
+        activity: Activity.FESTIVAL,
       })
 
       await userEvent.click(await screen.findByRole('radio', { name: /Non/ }))
@@ -370,7 +370,7 @@ describe('GeneralInformation', () => {
       renderGeneralInformation({
         id: 1,
         isOpenToPublic: true,
-        activity: DisplayableActivity.CULTURAL_CENTRE,
+        activity: Activity.CULTURAL_CENTRE,
       })
 
       await userEvent.click(await screen.findByRole('radio', { name: /Non/ }))
