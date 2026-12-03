@@ -59,6 +59,7 @@ from pcapi.sandboxes.scripts.creators.industrial.create_role_permissions import 
 from pcapi.sandboxes.scripts.creators.industrial.create_venue_labels import create_venue_labels
 from pcapi.sandboxes.scripts.creators.test_cases import venues_mock
 from pcapi.sandboxes.scripts.creators.test_cases.cinema import create_cinema_data
+from pcapi.sandboxes.scripts.getters.native import create_offerer
 from pcapi.sandboxes.scripts.utils.helpers import log_func_duration
 from pcapi.sandboxes.scripts.utils.storage_utils import read_sandbox_mediation_asset
 from pcapi.utils import date as date_utils
@@ -500,6 +501,8 @@ def create_artists() -> None:
     _create_offers_for_artist(venue, artist_9, subcategories.LIVRE_PAPIER.id, ArtistType.AUTHOR, count=3)
 
     _create_multi_artists_offer(venue)
+    _create_book_with_multiple_artist_roles()
+    _create_book_with_multiple_multirole_artists()
     _create_library_with_writers()
     _create_multi_category_artist(venue)
     _create_artist_without_offers()
@@ -536,6 +539,88 @@ def _create_multi_artists_offer(venue: offerers_models.Venue) -> None:
 
     offer = offers_factories.OfferFactory(product=product, venue=venue)
     offers_factories.StockFactory(offer=offer)
+
+
+def _create_book_with_multiple_artist_roles() -> None:
+    venue = offerers_factories.VenueFactory.create(
+        name="Librairie des mille plumes",
+        activity=offerers_models.Activity.BOOKSTORE,
+        isOpenToPublic=True,
+        isPermanent=True,
+        managingOfferer=create_offerer(),
+    )
+    product = offers_factories.ProductFactory.create(
+        name="Les Royaumes oubliés — édition collective illustrée",
+        description=(
+            "Une exploration des royaumes imaginaires, enrichie de cartes, d'illustrations et de photographies."
+            " Cette édition collective réunit auteurs, traducteurs et contributeurs autour de récits inachevés."
+        ),
+        subcategoryId=subcategories.LIVRE_PAPIER.id,
+    )
+    contributors = [
+        ("Camille Auteur", (ArtistType.AUTHOR,)),
+        ("Alex Adaptateur", (ArtistType.ADAPTER,)),
+        ("Dominique Postfacier", (ArtistType.AFTERWORD_AUTHOR,)),
+        ("Claude Cartographe", (ArtistType.CARTOGRAPHER,)),
+        ("Charlie Coauteur", (ArtistType.CO_AUTHOR,)),
+        ("Alix Collection", (ArtistType.COLLECTION_DIRECTOR,)),
+        ("Sacha Dessinateur", (ArtistType.COMIC_ARTIST,)),
+        ("Lou Créateur", (ArtistType.CREATOR,)),
+        ("Morgan Coordination", (ArtistType.EDITORIAL_COORDINATOR,)),
+        ("Noa Avant-propos", (ArtistType.FOREWORD_AUTHOR,)),
+        ("Eden Illustrateur", (ArtistType.ILLUSTRATOR,)),
+        ("Robin Illustrateur", (ArtistType.ILLUSTRATOR,)),
+        ("Maé Illustrateur", (ArtistType.ILLUSTRATOR,)),
+        ("Andréa Introduction", (ArtistType.INTRODUCTION_AUTHOR,)),
+        ("Kim Sujet", (ArtistType.MAIN_SUBJECT,)),
+        ("Sam Narrateur", (ArtistType.NARRATOR,)),
+        ("Max Auteur original", (ArtistType.ORIGINAL_AUTHOR,)),
+        ("Jess Photographe", (ArtistType.PHOTOGRAPHER,)),
+        ("Gabriel Éditeur", (ArtistType.POSTHUMOUS_COMPLETER, ArtistType.VOLUME_EDITOR)),
+        ("Élie Préfacier", (ArtistType.PREFACE_AUTHOR,)),
+        ("Léon Réviseur", (ArtistType.REVISED_TRANSLATOR,)),
+        ("Yann Scénariste", (ArtistType.SCRIPTWRITER,)),
+        ("Raphaël Directeur de thèse", (ArtistType.THESIS_DIRECTOR,)),
+        ("Tina Traducteur", (ArtistType.TRANSLATOR,)),
+    ]
+    for name, artist_types in contributors:
+        artist = artist_factories.ArtistFactory.create(name=name, image=None, wikidata_id=None)
+        for artist_type in artist_types:
+            artist_factories.ArtistProductLinkFactory.create(
+                artist_id=artist.id, product_id=product.id, artist_type=artist_type
+            )
+
+    offer = offers_factories.OfferFactory.create(product=product, venue=venue)
+    offers_factories.StockFactory.create(offer=offer)
+
+
+def _create_book_with_multiple_multirole_artists() -> None:
+    venue = offerers_factories.VenueFactory.create(
+        name="Librairie des artistes aux multiples talents",
+        activity=offerers_models.Activity.BOOKSTORE,
+        isOpenToPublic=True,
+        isPermanent=True,
+        managingOfferer=create_offerer(),
+    )
+    product = offers_factories.ProductFactory.create(
+        name="Les Voyageurs du possible — album collectif",
+        description="Un album collectif dont chaque artiste participe à l'écriture, au dessin ou à la traduction.",
+        subcategoryId=subcategories.LIVRE_PAPIER.id,
+    )
+    contributors = [
+        ("Camille Polyvalence", (ArtistType.AUTHOR, ArtistType.ILLUSTRATOR, ArtistType.SCRIPTWRITER)),
+        ("Robin Mille-talents", (ArtistType.AUTHOR, ArtistType.ILLUSTRATOR, ArtistType.TRANSLATOR)),
+        ("Alix Création", (ArtistType.AUTHOR, ArtistType.CREATOR, ArtistType.COMIC_ARTIST, ArtistType.PREFACE_AUTHOR)),
+    ]
+    for name, artist_types in contributors:
+        artist = artist_factories.ArtistFactory.create(name=name, image=None, wikidata_id=None)
+        for artist_type in artist_types:
+            artist_factories.ArtistProductLinkFactory.create(
+                artist_id=artist.id, product_id=product.id, artist_type=artist_type
+            )
+
+    offer = offers_factories.OfferFactory.create(product=product, venue=venue)
+    offers_factories.StockFactory.create(offer=offer)
 
 
 def _create_library_with_writers() -> None:
