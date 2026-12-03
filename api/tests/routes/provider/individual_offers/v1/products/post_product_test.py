@@ -6,6 +6,7 @@ import pathlib
 
 import pytest
 import time_machine
+from prometheus_client import REGISTRY
 
 from pcapi import settings
 from pcapi.core import testing
@@ -185,6 +186,19 @@ class PostProductTest(PublicAPIVenueEndpointHelper):
             "stock": None,
             "idAtProvider": None,
         }
+
+        create_offer_requests_total = REGISTRY.get_sample_value(
+            "create_offer_requests_total",
+            labels={
+                "origin": "provider_product_offer",
+                "provider_id": str(venue_provider.provider.id),
+                "provider_label": str(venue_provider.provider.name),
+                "subcategory_id": str(payload["categoryRelatedFields"]["category"]),
+                "status": "success",
+                "error_type": "None",
+            },
+        )
+        assert create_offer_requests_total == 1
 
     @time_machine.travel(datetime.datetime(2025, 6, 25, 12, 30, tzinfo=datetime.UTC), tick=False)
     def test_product_creation_with_full_body(self, clear_tests_assets_bucket, caplog):
@@ -543,6 +557,19 @@ class PostProductTest(PublicAPIVenueEndpointHelper):
             "location.AddressLocation.addressId": [f"There is no address with id {not_existing_address_id}"]
         }
 
+        create_offer_requests_total = REGISTRY.get_sample_value(
+            "create_offer_requests_total",
+            labels={
+                "origin": "provider_product_offer",
+                "provider_id": str(venue_provider.provider.id),
+                "provider_label": str(venue_provider.provider.name),
+                "subcategory_id": str(payload["categoryRelatedFields"]["category"]),
+                "status": "failure",
+                "error_type": "ResourceNotFoundError",
+            },
+        )
+        assert create_offer_requests_total == 1
+
     @pytest.mark.parametrize(
         "partial_request_json, expected_response_json",
         [
@@ -734,7 +761,7 @@ class PostProductTest(PublicAPIVenueEndpointHelper):
 
     def test_venue_allowed_should_return_404(self):
         not_allowed_venue = offerers_factories.VenueFactory()
-        plain_api_key, _ = self.setup_active_venue_provider()
+        plain_api_key, venue_provider = self.setup_active_venue_provider()
 
         payload = {
             "location": {"type": "physical", "venueId": not_allowed_venue.id},
@@ -751,3 +778,15 @@ class PostProductTest(PublicAPIVenueEndpointHelper):
         assert response.status_code == 404
         assert response.json == {"global": "Venue cannot be found"}
         assert db.session.query(offers_models.Offer).first() is None
+        create_offer_requests_total = REGISTRY.get_sample_value(
+            "create_offer_requests_total",
+            labels={
+                "origin": "provider_product_offer",
+                "provider_id": str(venue_provider.provider.id),
+                "provider_label": str(venue_provider.provider.name),
+                "subcategory_id": str(payload["categoryRelatedFields"]["category"]),
+                "status": "failure",
+                "error_type": "ResourceNotFoundError",
+            },
+        )
+        assert create_offer_requests_total == 1

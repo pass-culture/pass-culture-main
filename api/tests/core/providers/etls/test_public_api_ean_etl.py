@@ -1,4 +1,5 @@
 import pytest
+from prometheus_client import REGISTRY
 
 import pcapi.core.geography.factories as geography_factories
 from pcapi.core.categories import subcategories
@@ -287,3 +288,16 @@ def test_batch_create_or_update_ean_offers():
 
     stocks = db.session.query(offers_models.Stock).all()
     assert len(stocks) == 2
+
+    create_offer_requests_total = REGISTRY.get_sample_value(
+        "create_offer_requests_total",
+        labels={
+            "origin": "provider_product_offer_by_ean",
+            "provider_id": str(provider.id),
+            "provider_label": str(provider.name),
+            "subcategory_id": event.subcategoryId,
+            "status": "success",
+            "error_type": "None",
+        },
+    )
+    assert create_offer_requests_total == 1
