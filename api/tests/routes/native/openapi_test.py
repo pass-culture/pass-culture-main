@@ -2,8 +2,10 @@ import json
 
 from pcapi.scripts.generate_native_api_openapi_json import NATIVE_API_OPENAPI_JSON_PATH
 
+from tests.conftest import TestClient
 
-def test_native_openapi_json(client):
+
+def test_native_openapi_json(client: TestClient):
     # To regenerate the expected JSON use the command `flask generate_native_api_openapi_json`
     with open(NATIVE_API_OPENAPI_JSON_PATH, "r", encoding="UTF-8") as f:
         expected_json = json.load(f)

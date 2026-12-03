@@ -1,16 +1,12 @@
 import copy
 import json
 
+from pcapi.scripts.generate_public_api_openapi_json import PUBLIC_API_OPENAPI_JSON_PATH
 
-def _get_expected_json():
-    data = {}
-    with open("./documentation/static/openapi.json", "r", encoding="UTF-8") as f:
-        data = json.load(f)
-
-    return data
+from tests.conftest import TestClient
 
 
-def test_public_api_openapi_json(client):
+def test_public_api_openapi_json(client: TestClient):
     response = client.get("/openapi.json")
     assert response.status_code == 200
 
@@ -19,7 +15,8 @@ def test_public_api_openapi_json(client):
 
     # To regenerate the expected JSON use the command `flask generate_public_api_openapi_json` (in `/usr/src/app/`)
     # (if you are using docker, the command is `pc generate_public_api_openapi_json`)
-    expected = _get_expected_json()
+    with open(PUBLIC_API_OPENAPI_JSON_PATH, "r", encoding="UTF-8") as f:
+        expected = json.load(f)
 
     # Test paths key (assertions are split for better error readability)
     # Step 1 : Test sub keys are the same
