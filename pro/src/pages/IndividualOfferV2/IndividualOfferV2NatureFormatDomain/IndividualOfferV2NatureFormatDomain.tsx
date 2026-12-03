@@ -1,6 +1,6 @@
 import { FormProvider, useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router'
-import useSWR from 'swr/immutable'
+import useSWRImmutable from 'swr/immutable'
 
 import { api } from '@/apiClient/api'
 import { type FormatEnum, NatureEnum } from '@/apiClient/v1'
@@ -44,7 +44,7 @@ type NatureFormatFormValues = {
 const IndividualOfferV2NatureFormatDomain = (): JSX.Element => {
   const navigate = useNavigate()
   const dispatch = useAppDispatch()
-  const nfdQuery = useSWR([GET_NFD_QUERY_KEY], () =>
+  const nfdQuery = useSWRImmutable([GET_NFD_QUERY_KEY], () =>
     api.getNatureFormatDomain()
   )
   const { offer } = useIndividualOfferContext()
