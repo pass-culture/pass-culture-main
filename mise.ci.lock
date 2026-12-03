@@ -40,38 +40,45 @@ url = "https://github.com/argoproj/argo-workflows/releases/download/v4.0.5/argo-
 url_api = "https://api.github.com/repos/argoproj/argo-workflows/releases/assets/403312251"
 
 [[tools.pipx]]
-version = "1.17.2"
+version = "1.19.1"
 backend = "aqua:pypa/pipx"
+unsupported_platforms = ["windows-x64"]
 
 [tools.pipx."platforms.linux-arm64"]
-checksum = "sha256:31d517b7afebf55d3b597d613c735389068a973a54712a50641845cf2cb2bb1d"
-url = "https://github.com/pypa/pipx/releases/download/1.17.2/pipx.pyz"
-url_api = "https://api.github.com/repos/pypa/pipx/releases/assets/540192956"
+checksum = "sha256:4b15086c3724edabd974db5f219f63f3e516029074f5990518aee1dde7f24191"
+checksum_source = "mise-versions"
+url = "https://github.com/pypa/pipx/releases/download/1.19.1/pipx.pyz"
+url_api = "https://api.github.com/repos/pypa/pipx/releases/assets/784639362"
 
 [tools.pipx."platforms.linux-arm64-musl"]
-checksum = "sha256:31d517b7afebf55d3b597d613c735389068a973a54712a50641845cf2cb2bb1d"
-url = "https://github.com/pypa/pipx/releases/download/1.17.2/pipx.pyz"
-url_api = "https://api.github.com/repos/pypa/pipx/releases/assets/540192956"
+checksum = "sha256:4b15086c3724edabd974db5f219f63f3e516029074f5990518aee1dde7f24191"
+checksum_source = "mise-versions"
+url = "https://github.com/pypa/pipx/releases/download/1.19.1/pipx.pyz"
+url_api = "https://api.github.com/repos/pypa/pipx/releases/assets/784639362"
 
 [tools.pipx."platforms.linux-x64"]
-checksum = "sha256:31d517b7afebf55d3b597d613c735389068a973a54712a50641845cf2cb2bb1d"
-url = "https://github.com/pypa/pipx/releases/download/1.17.2/pipx.pyz"
-url_api = "https://api.github.com/repos/pypa/pipx/releases/assets/540192956"
+checksum = "sha256:4b15086c3724edabd974db5f219f63f3e516029074f5990518aee1dde7f24191"
+checksum_source = "mise-versions"
+url = "https://github.com/pypa/pipx/releases/download/1.19.1/pipx.pyz"
+url_api = "https://api.github.com/repos/pypa/pipx/releases/assets/784639362"
 
 [tools.pipx."platforms.linux-x64-musl"]
-checksum = "sha256:31d517b7afebf55d3b597d613c735389068a973a54712a50641845cf2cb2bb1d"
-url = "https://github.com/pypa/pipx/releases/download/1.17.2/pipx.pyz"
-url_api = "https://api.github.com/repos/pypa/pipx/releases/assets/540192956"
+checksum = "sha256:4b15086c3724edabd974db5f219f63f3e516029074f5990518aee1dde7f24191"
+checksum_source = "mise-versions"
+url = "https://github.com/pypa/pipx/releases/download/1.19.1/pipx.pyz"
+url_api = "https://api.github.com/repos/pypa/pipx/releases/assets/784639362"
 
 [tools.pipx."platforms.macos-arm64"]
-checksum = "sha256:31d517b7afebf55d3b597d613c735389068a973a54712a50641845cf2cb2bb1d"
-url = "https://github.com/pypa/pipx/releases/download/1.17.2/pipx.pyz"
-url_api = "https://api.github.com/repos/pypa/pipx/releases/assets/540192956"
+checksum = "sha256:4b15086c3724edabd974db5f219f63f3e516029074f5990518aee1dde7f24191"
+checksum_source = "mise-versions"
+url = "https://github.com/pypa/pipx/releases/download/1.19.1/pipx.pyz"
+url_api = "https://api.github.com/repos/pypa/pipx/releases/assets/784639362"
 
 [tools.pipx."platforms.macos-x64"]
-checksum = "sha256:31d517b7afebf55d3b597d613c735389068a973a54712a50641845cf2cb2bb1d"
-url = "https://github.com/pypa/pipx/releases/download/1.17.2/pipx.pyz"
-url_api = "https://api.github.com/repos/pypa/pipx/releases/assets/540192956"
+checksum = "sha256:4b15086c3724edabd974db5f219f63f3e516029074f5990518aee1dde7f24191"
+checksum_source = "mise-versions"
+url = "https://github.com/pypa/pipx/releases/download/1.19.1/pipx.pyz"
+url_api = "https://api.github.com/repos/pypa/pipx/releases/assets/784639362"
 
 [[tools."pipx:pass-culture/passdirector"]]
 version = "v0.7.0"
