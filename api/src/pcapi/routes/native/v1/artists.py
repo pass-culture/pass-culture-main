@@ -1,10 +1,10 @@
-import json
 import logging
 import uuid
 
 from flask import abort
 
-from pcapi.connectors import recommendation as recommendation_connector
+from pcapi.connectors.recommendations import api as recommendation_api
+from pcapi.connectors.recommendations import exceptions as recommendations_exc
 from pcapi.core.artist import repository as artist_repository
 from pcapi.core.artist.models import Artist
 from pcapi.models import db
@@ -43,16 +43,18 @@ def get_similar_artists(artist_id: str) -> serializers.SimilarArtistsResponse:
         abort(400)
 
     try:
-        raw = recommendation_connector.get_similar_artists(artist_id)
-    except recommendation_connector.RecommendationApiTimeoutException:
+        response = recommendation_api.get_similar_artists(artist_id, {})
+    except recommendations_exc.ApiTimeoutException:
         logger.warning("Recommendation API timeout for similar_artists", extra={"artist_id": artist_id})
         return serializers.SimilarArtistsResponse(artists=[])
-    except recommendation_connector.RecommendationApiException:
-        logger.warning("Recommendation API error for similar_artists", extra={"artist_id": artist_id})
+    except recommendations_exc.ApiException as e:
+        logger.warning(
+            "Recommendation API error for similar_artists",
+            extra={"artist_id": artist_id, "errors": e.errors},
+        )
         return serializers.SimilarArtistsResponse(artists=[])
 
-    ds_response = json.loads(raw)
-    artist_ids = [item["artist_id_match"] for item in ds_response.get("similar_artists", [])]
+    artist_ids = [item.artist_id_match for item in response.similar_artists] if response else []
 
     if not artist_ids:
         return serializers.SimilarArtistsResponse(artists=[])

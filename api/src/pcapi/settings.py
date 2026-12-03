@@ -611,7 +611,7 @@ ACCESLIBRE_API_URL = os.environ.get("ACCESLIBRE_API_URL", "https://recette.acces
 ACCESLIBRE_REQUEST_TIMEOUT = int(os.environ.get("ACCESLIBRE_REQUEST_TIMEOUT", "6"))
 
 # Recommendation API
-RECOMMENDATION_BACKEND = os.environ.get("RECOMMENDATION_BACKEND", "pcapi.connectors.recommendation.TestingBackend")
+RECOMMENDATION_BACKEND = os.environ.get("RECOMMENDATION_BACKEND", "TestingBackend")
 RECOMMENDATION_API_AUTHENTICATION_TOKEN = os.environ.get("RECOMMENDATION_API_AUTHENTICATION_TOKEN", "")
 RECOMMENDATION_API_URL = os.environ.get("RECOMMENDATION_API_URL", "")
 

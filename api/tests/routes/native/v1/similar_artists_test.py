@@ -31,7 +31,7 @@ def _link_artist_to_bookable_offer(artist):
 
 
 @pytest.mark.settings(
-    RECOMMENDATION_BACKEND="pcapi.connectors.recommendation.HttpBackend",
+    RECOMMENDATION_BACKEND="HttpBackend",
     RECOMMENDATION_API_URL=DS_URL,
 )
 class GetSimilarArtistsTest:
