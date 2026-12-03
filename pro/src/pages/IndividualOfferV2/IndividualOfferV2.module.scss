@@ -8,8 +8,6 @@ $max-width-percentage: 100%;
 
 .title {
   @include fonts.title1;
-
-  margin-bottom: var(--size-spacing-4xl);
 }
 
 .content-wrapper {
@@ -24,6 +22,13 @@ $max-width-percentage: 100%;
   margin-bottom: var(--size-spacing-4xl);
 }
 
+.header {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: var(--size-spacing-xl);
+  gap: var(--size-spacing-l);
+}
+
 @media (min-width: size.$laptop) {
   .content-wrapper {
     padding: 0 var(--size-spacing-2xl);
@@ -32,5 +37,15 @@ $max-width-percentage: 100%;
 
   .content {
     max-width: $min-width;
+  }
+
+  .content-wide {
+    max-width: none;
+  }
+
+  .header {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: var(--size-spacing-4xl);
   }
 }

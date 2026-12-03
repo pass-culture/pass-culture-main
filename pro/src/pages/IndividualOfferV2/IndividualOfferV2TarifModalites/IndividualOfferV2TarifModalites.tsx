@@ -1,3 +1,4 @@
+import type { SubmitEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
 import { useIndividualOfferContext } from '@/commons/context/IndividualOfferContext/IndividualOfferContext'
@@ -15,12 +16,26 @@ import {
   IconPositionEnum,
 } from '@/design-system/Button/types'
 import strokeLeftIcon from '@/icons/stroke-left.svg'
+import strokeRightIcon from '@/icons/stroke-right.svg'
 
 const IndividualOfferV2TarifModalites = () => {
   const { offer } = useIndividualOfferContext()
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const isOnboarding = pathname.includes('onboarding')
+
+  // temporary, waiting for tarifs to be implemented
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    void navigate(
+      getIndividualOfferUrl({
+        offerId: offer?.id,
+        step: INDIVIDUAL_OFFER_WIZARD_STEP_IDS.SUMMARY_V2,
+        mode: OFFER_WIZARD_MODE.CREATION,
+        isOnboarding,
+      })
+    )
+  }
 
   const handlePreviousStep = () => {
     void navigate(
@@ -34,7 +49,7 @@ const IndividualOfferV2TarifModalites = () => {
   }
 
   return (
-    <>
+    <form onSubmit={handleSubmit}>
       <FormLayout>
         <FormLayout.Section title="Tarif et modalités">
           <FormLayout.Row>
@@ -53,8 +68,18 @@ const IndividualOfferV2TarifModalites = () => {
             iconPosition={IconPositionEnum.LEFT}
           />
         </ActionsBarSticky.Left>
+        <ActionsBarSticky.Right>
+          <Button
+            type="submit"
+            color={ButtonColor.BRAND}
+            variant={ButtonVariant.PRIMARY}
+            label="Enregistrer et continuer"
+            icon={strokeRightIcon}
+            iconPosition={IconPositionEnum.RIGHT}
+          />
+        </ActionsBarSticky.Right>
       </ActionsBarSticky>
-    </>
+    </form>
   )
 }
 

@@ -10,11 +10,11 @@ import { useMusicTypes } from '@/commons/hooks/useMusicTypes'
 import { FormLayout } from '@/components/FormLayout/FormLayout'
 import { TextInput } from '@/design-system/TextInput/TextInput'
 import { ArtistField } from '@/pages/IndividualOffer/IndividualOfferDescription/components/DetailsForm/DetailsSubForm/components/ArtistField/ArtistField'
-import type { DescriptionFormValues } from '@/pages/IndividualOfferV2/IndividualOfferV2Description/validationSchemaV2'
+import type { DescriptionFormValues } from '@/pages/IndividualOfferV2/IndividualOfferV2Description/utils/validationSchemaV2'
 import { Select } from '@/ui-kit/form/Select/Select'
 
-import { DEFAULT_DESCRIPTION_FORM_VALUES } from '../constants'
 import styles from '../IndividualOfferV2Description.module.scss'
+import { DEFAULT_DESCRIPTION_FORM_VALUES } from '../utils/constants'
 
 interface IndividualOfferV2DescriptionExtraData {
   readOnlyFields: string[]

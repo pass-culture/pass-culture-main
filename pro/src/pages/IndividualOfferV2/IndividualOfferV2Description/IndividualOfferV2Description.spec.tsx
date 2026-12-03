@@ -125,7 +125,7 @@ describe('<IndividualOfferV2Description />', () => {
     ).toBeInTheDocument()
 
     await userEvent.click(
-      screen.getByRole('button', { name: 'Étape suivante' })
+      screen.getByRole('button', { name: 'Enregistrer et continuer' })
     )
 
     expect(api.createOffer).not.toHaveBeenCalled()
@@ -171,6 +171,7 @@ describe('<IndividualOfferV2Description />', () => {
 
     beforeEach(() => {
       vi.spyOn(api, 'getOffer').mockResolvedValue(offer)
+      vi.spyOn(api, 'getNatureFormatDomain').mockResolvedValue([])
       vi.spyOn(api, 'getCapabilities').mockResolvedValue({
         capabilities: [FieldEnum.TITLE_BIEN],
         mandatoryFields: [FieldEnum.TITLE],
@@ -210,7 +211,7 @@ describe('<IndividualOfferV2Description />', () => {
 
       await userEvent.type(titleInput, 'Nouveau CD')
       await userEvent.click(
-        screen.getByRole('button', { name: 'Étape suivante' })
+        screen.getByRole('button', { name: 'Enregistrer et continuer' })
       )
 
       expect(

@@ -72,4 +72,26 @@ export const routesIndividualOfferV2: CustomRouteGroup['children'] = [
     },
     loader: withUserPermissions(mustBeOnboardedWithSelectedPartnerVenue),
   },
+  {
+    path: ':offerId/creation/recapitulatif',
+    lazy: () =>
+      import(
+        '@/pages/IndividualOfferV2/IndividualOfferV2Summary/IndividualOfferV2Summary'
+      ),
+    handle: {
+      title: 'Créer une offre - Récapitulatif',
+    },
+    loader: withUserPermissions(mustBeOnboardedWithSelectedPartnerVenue),
+  },
+  {
+    path: ':offerId/creation/publication',
+    lazy: () =>
+      import(
+        '@/pages/IndividualOfferV2/IndividualOfferV2Publication/IndividualOfferV2Publication'
+      ),
+    handle: {
+      title: 'Créer une offre - Publication',
+    },
+    loader: withUserPermissions(mustBeOnboardedWithSelectedPartnerVenue),
+  },
 ]

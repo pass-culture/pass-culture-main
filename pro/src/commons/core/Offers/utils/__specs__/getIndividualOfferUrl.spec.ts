@@ -101,6 +101,41 @@ describe('getIndividualOfferUrl', () => {
     expect(getIndividualOfferUrl(props)).toBe(expectedUrl)
   })
 
+  describe('V2 routes', () => {
+    it.each([
+      {
+        step: INDIVIDUAL_OFFER_WIZARD_STEP_IDS.NFD,
+        offerId: undefined,
+        expectedUrl: '/offre/individuelle/v2/creation/nature-format-domaine',
+      },
+      {
+        step: INDIVIDUAL_OFFER_WIZARD_STEP_IDS.NFD,
+        offerId,
+        expectedUrl: '/offre/individuelle/v2/42/creation/nature-format-domaine',
+      },
+      {
+        step: INDIVIDUAL_OFFER_WIZARD_STEP_IDS.SUMMARY_V2,
+        offerId,
+        expectedUrl: '/offre/individuelle/v2/42/creation/recapitulatif',
+      },
+      {
+        step: INDIVIDUAL_OFFER_WIZARD_STEP_IDS.PUBLICATION_V2,
+        offerId,
+        expectedUrl: '/offre/individuelle/v2/42/creation/publication',
+      },
+    ])(
+      'should return $expectedUrl for step $step (offerId: $offerId)',
+      ({ step, offerId, expectedUrl }) => {
+        const props = { offerId, mode: OFFER_WIZARD_MODE.CREATION, step }
+
+        expect(getIndividualOfferUrl(props)).toBe(expectedUrl)
+        expect(getIndividualOfferUrl({ ...props, isOnboarding: true })).toBe(
+          `/onboarding${expectedUrl}`
+        )
+      }
+    )
+  })
+
   describe('onboarding', () => {
     const onBoardingTestCases = [
       {

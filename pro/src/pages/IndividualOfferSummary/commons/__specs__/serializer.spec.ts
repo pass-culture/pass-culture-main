@@ -2,6 +2,7 @@ import {
   ArtistType,
   type CategoryResponseModel,
   type GetIndividualOfferResponseModelV2,
+  NatureEnum,
   OfferStatus,
   SubcategoryIdEnum,
   type SubcategoryResponseModel,
@@ -165,6 +166,31 @@ describe('IndividualOfferSummary:serializer', () => {
     expect(offerSerialized.author).toEqual('Jean-Michel Jarre')
     expect(offerSerialized.performer).toEqual('Bobby Vinton')
     expect(offerSerialized.stageDirector).toEqual('Robert Redford, Jim Carrey')
+  })
+
+  it('should serialize NFD offers without categories nor subcategories', () => {
+    offer = { ...offer, nature: NatureEnum.BIEN }
+
+    const offerSerialized = serializeOfferSectionData(offer)
+
+    expect(offerSerialized).toEqual(
+      expect.objectContaining({
+        categoryName: ' - ',
+        subCategoryName: ' - ',
+        speaker: 'Offer speaker',
+        author: '',
+        performer: '',
+        visa: '',
+        durationMinutes: '140',
+      })
+    )
+  })
+
+  it('should not serialize subcategory fields when the offer has neither subcategory nor nature', () => {
+    const offerSerialized = serializeOfferSectionData(offer)
+
+    expect(offerSerialized.speaker).toEqual('')
+    expect(offerSerialized.durationMinutes).toEqual('')
   })
 })
 

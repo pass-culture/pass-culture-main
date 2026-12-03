@@ -45,6 +45,10 @@ const renderIndividualOfferV2TarifModalites = (isOnboarding = false) => {
         path: `${baseUrl}/offre/individuelle/v2/:offerId/creation/description`,
         element: <h2>Description</h2>,
       },
+      {
+        path: `${baseUrl}/offre/individuelle/v2/:offerId/creation/recapitulatif`,
+        element: <h2>Récapitulatif</h2>,
+      },
     ],
   })
 }
@@ -73,6 +77,25 @@ describe('<IndividualOfferV2TarifModalites />', () => {
       expect(
         screen.getByRole('heading', { name: 'Description' })
       ).toBeInTheDocument()
+    }
+  )
+
+  it.each([
+    { isOnboarding: false, baseUrl: '' },
+    { isOnboarding: true, baseUrl: '/onboarding' },
+  ])(
+    'should navigate to the summary step when submitting (onboarding: $isOnboarding)',
+    async ({ isOnboarding, baseUrl }) => {
+      const user = userEvent.setup()
+      const { router } = renderIndividualOfferV2TarifModalites(isOnboarding)
+
+      await user.click(
+        screen.getByRole('button', { name: 'Enregistrer et continuer' })
+      )
+
+      expect(router.state.location.pathname).toBe(
+        `${baseUrl}/offre/individuelle/v2/${OFFER_ID}/creation/recapitulatif`
+      )
     }
   )
 })
