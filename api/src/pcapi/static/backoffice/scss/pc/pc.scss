@@ -159,3 +159,17 @@ body {
       font-family: Inter;
   }
 }
+.title3 {
+  @include title3;
+
+  .badge {
+      font-family: Inter;
+  }
+}
+.title4 {
+  @include title4;
+
+  .badge {
+      font-family: Inter;
+  }
+}
