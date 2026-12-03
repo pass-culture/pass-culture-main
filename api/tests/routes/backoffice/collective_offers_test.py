@@ -1450,9 +1450,17 @@ class BatchCollectiveOffersValidateTest(PostEndpointHelper):
     needed_permission = perm_models.Permissions.PRO_FRAUD_ACTIONS
 
     def test_batch_validate_collective_offers(self, legit_user, authenticated_client):
-        collective_offers = educational_factories.CollectiveOfferFactory.create_batch(
-            3, validation=OfferValidationStatus.PENDING
+        collective_offer_with_email = educational_factories.CollectiveOfferFactory(
+            validation=OfferValidationStatus.PENDING, bookingEmails=["one_email@example.com"]
         )
+        collective_offer_with_emails = educational_factories.CollectiveOfferFactory(
+            validation=OfferValidationStatus.PENDING, bookingEmails=["twin_email@example.com", "email_twin@example.com"]
+        )
+        collective_offer_with_no_email = educational_factories.CollectiveOfferFactory(
+            validation=OfferValidationStatus.PENDING, bookingEmails=[]
+        )
+        collective_offers = [collective_offer_with_email, collective_offer_with_emails, collective_offer_with_no_email]
+
         parameter_ids = ",".join(str(collective_offer.id) for collective_offer in collective_offers)
         response = self.post_to_endpoint(
             authenticated_client,
@@ -1478,9 +1486,11 @@ class BatchCollectiveOffersValidateTest(PostEndpointHelper):
 
         received_dict = {email["To"]: email["template"] for email in mails_testing.outbox}
         expected_dict = {
-            collective_offers[0].venue.bookingEmail: asdict(TransactionalEmail.OFFER_APPROVAL_TO_PRO.value),
-            collective_offers[1].venue.bookingEmail: asdict(TransactionalEmail.OFFER_APPROVAL_TO_PRO.value),
-            collective_offers[2].venue.bookingEmail: asdict(TransactionalEmail.OFFER_APPROVAL_TO_PRO.value),
+            collective_offer_with_email.bookingEmails[0]: asdict(TransactionalEmail.OFFER_APPROVAL_TO_PRO.value),
+            ", ".join(
+                [collective_offer_with_emails.bookingEmails[0], collective_offer_with_emails.bookingEmails[1]]
+            ): asdict(TransactionalEmail.OFFER_APPROVAL_TO_PRO.value),
+            collective_offer_with_no_email.venue.bookingEmail: asdict(TransactionalEmail.OFFER_APPROVAL_TO_PRO.value),
         }
         assert received_dict == expected_dict
 
@@ -1554,9 +1564,17 @@ class BatchCollectiveOffersRejectTest(PostEndpointHelper):
         ],
     )
     def test_batch_reject_offers(self, legit_user, authenticated_client, reason):
-        collective_offers = educational_factories.CollectiveOfferFactory.create_batch(
-            3, validation=OfferValidationStatus.PENDING
+        collective_offer_with_email = educational_factories.CollectiveOfferFactory(
+            validation=OfferValidationStatus.PENDING, bookingEmails=["one_email@example.com"]
         )
+        collective_offer_with_emails = educational_factories.CollectiveOfferFactory(
+            validation=OfferValidationStatus.PENDING, bookingEmails=["twin_email@example.com", "email_twin@example.com"]
+        )
+        collective_offer_with_no_email = educational_factories.CollectiveOfferFactory(
+            validation=OfferValidationStatus.PENDING, bookingEmails=[]
+        )
+        collective_offers = [collective_offer_with_email, collective_offer_with_emails, collective_offer_with_no_email]
+
         parameter_ids = ",".join(str(collective_offer.id) for collective_offer in collective_offers)
 
         response = self.post_to_endpoint(
@@ -1587,9 +1605,9 @@ class BatchCollectiveOffersRejectTest(PostEndpointHelper):
         assert len(mails_testing.outbox) == 3
 
         assert {email["To"] for email in mails_testing.outbox} == {
-            collective_offers[0].venue.bookingEmail,
-            collective_offers[1].venue.bookingEmail,
-            collective_offers[2].venue.bookingEmail,
+            collective_offer_with_email.bookingEmails[0],
+            ", ".join([collective_offer_with_emails.bookingEmails[0], collective_offer_with_emails.bookingEmails[1]]),
+            collective_offer_with_no_email.venue.bookingEmail,
         }
         for email_sent in mails_testing.outbox:
             assert email_sent["template"] == asdict(TransactionalEmail.OFFER_PENDING_TO_REJECTED_TO_PRO.value)

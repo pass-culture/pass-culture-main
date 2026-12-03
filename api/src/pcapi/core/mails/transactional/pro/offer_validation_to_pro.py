@@ -79,8 +79,7 @@ def get_email_data_from_offer(
     validation_status: OfferValidationStatus,
 ) -> models.TransactionalEmailData | None:
     if validation_status is OfferValidationStatus.APPROVED:
-        offer_data = retrieve_data_for_offer_approval_email(offer)
-        return offer_data
+        return retrieve_data_for_offer_approval_email(offer)
 
     if validation_status is OfferValidationStatus.REJECTED:
         if old_status is OfferValidationStatus.PENDING:
