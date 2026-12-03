@@ -88,10 +88,16 @@ test.describe('Financial Management - messages, links to external help page, rei
 
       await login(page, userData.user.email, { isMultiVenue: true })
       await navigateToAdministrationSpace(page)
+      await expect(
+        page.getByText(
+          "Les remboursements s'effectuent toutes les 2 à 3 semaines"
+        )
+      ).toBeVisible()
+
       await page.getByRole('tab', { name: /Informations bancaires/ }).click()
-      await expect(page).toHaveURL(
-        /\/administration\/gestion-financiere\/informations-bancaires$/
-      )
+      await expect(
+        page.getByRole('button', { name: 'Ajouter un compte bancaire' })
+      ).toBeVisible()
       await expect(page.getByTestId('profile-button')).toBeVisible()
       await expect(page.getByTestId('spinner')).toHaveCount(0)
       await checkAccessibility(page)
