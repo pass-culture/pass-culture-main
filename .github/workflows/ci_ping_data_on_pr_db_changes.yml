@@ -25,6 +25,8 @@ jobs:
             api/src/pcapi/alembic/versions/**
 
       - uses: actions/setup-python@v7.0.0
+        with:
+          python-version-file: api/.python-version
 
       - name: Detect DB changes
         id: changes

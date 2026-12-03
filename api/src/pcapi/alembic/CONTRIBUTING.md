@@ -135,7 +135,7 @@ Si une ligne vide est ajoutée par erreur, il est nécessaire de merger une corr
 
 ### Migrations inoffensives
 
-Ces migrations ne créeront (quasiment) pas de temps mort pour PostgreSQL 15.
+Ces migrations ne créeront (quasiment) pas de temps mort pour PostgreSQL 18.
 
 #### Ajout d'une colonne nullable
 

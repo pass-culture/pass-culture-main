@@ -4,9 +4,9 @@ experimental = true
 
 [tools]
 pipx = "latest"
-python = { version = "latest", install_env = { CONFIGURE_OPTS = "--enable-optimizations" } }
+python = "3.13.18"
 "github:argoproj/argo-workflows" = "v4.0.5"
-"pipx:pass-culture/passdirector" = "v0.7.0"
+"pipx:pass-culture/passdirector" = { version = "v0.7.0", python = "3.14.7" }
 
 [tasks.deploy-preview-stack]
 description = "Submit the passdirector workflow that deploys a PR preview environment stack"

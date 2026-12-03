@@ -16,7 +16,7 @@ It is built with :
 
 ## Installation
 
-You need to have a version of node >= 18.0.
+You need to have the exact package.json `engines.node` version.
 
 ```shell
 pnpm install
