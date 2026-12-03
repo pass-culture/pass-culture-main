@@ -86,11 +86,11 @@ La pièce d’identité doit être bien visible, lisible et à ton nom.
 Attention : Tu disposes de 30 jours pour nous transmettre ce justificatif. Si tu as besoin de conseils pour compléter ton dossier, tu peux consulter notre article https://aide.passculture.app/hc/fr/articles/4411998998673--Jeunes-18-ans-Quels-sont-les-documents-d-identit%C3%A9-accept%C3%A9s-pour-s-inscrire""",
 }
 
-IDENTITY_THEFT_MESSAGE = """Si tu suspectes une usurpation d’identité, il est important de déposer une plainte officielle auprès des autorités compétentes, une simple main courante ne suffit pas.
- 
-Pour rappel, l’inscription au pass Culture nécessite la présentation d’une pièce d’identité. Si un compte a été créé à ton insu, cela signifie que quelqu’un a pu accéder à tes informations et utiliser ton crédit.
+IDENTITY_THEFT_MESSAGE = """Nous avons détecté l’utilisation d’un document falsifié dans le cadre de ta demande de modification d’informations liées à ton compte pass Culture. Nous ne pouvons donc pas accepter ta demande.
 
-Une fois la plainte déposée, tu peux nous la transmettre à l’adresse suivante : service.fraude@passculture.app"""
+Si tu n’es pas à l’origine de l’envoi de ce document ou si tu penses que quelqu’un a utilisé tes informations à ton insu, signale-le-nous afin que nous puissions examiner ta situation.
+
+Nous te rappelons que l’utilisation ou la falsification de documents officiels dans le but d’obtenir un droit peut entraîner des sanctions prévues par la loi."""
 
 
 def sync_instructor_ids(procedure_number: int) -> None:

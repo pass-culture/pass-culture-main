@@ -602,9 +602,9 @@ def get_identity_theft_form(ds_application_id: int) -> response_utils.Backoffice
         form=form,
         dst=url_for(".identity_theft", ds_application_id=ds_application_id),
         div_id=f"identity-theft-{ds_application_id}",
-        title="Usurpation d'identité",
+        title="Fraude usurpation",
         information="Ce message sera envoyé au jeune: <br>" + users_ds.IDENTITY_THEFT_MESSAGE,
-        button_text="Rejeter pour usurpation d'identité",
+        button_text="Rejeter pour fraude usurpation",
     )
 
 
