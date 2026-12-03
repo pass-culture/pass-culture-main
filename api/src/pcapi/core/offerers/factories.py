@@ -525,3 +525,16 @@ class VenueEligibilityDocumentFactory(BaseFactory[models.VenueEligibilityDocumen
     dateRequested = None
     dateCreated = factory.SelfAttribute("dateProvided")
     dateUpdated = factory.SelfAttribute("dateProvided")
+
+
+class VenueEligibilityDocumentFileFactory(BaseFactory[models.VenueEligibilityDocumentFile]):
+    class Meta:
+        model = models.VenueEligibilityDocumentFile
+
+    document = factory.SubFactory(VenueEligibilityDocumentFactory)
+    objectId = "12345"
+    dateCreated = factory.SelfAttribute("document.dateProvided")
+    dateDeleted = None
+    metaData = models.VenueEligibilityDocumentFileMetadata(
+        name="my_portfolio.pdf", content_type="application/pdf", size=1000
+    )
