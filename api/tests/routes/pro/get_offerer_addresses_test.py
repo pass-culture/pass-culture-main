@@ -16,23 +16,23 @@ pytestmark = pytest.mark.usefixtures("db_session")
 class Return200Test:
     # session + user
     # user_offerer
-    # oa retrieving request
+    # location retrieving request
     num_queries = 3
 
-    def test_get_offerer_addresses_success(self, client):
+    def test_get_locations_success(self, client):
         user_offerer = offerers_factories.UserOffererFactory()
         pro = user_offerer.user
         offerer = user_offerer.offerer
         venue = offerers_factories.VenueFactory(managingOfferer=offerer)
 
-        offerer_address_1 = offerers_factories.OfferLocationFactory(
+        location_1 = offerers_factories.OfferLocationFactory(
             label="1ere adresse",
             address__street="1 boulevard Poissonnière",
             address__postalCode="75002",
             address__city="Paris",
             venue=venue,
         )
-        offerer_address_2 = offerers_factories.OfferLocationFactory(
+        location_2 = offerers_factories.OfferLocationFactory(
             venue=venue,
             label="2eme adresse",
             address__street="20 Avenue de Ségur",
@@ -40,7 +40,7 @@ class Return200Test:
             address__city="Paris",
             address__banId="75107_7560_00001",
         )
-        offerer_address_3 = offerers_factories.OfferLocationFactory(
+        location_3 = offerers_factories.OfferLocationFactory(
             venue=venue,
             label="3eme adresse",
             address__street="3 rue des moutons",
@@ -63,7 +63,7 @@ class Return200Test:
             {
                 "city": "Paris",
                 "departmentCode": "75",
-                "id": offerer_address_1.id,
+                "id": location_1.id,
                 "label": "1ere adresse",
                 "postalCode": "75002",
                 "street": "1 boulevard Poissonnière",
@@ -71,7 +71,7 @@ class Return200Test:
             {
                 "city": "Paris",
                 "departmentCode": "75",
-                "id": offerer_address_2.id,
+                "id": location_2.id,
                 "label": "2eme adresse",
                 "postalCode": "75007",
                 "street": "20 Avenue de Ségur",
@@ -79,7 +79,7 @@ class Return200Test:
             {
                 "city": "Paris",
                 "departmentCode": "75",
-                "id": offerer_address_3.id,
+                "id": location_3.id,
                 "label": "3eme adresse",
                 "postalCode": "75008",
                 "street": "3 rue des moutons",
@@ -89,18 +89,18 @@ class Return200Test:
     @pytest.mark.parametrize(
         "offer_factory,with_offers_option",
         (
-            (offers_factories.OfferFactory, schemas.GetOffererAddressesWithOffersOption.INDIVIDUAL_OFFERS_ONLY),
+            (offers_factories.OfferFactory, schemas.GetLocationsWithOffersOption.INDIVIDUAL_OFFERS_ONLY),
             (
                 educational_factories.CollectiveOfferOnOtherAddressLocationFactory,
-                schemas.GetOffererAddressesWithOffersOption.COLLECTIVE_OFFERS_ONLY,
+                schemas.GetLocationsWithOffersOption.COLLECTIVE_OFFERS_ONLY,
             ),
             (
                 educational_factories.CollectiveOfferTemplateOnOtherAddressLocationFactory,
-                schemas.GetOffererAddressesWithOffersOption.COLLECTIVE_OFFER_TEMPLATES_ONLY,
+                schemas.GetLocationsWithOffersOption.COLLECTIVE_OFFER_TEMPLATES_ONLY,
             ),
         ),
     )
-    def test_get_offerer_addresses_with_offers(self, client, offer_factory, with_offers_option):
+    def test_get_locations_with_offers(self, client, offer_factory, with_offers_option):
         user_offerer = offerers_factories.UserOffererFactory()
         pro = user_offerer.user
         offerer = user_offerer.offerer
@@ -113,7 +113,7 @@ class Return200Test:
         venue = offerers_factories.VenueFactory(
             managingOfferer=offerer,
             publicName="Venue public name",
-            offererAddress__address=address,
+            location__address=address,
         )
         offer_location = offerers_factories.OfferLocationFactory(label="1ere adresse", venue=venue, address=address)
         offerers_factories.OfferLocationFactory(
@@ -126,12 +126,12 @@ class Return200Test:
         )
         offer_factory(
             venue=venue,
-            offererAddress=offer_location,
+            location=offer_location,
         )
 
         client = client.with_session_auth(email=pro.email)
         offerer_id = offerer.id
-        offerer_address_id = offer_location.id
+        location_id = offer_location.id
 
         with assert_num_queries(self.num_queries):
             response = client.get(
@@ -142,33 +142,33 @@ class Return200Test:
                 {
                     "city": "Paris",
                     "departmentCode": "75",
-                    "id": offerer_address_id,
+                    "id": location_id,
                     "label": "1ere adresse",
                     "postalCode": "75002",
                     "street": "1 boulevard Poissonnière",
                 },
             ]
 
-        # Try with the same data without the filter. We should get both OffererAddress
+        # Try with the same data without the filter. We should get both Location
         with assert_num_queries(self.num_queries):
             response = client.get(f"/offerers/{offerer_id}/offerer_addresses")
             assert response.status_code == 200
             assert len(response.json) == 2
 
-    def test_get_offerer_addresses_is_editable(self, client):
+    def test_get_locations_is_editable(self, client):
         user_offerer = offerers_factories.UserOffererFactory()
         pro = user_offerer.user
         offerer = user_offerer.offerer
         venue = offerers_factories.VenueFactory(managingOfferer=offerer)
 
-        offerer_address_1 = offerers_factories.OfferLocationFactory(
+        location_1 = offerers_factories.OfferLocationFactory(
             venue=venue,
             label="1ere adresse",
             address__street="1 boulevard Poissonnière",
             address__postalCode="75002",
             address__city="Paris",
         )
-        offerer_address_2 = offerers_factories.OfferLocationFactory(
+        location_2 = offerers_factories.OfferLocationFactory(
             venue=venue,
             label="2eme adresse",
             address__street="20 Avenue de Ségur",
@@ -176,7 +176,7 @@ class Return200Test:
             address__city="Paris",
             address__banId="75107_7560_00001",
         )
-        offerer_address_3 = offerers_factories.OfferLocationFactory(
+        location_3 = offerers_factories.OfferLocationFactory(
             venue=venue,
             label="3eme adresse",
             address__street="1 rue de la Paix",
@@ -187,9 +187,9 @@ class Return200Test:
 
         client = client.with_session_auth(email=pro.email)
         offerer_id = offerer.id
-        offerer_address_1_id = offerer_address_1.id
-        offerer_address_2_id = offerer_address_2.id
-        offerer_address_3_id = offerer_address_3.id
+        location_1_id = location_1.id
+        location_2_id = location_2.id
+        location_3_id = location_3.id
         with assert_num_queries(self.num_queries):
             response = client.get(f"/offerers/{offerer_id}/offerer_addresses")
             assert response.status_code == 200
@@ -198,7 +198,7 @@ class Return200Test:
                 {
                     "city": "Paris",
                     "departmentCode": "75",
-                    "id": offerer_address_1_id,
+                    "id": location_1_id,
                     "label": "1ere adresse",
                     "postalCode": "75002",
                     "street": "1 boulevard Poissonnière",
@@ -206,7 +206,7 @@ class Return200Test:
                 {
                     "city": "Paris",
                     "departmentCode": "75",
-                    "id": offerer_address_2_id,
+                    "id": location_2_id,
                     "label": "2eme adresse",
                     "postalCode": "75007",
                     "street": "20 Avenue de Ségur",
@@ -214,7 +214,7 @@ class Return200Test:
                 {
                     "city": "Paris",
                     "departmentCode": "75",
-                    "id": offerer_address_3_id,
+                    "id": location_3_id,
                     "label": "3eme adresse",
                     "postalCode": "75008",
                     "street": "1 rue de la Paix",

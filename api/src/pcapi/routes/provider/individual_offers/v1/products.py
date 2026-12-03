@@ -173,8 +173,8 @@ def post_product_offer(body: products_serializers.ProductOfferCreation) -> seria
 
     try:
         authorization.get_venue_provider_or_raise_404(body.location.venue_id)
-        venue = utils.get_venue_with_offerer_address(body.location.venue_id)
-        offerer_address = utils.extract_offerer_address_from_location(body.location, venue=venue)
+        venue = utils.get_venue_with_location(body.location.venue_id)
+        location = utils.extract_location_from_location(body.location, venue=venue)
 
         create_offer_schema = offers_schemas.CreateOffer(
             name=body.name,
@@ -198,7 +198,7 @@ def post_product_offer(body: products_serializers.ProductOfferCreation) -> seria
             create_offer_schema,
             venue=venue,
             provider=current_api_key.provider,
-            offerer_address=offerer_address,
+            location=location,
         )
 
         if body.image:
@@ -291,7 +291,7 @@ def post_product_offer_by_ean(body: products_serializers.ProductsOfferByEanCreat
     To make sure that your EANs won't be rejected please use [**this endpoint**](/rest-api#tag/Product-Offer-Bulk-Operations/operation/CheckEansAvailability)
     """
     venue_provider = authorization.get_venue_provider_or_raise_404(body.location.venue_id)
-    venue = utils.get_venue_with_offerer_address(venue_provider.venueId)
+    venue = utils.get_venue_with_location(venue_provider.venueId)
     address_id = None
     address_label = None
 
@@ -581,7 +581,7 @@ def edit_product(body: products_serializers.ProductOfferEdition) -> serializatio
     utils.check_offer_subcategory(body, offer.subcategoryId)
 
     utils.check_location_belongs_to_offer_venue(offer, body.location)
-    offerer_address = utils.extract_offerer_address_from_location(body.location, venue=offer.venue)
+    location = utils.extract_location_from_location(body.location, venue=offer.venue)
     venue_provider = authorization.get_venue_provider_or_raise_404(offer.venueId)
 
     updates = body.dict(by_alias=True, exclude_unset=True)
@@ -617,7 +617,7 @@ def edit_product(body: products_serializers.ProductOfferEdition) -> serializatio
         withdrawal_details=updates.get("itemCollectionDetails", offers_api.UNCHANGED),
         mandatory_extra_data_fields=utils.mandatory_extra_data_fields(offer.subcategoryId),
         editable_fields=utils.get_editable_fields(offer.lastProvider),
-        offerer_address=offerer_address,
+        location=location,
         venue_provider=venue_provider,
     )
     db.session.flush()

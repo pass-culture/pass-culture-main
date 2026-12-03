@@ -61,9 +61,9 @@ def create_regular_pro_user() -> dict:
         name="Mon Lieu",
         managingOfferer=offerer,
         isPermanent=True,
-        offererAddress__address__street="1 boulevard Poissonnière",
-        offererAddress__address__postalCode="75002",
-        offererAddress__address__city="Paris",
+        location__address__street="1 boulevard Poissonnière",
+        location__address__postalCode="75002",
+        location__address__city="Paris",
     )
     offerers_factories.VenueLabelFactory.create(label="Musée de France")
 
@@ -71,7 +71,7 @@ def create_regular_pro_user() -> dict:
         "user": get_pro_user_helper(pro_user),
         "siren": offerer.siren,
         "venueName": venue.name,
-        "venueFullAddress": venue.offererAddress.address.fullAddress,
+        "venueFullAddress": venue.location.address.fullAddress,
     }
 
 
@@ -315,8 +315,8 @@ def create_pro_user_with_individual_offers() -> dict:
     )
     return {
         "user": get_pro_user_helper(pro_user),
-        "venue0": {"name": venue0.name, "fullAddress": venue0.offererAddress.address.fullAddress},
-        "venue": {"name": venue.name, "fullAddress": venue.offererAddress.address.fullAddress},
+        "venue0": {"name": venue0.name, "fullAddress": venue0.location.address.fullAddress},
+        "venue": {"name": venue.name, "fullAddress": venue.location.address.fullAddress},
         "offer0": {"name": offer0.name},
         "offer1": {"name": offer1.name},
         "offer2": {"name": offer2.name},
@@ -335,16 +335,16 @@ def create_pro_user_with_collective_offers() -> dict:
     venue1 = offerers_factories.CollectiveVenueFactory.create(
         name="Mon Lieu A",
         managingOfferer=offerer,
-        offererAddress__address__street="1 boulevard Poissonnière",
-        offererAddress__address__postalCode="75002",
-        offererAddress__address__city="Paris",
+        location__address__street="1 boulevard Poissonnière",
+        location__address__postalCode="75002",
+        location__address__city="Paris",
     )
     venue2 = offerers_factories.CollectiveVenueFactory.create(
         name="Mon Lieu B",
         managingOfferer=offerer,
-        offererAddress__address__street="1 boulevard Poissonnière",
-        offererAddress__address__postalCode="75002",
-        offererAddress__address__city="Paris",
+        location__address__street="1 boulevard Poissonnière",
+        location__address__postalCode="75002",
+        location__address__city="Paris",
     )
 
     offerPublishedTemplate = educational_factories.CollectiveOfferTemplateFactory.create(
@@ -403,39 +403,39 @@ def create_pro_user_with_collective_offers() -> dict:
         "offerPublishedTemplate": {
             "name": offerPublishedTemplate.name,
             "venueName": offerPublishedTemplate.venue.name,
-            "venueFullAddress": offerPublishedTemplate.venue.offererAddress.address.fullAddress,
+            "venueFullAddress": offerPublishedTemplate.venue.location.address.fullAddress,
         },
         "offerPublished": {
             "name": offerPublished.collectiveOffer.name,
             "venueName": offerPublished.collectiveOffer.venue.name,
-            "venueFullAddress": offerPublished.collectiveOffer.venue.offererAddress.address.fullAddress,
+            "venueFullAddress": offerPublished.collectiveOffer.venue.location.address.fullAddress,
             "startDatetime": offerPublished.startDatetime,
             "endDatetime": offerPublished.endDatetime,
         },
         "offerDraft": {
             "name": offerDraft.name,
             "venueName": offerDraft.venue.name,
-            "venueFullAddress": offerDraft.venue.offererAddress.address.fullAddress,
+            "venueFullAddress": offerDraft.venue.location.address.fullAddress,
         },
         "offerUnderReview": {
             "name": offerUnderReview.name,
             "venueName": offerUnderReview.venue.name,
-            "venueFullAddress": offerUnderReview.venue.offererAddress.address.fullAddress,
+            "venueFullAddress": offerUnderReview.venue.location.address.fullAddress,
         },
         "offerRejected": {
             "name": offerRejected.name,
             "venueName": offerRejected.venue.name,
-            "venueFullAddress": offerRejected.venue.offererAddress.address.fullAddress,
+            "venueFullAddress": offerRejected.venue.location.address.fullAddress,
         },
         "offerArchived": {
             "name": offerArchived.name,
             "venueName": offerArchived.venue.name,
-            "venueFullAddress": offerArchived.venue.offererAddress.address.fullAddress,
+            "venueFullAddress": offerArchived.venue.location.address.fullAddress,
         },
         "offerArchivedSecondVenue": {
             "name": offerArchivedSecondVenue.name,
             "venueName": offerArchivedSecondVenue.venue.name,
-            "venueFullAddress": offerArchivedSecondVenue.venue.offererAddress.address.fullAddress,
+            "venueFullAddress": offerArchivedSecondVenue.venue.location.address.fullAddress,
         },
     }
 
@@ -447,16 +447,16 @@ def create_pro_user_with_collective_offer_templates() -> dict:
     venue1 = offerers_factories.CollectiveVenueFactory.create(
         name="Mon Lieu 1",
         managingOfferer=offerer,
-        offererAddress__address__street="1 boulevard Poissonnière",
-        offererAddress__address__postalCode="75002",
-        offererAddress__address__city="Paris",
+        location__address__street="1 boulevard Poissonnière",
+        location__address__postalCode="75002",
+        location__address__city="Paris",
     )
     venue2 = offerers_factories.CollectiveVenueFactory.create(
         name="Mon Lieu 2",
         managingOfferer=offerer,
-        offererAddress__address__street="2 rue du Faubourg",
-        offererAddress__address__postalCode="75010",
-        offererAddress__address__city="Paris",
+        location__address__street="2 rue du Faubourg",
+        location__address__postalCode="75010",
+        location__address__city="Paris",
     )
 
     offerPublished = educational_factories.create_collective_offer_template_by_status(
@@ -515,42 +515,42 @@ def create_pro_user_with_collective_offer_templates() -> dict:
         "offerPublished": {
             "name": offerPublished.name,
             "venueName": offerPublished.venue.name,
-            "venueFullAddress": offerPublished.venue.offererAddress.address.fullAddress,
+            "venueFullAddress": offerPublished.venue.location.address.fullAddress,
         },
         "offerDraft": {
             "name": offerDraft.name,
             "venueName": offerDraft.venue.name,
-            "venueFullAddress": offerDraft.venue.offererAddress.address.fullAddress,
+            "venueFullAddress": offerDraft.venue.location.address.fullAddress,
         },
         "offerArchived": {
             "name": offerArchived.name,
             "venueName": offerArchived.venue.name,
-            "venueFullAddress": offerArchived.venue.offererAddress.address.fullAddress,
+            "venueFullAddress": offerArchived.venue.location.address.fullAddress,
         },
         "offerUnderReview": {
             "name": offerUnderReview.name,
             "venueName": offerUnderReview.venue.name,
-            "venueFullAddress": offerUnderReview.venue.offererAddress.address.fullAddress,
+            "venueFullAddress": offerUnderReview.venue.location.address.fullAddress,
         },
         "offerRejected": {
             "name": offerRejected.name,
             "venueName": offerRejected.venue.name,
-            "venueFullAddress": offerRejected.venue.offererAddress.address.fullAddress,
+            "venueFullAddress": offerRejected.venue.location.address.fullAddress,
         },
         "offerArchivedSecondVenue": {
             "name": offerArchivedSecondVenue.name,
             "venueName": offerArchivedSecondVenue.venue.name,
-            "venueFullAddress": offerArchivedSecondVenue.venue.offererAddress.address.fullAddress,
+            "venueFullAddress": offerArchivedSecondVenue.venue.location.address.fullAddress,
         },
         "offerUnderReviewSecondVenue": {
             "name": offerUnderReviewSecondVenue.name,
             "venueName": offerUnderReviewSecondVenue.venue.name,
-            "venueFullAddress": offerUnderReviewSecondVenue.venue.offererAddress.address.fullAddress,
+            "venueFullAddress": offerUnderReviewSecondVenue.venue.location.address.fullAddress,
         },
         "offerRejectedSecondVenue": {
             "name": offerRejectedSecondVenue.name,
             "venueName": offerRejectedSecondVenue.venue.name,
-            "venueFullAddress": offerRejectedSecondVenue.venue.offererAddress.address.fullAddress,
+            "venueFullAddress": offerRejectedSecondVenue.venue.location.address.fullAddress,
         },
     }
 

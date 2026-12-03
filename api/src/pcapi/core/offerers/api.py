@@ -353,16 +353,16 @@ def _update_venue_location(
     is_manual_edition: bool = False,
 ) -> None:
     """
-    Update the venue location and also populate the newly created Address & OffererAddress.
+    Update the venue location and also populate the newly created Address & Location.
     You might want to skip the API Adresse call and force the location update with incoming data.
     If we receive untrusted user input, we want to double check data consistency using the API Adresse.
     On the other side, BO users might want to force a location to a venue, for example if the address is unknown
     for the API.
     """
-    offerer_address = venue.offererAddress
-    if not offerer_address:
-        # In case of missing OA, backoffice user should be able to set an address
-        offerer_address = offerers_models.OffererAddress(
+    location = venue.location
+    if not location:
+        # In case of missing Location, backoffice user should be able to set an address
+        location = offerers_models.Location(
             venueId=venue.id,
             type=offerers_models.LocationType.VENUE_LOCATION,
             address=geography_models.Address(),  # not saved, only used for comparison
@@ -370,13 +370,13 @@ def _update_venue_location(
         )
 
     # When street is cleared from the BO, location_modifications contains: {'street': None}
-    street = location_modifications.get("street", offerer_address.address.street)
-    city = location_modifications.get("city", offerer_address.address.city)
-    insee_code = location_modifications.get("inseeCode", offerer_address.address.inseeCode)
-    postal_code = location_modifications.get("postalCode", offerer_address.address.postalCode)
-    latitude = location_modifications.get("latitude", offerer_address.address.latitude)
-    longitude = location_modifications.get("longitude", offerer_address.address.longitude)
-    ban_id = location_modifications.get("banId", offerer_address.address.banId)
+    street = location_modifications.get("street", location.address.street)
+    city = location_modifications.get("city", location.address.city)
+    insee_code = location_modifications.get("inseeCode", location.address.inseeCode)
+    postal_code = location_modifications.get("postalCode", location.address.postalCode)
+    latitude = location_modifications.get("latitude", location.address.latitude)
+    longitude = location_modifications.get("longitude", location.address.longitude)
+    ban_id = location_modifications.get("banId", location.address.banId)
     logger.info(
         "Updating venue location",
         extra={"venue_id": venue.id, "venue_street": street, "venue_city": city, "venue_postalCode": postal_code},
@@ -414,13 +414,14 @@ def _update_venue_location(
     if not is_manual_edition:
         snapshot_location_data["banId"] = address.banId
 
-    venue_snapshot.trace_update(snapshot_location_data, offerer_address.address, "offererAddress.address.{}")
+    venue_snapshot.trace_update(snapshot_location_data, location.address, "location.address.{}")
 
-    assert offerer_address.type == offerers_models.LocationType.VENUE_LOCATION  # should never raise
-    venue_snapshot.trace_update({"addressId": address.id}, offerer_address, "offererAddress.{}")
-    offerer_address.address = address
+    assert location.type == offerers_models.LocationType.VENUE_LOCATION  # should never raise
+    # TODO bulle check venue snapshot
+    venue_snapshot.trace_update({"addressId": address.id}, location, "location.{}")
+    location.address = address
 
-    db.session.add(offerer_address)
+    db.session.add(location)
     db.session.flush()
 
 
@@ -508,7 +509,7 @@ def create_venue(
     venue_address = offerers_schemas.LocationModel(**venue_data.address.model_dump())
 
     if not address:
-        address = create_offerer_address_from_address_api(venue_address)
+        address = create_location_from_address_api(venue_address)
 
     data = venue_data.model_dump(by_alias=True)
     data["dmsToken"] = dms_token
@@ -545,13 +546,13 @@ def create_venue(
 
     db.session.flush()
 
-    offerer_address = offerers_models.OffererAddress(
+    location = offerers_models.Location(
         addressId=address.id,
         type=offerers_models.LocationType.VENUE_LOCATION,
         label=None,  # venue location always gets an empty label
         venue=venue,
     )
-    db.session.add(offerer_address)
+    db.session.add(location)
     db.session.flush()
 
     # Deal with cultural domains
@@ -1919,8 +1920,8 @@ def get_educational_offerers(offerer_id: int | None, current_user: users_models.
             )
             .options(
                 sa_orm.joinedload(models.Offerer.managedVenues)
-                .joinedload(models.Venue.offererAddress)
-                .joinedload(models.OffererAddress.address),
+                .joinedload(models.Venue.location)
+                .joinedload(models.Location.address),
             )
             .all()
         )
@@ -1933,8 +1934,8 @@ def get_educational_offerers(offerer_id: int | None, current_user: users_models.
             .join(models.Offerer.managedVenues)
             .options(
                 sa_orm.joinedload(models.Offerer.managedVenues)
-                .joinedload(models.Venue.offererAddress)
-                .joinedload(models.OffererAddress.address)
+                .joinedload(models.Venue.location)
+                .joinedload(models.Location.address)
             )
             .distinct(models.Offerer.id)
             .all()
@@ -2001,9 +2002,9 @@ def search_offerer(search_query: str, departments: typing.Iterable[str] = ()) ->
             sa.exists()
             .where(models.Venue.managingOffererId == models.Offerer.id)
             .where(models.Venue.siret.is_not(None))
-            .where(models.OffererAddress.venueId == models.Venue.id)
-            .where(models.OffererAddress.type == models.LocationType.VENUE_LOCATION)
-            .where(geography_models.Address.id == models.OffererAddress.addressId)
+            .where(models.Location.venueId == models.Venue.id)
+            .where(models.Location.type == models.LocationType.VENUE_LOCATION)
+            .where(geography_models.Address.id == models.Location.addressId)
             .where(geography_models.Address.departmentCode.in_(departments))
         )
 
@@ -2049,8 +2050,8 @@ def search_venue(search_query: str, departments: typing.Iterable[str] = ()) -> s
 
     if departments:
         venues = (
-            venues.outerjoin(models.Venue.offererAddress)
-            .outerjoin(models.OffererAddress.address)
+            venues.outerjoin(models.Venue.location)
+            .outerjoin(models.Location.address)
             .filter(geography_models.Address.departmentCode.in_(departments))
         )
 
@@ -2842,9 +2843,7 @@ def get_providers_offerer_and_venues(
 ) -> typing.Generator[OffererVenues]:
     offerers_query = (
         db.session.query(offerers_models.Offerer, offerers_models.Venue)
-        .options(
-            sa_orm.joinedload(offerers_models.Venue.offererAddress).joinedload(offerers_models.OffererAddress.address)
-        )
+        .options(sa_orm.joinedload(offerers_models.Venue.location).joinedload(offerers_models.Location.address))
         .join(offerers_models.Venue, offerers_models.Offerer.managedVenues)
         .join(providers_models.VenueProvider, offerers_models.Venue.venueProviders)
         .join(providers_models.Provider, providers_models.VenueProvider.provider)
@@ -2925,10 +2924,10 @@ def set_accessibility_provider_id(
             name=venue.name,
             public_name=venue.publicName,
             siret=venue.siret,
-            ban_id=venue.offererAddress.address.banId,
-            city=venue.offererAddress.address.city,
-            postal_code=venue.offererAddress.address.postalCode,
-            address=venue.offererAddress.address.street,
+            ban_id=venue.location.address.banId,
+            city=venue.location.address.city,
+            postal_code=venue.location.address.postalCode,
+            address=venue.location.address.street,
         )
     ):
         id_at_provider = id_and_url_at_provider["slug"]
@@ -3019,10 +3018,10 @@ def synchronize_accessibility_with_acceslibre(
                         name=venue.name,
                         public_name=venue.publicName,
                         siret=venue.siret,
-                        ban_id=venue.offererAddress.address.banId,
-                        city=venue.offererAddress.address.city,
-                        postal_code=venue.offererAddress.address.postalCode,
-                        address=venue.offererAddress.address.street,
+                        ban_id=venue.location.address.banId,
+                        city=venue.location.address.city,
+                        postal_code=venue.location.address.postalCode,
+                        address=venue.location.address.street,
                     )
                 except accessibility_provider.AccesLibreApiException as e:
                     logger.exception("An error occurred while requesting Acceslibre for venue: %s, Error: %s", venue, e)
@@ -3171,10 +3170,10 @@ def match_venue_with_new_entries(
             acceslibre_results=results,
             venue_name=venue.name,
             venue_public_name=venue.publicName,
-            venue_address=venue.offererAddress.address.street,
-            venue_city=venue.offererAddress.address.city,
-            venue_postal_code=venue.offererAddress.address.postalCode,
-            venue_ban_id=venue.offererAddress.address.banId,
+            venue_address=venue.location.address.street,
+            venue_city=venue.location.address.city,
+            venue_postal_code=venue.location.address.postalCode,
+            venue_ban_id=venue.location.address.banId,
             venue_siret=venue.siret,
         ):
             venue.accessibilityProvider = offerers_models.AccessibilityProvider(
@@ -3310,34 +3309,34 @@ def get_or_create_offer_location(
     address_id: int,
     venue_id: int,
     label: str | None = None,
-) -> models.OffererAddress:
-    offerer_address: models.OffererAddress | None = (
-        db.session.query(models.OffererAddress)
-        .join(models.OffererAddress.venue)
+) -> models.Location:
+    location: models.Location | None = (
+        db.session.query(models.Location)
+        .join(models.Location.venue)
         .filter(
-            models.OffererAddress.venueId == venue_id,
-            models.OffererAddress.label == label,
-            models.OffererAddress.addressId == address_id,
-            models.OffererAddress.type == models.LocationType.OFFER_LOCATION,
+            models.Location.venueId == venue_id,
+            models.Location.label == label,
+            models.Location.addressId == address_id,
+            models.Location.type == models.LocationType.OFFER_LOCATION,
         )
-        .options(sa_orm.joinedload(models.OffererAddress.address))
+        .options(sa_orm.joinedload(models.Location.address))
         .first()
     )
 
-    if not offerer_address:
-        offerer_address = models.OffererAddress(
+    if not location:
+        location = models.Location(
             addressId=address_id,
             label=label,
             type=models.LocationType.OFFER_LOCATION,
             venueId=venue_id,
         )
-        db.session.add(offerer_address)
-        db.session.flush([offerer_address])
+        db.session.add(location)
+        db.session.flush([location])
 
-    return offerer_address
+    return location
 
 
-def create_offerer_address_from_address_api(
+def create_location_from_address_api(
     address: offerers_schemas.LocationModel | offerers_schemas.CoreLocationModelV2,
 ) -> geography_models.Address:
     try:
@@ -3375,8 +3374,8 @@ def create_offerer_address_from_address_api(
 def get_offer_location_from_address(
     address: offerers_schemas.LocationModel | offerers_schemas.CoreLocationModelV2,
     venue_id: int,
-) -> offerers_models.OffererAddress:
-    address_from_api = create_offerer_address_from_address_api(address)
+) -> offerers_models.Location:
+    address_from_api = create_location_from_address_api(address)
     return get_or_create_offer_location(
         venue_id=venue_id,
         address_id=address_from_api.id,
@@ -3516,9 +3515,9 @@ def send_reminder_email_to_individual_offerers() -> None:
     db.session.commit()
 
 
-def update_offerer_address(offerer_address_id: int, address_id: int, label: str | None = None) -> None:
+def update_location(location_id: int, address_id: int, label: str | None = None) -> None:
     try:
-        db.session.query(offerers_models.OffererAddress).filter_by(id=offerer_address_id).update(
+        db.session.query(offerers_models.Location).filter_by(id=location_id).update(
             {"addressId": address_id, "label": label}
         )
         db.session.flush()
@@ -3626,38 +3625,37 @@ def find_ban_address_from_insee_address(
         return None
 
 
-def clean_unused_offerer_address() -> None:
-    offerer_address_usage = db.session.query(
-        offerers_models.OffererAddress.id.label("offerer_address_id"),
+def clean_unused_location() -> None:
+    location_usage = db.session.query(
+        offerers_models.Location.id.label("location_id"),
         sa.or_(
             sa.and_(
-                offerers_models.OffererAddress.type == offerers_models.LocationType.VENUE_LOCATION,
-                offerers_models.OffererAddress.venueId.is_not(None),
+                offerers_models.Location.type == offerers_models.LocationType.VENUE_LOCATION,
+                offerers_models.Location.venueId.is_not(None),
             ),
+            sa.select(1).where(educational_models.CollectiveOffer.locationId == offerers_models.Location.id).exists(),
             sa.select(1)
-            .where(educational_models.CollectiveOffer.offererAddressId == offerers_models.OffererAddress.id)
+            .where(educational_models.CollectiveOfferTemplate.locationId == offerers_models.Location.id)
             .exists(),
-            sa.select(1)
-            .where(educational_models.CollectiveOfferTemplate.offererAddressId == offerers_models.OffererAddress.id)
-            .exists(),
-            sa.select(1).where(offers_models.Offer.offererAddressId == offerers_models.OffererAddress.id).exists(),
+            sa.select(1).where(offers_models.Offer.locationId == offerers_models.Location.id).exists(),
         ).label("is_used"),
     ).cte()
 
     count = (
-        db.session.query(offerers_models.OffererAddress)
+        db.session.query(offerers_models.Location)
         .filter(
-            offerers_models.OffererAddress.id.in_(
-                sa.select(offerer_address_usage.c.offerer_address_id)
-                .select_from(offerer_address_usage)
-                .filter(offerer_address_usage.c.is_used.is_(False))
+            offerers_models.Location.id.in_(
+                sa.select(location_usage.c.location_id)
+                .select_from(location_usage)
+                .filter(location_usage.c.is_used.is_(False))
                 .scalar_subquery()
             )
         )
         .delete(synchronize_session=False)
     )
 
-    logger.info("%s unused rows to delete in offerer_address", count)
+    # TODO bulle check log still ok
+    logger.info("%s unused rows to delete in location", count)
 
 
 @dataclasses.dataclass
@@ -3949,8 +3947,8 @@ def notify_tagged_venues_still_closed(days_count: int) -> None:
 
     query = query.options(
         sa_orm.selectinload(history_models.ActionHistory.venue)
-        .selectinload(offerers_models.Venue.offererAddress)
-        .joinedload(offerers_models.OffererAddress.address),
+        .selectinload(offerers_models.Venue.location)
+        .joinedload(offerers_models.Location.address),
         sa_orm.selectinload(history_models.ActionHistory.venue)
         .selectinload(models.Venue.managingOfferer)
         .load_only(models.Offerer.validationStatus),
@@ -3962,9 +3960,7 @@ def notify_tagged_venues_still_closed(days_count: int) -> None:
         if not is_offerer_opened(event.venue.managingOfferer):
             continue
 
-        event_date = utc_datetime_to_department_timezone(
-            event.actionDate, event.venue.offererAddress.address.departmentCode
-        )
+        event_date = utc_datetime_to_department_timezone(event.actionDate, event.venue.location.address.departmentCode)
 
         db.session.add(
             history_api.add_action(

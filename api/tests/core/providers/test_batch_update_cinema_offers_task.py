@@ -151,14 +151,14 @@ class BatchUpdateCinemaOffersTaskTest:
         assert len(price_categories) == 1
         stocks = db.session.query(offers_models.Stock).all()
         assert len(stocks) == 1
-        offerer_addresses = (
-            db.session.query(offerers_models.OffererAddress)
-            .filter(offerers_models.OffererAddress.addressId == address.id)
+        locations = (
+            db.session.query(offerers_models.Location)
+            .filter(offerers_models.Location.addressId == address.id)
             .all()
         )
-        assert len(offerer_addresses) == 1
+        assert len(locations) == 1
 
-        offerer_address = offerer_addresses[0]
+        location = locations[0]
         offer = offers[0]
 
         assert offer.name == "Juste une illusion"
@@ -166,13 +166,13 @@ class BatchUpdateCinemaOffersTaskTest:
         assert offer.venue == venue
         assert offer.lastProvider == provider
         assert offer.idAtProvider == f"allocine_id:1000015954%{venue.id}%{address.id}"
-        assert offer.offererAddress == offerer_address
+        assert offer.location == location
         assert offer.publicationDatetime.replace(tzinfo=None) == datetime.datetime(2026, 5, 1)
         assert offer.status == offers_models.OfferStatus.ACTIVE
 
-        assert offerer_address.label == "Somewhere out there"
-        assert offerer_address.addressId == address.id
-        assert offerer_address.type.value == "OFFER_LOCATION"
+        assert location.label == "Somewhere out there"
+        assert location.addressId == address.id
+        assert location.type.value == "OFFER_LOCATION"
 
     @time_machine.travel("2026-05-01", tick=False)
     def test_task_is_idempotent(self):
@@ -190,14 +190,14 @@ class BatchUpdateCinemaOffersTaskTest:
         assert len(price_categories) == 1
         stocks = db.session.query(offers_models.Stock).all()
         assert len(stocks) == 1
-        offerer_addresses = (
-            db.session.query(offerers_models.OffererAddress)
-            .filter(offerers_models.OffererAddress.addressId == address.id)
+        locations = (
+            db.session.query(offerers_models.Location)
+            .filter(offerers_models.Location.addressId == address.id)
             .all()
         )
-        assert len(offerer_addresses) == 1
+        assert len(locations) == 1
 
-        offerer_address = offerer_addresses[0]
+        location = locations[0]
         offer = offers[0]
         price_category = price_categories[0]
         stock = stocks[0]
@@ -207,13 +207,13 @@ class BatchUpdateCinemaOffersTaskTest:
         assert offer.venue == venue
         assert offer.lastProvider == provider
         assert offer.idAtProvider == f"allocine_id:1000015954%{venue.id}%{address.id}"
-        assert offer.offererAddress == offerer_address
+        assert offer.location == location
         assert offer.publicationDatetime.replace(tzinfo=None) == datetime.datetime(2026, 5, 1)
         assert offer.status == offers_models.OfferStatus.ACTIVE
 
-        assert offerer_address.label == "Somewhere out there"
-        assert offerer_address.addressId == address.id
-        assert offerer_address.type.value == "OFFER_LOCATION"
+        assert location.label == "Somewhere out there"
+        assert location.addressId == address.id
+        assert location.type.value == "OFFER_LOCATION"
 
         assert price_category.label == "Tarif pass Culture"
         assert price_category.price == decimal.Decimal("5.00")
@@ -480,12 +480,12 @@ class BatchUpdateCinemaOffersTaskTest:
         tasks.batch_update_cinema_offers_task(task_payload)
         offers = db.session.query(offers_models.Offer).order_by(offers_models.Offer.id).all()
         assert len(offers) == 2
-        offerer_addresses = (
-            db.session.query(offerers_models.OffererAddress)
-            .filter(offerers_models.OffererAddress.type == "OFFER_LOCATION")
+        locations = (
+            db.session.query(offerers_models.Location)
+            .filter(offerers_models.Location.type == "OFFER_LOCATION")
             .all()
         )
-        assert len(offerer_addresses) == 1
+        assert len(locations) == 1
 
     @time_machine.travel("2026-05-01", tick=False)
     def test_should_create_offer_should_mapped_to_the_right_product_and_stock(self):

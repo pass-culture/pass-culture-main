@@ -68,10 +68,10 @@ class BookingVenueResponseV2(HttpBodyModel):
     def build(cls, venue: Venue) -> "BookingVenueResponseV2":
         return cls(
             id=venue.id,
-            address=BookingVenueAddressResponseV2(id=venue.offererAddress.address.id),
+            address=BookingVenueAddressResponseV2(id=venue.location.address.id),
             name=venue.publicName,
             public_name=venue.publicName,
-            timezone=venue.offererAddress.address.timezone,
+            timezone=venue.location.address.timezone,
             banner_url=venue.bannerUrl,
             is_open_to_public=venue.isOpenToPublic,
         )
@@ -114,17 +114,17 @@ class BookingOfferResponseV2(HttpBodyModel):
     @classmethod
     def build(cls, offer: Offer) -> "BookingOfferResponseV2":
         address_response = None
-        offerer_address = offer.offererAddress or (offer.venue.offererAddress if offer.venue else None)
+        location = offer.location or (offer.venue.location if offer.venue else None) #TODO bulle check
 
-        if offerer_address:
-            addr = offerer_address.address
+        if location:
+            addr = location.address
 
             address_response = BookingOfferResponseAddressV2(
                 id=addr.id,
                 street=addr.street,
                 postal_code=addr.postalCode,
                 city=addr.city,
-                label=offerer_address.label,
+                label=location.label,
                 coordinates=CoordinatesV2(latitude=addr.latitude, longitude=addr.longitude),  # type: ignore [arg-type]
                 timezone=addr.timezone,
             )
@@ -364,7 +364,7 @@ class BookingListItemVenueResponse(HttpBodyModel):
         return cls(
             id=venue.id,
             name=venue.name,
-            timezone=venue.offererAddress.address.timezone,
+            timezone=venue.location.address.timezone,
         )
 
 
@@ -395,13 +395,13 @@ class BookingListItemOfferResponse(HttpBodyModel):
 
     @classmethod
     def build(cls, offer: Offer) -> "BookingListItemOfferResponse":
-        offerer_address = offer.offererAddress or (offer.venue.offererAddress if offer.venue else None)
+        location = offer.location or (offer.venue.location if offer.venue else None) #TODO bulle check
         address = None
-        if offerer_address:
+        if location:
             address = BookingListItemOfferResponseTimezone(
-                timezone=offerer_address.address.timezone,
-                city=offerer_address.address.city,
-                label=offerer_address.label,
+                timezone=location.address.timezone,
+                city=location.address.city,
+                label=location.label,
             )
         return cls(
             id=offer.id,

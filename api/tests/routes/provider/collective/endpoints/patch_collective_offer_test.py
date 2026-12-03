@@ -686,7 +686,7 @@ class CollectiveOffersPublicPatchOfferTest(PublicAPIVenueEndpointHelper):
         db.session.refresh(collective_offer)
         assert collective_offer.locationType == models.CollectiveLocationType.SCHOOL
         assert collective_offer.locationComment is None
-        assert collective_offer.offererAddressId is None
+        assert collective_offer.locationId is None
 
     def test_patch_offer_update_to_to_be_defined_location(self):
         key, venue_provider = self.setup_active_venue_provider()
@@ -702,7 +702,7 @@ class CollectiveOffersPublicPatchOfferTest(PublicAPIVenueEndpointHelper):
         db.session.refresh(collective_offer)
         assert collective_offer.locationType == models.CollectiveLocationType.TO_BE_DEFINED
         assert collective_offer.locationComment == "In Paris"
-        assert collective_offer.offererAddressId is None
+        assert collective_offer.locationId is None
 
     def test_patch_offer_update_to_address_on_venue_location(self):
         key, venue_provider = self.setup_active_venue_provider()
@@ -718,10 +718,10 @@ class CollectiveOffersPublicPatchOfferTest(PublicAPIVenueEndpointHelper):
         db.session.refresh(collective_offer)
         assert collective_offer.locationType == models.CollectiveLocationType.ADDRESS
         assert collective_offer.locationComment is None
-        assert collective_offer.offererAddress.type == offerers_models.LocationType.OFFER_LOCATION
-        assert collective_offer.offererAddressId != venue.offererAddress.id
-        assert collective_offer.offererAddress.addressId == venue.offererAddress.addressId
-        assert collective_offer.offererAddress.label is None
+        assert collective_offer.location.type == offerers_models.LocationType.OFFER_LOCATION
+        assert collective_offer.locationId != venue.location.id
+        assert collective_offer.location.addressId == venue.location.addressId
+        assert collective_offer.location.label is None
 
     def test_patch_offer_update_to_address_on_other_location(self):
         key, venue_provider = self.setup_active_venue_provider()
@@ -748,17 +748,15 @@ class CollectiveOffersPublicPatchOfferTest(PublicAPIVenueEndpointHelper):
             "addressId": address.id,
         }
 
-        offerer_address = (
-            db.session.query(offerers_models.OffererAddress).filter_by(addressId=address.id, venueId=venue.id).one()
-        )
+        location = db.session.query(offerers_models.Location).filter_by(addressId=address.id, venueId=venue.id).one()
 
         db.session.refresh(collective_offer)
-        assert offerer_address.label == "My second address"
+        assert location.label == "My second address"
 
         assert collective_offer.locationType == models.CollectiveLocationType.ADDRESS
         assert collective_offer.locationComment is None
-        assert collective_offer.offererAddress != venue.offererAddress
-        assert collective_offer.offererAddress == offerer_address
+        assert collective_offer.location != venue.location
+        assert collective_offer.location == location
 
     @pytest.mark.parametrize(
         "location,error",

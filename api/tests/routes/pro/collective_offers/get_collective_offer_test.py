@@ -173,14 +173,14 @@ class Returns200Test:
         assert response_location["locationType"] == "ADDRESS"
         assert response_location["locationComment"] is None
         assert response_location["location"]["isVenueLocation"] is True
-        assert response_location["location"]["banId"] == venue.offererAddress.address.banId
+        assert response_location["location"]["banId"] == venue.location.address.banId
         assert response_json["interventionArea"] == []
 
     def test_location_school(self, client):
         offer = factories.CollectiveOfferFactory(
             locationType=models.CollectiveLocationType.SCHOOL,
             locationComment=None,
-            offererAddressId=None,
+            locationId=None,
             interventionArea=["33", "75", "93"],
         )
         offerers_factories.UserOffererFactory(user__email="user@example.com", offerer=offer.venue.managingOfferer)
@@ -200,11 +200,11 @@ class Returns200Test:
 
     def test_location_address(self, client):
         venue = offerers_factories.VenueFactory()
-        oa = offerers_factories.OfferLocationFactory(venue=venue)
+        location = offerers_factories.OfferLocationFactory(venue=venue)
         offer = factories.CollectiveOfferFactory(
             locationType=models.CollectiveLocationType.ADDRESS,
             locationComment=None,
-            offererAddress=oa,
+            location=location,
             interventionArea=None,
             venue=venue,
         )
@@ -222,14 +222,14 @@ class Returns200Test:
         assert response_location["locationComment"] is None
         assert response_location["location"] is not None
         assert response_location["location"]["isVenueLocation"] is False
-        assert response_location["location"]["banId"] == oa.address.banId
+        assert response_location["location"]["banId"] == location.address.banId
         assert response_json["interventionArea"] == []
 
     def test_location_to_be_defined(self, client):
         offer = factories.CollectiveOfferFactory(
             locationType=models.CollectiveLocationType.TO_BE_DEFINED,
             locationComment="In space",
-            offererAddressId=None,
+            locationId=None,
             interventionArea=["33", "75", "93"],
         )
         offerers_factories.UserOffererFactory(user__email="user@example.com", offerer=offer.venue.managingOfferer)

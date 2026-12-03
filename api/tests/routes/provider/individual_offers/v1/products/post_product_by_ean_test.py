@@ -178,9 +178,9 @@ class PostProductByEanTest(PublicAPIVenueEndpointHelper):
         assert created_offer.mentalDisabilityCompliant == venue.mentalDisabilityCompliant
         assert created_offer.motorDisabilityCompliant == venue.motorDisabilityCompliant
         assert created_offer.visualDisabilityCompliant == venue.visualDisabilityCompliant
-        assert created_offer.offererAddress.type is offerers_models.LocationType.OFFER_LOCATION
-        assert created_offer.offererAddress.addressId == venue.offererAddress.addressId
-        assert created_offer.offererAddress.label is None
+        assert created_offer.location.type is offerers_models.LocationType.OFFER_LOCATION
+        assert created_offer.location.addressId == venue.location.addressId
+        assert created_offer.location.label is None
         assert created_offer.publicationDatetime == datetime.datetime(2025, 7, 15, tzinfo=datetime.UTC)
         assert created_offer.bookingAllowedDatetime is None
 
@@ -705,12 +705,12 @@ class PostProductByEanTest(PublicAPIVenueEndpointHelper):
     def test_with_custom_address(self):
         address = geography_factories.AddressFactory()
         plain_api_key, venue_provider = self.setup_active_venue_provider()
-        offerer_address = offerers_factories.OfferLocationFactory(
+        location = offerers_factories.OfferLocationFactory(
             address=address,
             label="My beautiful address no one knows about",
             venue=venue_provider.venue,
         )
-        offerer_address_id = offerer_address.id
+        location_id = location.id
         ean, _ = self._get_base_product()
 
         payload = {
@@ -726,10 +726,10 @@ class PostProductByEanTest(PublicAPIVenueEndpointHelper):
 
         assert response.status_code == 204
         created_offer = db.session.query(offers_models.Offer).one()
-        offerer_address = db.session.query(offerers_models.OffererAddress).filter_by(id=offerer_address_id).one()
-        assert created_offer.offererAddress == offerer_address
+        location = db.session.query(offerers_models.Location).filter_by(id=location_id).one()
+        assert created_offer.location == location
 
-    def test_with_custom_address_should_create_offerer_address(self):
+    def test_with_custom_address_should_create_location(self):
         address = geography_factories.AddressFactory()
         address_id = address.id
         ean, _ = self._get_base_product()
@@ -748,15 +748,15 @@ class PostProductByEanTest(PublicAPIVenueEndpointHelper):
 
         assert response.status_code == 204
         created_offer = db.session.query(offers_models.Offer).one()
-        offerer_address = (
-            db.session.query(offerers_models.OffererAddress)
+        location = (
+            db.session.query(offerers_models.Location)
             .filter(
-                offerers_models.OffererAddress.addressId == address_id,
-                offerers_models.OffererAddress.label == "My beautiful address no one knows about",
+                offerers_models.Location.addressId == address_id,
+                offerers_models.Location.label == "My beautiful address no one knows about",
             )
             .one()
         )
-        assert created_offer.offererAddress == offerer_address
+        assert created_offer.location == location
 
     def test_event_with_custom_address_should_raise_404_because_address_does_not_exist(self):
         ean, _ = self._get_base_product()
@@ -771,7 +771,7 @@ class PostProductByEanTest(PublicAPIVenueEndpointHelper):
         assert response.status_code == 404
         assert response.json == {"location.AddressLocation.addressId": ["There is no address with id -1"]}
 
-    def test_update_offerer_address_for_existing_offer(self):
+    def test_update_location_for_existing_offer(self):
         plain_api_key, venue_provider = self.setup_active_venue_provider()
         product = offers_factories.ThingProductFactory(
             subcategoryId=subcategories.SUPPORT_PHYSIQUE_MUSIQUE_CD.id, ean="1234567890123"
@@ -791,9 +791,9 @@ class PostProductByEanTest(PublicAPIVenueEndpointHelper):
         response = self.make_request(plain_api_key, json_body=payload)
 
         offer = db.session.query(offers_models.Offer).one()
-        offerer_address = offer.offererAddress
+        location = offer.location
         assert response.status_code == 204
-        assert offerer_address.addressId == address_id
+        assert location.addressId == address_id
         assert offer.isActive is True
 
     def test_create_and_update_offer(self):
@@ -874,14 +874,14 @@ class PostProductByEanTest(PublicAPIVenueEndpointHelper):
 
     def test_valid_ean_with_missing_stock_price_returns_an_error(self):
         plain_api_key, venue_provider = self.setup_active_venue_provider()
-        offerer_address = offerers_factories.OfferLocationFactory(venue=venue_provider.venue)
+        location = offerers_factories.OfferLocationFactory(venue=venue_provider.venue)
         ean, _ = self._get_base_product()
 
         payload = {
             "location": {
                 "type": "address",
                 "venueId": venue_provider.venueId,
-                "addressId": offerer_address.address.id,
+                "addressId": location.address.id,
             },
             "products": [{"ean": ean, "stock": {"quantity": 3}}],
         }
@@ -892,14 +892,14 @@ class PostProductByEanTest(PublicAPIVenueEndpointHelper):
 
     def test_valid_ean_with_null_stock_price_returns_an_error(self):
         plain_api_key, venue_provider = self.setup_active_venue_provider()
-        offerer_address = offerers_factories.OfferLocationFactory(venue=venue_provider.venue)
+        location = offerers_factories.OfferLocationFactory(venue=venue_provider.venue)
         ean, _ = self._get_base_product()
 
         payload = {
             "location": {
                 "type": "address",
                 "venueId": venue_provider.venueId,
-                "addressId": offerer_address.address.id,
+                "addressId": location.address.id,
             },
             "products": [{"ean": ean, "stock": {"quantity": 3, "price": None}}],
         }
@@ -910,14 +910,14 @@ class PostProductByEanTest(PublicAPIVenueEndpointHelper):
 
     def test_valid_ean_and_free_stock_is_created(self):
         plain_api_key, venue_provider = self.setup_active_venue_provider()
-        offerer_address = offerers_factories.OfferLocationFactory(venue=venue_provider.venue)
+        location = offerers_factories.OfferLocationFactory(venue=venue_provider.venue)
         ean, _ = self._get_base_product()
 
         payload = {
             "location": {
                 "type": "address",
                 "venueId": venue_provider.venueId,
-                "addressId": offerer_address.address.id,
+                "addressId": location.address.id,
             },
             "products": [{"ean": ean, "stock": {"quantity": 3, "price": 0}}],
         }
@@ -932,7 +932,7 @@ class PostProductByEanTest(PublicAPIVenueEndpointHelper):
 
     def test_valid_ean_and_free_stock_is_updated(self):
         plain_api_key, venue_provider = self.setup_active_venue_provider()
-        offerer_address = offerers_factories.OfferLocationFactory(venue=venue_provider.venue)
+        location = offerers_factories.OfferLocationFactory(venue=venue_provider.venue)
 
         ean, product = self._get_base_product()
 
@@ -949,7 +949,7 @@ class PostProductByEanTest(PublicAPIVenueEndpointHelper):
             "location": {
                 "type": "address",
                 "venueId": venue_provider.venueId,
-                "addressId": offerer_address.address.id,
+                "addressId": location.address.id,
             },
             "products": [{"ean": ean, "stock": {"quantity": 3, "price": 0}}],
         }

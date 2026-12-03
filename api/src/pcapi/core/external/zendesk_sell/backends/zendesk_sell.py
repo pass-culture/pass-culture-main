@@ -364,7 +364,7 @@ class ZendeskSellBackend(ZendeskSellReadOnlyBackend):
             pc_pro_status = "Acteur en cours d'inscription"
 
         social_medias = getattr(venue.contact, "social_medias", {})
-        department_code = venue.offererAddress.address.departmentCode
+        department_code = venue.location.address.departmentCode
         params: dict = {
             "data": {
                 "is_organization": True,
@@ -378,9 +378,9 @@ class ZendeskSellBackend(ZendeskSellReadOnlyBackend):
                 "twitter": social_medias.get("twitter", ""),
                 "facebook": social_medias.get("facebook", ""),
                 "address": {
-                    "line1": venue.offererAddress.address.street,
-                    "city": venue.offererAddress.address.city,
-                    "postal_code": venue.offererAddress.address.postalCode,
+                    "line1": venue.location.address.street,
+                    "city": venue.location.address.city,
+                    "postal_code": venue.location.address.postalCode,
                 },
                 "custom_fields": {
                     ZendeskCustomFieldsNames.DEPARTEMENT.value: department_code,
@@ -409,9 +409,7 @@ class ZendeskSellBackend(ZendeskSellReadOnlyBackend):
 
     def _get_offerer_data(self, offerer: offerers_models.Offerer, created: bool = False) -> dict:
         # Fill in offerer department/region in Zendesk Sell only when venues are located in a single department/region
-        venues_departments = {
-            venue.offererAddress.address.departmentCode for venue in offerer.managedVenues if venue.siret
-        }
+        venues_departments = {venue.location.address.departmentCode for venue in offerer.managedVenues if venue.siret}
         venues_regions = {get_region_name_from_department(department).upper() for department in venues_departments}
         params: dict = {
             "data": {

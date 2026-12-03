@@ -262,19 +262,19 @@ class OffersStocksV2Test:
         assert response_offer["subcategoryId"] == subcategories.SEANCE_CINE.id
         assert response_offer["venue"] == {
             "id": offer.venue.id,
-            "address": offer.venue.offererAddress.address.street,
-            "city": offer.venue.offererAddress.address.city,
+            "address": offer.venue.location.address.street,
+            "city": offer.venue.location.address.city,
             "coordinates": {
-                "latitude": float(offer.venue.offererAddress.address.latitude),
-                "longitude": float(offer.venue.offererAddress.address.longitude),
+                "latitude": float(offer.venue.location.address.latitude),
+                "longitude": float(offer.venue.location.address.longitude),
             },
             "name": offer.venue.name,
             "offerer": {"name": offer.venue.managingOfferer.name},
-            "postalCode": offer.venue.offererAddress.address.postalCode,
+            "postalCode": offer.venue.location.address.postalCode,
             "publicName": offer.venue.publicName,
             "isPermanent": False,
             "isOpenToPublic": False,
-            "timezone": offer.venue.offererAddress.address.timezone,
+            "timezone": offer.venue.location.address.timezone,
             "bannerUrl": offer.venue.bannerUrl,
         }
         assert response_offer["withdrawalDetails"] is None

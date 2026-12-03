@@ -49,19 +49,19 @@ class GetFavoriteOfferTest:
                     "name": collective_offer_template.name,
                     "venue": {
                         "adageId": None,
-                        "address": collective_offer_template.venue.offererAddress.address.street,
+                        "address": collective_offer_template.venue.location.address.street,
                         "city": "Paris",
                         "coordinates": {
-                            "latitude": float(collective_offer_template.venue.offererAddress.address.latitude),
-                            "longitude": float(collective_offer_template.venue.offererAddress.address.longitude),
+                            "latitude": float(collective_offer_template.venue.location.address.latitude),
+                            "longitude": float(collective_offer_template.venue.location.address.longitude),
                         },
                         "id": collective_offer_template.venue.id,
                         "imgAlternativeText": None,
                         "imgUrl": None,
                         "managingOfferer": {"name": collective_offer_template.venue.managingOfferer.name},
                         "name": collective_offer_template.venue.name,
-                        "postalCode": collective_offer_template.venue.offererAddress.address.postalCode,
-                        "departmentCode": collective_offer_template.venue.offererAddress.address.departmentCode,
+                        "postalCode": collective_offer_template.venue.location.address.postalCode,
+                        "departmentCode": collective_offer_template.venue.location.address.departmentCode,
                         "publicName": collective_offer_template.venue.publicName,
                     },
                     "students": ["Lycée - Seconde"],
@@ -104,7 +104,7 @@ class GetFavoriteOfferTest:
             venue=venue,
             locationType=models.CollectiveLocationType.ADDRESS,
             locationComment=None,
-            offererAddressId=venue.offererAddress.id,
+            locationId=venue.location.id,
             interventionArea=None,
         )
         educational_redactor = educational_factories.EducationalRedactorFactory(
@@ -122,7 +122,7 @@ class GetFavoriteOfferTest:
         assert response_location["locationComment"] is None
         assert response_location["location"] is not None
         assert response_location["location"]["isVenueLocation"] is True
-        assert response_location["location"]["banId"] == venue.offererAddress.address.banId
+        assert response_location["location"]["banId"] == venue.location.address.banId
 
     def test_missing_institution_id(self, client):
         educational_redactor = educational_factories.EducationalRedactorFactory()

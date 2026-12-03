@@ -97,8 +97,8 @@ def _get_booking(booking_id: int) -> models.CollectiveBooking | None:
             sa_orm.joinedload(models.CollectiveBooking.collectiveStock).options(
                 sa_orm.selectinload(models.CollectiveStock.collectiveAdditionalFees),
                 sa_orm.joinedload(models.CollectiveStock.collectiveOffer)
-                .joinedload(models.CollectiveOffer.offererAddress)
-                .joinedload(offerers_models.OffererAddress.address),
+                .joinedload(models.CollectiveOffer.location)
+                .joinedload(offerers_models.Location.address),
             )
         )
         .one_or_none()

@@ -72,7 +72,7 @@ def assert_offerer_equals(result_card_text: str, expected_offerer: offerers_mode
     assert f"Offerer ID : {expected_offerer.id} " in result_card_text
     assert f"SIREN : {expected_offerer.siren} " in result_card_text
     assert (
-        f"Département : {expected_offerer.managedVenues[0].offererAddress.address.departmentCode}" in result_card_text
+        f"Département : {expected_offerer.managedVenues[0].location.address.departmentCode}" in result_card_text
     )
     assert "Entité juridique " in result_card_text
     if expected_offerer.isValidated:
@@ -339,8 +339,8 @@ class SearchOffererTest:
             postal_code = postal_codes[i % len(postal_codes)]
             offerers_factories.VenueFactory(
                 managingOfferer=offerer,
-                offererAddress__address__postalCode=postal_code,
-                offererAddress__address__departmentCode=regions_utils.get_department_code_from_city_code(postal_code),
+                location__address__postalCode=postal_code,
+                location__address__departmentCode=regions_utils.get_department_code_from_city_code(postal_code),
             )
             self.offerers.append(offerer)
 
@@ -524,8 +524,8 @@ class SearchVenueTest:
                 name=f"{name_part1[i % len(name_part1)]} {name_part2_admin[i % len(name_part2_admin)]}",
                 publicName=f"{name_part1[i % len(name_part1)]} {name_part2_public[i % len(name_part2_public)]}",
                 siret=f"123456{i:03}{i:05}",
-                offererAddress__address__postalCode=postal_codes[i % len(postal_codes)],
-                offererAddress__address__departmentCode=regions_utils.get_department_code_from_city_code(
+                location__address__postalCode=postal_codes[i % len(postal_codes)],
+                location__address__departmentCode=regions_utils.get_department_code_from_city_code(
                     postal_codes[i % len(postal_codes)]
                 ),
                 contact=None,
@@ -807,8 +807,8 @@ class LogsTest:
 
     def test_log_pro_search(self, authenticated_client, caplog):
         offerer = offerers_factories.OffererFactory(name="Log à rythme")
-        offerers_factories.VenueFactory(managingOfferer=offerer, offererAddress__address__departmentCode="02")
-        offerers_factories.VenueFactory(managingOfferer=offerer, offererAddress__address__departmentCode="03")
+        offerers_factories.VenueFactory(managingOfferer=offerer, location__address__departmentCode="02")
+        offerers_factories.VenueFactory(managingOfferer=offerer, location__address__departmentCode="03")
 
         with caplog.at_level(logging.INFO):
             response = authenticated_client.get(

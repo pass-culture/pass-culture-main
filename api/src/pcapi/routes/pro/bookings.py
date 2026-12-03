@@ -62,12 +62,12 @@ def get_bookings_pro(query: GetBookingsProQueryModel) -> GetBookingsProResponseM
 
     page = query.page
 
-    if query.offerer_address_id is not None:
-        offerer_address_exists = db.session.query(
-            db.session.query(offerers_models.OffererAddress).filter_by(id=query.offerer_address_id).exists()
+    if query.location_id is not None:
+        location_exists = db.session.query(
+            db.session.query(offerers_models.Location).filter_by(id=query.location_id).exists()
         ).scalar()
 
-        if not offerer_address_exists:
+        if not location_exists:
             raise api_errors.ResourceNotFoundError()
 
     per_page_limit = bookings_constants.BOOKINGS_PER_PAGE_LIMIT
@@ -85,7 +85,7 @@ def get_bookings_pro(query: GetBookingsProQueryModel) -> GetBookingsProResponseM
         status_filter=query.booking_status_filter,
         event_date=query.event_date,
         offer_id=query.offer_id,
-        offerer_address_id=query.offerer_address_id,
+        location_id=query.location_id,
         page=int(page),
         per_page_limit=per_page_limit,
     )
@@ -276,7 +276,7 @@ def _create_booking_export_file(query: DownloadBookingsQueryModel, export_type: 
         status_filter=booking_status,
         event_date=query.event_date,
         export_type=export_type,
-        offerer_address_id=query.offerer_address_id,
+        location_id=query.location_id,
     )
 
     if export_type == BookingExportType.CSV:

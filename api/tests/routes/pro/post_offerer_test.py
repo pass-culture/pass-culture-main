@@ -199,9 +199,9 @@ def test_new_user_offerer_has_validation_status_new(client):
     body = {
         "name": offerer.name,
         "siren": offerer.siren,
-        "street": venue.offererAddress.address.street,
-        "postalCode": venue.offererAddress.address.postalCode,
-        "city": venue.offererAddress.address.city,
+        "street": venue.location.address.street,
+        "postalCode": venue.location.address.postalCode,
+        "city": venue.location.address.city,
         "latitude": 48,
         "longitude": 2,
     }

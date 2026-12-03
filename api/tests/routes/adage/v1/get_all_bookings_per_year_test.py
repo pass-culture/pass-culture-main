@@ -32,7 +32,7 @@ def expected_serialized_booking(booking: models.CollectiveBooking) -> dict:
         ],
         "startDatetime": format_into_utc_date(booking.collectiveStock.startDatetime),
         "endDatetime": format_into_utc_date(booking.collectiveStock.endDatetime),
-        "venueTimezone": booking.collectiveStock.collectiveOffer.venue.offererAddress.address.timezone,
+        "venueTimezone": booking.collectiveStock.collectiveOffer.venue.location.address.timezone,
         "name": booking.collectiveStock.collectiveOffer.name,
         "redactorEmail": booking.educationalRedactor.email,
         "domainIds": [domain.id for domain in booking.collectiveStock.collectiveOffer.domains],

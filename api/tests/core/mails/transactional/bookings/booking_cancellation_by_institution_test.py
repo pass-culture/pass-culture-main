@@ -45,18 +45,18 @@ class SendEducationeBookingCancellationByInstitutionEmailTest:
             "COLLECTIVE_CANCELLATION_REASON": booking.cancellationReason.value,
             "BOOKING_ID": booking.id,
             "COLLECTIVE_OFFER_ID": booking.collectiveStock.collectiveOfferId,
-            "COLLECTIVE_OFFER_ADDRESS": f"{venue.publicName} - {booking.collectiveStock.collectiveOffer.offererAddress.address.fullAddress}",
+            "COLLECTIVE_OFFER_ADDRESS": f"{venue.publicName} - {booking.collectiveStock.collectiveOffer.location.address.fullAddress}",
         }
 
     @time_machine.travel("2024-11-26 18:29:20")
     def test_with_offer_address(self):
-        venue = offerers_factories.VenueFactory(offererAddress__address__departmentCode="33")
-        assert venue.offererAddress.address.departmentCode == "33"
+        venue = offerers_factories.VenueFactory(location__address__departmentCode="33")
+        assert venue.location.address.departmentCode == "33"
 
         offer = educational_factories.CollectiveOfferOnOtherAddressLocationFactory(
-            offererAddress__address=geography_factories.OverseasAddressFactory(), venue=venue
+            location__address=geography_factories.OverseasAddressFactory(), venue=venue
         )
-        assert offer.offererAddress.address.departmentCode == "972"
+        assert offer.location.address.departmentCode == "972"
         booking = educational_factories.CancelledCollectiveBookingFactory(collectiveStock=offer.collectiveStock)
         offer.collectiveStock.startDatetime = get_naive_utc_now()
         offer.collectiveStock.endDatetime = get_naive_utc_now()

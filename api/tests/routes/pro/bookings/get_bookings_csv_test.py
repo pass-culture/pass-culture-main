@@ -43,7 +43,7 @@ class Returns200Test:
             assert row["Nom de l’offre"] == booking1.stock.offer.name
             assert (
                 row["Localisation"]
-                == f"{venue1.publicName} - {venue1.offererAddress.address.street} {venue1.offererAddress.address.postalCode} {venue1.offererAddress.address.city}"
+                == f"{venue1.publicName} - {venue1.location.address.street} {venue1.location.address.postalCode} {venue1.location.address.city}"
             )
 
 

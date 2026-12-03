@@ -39,7 +39,7 @@ class GetBookingResponse(serialization.HttpBodyModel):
 
     @classmethod
     def build_booking(cls, booking: booking_models.Booking) -> "GetBookingResponse":
-        offerer_address = booking.stock.offer.offererAddress or booking.venue.offererAddress
+        location = booking.stock.offer.location or booking.venue.location
         price_category = booking.stock.priceCategory
         return cls(
             id=booking.id,
@@ -53,8 +53,8 @@ class GetBookingResponse(serialization.HttpBodyModel):
             offer_id=booking.stock.offer.id,
             stock_id=booking.stock.id,
             offer_name=booking.stock.offer.name,
-            offer_address=offerer_address.address.street,
-            offer_department_code=offerer_address.address.departmentCode,
+            offer_address=location.address.street,
+            offer_department_code=location.address.departmentCode,
             offer_ean=booking.stock.offer.ean,
             venue_id=booking.venue.id,
             venue_name=booking.venue.name,

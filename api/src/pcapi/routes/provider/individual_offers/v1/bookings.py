@@ -65,8 +65,8 @@ def _get_base_booking_query() -> sa_orm.Query[booking_models.Booking]:
                 offers_models.Offer._extraData,
                 offers_models.Offer.subcategoryId,
             )
-            .joinedload(offers_models.Offer.offererAddress)
-            .joinedload(offerers_models.OffererAddress.address)
+            .joinedload(offers_models.Offer.location)
+            .joinedload(offerers_models.Location.address)
         )
     )
 

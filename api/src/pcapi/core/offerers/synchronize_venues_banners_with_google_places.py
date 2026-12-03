@@ -68,9 +68,7 @@ def get_venues_without_photo(frequency: int) -> list[offerers_models.Venue]:
             offerers_models.Venue.id % (SHORTEST_MONTH_LENGTH // frequency) == (day - 1) // frequency,
         )
         .options(
-            sa_orm.joinedload(offerers_models.Venue.offererAddress)
-            .load_only()
-            .joinedload(offerers_models.OffererAddress.address)
+            sa_orm.joinedload(offerers_models.Venue.location).load_only().joinedload(offerers_models.Location.address)
         )
         .order_by(offerers_models.Venue.id)
     )
@@ -156,9 +154,9 @@ def synchronize_venues_banners_with_google_places(
                 if (date_utils.get_naive_utc_now() - venue.googlePlacesInfo.updateDate).days > 62:
                     continue
             else:
-                street = venue.offererAddress.address.street
-                city = venue.offererAddress.address.city
-                postal_code = venue.offererAddress.address.postalCode
+                street = venue.location.address.street
+                city = venue.location.address.city
+                postal_code = venue.location.address.postalCode
                 place_id = get_place_id(venue.publicName, street, city, postal_code)
                 venue.googlePlacesInfo = offerers_models.GooglePlacesInfo(placeId=place_id)
 
@@ -173,9 +171,9 @@ def synchronize_venues_banners_with_google_places(
                 if exc.status == "NOT_FOUND":
                     place_id = get_place_id(
                         venue.publicName,
-                        venue.offererAddress.address.street,
-                        venue.offererAddress.address.city,
-                        venue.offererAddress.address.postalCode,
+                        venue.location.address.street,
+                        venue.location.address.city,
+                        venue.location.address.postalCode,
                     )
                     if not place_id:
                         continue

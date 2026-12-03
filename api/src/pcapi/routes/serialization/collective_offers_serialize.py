@@ -39,13 +39,13 @@ class ListCollectiveOffersQueryModel(HttpQueryParamsModel):
     period_ending_date: date | None = None
     format: EacFormat | None = None
     location_type: models.CollectiveLocationType | None = None
-    offerer_address_id: int | None = None
+    location_id: int | None = None
 
     @pydantic.model_validator(mode="after")
     def validate_location_filter(self) -> typing.Self:
-        if self.offerer_address_id is not None and self.location_type != models.CollectiveLocationType.ADDRESS:
+        if self.location_id is not None and self.location_type != models.CollectiveLocationType.ADDRESS:
             raise PydanticError(
-                f"Cannot provide offererAddressId when locationType is not {models.CollectiveLocationType.ADDRESS.value}"
+                f"Cannot provide locationId when locationType is not {models.CollectiveLocationType.ADDRESS.value}"
             )
 
         return self
@@ -71,14 +71,14 @@ class GetCollectiveOfferLocationModel(HttpBodyModel):
     @classmethod
     def build(cls, offer: models.CollectiveOffer | models.CollectiveOfferTemplate) -> typing.Self:
         location = None
-        oa = offer.offererAddress
+        offer_location = offer.location
         venue = offer.venue
 
-        if oa is not None:
-            is_venue_location = is_venue_address(oa, venue)
+        if offer_location is not None:
+            is_venue_location = is_venue_address(offer_location, venue)
             location = address_serialize.LocationResponseModelV2.build(
-                offerer_address=oa,
-                label=None if is_venue_location else oa.label,
+                location=offer_location,
+                label=None if is_venue_location else offer_location.label,
                 is_venue_location=is_venue_location,
             )
 
@@ -233,7 +233,7 @@ class GetCollectiveOfferVenueResponseModel(HttpBodyModel):
     @classmethod
     def build(cls, venue: offerers_models.Venue) -> typing.Self:
         return cls(
-            departementCode=venue.offererAddress.address.departmentCode,
+            departementCode=venue.location.address.departmentCode,
             id=venue.id,
             managingOfferer=GetCollectiveOfferManagingOffererResponseModel.model_validate(venue.managingOfferer),
             name=venue.name,

@@ -92,19 +92,19 @@ class GetCollectiveOfferFullAddressTest:
         offer = factories.CollectiveOfferOnAddressVenueLocationFactory(venue__publicName="Nice venue")
         result = utils.get_collective_offer_full_address(offer)
 
-        assert result == f"Nice venue - {offer.offererAddress.address.fullAddress}"
+        assert result == f"Nice venue - {offer.location.address.fullAddress}"
 
     def test_address_other(self):
-        offer = factories.CollectiveOfferOnOtherAddressLocationFactory(offererAddress__label="Nice location")
+        offer = factories.CollectiveOfferOnOtherAddressLocationFactory(location__label="Nice location")
         result = utils.get_collective_offer_full_address(offer)
 
-        assert result == f"Nice location - {offer.offererAddress.address.fullAddress}"
+        assert result == f"Nice location - {offer.location.address.fullAddress}"
 
     def test_address_other_label_none(self):
-        offer = factories.CollectiveOfferOnOtherAddressLocationFactory(offererAddress__label=None)
+        offer = factories.CollectiveOfferOnOtherAddressLocationFactory(location__label=None)
         result = utils.get_collective_offer_full_address(offer)
 
-        assert result == offer.offererAddress.address.fullAddress
+        assert result == offer.location.address.fullAddress
 
 
 year_start = datetime.fromisoformat("2020-08-31T22:00:00")  # 01/09 00:00:00 Paris time

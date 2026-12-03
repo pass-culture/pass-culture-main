@@ -101,8 +101,8 @@ class GetBookingByTokenTest(PublicAPIVenueEndpointHelper):
             "stockId": stock.id,
             "userBirthDate": booking.user.birth_date.isoformat(),
             "userEmail": booking.user.email,
-            "offerAddress": booking.stock.offer.offererAddress.address.street,
-            "offerDepartmentCode": booking.stock.offer.offererAddress.address.departmentCode,
+            "offerAddress": booking.stock.offer.location.address.street,
+            "offerDepartmentCode": booking.stock.offer.location.address.departmentCode,
             "venueId": venue_provider.venue.id,
             "venueName": venue_provider.venue.name,
             "userFirstName": booking.user.firstName,
@@ -153,8 +153,8 @@ class GetBookingByTokenTest(PublicAPIVenueEndpointHelper):
             "stockId": event_stock.id,
             "userBirthDate": booking.user.birth_date.isoformat(),
             "userEmail": booking.user.email,
-            "offerAddress": booking.stock.offer.offererAddress.address.street,
-            "offerDepartmentCode": booking.stock.offer.offererAddress.address.departmentCode,
+            "offerAddress": booking.stock.offer.location.address.street,
+            "offerDepartmentCode": booking.stock.offer.location.address.departmentCode,
             "venueId": venue_provider.venue.id,
             "venueName": venue_provider.venue.name,
             "userFirstName": booking.user.firstName,
@@ -183,7 +183,7 @@ class GetBookingByTokenTest(PublicAPIVenueEndpointHelper):
 
         cancellation_limit_date = datetime.datetime.strftime(
             date_utils.utc_datetime_to_department_timezone(
-                booking.cancellationLimitDate, booking.venue.offererAddress.address.departmentCode
+                booking.cancellationLimitDate, booking.venue.location.address.departmentCode
             ),
             "%d/%m/%Y à %H:%M",
         )

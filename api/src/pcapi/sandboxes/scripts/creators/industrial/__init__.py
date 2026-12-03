@@ -45,8 +45,8 @@ from pcapi.sandboxes.scripts.creators.industrial.create_industrial_mediations im
 from pcapi.sandboxes.scripts.creators.industrial.create_industrial_non_payment_notices import (
     create_industrial_non_payment_notices,
 )
-from pcapi.sandboxes.scripts.creators.industrial.create_industrial_offerer_addresses import (
-    create_industrial_offerer_addresses,
+from pcapi.sandboxes.scripts.creators.industrial.create_industrial_locations import (
+    create_industrial_locations,
 )
 from pcapi.sandboxes.scripts.creators.industrial.create_industrial_offerer_confidence_rules import (
     create_industrial_offerer_confidence_rules,
@@ -182,7 +182,7 @@ def save_industrial_sandbox() -> None:
 
     create_industrial_bank_accounts()
 
-    create_industrial_offerer_addresses()
+    create_industrial_locations()
 
     create_industrial_venues_with_timezone()
 

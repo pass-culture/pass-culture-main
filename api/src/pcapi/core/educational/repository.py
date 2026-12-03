@@ -228,13 +228,11 @@ def _get_bookings_for_adage_base_query() -> sa_orm.Query[models.CollectiveBookin
                 models.CollectiveOffer.formats,
                 models.CollectiveOffer.locationType,
                 models.CollectiveOffer.locationComment,
-                models.CollectiveOffer.offererAddressId,
+                models.CollectiveOffer.locationId,
             )
             .options(
                 sa_orm.joinedload(models.CollectiveOffer.domains).load_only(models.EducationalDomain.id),
-                sa_orm.joinedload(models.CollectiveOffer.offererAddress).joinedload(
-                    offerers_models.OffererAddress.address
-                ),
+                sa_orm.joinedload(models.CollectiveOffer.location).joinedload(offerers_models.Location.address),
                 sa_orm.joinedload(models.CollectiveOffer.venue, innerjoin=True).options(
                     sa_orm.load_only(
                         offerers_models.Venue.publicName,
@@ -244,8 +242,8 @@ def _get_bookings_for_adage_base_query() -> sa_orm.Query[models.CollectiveBookin
                     sa_orm.joinedload(offerers_models.Venue.managingOfferer, innerjoin=True).load_only(
                         offerers_models.Offerer.name
                     ),
-                    sa_orm.joinedload(offerers_models.Venue.offererAddress)
-                    .joinedload(offerers_models.OffererAddress.address)
+                    sa_orm.joinedload(offerers_models.Venue.location)
+                    .joinedload(offerers_models.Location.address)
                     .load_only(geography_models.Address.departmentCode, geography_models.Address.timezone),
                 ),
             ),
@@ -324,9 +322,7 @@ def find_active_collective_booking_by_offer_id(
                 sa_orm.selectinload(models.CollectiveStock.collectiveAdditionalFees),
                 sa_orm.joinedload(models.CollectiveStock.collectiveOffer, innerjoin=True).options(
                     sa_orm.joinedload(models.CollectiveOffer.venue, innerjoin=True),
-                    sa_orm.joinedload(models.CollectiveOffer.offererAddress).joinedload(
-                        offerers_models.OffererAddress.address
-                    ),
+                    sa_orm.joinedload(models.CollectiveOffer.location).joinedload(offerers_models.Location.address),
                 ),
             )
         )
@@ -390,8 +386,8 @@ def get_paginated_collective_bookings_for_educational_year(
                             offerers_models.Offerer.name
                         ),
                         # ... and its address
-                        sa_orm.joinedload(offerers_models.Venue.offererAddress)
-                        .joinedload(offerers_models.OffererAddress.address)
+                        sa_orm.joinedload(offerers_models.Venue.location)
+                        .joinedload(offerers_models.Location.address)
                         .load_only(geography_models.Address.timezone),
                     ),
                     # and the offer's domains
@@ -506,8 +502,8 @@ def get_collective_stock(collective_stock_id: int) -> models.CollectiveStock | N
                 # needed to avoid a query when we call stock.collectiveOffer.collectiveStock
                 sa_orm.contains_eager(models.CollectiveOffer.collectiveStock),
                 sa_orm.joinedload(models.CollectiveOffer.venue)
-                .joinedload(offerers_models.Venue.offererAddress)
-                .joinedload(offerers_models.OffererAddress.address),
+                .joinedload(offerers_models.Venue.location)
+                .joinedload(offerers_models.Location.address),
             ),
             sa_orm.joinedload(models.CollectiveStock.collectiveBookings),
             sa_orm.selectinload(models.CollectiveStock.collectiveAdditionalFees),
@@ -554,7 +550,7 @@ def get_collective_offers_by_filters(filters: schemas.CollectiveOffersFilter) ->
         query = filter_collective_offers_by_statuses(query, filters.statuses)
 
     if filters.period_beginning_date is not None or filters.period_ending_date is not None:
-        venue_oa = sa_orm.aliased(offerers_models.OffererAddress)
+        venue_location = sa_orm.aliased(offerers_models.Location)
         venue_address = sa_orm.aliased(geography_models.Address)
 
         subquery = (
@@ -563,8 +559,8 @@ def get_collective_offers_by_filters(filters: schemas.CollectiveOffersFilter) ->
             .distinct(models.CollectiveStock.collectiveOfferId)
             .join(models.CollectiveStock.collectiveOffer)
             .join(models.CollectiveOffer.venue)
-            .join(venue_oa, offerers_models.Venue.offererAddress)
-            .join(venue_address, venue_oa.address)
+            .join(venue_location, offerers_models.Venue.location)
+            .join(venue_address, venue_location.address)
         )
         if filters.period_beginning_date is not None:
             subquery = subquery.filter(
@@ -598,8 +594,8 @@ def get_collective_offers_by_filters(filters: schemas.CollectiveOffersFilter) ->
     if filters.location_type is not None:
         query = query.filter(models.CollectiveOffer.locationType == filters.location_type)
 
-    if filters.offerer_address_id is not None:
-        query = query.filter(models.CollectiveOffer.offererAddressId == filters.offerer_address_id)
+    if filters.location_id is not None:
+        query = query.filter(models.CollectiveOffer.locationId == filters.location_id)
 
     return query
 
@@ -664,8 +660,8 @@ def get_collective_offers_template_by_filters(
     if filters.location_type is not None:
         query = query.filter(models.CollectiveOfferTemplate.locationType == filters.location_type)
 
-    if filters.offerer_address_id is not None:
-        query = query.filter(models.CollectiveOfferTemplate.offererAddressId == filters.offerer_address_id)
+    if filters.location_id is not None:
+        query = query.filter(models.CollectiveOfferTemplate.locationId == filters.location_id)
 
     return query
 
@@ -877,9 +873,7 @@ def list_collective_offers(filters: schemas.CollectiveOffersFilter, offers_limit
         .options(
             sa_orm.joinedload(models.CollectiveOffer.venue).options(
                 sa_orm.load_only(offerers_models.Venue.publicName),
-                sa_orm.joinedload(offerers_models.Venue.offererAddress).joinedload(
-                    offerers_models.OffererAddress.address
-                ),
+                sa_orm.joinedload(offerers_models.Venue.location).joinedload(offerers_models.Location.address),
             ),
             _get_collective_offer_address_joinedload(),
         )
@@ -970,9 +964,7 @@ def list_collective_offer_templates(
         .options(
             sa_orm.joinedload(models.CollectiveOfferTemplate.venue).options(
                 sa_orm.load_only(offerers_models.Venue.publicName),
-                sa_orm.joinedload(offerers_models.Venue.offererAddress).joinedload(
-                    offerers_models.OffererAddress.address
-                ),
+                sa_orm.joinedload(offerers_models.Venue.location).joinedload(offerers_models.Location.address),
             ),
             _get_collective_offer_template_address_joinedload(),
         )
@@ -1071,9 +1063,7 @@ def get_collective_offer_by_id_query(offer_id: int) -> sa_orm.Query[models.Colle
         .options(
             sa_orm.joinedload(models.CollectiveOffer.venue, innerjoin=True).options(
                 sa_orm.joinedload(offerers_models.Venue.managingOfferer, innerjoin=True),
-                sa_orm.joinedload(offerers_models.Venue.offererAddress).joinedload(
-                    offerers_models.OffererAddress.address
-                ),
+                sa_orm.joinedload(offerers_models.Venue.location).joinedload(offerers_models.Location.address),
             )
         )
         .options(sa_orm.joinedload(models.CollectiveOffer.domains))
@@ -1164,9 +1154,7 @@ def get_collective_offer_template_by_id(offer_id: int) -> models.CollectiveOffer
             .options(
                 sa_orm.joinedload(models.CollectiveOfferTemplate.venue).options(
                     sa_orm.joinedload(offerers_models.Venue.managingOfferer),
-                    sa_orm.joinedload(offerers_models.Venue.offererAddress).joinedload(
-                        offerers_models.OffererAddress.address
-                    ),
+                    sa_orm.joinedload(offerers_models.Venue.location).joinedload(offerers_models.Location.address),
                 )
             )
             .options(sa_orm.joinedload(models.CollectiveOfferTemplate.domains))
@@ -1200,16 +1188,14 @@ def get_collective_offer_templates_for_playlist_query(
             sa_orm.joinedload(models.CollectiveOfferTemplate.venue, innerjoin=True).options(
                 sa_orm.joinedload(offerers_models.Venue.managingOfferer, innerjoin=True),
                 sa_orm.joinedload(offerers_models.Venue.googlePlacesInfo),
-                sa_orm.joinedload(offerers_models.Venue.offererAddress).joinedload(
-                    offerers_models.OffererAddress.address
-                ),
+                sa_orm.joinedload(offerers_models.Venue.location).joinedload(offerers_models.Location.address),
             ),
             sa_orm.joinedload(models.CollectiveOfferTemplate.domains),
             _get_collective_offer_template_address_joinedload(),
         ),
         sa_orm.joinedload(models.CollectivePlaylist.venue).options(
             sa_orm.joinedload(offerers_models.Venue.googlePlacesInfo),
-            sa_orm.joinedload(offerers_models.Venue.offererAddress).joinedload(offerers_models.OffererAddress.address),
+            sa_orm.joinedload(offerers_models.Venue.location).joinedload(offerers_models.Location.address),
         ),
     ).populate_existing()
     return query
@@ -1241,9 +1227,7 @@ def get_collective_offer_by_id_for_adage(offer_id: int) -> models.CollectiveOffe
                     offerers_models.Offerer.isActive,
                 ),
                 sa_orm.joinedload(offerers_models.Venue.googlePlacesInfo),
-                sa_orm.joinedload(offerers_models.Venue.offererAddress).joinedload(
-                    offerers_models.OffererAddress.address
-                ),
+                sa_orm.joinedload(offerers_models.Venue.location).joinedload(offerers_models.Location.address),
             ),
             sa_orm.joinedload(models.CollectiveOffer.domains),
             _get_collective_offer_address_joinedload(),
@@ -1267,9 +1251,7 @@ def _get_collective_offer_template_by_id_for_adage_base_query() -> sa_orm.Query[
                     offerers_models.Offerer.isActive,
                 ),
                 sa_orm.joinedload(offerers_models.Venue.googlePlacesInfo),
-                sa_orm.joinedload(offerers_models.Venue.offererAddress).joinedload(
-                    offerers_models.OffererAddress.address
-                ),
+                sa_orm.joinedload(offerers_models.Venue.location).joinedload(offerers_models.Location.address),
             ),
             sa_orm.joinedload(models.CollectiveOfferTemplate.domains),
             _get_collective_offer_template_address_joinedload(),
@@ -1511,9 +1493,7 @@ def get_all_offer_template_by_redactor_id(redactor_id: int) -> list[models.Colle
             sa_orm.joinedload(models.CollectiveOfferTemplate.venue).options(
                 sa_orm.joinedload(offerers_models.Venue.managingOfferer),
                 sa_orm.joinedload(offerers_models.Venue.googlePlacesInfo),
-                sa_orm.joinedload(offerers_models.Venue.offererAddress).joinedload(
-                    offerers_models.OffererAddress.address
-                ),
+                sa_orm.joinedload(offerers_models.Venue.location).joinedload(offerers_models.Location.address),
             ),
             sa_orm.joinedload(models.CollectiveOfferTemplate.domains),
             _get_collective_offer_template_address_joinedload(),
@@ -1531,7 +1511,7 @@ def fetch_venue_for_new_offer(venue_id: int, requested_provider_id: int) -> offe
         .join(providers_models.VenueProvider, offerers_models.Venue.venueProviders)
         .filter(providers_models.VenueProvider.providerId == requested_provider_id)
         .options(
-            sa_orm.joinedload(offerers_models.Venue.offererAddress),
+            sa_orm.joinedload(offerers_models.Venue.location),
             sa_orm.joinedload(offerers_models.Venue.managingOfferer)
             .joinedload(offerers_models.Offerer.confidenceRule)
             .load_only(offerers_models.OffererConfidenceRule.confidenceLevel),
@@ -1599,9 +1579,7 @@ def get_offers_for_my_institution(uai: str) -> sa_orm.Query[models.CollectiveOff
             sa_orm.joinedload(models.CollectiveOffer.venue).options(
                 sa_orm.joinedload(offerers_models.Venue.managingOfferer),
                 sa_orm.joinedload(offerers_models.Venue.googlePlacesInfo),
-                sa_orm.joinedload(offerers_models.Venue.offererAddress).joinedload(
-                    offerers_models.OffererAddress.address
-                ),
+                sa_orm.joinedload(offerers_models.Venue.location).joinedload(offerers_models.Location.address),
             ),
             sa_orm.joinedload(models.CollectiveOffer.institution),
             sa_orm.joinedload(models.CollectiveOffer.teacher),
@@ -1630,9 +1608,7 @@ def _get_collective_offer_template_address_joinedload() -> sa_orm.strategy_optio
     Use this when querying CollectiveOfferTemplate and you need to load its address
     """
 
-    return sa_orm.joinedload(models.CollectiveOfferTemplate.offererAddress).joinedload(
-        offerers_models.OffererAddress.address
-    )
+    return sa_orm.joinedload(models.CollectiveOfferTemplate.location).joinedload(offerers_models.Location.address)
 
 
 def _get_collective_offer_address_joinedload() -> sa_orm.interfaces.LoaderOption:
@@ -1640,7 +1616,7 @@ def _get_collective_offer_address_joinedload() -> sa_orm.interfaces.LoaderOption
     Use this when querying CollectiveOffer and you need to load its address
     """
 
-    return sa_orm.joinedload(models.CollectiveOffer.offererAddress).joinedload(offerers_models.OffererAddress.address)
+    return sa_orm.joinedload(models.CollectiveOffer.location).joinedload(offerers_models.Location.address)
 
 
 def get_synchronized_collective_offers_with_provider_for_venue(

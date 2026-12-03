@@ -91,7 +91,7 @@ def _create_nc_active_offerer(beneficiary: users_models.User) -> None:
         contact__website="https://nc.example.com/noumea",
         contact__phone_number="+687263443",
         contact__social_medias={"instagram": "https://instagram.com/@noumea.nc"},
-        offererAddress__address=noumea_address,
+        location__address=noumea_address,
     )
     dumbea_address = geography_factories.AddressFactory.create(
         street="285 Boulevard du Rail Caledonien",
@@ -115,7 +115,7 @@ def _create_nc_active_offerer(beneficiary: users_models.User) -> None:
         contact__website="https://nc.example.com/dumbea",
         contact__phone_number="+687263443",
         contact__social_medias={"instagram": "https://instagram.com/@dumbea.nc"},
-        offererAddress__address=dumbea_address,
+        location__address=dumbea_address,
     )
     venue_without_ridet = offerers_factories.CaledonianVenueWithoutRidetFactory.create(
         managingOfferer=offerer,
@@ -128,7 +128,7 @@ def _create_nc_active_offerer(beneficiary: users_models.User) -> None:
         contact__website="https://nc.example.com/noumea",
         contact__phone_number="+687263443",
         contact__social_medias={"instagram": "https://instagram.com/@noumea.nc"},
-        offererAddress__address=noumea_address,
+        location__address=noumea_address,
     )
 
     offerers_factories.UserOffererFactory.create(
@@ -205,7 +205,7 @@ def _create_nc_new_offerer() -> None:
         contact__website="https://nc.example.com/thio",
         contact__phone_number="+687442504",
         contact__social_medias={"instagram": "https://instagram.com/@thio.nc"},
-        offererAddress__address=address,
+        location__address=address,
     )
     offerers_factories.UserOffererFactory.create(
         offerer=offerer,
@@ -245,7 +245,7 @@ def _create_nc_cinema() -> None:
         contact__website="https://nc.example.com/noumea",
         contact__phone_number="+687263443",
         contact__social_medias={"instagram": "https://instagram.com/@noumea.nc"},
-        offererAddress__address=address,
+        location__address=address,
     )
     movie_products = create_movie_products(offset=1000)
     create_offer_and_stocks_for_cinemas([venue], movie_products)

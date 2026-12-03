@@ -147,16 +147,16 @@ class GetBookingsTest:
                 "priceCategoryLabel": None,
                 "offer": {
                     "address": {
-                        "id": used2.stock.offer.offererAddress.address.id,
-                        "city": used2.stock.offer.offererAddress.address.city,
+                        "id": used2.stock.offer.location.address.id,
+                        "city": used2.stock.offer.location.address.city,
                         "coordinates": {
-                            "latitude": float(used2.stock.offer.offererAddress.address.latitude),
-                            "longitude": float(used2.stock.offer.offererAddress.address.longitude),
+                            "latitude": float(used2.stock.offer.location.address.latitude),
+                            "longitude": float(used2.stock.offer.location.address.longitude),
                         },
-                        "label": used2.stock.offer.offererAddress.label,
-                        "postalCode": used2.stock.offer.offererAddress.address.postalCode,
-                        "street": used2.stock.offer.offererAddress.address.street,
-                        "timezone": used2.stock.offer.offererAddress.address.timezone,
+                        "label": used2.stock.offer.location.label,
+                        "postalCode": used2.stock.offer.location.address.postalCode,
+                        "street": used2.stock.offer.location.address.street,
+                        "timezone": used2.stock.offer.location.address.timezone,
                     },
                     "bookingContact": None,
                     "subcategoryId": subcategories.ABO_LIVRE_NUMERIQUE.id,
@@ -170,11 +170,11 @@ class GetBookingsTest:
                     "venue": {
                         "id": used2.venue.id,
                         "address": {
-                            "id": used2.venue.offererAddress.address.id,
+                            "id": used2.venue.location.address.id,
                         },
                         "name": used2.venue.name,
                         "publicName": used2.venue.publicName,
-                        "timezone": used2.venue.offererAddress.address.timezone,
+                        "timezone": used2.venue.location.address.timezone,
                         "bannerUrl": None,
                         "isOpenToPublic": False,
                     },
@@ -420,8 +420,8 @@ class GetBookingsTest:
         user = users_factories.BeneficiaryGrant18Factory(email=self.identifier)
 
         address = AddressFactory()
-        venue = offerers_factories.VenueFactory(offererAddress__address=address)
-        offer = offers_factories.OfferFactory(venue=venue, offererAddress=None)
+        venue = offerers_factories.VenueFactory(location__address=address)
+        offer = offers_factories.OfferFactory(venue=venue, location=None)
         booking_factories.BookingFactory(stock__offer=offer, user=user)
 
         client.with_token(user)
@@ -429,7 +429,7 @@ class GetBookingsTest:
             response = client.get("/native/v2/bookings")
 
         assert response.status_code == 200
-        assert response.json["ongoingBookings"][0]["stock"]["offer"]["address"]["label"] == venue.offererAddress.label
+        assert response.json["ongoingBookings"][0]["stock"]["offer"]["address"]["label"] == venue.location.label
         assert response.json["ongoingBookings"][0]["stock"]["offer"]["address"]["city"] == address.city
         assert response.json["ongoingBookings"][0]["stock"]["offer"]["address"]["id"] == address.id
         assert response.json["ongoingBookings"][0]["stock"]["offer"]["venue"]["address"]["id"] == address.id
@@ -439,9 +439,9 @@ class GetBookingsTest:
 
         address_on_venue = AddressFactory()
         address_on_offer = AddressFactory()
-        venue = offerers_factories.VenueFactory(offererAddress__address=address_on_venue)
+        venue = offerers_factories.VenueFactory(location__address=address_on_venue)
         offer = offers_factories.OfferFactory(
-            venue=venue, offererAddress=offerers_factories.OfferLocationFactory(address=address_on_offer)
+            venue=venue, location=offerers_factories.OfferLocationFactory(address=address_on_offer)
         )
         booking_factories.BookingFactory(stock__offer=offer, user=user)
 
@@ -450,7 +450,7 @@ class GetBookingsTest:
             response = client.get("/native/v2/bookings")
 
         assert response.status_code == 200
-        assert response.json["ongoingBookings"][0]["stock"]["offer"]["address"]["label"] == offer.offererAddress.label
+        assert response.json["ongoingBookings"][0]["stock"]["offer"]["address"]["label"] == offer.location.label
         assert response.json["ongoingBookings"][0]["stock"]["offer"]["address"]["city"] == address_on_venue.city
         assert response.json["ongoingBookings"][0]["stock"]["offer"]["address"]["id"] == address_on_offer.id
         assert response.json["ongoingBookings"][0]["stock"]["offer"]["venue"]["address"]["id"] == address_on_venue.id
@@ -506,20 +506,20 @@ class GetBookingsListTest:
 
         address_on_offer = AddressFactory()
         venue1 = offerers_factories.VenueFactory(
-            offererAddress__address__city="Paris",
+            location__address__city="Paris",
             name="fnac",
-            offererAddress__address__timezone="Europe/Paris",
+            location__address__timezone="Europe/Paris",
         )
 
         venue2 = offerers_factories.VenueFactory(
-            offererAddress__address__city="Marseille",
+            location__address__city="Marseille",
             name="fnac",
-            offererAddress__address__timezone="Europe/Paris",
+            location__address__timezone="Europe/Paris",
         )
 
         offer = offers_factories.OfferFactory(
             venue=venue1,
-            offererAddress=offerers_factories.OfferLocationFactory(address=address_on_offer),
+            location=offerers_factories.OfferLocationFactory(address=address_on_offer),
             withdrawalType=offer_models.WithdrawalTypeEnum.ON_SITE,
             withdrawalDelay=60 * 30,
         )
@@ -588,9 +588,9 @@ class GetBookingsListTest:
                 "isAutomaticallyUsed": False,
                 "offer": {
                     "address": {
-                        "timezone": ongoing_booking.stock.offer.offererAddress.address.timezone,
-                        "city": ongoing_booking.stock.offer.offererAddress.address.city,
-                        "label": ongoing_booking.stock.offer.offererAddress.label,
+                        "timezone": ongoing_booking.stock.offer.location.address.timezone,
+                        "city": ongoing_booking.stock.offer.location.address.city,
+                        "label": ongoing_booking.stock.offer.location.label,
                     },
                     "id": ongoing_booking.stock.offer.id,
                     "imageUrl": ongoing_booking_mediation.thumbUrl,
@@ -601,7 +601,7 @@ class GetBookingsListTest:
                     "venue": {
                         "id": ongoing_booking.stock.offer.venue.id,
                         "name": ongoing_booking.stock.offer.venue.name,
-                        "timezone": ongoing_booking.stock.offer.venue.offererAddress.address.timezone,
+                        "timezone": ongoing_booking.stock.offer.venue.location.address.timezone,
                     },
                     "withdrawalDelay": ongoing_booking.stock.offer.withdrawalDelay,
                     "withdrawalType": ongoing_booking.stock.offer.withdrawalType.value,
@@ -665,9 +665,9 @@ class GetBookingsListTest:
         offer = offers_factories.OfferFactory(
             venue=offerers_factories.VenueFactory(
                 name="fnac",
-                offererAddress__address__timezone=paris_timezone,
+                location__address__timezone=paris_timezone,
             ),
-            offererAddress=offerers_factories.OfferLocationFactory(address=address_on_offer),
+            location=offerers_factories.OfferLocationFactory(address=address_on_offer),
             withdrawalType=offer_models.WithdrawalTypeEnum.ON_SITE,
             withdrawalDelay=60 * 30,
         )
@@ -684,9 +684,9 @@ class GetBookingsListTest:
             user=user,
             stock__offer__venue=offerers_factories.VenueFactory(
                 name="fnac",
-                offererAddress__address__timezone=paris_timezone,
+                location__address__timezone=paris_timezone,
             ),
-            stock__offer__offererAddress=offerers_factories.OfferLocationFactory(address=address_on_offer),
+            stock__offer__location=offerers_factories.OfferLocationFactory(address=address_on_offer),
             displayAsEnded=True,
             dateUsed=booking_start_date,
             stock__offer__subcategoryId=subcategories.ABO_LIVRE_NUMERIQUE.id,
@@ -737,9 +737,9 @@ class GetBookingsListTest:
                 "isAutomaticallyUsed": False,
                 "offer": {
                     "address": {
-                        "timezone": ended_booking.stock.offer.offererAddress.address.timezone,
-                        "city": ended_booking.stock.offer.offererAddress.address.city,
-                        "label": ended_booking.stock.offer.offererAddress.label,
+                        "timezone": ended_booking.stock.offer.location.address.timezone,
+                        "city": ended_booking.stock.offer.location.address.city,
+                        "label": ended_booking.stock.offer.location.label,
                     },
                     "id": ended_booking.stock.offer.id,
                     "imageUrl": ended_booking_mediation.thumbUrl,
@@ -750,7 +750,7 @@ class GetBookingsListTest:
                     "venue": {
                         "id": ended_booking.stock.offer.venue.id,
                         "name": ended_booking.stock.offer.venue.name,
-                        "timezone": ended_booking.stock.offer.venue.offererAddress.address.timezone,
+                        "timezone": ended_booking.stock.offer.venue.location.address.timezone,
                     },
                     "withdrawalDelay": ended_booking.stock.offer.withdrawalDelay,
                     "withdrawalType": ended_booking.stock.offer.withdrawalType.value,
@@ -839,9 +839,9 @@ class GetBookingsListTest:
         offer = offers_factories.OfferFactory(
             venue=offerers_factories.VenueFactory(
                 name="fnac",
-                offererAddress__address__timezone=paris_timezone,
+                location__address__timezone=paris_timezone,
             ),
-            offererAddress=offerers_factories.OfferLocationFactory(address=address_on_offer),
+            location=offerers_factories.OfferLocationFactory(address=address_on_offer),
             withdrawalType=offer_models.WithdrawalTypeEnum.ON_SITE,
             withdrawalDelay=60 * 30,
         )
@@ -859,9 +859,9 @@ class GetBookingsListTest:
             status=status,
             stock__offer__venue=offerers_factories.VenueFactory(
                 name="fnac",
-                offererAddress__address__timezone=paris_timezone,
+                location__address__timezone=paris_timezone,
             ),
-            stock__offer__offererAddress=offerers_factories.OfferLocationFactory(address=address_on_offer),
+            stock__offer__location=offerers_factories.OfferLocationFactory(address=address_on_offer),
             displayAsEnded=False,
             dateUsed=dateUsed,
             stock__offer__subcategoryId=subcategories.SEANCE_CINE.id,
@@ -906,9 +906,9 @@ class GetBookingsListTest:
                 "isAutomaticallyUsed": False,
                 "offer": {
                     "address": {
-                        "timezone": ended_booking.stock.offer.offererAddress.address.timezone,
-                        "city": ended_booking.stock.offer.offererAddress.address.city,
-                        "label": ended_booking.stock.offer.offererAddress.label,
+                        "timezone": ended_booking.stock.offer.location.address.timezone,
+                        "city": ended_booking.stock.offer.location.address.city,
+                        "label": ended_booking.stock.offer.location.label,
                     },
                     "id": ended_booking.stock.offer.id,
                     "imageUrl": ended_booking_mediation.thumbUrl,
@@ -919,7 +919,7 @@ class GetBookingsListTest:
                     "venue": {
                         "id": ended_booking.stock.offer.venue.id,
                         "name": ended_booking.stock.offer.venue.name,
-                        "timezone": ended_booking.stock.offer.venue.offererAddress.address.timezone,
+                        "timezone": ended_booking.stock.offer.venue.location.address.timezone,
                     },
                     "withdrawalDelay": ended_booking.stock.offer.withdrawalDelay,
                     "withdrawalType": ended_booking.stock.offer.withdrawalType.value,
@@ -949,9 +949,9 @@ class GetBookingsListTest:
             status=booking_models.BookingStatus.CONFIRMED,
             stock__offer__venue=offerers_factories.VenueFactory(
                 name="fnac",
-                offererAddress__address__timezone=paris_timezone,
+                location__address__timezone=paris_timezone,
             ),
-            stock__offer__offererAddress=offerers_factories.OfferLocationFactory(address=address_on_offer),
+            stock__offer__location=offerers_factories.OfferLocationFactory(address=address_on_offer),
             displayAsEnded=True,
             stock__offer__subcategoryId=subcategories.TELECHARGEMENT_MUSIQUE.id,
             stock__offer__withdrawalType=offer_models.WithdrawalTypeEnum.ON_SITE,
@@ -989,9 +989,9 @@ class GetBookingsListTest:
                 "isAutomaticallyUsed": False,
                 "offer": {
                     "address": {
-                        "timezone": ended_booking.stock.offer.offererAddress.address.timezone,
-                        "city": ended_booking.stock.offer.offererAddress.address.city,
-                        "label": ended_booking.stock.offer.offererAddress.label,
+                        "timezone": ended_booking.stock.offer.location.address.timezone,
+                        "city": ended_booking.stock.offer.location.address.city,
+                        "label": ended_booking.stock.offer.location.label,
                     },
                     "id": ended_booking.stock.offer.id,
                     "imageUrl": ended_booking_mediation.thumbUrl,
@@ -1002,7 +1002,7 @@ class GetBookingsListTest:
                     "venue": {
                         "id": ended_booking.stock.offer.venue.id,
                         "name": ended_booking.stock.offer.venue.name,
-                        "timezone": ended_booking.stock.offer.venue.offererAddress.address.timezone,
+                        "timezone": ended_booking.stock.offer.venue.location.address.timezone,
                     },
                     "withdrawalDelay": ended_booking.stock.offer.withdrawalDelay,
                     "withdrawalType": ended_booking.stock.offer.withdrawalType.value,
@@ -1028,9 +1028,9 @@ class GetBookingsListTest:
             status=booking_models.BookingStatus.CONFIRMED,
             stock__offer__venue=offerers_factories.VenueFactory(
                 name="fnac",
-                offererAddress__address__timezone=paris_timezone,
+                location__address__timezone=paris_timezone,
             ),
-            stock__offer__offererAddress=offerers_factories.OfferLocationFactory(address=address_on_offer),
+            stock__offer__location=offerers_factories.OfferLocationFactory(address=address_on_offer),
             displayAsEnded=True,
             stock__offer__subcategoryId=subcategories.ABO_MEDIATHEQUE.id,
             stock__offer__withdrawalType=offer_models.WithdrawalTypeEnum.ON_SITE,
@@ -1093,16 +1093,16 @@ class GetBookingTest:
                 "isAutomaticallyUsed": False,
                 "offer": {
                     "address": {
-                        "city": booking.stock.offer.offererAddress.address.city,
+                        "city": booking.stock.offer.location.address.city,
                         "coordinates": {
-                            "latitude": float(booking.stock.offer.offererAddress.address.latitude),
-                            "longitude": float(booking.stock.offer.offererAddress.address.longitude),
+                            "latitude": float(booking.stock.offer.location.address.latitude),
+                            "longitude": float(booking.stock.offer.location.address.longitude),
                         },
-                        "id": booking.stock.offer.offererAddress.address.id,
-                        "label": booking.stock.offer.offererAddress.label,
-                        "postalCode": booking.stock.offer.offererAddress.address.postalCode,
-                        "street": booking.stock.offer.offererAddress.address.street,
-                        "timezone": booking.stock.offer.offererAddress.address.timezone,
+                        "id": booking.stock.offer.location.address.id,
+                        "label": booking.stock.offer.location.label,
+                        "postalCode": booking.stock.offer.location.address.postalCode,
+                        "street": booking.stock.offer.location.address.street,
+                        "timezone": booking.stock.offer.location.address.timezone,
                     },
                     "bookingContact": booking.stock.offer.bookingContact,
                     "extraData": {"ean": None},
@@ -1114,7 +1114,7 @@ class GetBookingTest:
                     "subcategoryId": booking.stock.offer.subcategoryId,
                     "url": booking.stock.offer.url,
                     "venue": {
-                        "address": {"id": booking.venue.offererAddress.address.id},
+                        "address": {"id": booking.venue.location.address.id},
                         "bannerUrl": booking.venue.bannerUrl,
                         "id": booking.venue.id,
                         "isOpenToPublic": booking.venue.isOpenToPublic,

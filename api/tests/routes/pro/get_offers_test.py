@@ -65,7 +65,7 @@ class Returns200Test:
             period_ending_date=None,
             status=None,
             creation_mode=None,
-            offerer_address_id=None,
+            location_id=None,
         )
 
     @patch("pcapi.routes.pro.offers.offers_repository.get_capped_offers_for_filters")
@@ -90,7 +90,7 @@ class Returns200Test:
             period_ending_date=None,
             status=OfferStatus.ACTIVE,
             creation_mode=None,
-            offerer_address_id=None,
+            location_id=None,
         )
 
     @patch("pcapi.routes.pro.offers.offers_repository.get_capped_offers_for_filters")
@@ -115,7 +115,7 @@ class Returns200Test:
             period_ending_date=None,
             status=None,
             creation_mode="imported",
-            offerer_address_id=None,
+            location_id=None,
         )
 
     @patch("pcapi.routes.pro.offers.offers_repository.get_capped_offers_for_filters")
@@ -140,19 +140,19 @@ class Returns200Test:
             period_ending_date=None,
             status=None,
             creation_mode=None,
-            offerer_address_id=None,
+            location_id=None,
         )
 
     @pytest.mark.parametrize("dp", ["974", "971"])
-    def should_consider_the_offer_oa_timezone_for_begining_period(self, dp, client):
+    def should_consider_the_offer_location_timezone_for_begining_period(self, dp, client):
         pro = users_factories.ProFactory()
         offerer = offerers_factories.OffererFactory()
         offerers_factories.UserOffererFactory(user=pro, offerer=offerer)
-        venue = offerers_factories.VenueFactory(managingOfferer=offerer, offererAddress__address__departmentCode="75")
-        oa = offerers_factories.OfferLocationFactory(venue=venue, address__departmentCode=dp)
+        venue = offerers_factories.VenueFactory(managingOfferer=offerer, location__address__departmentCode="75")
+        location = offerers_factories.OfferLocationFactory(venue=venue, address__departmentCode=dp)
 
         offer = offers_factories.ThingOfferFactory(
-            subcategoryId=subcategories.SUPPORT_PHYSIQUE_FILM.id, venue=venue, offererAddress=oa
+            subcategoryId=subcategories.SUPPORT_PHYSIQUE_FILM.id, venue=venue, location=location
         )
 
         offers_factories.EventStockFactory(offer=offer, beginningDatetime=datetime.datetime(2024, 10, 10, 00, 00))
@@ -166,15 +166,15 @@ class Returns200Test:
             assert response.json == []
 
     @pytest.mark.parametrize("dp", ["974", "971"])
-    def should_consider_the_offer_oa_timezone_for_ending_period(self, dp, client):
+    def should_consider_the_offer_location_timezone_for_ending_period(self, dp, client):
         pro = users_factories.ProFactory()
         offerer = offerers_factories.OffererFactory()
         offerers_factories.UserOffererFactory(user=pro, offerer=offerer)
-        venue = offerers_factories.VenueFactory(managingOfferer=offerer, offererAddress__address__departmentCode="75")
-        oa = offerers_factories.OfferLocationFactory(venue=venue, address__departmentCode=dp)
+        venue = offerers_factories.VenueFactory(managingOfferer=offerer, location__address__departmentCode="75")
+        location = offerers_factories.OfferLocationFactory(venue=venue, address__departmentCode=dp)
 
         offer = offers_factories.ThingOfferFactory(
-            subcategoryId=subcategories.SUPPORT_PHYSIQUE_FILM.id, venue=venue, offererAddress=oa
+            subcategoryId=subcategories.SUPPORT_PHYSIQUE_FILM.id, venue=venue, location=location
         )
 
         offers_factories.EventStockFactory(offer=offer, beginningDatetime=datetime.datetime(2024, 10, 10, 00, 00))
@@ -209,7 +209,7 @@ class Returns200Test:
             period_ending_date=datetime.date(2020, 10, 11),
             status=None,
             creation_mode=None,
-            offerer_address_id=None,
+            location_id=None,
         )
 
     @patch("pcapi.routes.pro.offers.offers_repository.get_capped_offers_for_filters")
@@ -234,7 +234,7 @@ class Returns200Test:
             period_ending_date=None,
             status=None,
             creation_mode=None,
-            offerer_address_id=None,
+            location_id=None,
         )
 
     def should_return_event_correctly_serialized(self, client):
@@ -243,7 +243,7 @@ class Returns200Test:
         offerers_factories.UserOffererFactory(user=pro, offerer=offerer)
         venue = offerers_factories.VenueFactory(managingOfferer=offerer)
 
-        offerer_address1 = offerers_factories.OfferLocationFactory(
+        location1 = offerers_factories.OfferLocationFactory(
             label="Accor Arena",
             venue=venue,
             address__street="8 Boulevard de Bercy",
@@ -252,7 +252,7 @@ class Returns200Test:
         product = offers_factories.EventProductFactory()
         event_offer = offers_factories.EventOfferFactory(
             venue=venue,
-            offererAddress=offerer_address1,
+            location=location1,
             publicationDatetime=datetime.datetime(2022, 10, 21, 13, 19),
             bookingAllowedDatetime=datetime.datetime(2022, 11, 21, 13, 19),
             product=product,
@@ -290,18 +290,18 @@ class Returns200Test:
                 "format": None,
                 "status": "EXPIRED",
                 "location": {
-                    "banId": offerer_address1.address.banId,
-                    "city": offerer_address1.address.city,
-                    "departmentCode": offerer_address1.address.departmentCode,
-                    "id": offerer_address1.address.id,
-                    "inseeCode": offerer_address1.address.inseeCode,
+                    "banId": location1.address.banId,
+                    "city": location1.address.city,
+                    "departmentCode": location1.address.departmentCode,
+                    "id": location1.address.id,
+                    "inseeCode": location1.address.inseeCode,
                     "isVenueLocation": False,
-                    "isManualEdition": offerer_address1.address.isManualEdition,
-                    "label": offerer_address1.label,
-                    "latitude": float(offerer_address1.address.latitude),
-                    "longitude": float(offerer_address1.address.longitude),
-                    "postalCode": offerer_address1.address.postalCode,
-                    "street": offerer_address1.address.street,
+                    "isManualEdition": location1.address.isManualEdition,
+                    "label": location1.label,
+                    "latitude": float(location1.address.latitude),
+                    "longitude": float(location1.address.longitude),
+                    "postalCode": location1.address.postalCode,
+                    "street": location1.address.street,
                 },
                 "publicationDatetime": "2022-10-21T13:19:00Z",
                 "bookingAllowedDatetime": "2022-11-21T13:19:00Z",
@@ -311,19 +311,19 @@ class Returns200Test:
             }
         ]
 
-    def test_list_draft_offers_should_not_blindly_return_venue_offerer_address(self, client):
+    def test_list_draft_offers_should_not_blindly_return_venue_location(self, client):
         pro = users_factories.ProFactory()
         offerer = offerers_factories.OffererFactory()
         offerers_factories.UserOffererFactory(user=pro, offerer=offerer)
 
         venue = offerers_factories.VenueFactory(
             managingOfferer=offerer,
-            offererAddress__label="Accor Arena",
-            offererAddress__address__street="8 Boulevard de Bercy",
-            offererAddress__address__banId="75112_0877_00008",
+            location__label="Accor Arena",
+            location__address__street="8 Boulevard de Bercy",
+            location__address__banId="75112_0877_00008",
         )
         event_offer = offers_factories.EventOfferFactory(
-            venue=venue, offererAddress=None, validation=offers_models.OfferValidationStatus.DRAFT
+            venue=venue, location=None, validation=offers_models.OfferValidationStatus.DRAFT
         )
         event_stock = offers_factories.EventStockFactory(
             offer=event_offer, beginningDatetime=datetime.datetime(2022, 9, 21, 13, 19)
@@ -395,18 +395,18 @@ class Returns200Test:
                 "format": None,
                 "status": "SOLD_OUT",
                 "location": {
-                    "banId": venue.offererAddress.address.banId,
-                    "city": venue.offererAddress.address.city,
-                    "departmentCode": venue.offererAddress.address.departmentCode,
-                    "id": venue.offererAddress.address.id,
-                    "inseeCode": venue.offererAddress.address.inseeCode,
+                    "banId": venue.location.address.banId,
+                    "city": venue.location.address.city,
+                    "departmentCode": venue.location.address.departmentCode,
+                    "id": venue.location.address.id,
+                    "inseeCode": venue.location.address.inseeCode,
                     "isVenueLocation": True,
-                    "isManualEdition": venue.offererAddress.address.isManualEdition,
+                    "isManualEdition": venue.location.address.isManualEdition,
                     "label": None,
-                    "latitude": float(venue.offererAddress.address.latitude),
-                    "longitude": float(venue.offererAddress.address.longitude),
-                    "postalCode": venue.offererAddress.address.postalCode,
-                    "street": venue.offererAddress.address.street,
+                    "latitude": float(venue.location.address.latitude),
+                    "longitude": float(venue.location.address.longitude),
+                    "postalCode": venue.location.address.postalCode,
+                    "street": venue.location.address.street,
                 },
                 "publicationDatetime": "2022-10-21T13:19:00Z",
                 "bookingAllowedDatetime": None,
@@ -502,12 +502,12 @@ class Returns200Test:
         offers = offers_repository.get_offers_by_filters(user_id=pro.id, status=offer_status).all()
         assert len(offers) == 0
 
-    def should_return_offers_filtered_by_offerer_address(self, client):
+    def should_return_offers_filtered_by_location(self, client):
         pro = users_factories.ProFactory()
         offerer = offerers_factories.OffererFactory()
         offerers_factories.UserOffererFactory(user=pro, offerer=offerer)
         venue = offerers_factories.VenueFactory(managingOfferer=offerer)
-        offerer_address1 = offerers_factories.OfferLocationFactory(
+        location1 = offerers_factories.OfferLocationFactory(
             label="Accor Arena",
             venue=venue,
             address__street="8 Boulevard de Bercy",
@@ -518,18 +518,18 @@ class Returns200Test:
             name="The Weeknd",
             subcategoryId=subcategories.CONCERT.id,
             venue=venue,
-            offererAddress=offerer_address1,
+            location=location1,
             publicationDatetime=datetime.datetime(2022, 10, 21, 13, 19),
         )
         event_offer2 = offers_factories.EventOfferFactory(
             name="Taylor Swift",
             subcategoryId=subcategories.CONCERT.id,
             venue=venue,
-            offererAddress=offerer_address1,
+            location=location1,
             publicationDatetime=datetime.datetime(2022, 11, 21, 13, 19),
         )
 
-        offerer_address2 = offerers_factories.OfferLocationFactory(
+        location2 = offerers_factories.OfferLocationFactory(
             label="La Cigale",
             venue=venue,
             address__street="120 Boulevard Marguerite de Rochechouart",
@@ -540,13 +540,14 @@ class Returns200Test:
             name="Philippine Lavrey",
             subcategoryId=subcategories.CONCERT.id,
             venue=venue,
-            offererAddress=offerer_address2,
+            location=location2,
         )
         offers_factories.EventStockFactory(offer=event_offer3)
-        offerer_address1_id = offerer_address1.id
+        location1_id = location1.id
         authenticated_client = client.with_session_auth(email=pro.email)
         with testing.assert_num_queries(self.number_of_queries):
-            response = authenticated_client.get(f"/offers?offererAddressId={offerer_address1_id}")
+            # response = authenticated_client.get(f"/offers?offererAddressId={location1_id}")
+            response = authenticated_client.get(f"/offers?locationId={location1_id}")
             assert response.status_code == 200
 
         assert len(response.json) == 2
@@ -563,18 +564,18 @@ class Returns200Test:
                 "format": None,
                 "thumbUrl": None,
                 "location": {
-                    "id": offerer_address1.address.id,
-                    "banId": offerer_address1.address.banId,
-                    "inseeCode": offerer_address1.address.inseeCode,
+                    "id": location1.address.id,
+                    "banId": location1.address.banId,
+                    "inseeCode": location1.address.inseeCode,
                     "label": "Accor Arena",
-                    "street": offerer_address1.address.street,
-                    "postalCode": offerer_address1.address.postalCode,
-                    "city": offerer_address1.address.city,
-                    "departmentCode": offerer_address1.address.departmentCode,
+                    "street": location1.address.street,
+                    "postalCode": location1.address.postalCode,
+                    "city": location1.address.city,
+                    "departmentCode": location1.address.departmentCode,
                     "isVenueLocation": False,
-                    "isManualEdition": offerer_address1.address.isManualEdition,
-                    "latitude": float(offerer_address1.address.latitude),
-                    "longitude": float(offerer_address1.address.longitude),
+                    "isManualEdition": location1.address.isManualEdition,
+                    "latitude": float(location1.address.latitude),
+                    "longitude": float(location1.address.longitude),
                 },
                 "publicationDatetime": "2022-11-21T13:19:00Z",
                 "bookingAllowedDatetime": None,
@@ -594,18 +595,18 @@ class Returns200Test:
                 "format": None,
                 "thumbUrl": None,
                 "location": {
-                    "id": offerer_address1.address.id,
-                    "banId": offerer_address1.address.banId,
-                    "inseeCode": offerer_address1.address.inseeCode,
+                    "id": location1.address.id,
+                    "banId": location1.address.banId,
+                    "inseeCode": location1.address.inseeCode,
                     "label": "Accor Arena",
-                    "street": offerer_address1.address.street,
-                    "postalCode": offerer_address1.address.postalCode,
-                    "city": offerer_address1.address.city,
-                    "departmentCode": offerer_address1.address.departmentCode,
+                    "street": location1.address.street,
+                    "postalCode": location1.address.postalCode,
+                    "city": location1.address.city,
+                    "departmentCode": location1.address.departmentCode,
                     "isVenueLocation": False,
-                    "isManualEdition": offerer_address1.address.isManualEdition,
-                    "latitude": float(offerer_address1.address.latitude),
-                    "longitude": float(offerer_address1.address.longitude),
+                    "isManualEdition": location1.address.isManualEdition,
+                    "latitude": float(location1.address.latitude),
+                    "longitude": float(location1.address.longitude),
                 },
                 "publicationDatetime": "2022-10-21T13:19:00Z",
                 "bookingAllowedDatetime": None,
@@ -615,12 +616,12 @@ class Returns200Test:
             },
         ]
 
-    def should_return_offer_with_address_of_oa(self, client):
+    def should_return_offer_with_address_of_location(self, client):
         pro = users_factories.ProFactory()
         offerer = offerers_factories.OffererFactory()
         offerers_factories.UserOffererFactory(user=pro, offerer=offerer)
         venue = offerers_factories.VenueFactory(managingOfferer=offerer)
-        offerer_address1 = offerers_factories.OfferLocationFactory(
+        location1 = offerers_factories.OfferLocationFactory(
             label="Accor Arena",
             venue=venue,
             address__street="8 Boulevard de Bercy",
@@ -631,7 +632,7 @@ class Returns200Test:
             name="The Weeknd",
             subcategoryId=subcategories.CONCERT.id,
             venue=venue,
-            offererAddress=offerer_address1,
+            location=location1,
             publicationDatetime=datetime.datetime(2022, 11, 21, 13, 19),
         )
 
@@ -654,18 +655,18 @@ class Returns200Test:
                 "format": None,
                 "status": "SOLD_OUT",
                 "location": {
-                    "id": offerer_address1.address.id,
-                    "banId": offerer_address1.address.banId,
-                    "inseeCode": offerer_address1.address.inseeCode,
-                    "label": offerer_address1.label,
-                    "street": offerer_address1.address.street,
-                    "postalCode": offerer_address1.address.postalCode,
-                    "city": offerer_address1.address.city,
-                    "departmentCode": offerer_address1.address.departmentCode,
+                    "id": location1.address.id,
+                    "banId": location1.address.banId,
+                    "inseeCode": location1.address.inseeCode,
+                    "label": location1.label,
+                    "street": location1.address.street,
+                    "postalCode": location1.address.postalCode,
+                    "city": location1.address.city,
+                    "departmentCode": location1.address.departmentCode,
                     "isVenueLocation": False,
-                    "isManualEdition": offerer_address1.address.isManualEdition,
-                    "latitude": float(offerer_address1.address.latitude),
-                    "longitude": float(offerer_address1.address.longitude),
+                    "isManualEdition": location1.address.isManualEdition,
+                    "latitude": float(location1.address.latitude),
+                    "longitude": float(location1.address.longitude),
                 },
                 "publicationDatetime": "2022-11-21T13:19:00Z",
                 "bookingAllowedDatetime": None,
@@ -682,18 +683,18 @@ class Returns200Test:
         venue = offerers_factories.VenueFactory(
             name="Best Place to be",
             managingOfferer=offerer,
-            offererAddress__address__street="4 Boulevard de Bercy",
-            offererAddress__address__banId="75112_0877_00001",
-            offererAddress__address__postalCode="75001",
-            offererAddress__address__longitude=1.34765,
-            offererAddress__address__latitude=4.34765,
+            location__address__street="4 Boulevard de Bercy",
+            location__address__banId="75112_0877_00001",
+            location__address__postalCode="75001",
+            location__address__longitude=1.34765,
+            location__address__latitude=4.34765,
         )
 
         event_offer1 = offers_factories.EventOfferFactory(
             name="The Weeknd",
             subcategoryId=subcategories.CONCERT.id,
             venue=venue,
-            offererAddress=None,
+            location=None,
             publicationDatetime=datetime.datetime(2022, 11, 21, 13, 19),
         )
         venue_id = venue.id

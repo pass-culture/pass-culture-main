@@ -23,7 +23,7 @@ class SendBookingWithdrawalUpdatedTest:
         # load offer
         # load venue for venue_address
         # load offerer for offerer_name
-        # load booking (with offer's offererAddress joined)
+        # load booking (with offer's location joined)
         with testing.assert_num_queries(4):
             send_email_for_each_ongoing_booking(offer)
 

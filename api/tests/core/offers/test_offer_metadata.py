@@ -150,11 +150,11 @@ class OfferMetadataTest:
         def should_have_a_location_when_event_is_physical(self):
             offer = offers_factories.EventOfferFactory(
                 venue__name="Le Poney qui tousse",
-                venue__offererAddress__address__street="Rue du Poney qui tousse",
-                venue__offererAddress__address__postalCode="75001",
-                venue__offererAddress__address__city="Boulgourville",
-                venue__offererAddress__address__latitude="47.097456",
-                venue__offererAddress__address__longitude="-1.270040",
+                venue__location__address__street="Rue du Poney qui tousse",
+                venue__location__address__postalCode="75001",
+                venue__location__address__city="Boulgourville",
+                venue__location__address__latitude="47.097456",
+                venue__location__address__longitude="-1.270040",
                 url=None,
             )
 
@@ -224,11 +224,11 @@ class OfferMetadataTest:
         def should_have_offer_location_when_available(self):
             venue = offerers_factories.VenueFactory(
                 name="Le Poney qui tousse",
-                offererAddress__address__street="Rue du Poney qui tousse",
-                offererAddress__address__postalCode="75001",
-                offererAddress__address__city="Boulgourville",
-                offererAddress__address__latitude="47.097456",
-                offererAddress__address__longitude="-1.270040",
+                location__address__street="Rue du Poney qui tousse",
+                location__address__postalCode="75001",
+                location__address__city="Boulgourville",
+                location__address__latitude="47.097456",
+                location__address__longitude="-1.270040",
             )
             address = geography_factories.AddressFactory(
                 street="Rue du poney qui respire",
@@ -238,7 +238,7 @@ class OfferMetadataTest:
                 longitude="-1",
             )
             offer_address = offerers_factories.OfferLocationFactory(address=address, label="Le grand poney qui respire")
-            offer = offers_factories.EventOfferFactory(venue=venue, offererAddress=offer_address)
+            offer = offers_factories.EventOfferFactory(venue=venue, location=offer_address)
 
             metadata = get_metadata_from_offer(offer)
 

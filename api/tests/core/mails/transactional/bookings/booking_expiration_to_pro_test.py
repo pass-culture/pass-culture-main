@@ -38,17 +38,17 @@ class SendExpiredBookingsRecapEmailToOffererTest:
         assert mails_testing.outbox[0]["params"]["BOOKINGS"][0]["formatted_price"] == formatted_price
         assert mails_testing.outbox[0]["params"]["BOOKINGS"][1]["formatted_price"] == formatted_price
 
-    @pytest.mark.parametrize("has_offerer_address", [True, False])
+    @pytest.mark.parametrize("has_location", [True, False])
     def test_should_send_two_emails_to_offerer_when_expired_books_bookings_and_other_bookings_cancelled(
-        self, has_offerer_address
+        self, has_location
     ):
         venue = offerers_factories.VenueFactory()
-        oa = offerers_factories.OfferLocationFactory(venue=venue)
+        location = offerers_factories.OfferLocationFactory(venue=venue)
         expired_today_dvd_booking = bookings_factories.BookingFactory(
             stock__offer__name="Intouchables",
             stock__offer__bookingEmail="offerer.booking@example.com",
             stock__offer__subcategoryId=subcategories.SUPPORT_PHYSIQUE_FILM.id,
-            stock__offer__offererAddress=oa if has_offerer_address else None,
+            stock__offer__location=location if has_location else None,
         )
         expired_today_book_booking = bookings_factories.BookingFactory(
             stock__offer__name="Les misérables",
@@ -60,7 +60,7 @@ class SendExpiredBookingsRecapEmailToOffererTest:
 
         assert len(mails_testing.outbox) == 2
         email1, email2 = mails_testing.outbox
-        if has_offerer_address:
+        if has_location:
             assert email1["params"]["OFFER_ADDRESS"] == expired_today_book_booking.stock.offer.fullAddress
             assert email2["params"]["OFFER_ADDRESS"] == expired_today_dvd_booking.stock.offer.fullAddress
         assert email1["template"] == TransactionalEmail.BOOKING_EXPIRATION_TO_PRO.value.__dict__

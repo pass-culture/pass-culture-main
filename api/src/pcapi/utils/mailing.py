@@ -16,10 +16,10 @@ def build_pc_pro_reset_password_link(token_value: str) -> str:
 
 def get_collective_datetimes(collective_stock: CollectiveStock) -> tuple[datetime, datetime]:
     offer = collective_stock.collectiveOffer
-    if offer.offererAddress is not None:
-        department_code = offer.offererAddress.address.departmentCode
+    if offer.location is not None:
+        department_code = offer.location.address.departmentCode
     else:
-        department_code = collective_stock.collectiveOffer.venue.offererAddress.address.departmentCode
+        department_code = collective_stock.collectiveOffer.venue.location.address.departmentCode
 
     return (
         utc_datetime_to_department_timezone(collective_stock.startDatetime, department_code),
@@ -36,12 +36,12 @@ def get_event_datetime(stock: CollectiveStock | Stock) -> datetime:
         raise ValueError("Event stock is missing a beginningDatetime")
 
     if isinstance(stock, Stock):
-        if stock.offer.offererAddress is not None:
-            departement_code = stock.offer.offererAddress.address.departmentCode
+        if stock.offer.location is not None:
+            departement_code = stock.offer.location.address.departmentCode
         else:
-            departement_code = stock.offer.venue.offererAddress.address.departmentCode
+            departement_code = stock.offer.venue.location.address.departmentCode
     else:
-        departement_code = stock.collectiveOffer.venue.offererAddress.address.departmentCode
+        departement_code = stock.collectiveOffer.venue.location.address.departmentCode
 
     if not departement_code:
         return start_value

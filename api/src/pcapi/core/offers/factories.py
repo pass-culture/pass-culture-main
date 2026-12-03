@@ -248,13 +248,13 @@ class OfferFactory(MinimalOfferFactory):
                 kwargs["extraData"] = build_extra_data_from_subcategory(
                     subcategory_id, kwargs.pop("set_all_fields", False)
                 )
-        if "offererAddress" not in kwargs and "offererAddressId" not in kwargs:
+        if "location" not in kwargs and "locationId" not in kwargs:
             venue = kwargs.get("venue")
-            db.session.flush()  # Flush is needed otherwise venue.offererAddress will be empty.
+            db.session.flush()  # Flush is needed otherwise venue.location will be empty.
             if venue:
-                kwargs["offererAddress"] = offerers_api.get_or_create_offer_location(
+                kwargs["location"] = offerers_api.get_or_create_offer_location(
                     venue_id=venue.id,
-                    address_id=venue.offererAddress.addressId,
+                    address_id=venue.location.addressId,
                     label=None,
                 )
 
@@ -307,7 +307,7 @@ class DigitalOfferFactory(OfferFactory):
     )
     url = factory.Sequence("http://example.com/offer/{}".format)
     venue = factory.SubFactory(offerers_factories.VenueFactory)
-    offererAddress: factory.declarations.BaseDeclaration | None = None
+    location: factory.declarations.BaseDeclaration | None = None
 
 
 class HeadlineOfferFactory(BaseFactory[models.HeadlineOffer]):

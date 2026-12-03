@@ -47,8 +47,8 @@ class CollectiveOfferTest:
             collectiveOffer__institution=institution,
             collectiveOffer__venue=venue,
             collectiveOffer__locationType=models.CollectiveLocationType.ADDRESS,
-            collectiveOffer__offererAddress=offerers_factories.OfferLocationFactory(
-                address=venue.offererAddress.address, venue=venue, label=None
+            collectiveOffer__location=offerers_factories.OfferLocationFactory(
+                address=venue.location.address, venue=venue, label=None
             ),
         )
         # this archived offer should not appear in the result
@@ -61,7 +61,7 @@ class CollectiveOfferTest:
             collectiveOffer__institution=institution,
             collectiveOffer__venue=venue,
             collectiveOffer__locationType=models.CollectiveLocationType.ADDRESS,
-            collectiveOffer__offererAddress=stocks[0].collectiveOffer.offererAddress,
+            collectiveOffer__location=stocks[0].collectiveOffer.location,
         )
         factories.CancelledCollectiveBookingFactory(collectiveStock=stock_with_cancelled_booking)
 
@@ -80,19 +80,19 @@ class CollectiveOfferTest:
         venue = stocks[0].collectiveOffer.venue
         assert response_data[0]["venue"] == {
             "adageId": None,
-            "address": venue.offererAddress.address.street,
-            "city": venue.offererAddress.address.city,
+            "address": venue.location.address.street,
+            "city": venue.location.address.city,
             "coordinates": {
-                "latitude": float(venue.offererAddress.address.latitude),
-                "longitude": float(venue.offererAddress.address.longitude),
+                "latitude": float(venue.location.address.latitude),
+                "longitude": float(venue.location.address.longitude),
             },
             "id": venue.id,
             "imgAlternativeText": None,
             "imgUrl": None,
             "managingOfferer": {"name": venue.managingOfferer.name},
             "name": venue.name,
-            "postalCode": venue.offererAddress.address.postalCode,
-            "departmentCode": venue.offererAddress.address.departmentCode,
+            "postalCode": venue.location.address.postalCode,
+            "departmentCode": venue.location.address.departmentCode,
             "publicName": venue.publicName,
         }
 
@@ -102,19 +102,19 @@ class CollectiveOfferTest:
         venue = stocks[1].collectiveOffer.venue
         assert response_data[1]["venue"] == {
             "adageId": None,
-            "address": venue.offererAddress.address.street,
-            "city": venue.offererAddress.address.city,
+            "address": venue.location.address.street,
+            "city": venue.location.address.city,
             "coordinates": {
-                "latitude": float(venue.offererAddress.address.latitude),
-                "longitude": float(venue.offererAddress.address.longitude),
+                "latitude": float(venue.location.address.latitude),
+                "longitude": float(venue.location.address.longitude),
             },
             "id": venue.id,
             "imgAlternativeText": None,
             "imgUrl": None,
             "managingOfferer": {"name": venue.managingOfferer.name},
             "name": venue.name,
-            "postalCode": venue.offererAddress.address.postalCode,
-            "departmentCode": venue.offererAddress.address.departmentCode,
+            "postalCode": venue.location.address.postalCode,
+            "departmentCode": venue.location.address.departmentCode,
             "publicName": venue.publicName,
         }
 
@@ -125,8 +125,8 @@ class CollectiveOfferTest:
             venue=venue,
             locationType=models.CollectiveLocationType.ADDRESS,
             locationComment=None,
-            offererAddress=offerers_factories.OfferLocationFactory(
-                address=venue.offererAddress.address, venue=venue, label=None
+            location=offerers_factories.OfferLocationFactory(
+                address=venue.location.address, venue=venue, label=None
             ),
             interventionArea=None,
             institution=institution,
@@ -144,7 +144,7 @@ class CollectiveOfferTest:
         assert response_location["location"] is not None
         assert response_location["location"]["isVenueLocation"] is True
         assert response_location["location"]["label"] is None
-        assert response_location["location"]["banId"] == venue.offererAddress.address.banId
+        assert response_location["location"]["banId"] == venue.location.address.banId
 
     def test_price_fields(self, eac_client, redactor):
         institution = factories.EducationalInstitutionFactory(institutionId=UAI)

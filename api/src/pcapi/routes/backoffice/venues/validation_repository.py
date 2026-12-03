@@ -32,9 +32,9 @@ from pcapi.utils.regions import get_department_codes_for_region
 def _build_address_filter(condition: sa.ColumnElement[bool]) -> sa.Exists:
     return (
         sa.exists()
-        .where(offerers_models.OffererAddress.venueId == offerers_models.Venue.id)
-        .where(offerers_models.OffererAddress.type == offerers_models.LocationType.VENUE_LOCATION)
-        .where(geography_models.Address.id == offerers_models.OffererAddress.addressId)
+        .where(offerers_models.Location.venueId == offerers_models.Venue.id)
+        .where(offerers_models.Location.type == offerers_models.LocationType.VENUE_LOCATION)
+        .where(geography_models.Address.id == offerers_models.Location.addressId)
         .where(condition)
     )
 
@@ -174,9 +174,9 @@ def list_venues_to_validate(
         )
         .outerjoin(offerers_models.UserOfferer.user)
         .options(
-            sa_orm.joinedload(offerers_models.Venue.offererAddress)
+            sa_orm.joinedload(offerers_models.Venue.location)
             .load_only()
-            .joinedload(offerers_models.OffererAddress.address)
+            .joinedload(offerers_models.Location.address)
             .load_only(geography_models.Address.city)
         )
         .outerjoin(offerers_models.Offerer.individualSubscription)

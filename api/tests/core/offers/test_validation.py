@@ -1015,8 +1015,8 @@ class CheckBookingLimitDatetimeTest:
         [offers_factories.OfferFactory, offers_factories.EventOfferFactory, offers_factories.DigitalOfferFactory],
     )
     def test_check_booking_limit_datetime_should_not_raise_with_timezone(self, offer_factory):
-        oa = offerers_factories.OfferLocationFactory(address__departmentCode="974")
-        offer = offer_factory(offererAddress=oa)
+        location = offerers_factories.OfferLocationFactory(address__departmentCode="974")
+        offer = offer_factory(location=location)
         stock = offers_factories.StockFactory(offer=offer)
 
         beginning_date = datetime.datetime(2024, 7, 19, 8, tzinfo=datetime.UTC)
@@ -1032,22 +1032,22 @@ class CheckBookingLimitDatetimeTest:
     @pytest.mark.parametrize(
         "time_zone_expected",
         [
-            ZoneInfo("Indian/Reunion"),  # "offer.offerer_address.address.timezone",
-            ZoneInfo("America/Guadeloupe"),  #  "offer.venue.offererAddress.address.timezone",
+            ZoneInfo("Indian/Reunion"),  # "offer.location.address.timezone",
+            ZoneInfo("America/Guadeloupe"),  #  "offer.venue.location.address.timezone",
         ],
     )
     def test_check_booking_limit_datetime_priorisation_order(self, time_zone_expected):
-        oa = (
+        location = (
             offerers_factories.OfferLocationFactory(address__departmentCode="974", address__inseeCode="97410")
             if time_zone_expected == ZoneInfo("Indian/Reunion")
             else None
         )
         venue = offerers_factories.VenueFactory(
-            offererAddress__address__departmentCode="971",
-            offererAddress__address__inseeCode="97103",
-            offererAddress__address__timezone="America/Guadeloupe",
-        )  # oa guadeloupe venue#france
-        offer = offers_factories.OfferFactory(offererAddress=oa, venue=venue)  # reunion
+            location__address__departmentCode="971",
+            location__address__inseeCode="97103",
+            location__address__timezone="America/Guadeloupe",
+        )  # location guadeloupe venue#france
+        offer = offers_factories.OfferFactory(location=location, venue=venue)  # reunion
         stock = offers_factories.StockFactory(offer=offer)
         beginning_date = datetime.datetime(2024, 7, 19, 8, tzinfo=datetime.UTC)
         booking_limit_date = beginning_date - datetime.timedelta(hours=1)
@@ -1402,31 +1402,31 @@ class CheckUrlIsCoherentWithSubcategoryTest:
         validation.check_url_is_coherent_with_subcategory(subcategory, url)
 
 
-class CheckUrlAndOffererAddressAreNotBothSetTest:
+class CheckUrlAndLocationAreNotBothSetTest:
     def test_should_accept_a_digital_offer(self):
-        validation.check_url_and_offererAddress_are_not_both_set("https://cinema.example.com/en-ligne", None)
+        validation.check_url_and_location_are_not_both_set("https://cinema.example.com/en-ligne", None)
 
     def test_should_accept_a_physical_offer(self):
-        offerer_address = offerers_factories.OfferLocationFactory()
+        location = offerers_factories.OfferLocationFactory()
 
-        validation.check_url_and_offererAddress_are_not_both_set(None, offerer_address)
+        validation.check_url_and_location_are_not_both_set(None, location)
 
     def test_should_raise_when_both_are_set(self):
-        offerer_address = offerers_factories.OfferLocationFactory()
+        location = offerers_factories.OfferLocationFactory()
 
         with pytest.raises(ApiErrors) as error:
-            validation.check_url_and_offererAddress_are_not_both_set(
-                "https://cinema.example.com/en-ligne", offerer_address
+            validation.check_url_and_location_are_not_both_set(
+                "https://cinema.example.com/en-ligne", location
             )
 
-        assert error.value.errors == {"offererAddress": ["Une offre numérique ne peut pas avoir d'adresse"]}
+        assert error.value.errors == {"location": ["Une offre numérique ne peut pas avoir d'adresse"]}
 
     @pytest.mark.parametrize("url", [None, ""])
     def test_should_raise_when_neither_is_set(self, url):
         with pytest.raises(ApiErrors) as error:
-            validation.check_url_and_offererAddress_are_not_both_set(url, None)
+            validation.check_url_and_location_are_not_both_set(url, None)
 
-        assert error.value.errors == {"offererAddress": ["Une offre physique doit avoir une adresse"]}
+        assert error.value.errors == {"location": ["Une offre physique doit avoir une adresse"]}
 
 
 class FormatExtraDataTest:
@@ -1524,7 +1524,7 @@ class CheckCanUpdateOfferTest:
         check_validation_status.assert_called_once_with(offer)
 
     def test_should_return_early_when_there_is_no_update(self, venue_provider):
-        offer = self.build_offer(offererAddress=None)
+        offer = self.build_offer(location=None)
 
         validation.check_can_update_offer(offer, {}, mandatory_extra_data_fields=set(), venue_provider=venue_provider)
 
@@ -1697,9 +1697,9 @@ class CheckCanUpdateOfferTest:
         check_offer_duration.assert_called_once_with(1440)
 
     @mock.patch("pcapi.core.offers.validation.check_url_is_coherent_with_subcategory")
-    @mock.patch("pcapi.core.offers.validation.check_url_and_offererAddress_are_not_both_set")
+    @mock.patch("pcapi.core.offers.validation.check_url_and_location_are_not_both_set")
     def test_should_skip_location_coherence_on_a_draft_offer(
-        self, check_url_and_offererAddress_are_not_both_set, check_url_is_coherent_with_subcategory, venue_provider
+        self, check_url_and_location_are_not_both_set, check_url_is_coherent_with_subcategory, venue_provider
     ):
         offer = self.build_offer(validation=OfferValidationStatus.DRAFT, url=None)
 
@@ -1711,7 +1711,7 @@ class CheckCanUpdateOfferTest:
         )
 
         check_url_is_coherent_with_subcategory.assert_not_called()
-        check_url_and_offererAddress_are_not_both_set.assert_not_called()
+        check_url_and_location_are_not_both_set.assert_not_called()
 
     @mock.patch("pcapi.core.offers.validation.check_fields_are_editable")
     def test_should_check_the_changed_fields_against_what_the_caller_allows(
@@ -1774,9 +1774,9 @@ class CheckCanUpdateOfferTest:
             )
 
     @mock.patch("pcapi.core.offers.validation.check_url_is_coherent_with_subcategory")
-    @mock.patch("pcapi.core.offers.validation.check_url_and_offererAddress_are_not_both_set")
+    @mock.patch("pcapi.core.offers.validation.check_url_and_location_are_not_both_set")
     def test_should_check_location_coherence_on_a_published_offer(
-        self, check_url_and_offererAddress_are_not_both_set, check_url_is_coherent_with_subcategory, venue_provider
+        self, check_url_and_location_are_not_both_set, check_url_is_coherent_with_subcategory, venue_provider
     ):
         offer = self.build_offer()
 
@@ -1788,25 +1788,25 @@ class CheckCanUpdateOfferTest:
         )
 
         check_url_is_coherent_with_subcategory.assert_called_once_with(self.SUBCATEGORY, offer.url)
-        check_url_and_offererAddress_are_not_both_set.assert_called_once_with(offer.url, offer.offererAddress)
+        check_url_and_location_are_not_both_set.assert_called_once_with(offer.url, offer.location)
 
     @mock.patch("pcapi.core.offers.validation.check_url_is_coherent_with_subcategory")
-    @mock.patch("pcapi.core.offers.validation.check_url_and_offererAddress_are_not_both_set")
+    @mock.patch("pcapi.core.offers.validation.check_url_and_location_are_not_both_set")
     def test_should_check_location_coherence_on_the_resulting_values(
-        self, check_url_and_offererAddress_are_not_both_set, check_url_is_coherent_with_subcategory, venue_provider
+        self, check_url_and_location_are_not_both_set, check_url_is_coherent_with_subcategory, venue_provider
     ):
         offer = self.build_offer(url="https://cinema.example.com/en-ligne")
-        new_offerer_address = offerers_factories.OfferLocationFactory()
+        new_location = offerers_factories.OfferLocationFactory()
 
         validation.check_can_update_offer(
             offer,
-            {"url": None, "offererAddress": new_offerer_address},
+            {"url": None, "location": new_location},
             mandatory_extra_data_fields=set(),
             venue_provider=venue_provider,
         )
 
         check_url_is_coherent_with_subcategory.assert_called_once_with(self.SUBCATEGORY, None)
-        check_url_and_offererAddress_are_not_both_set.assert_called_once_with(None, new_offerer_address)
+        check_url_and_location_are_not_both_set.assert_called_once_with(None, new_location)
 
     def should_not_allow_publication_if_another_published_offer_has_same_ean(self):
         venue = offerers_factories.VenueFactory()

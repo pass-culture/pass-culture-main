@@ -100,7 +100,7 @@ class GetOffererTest(GetEndpointHelper):
 
     def test_get_offerer(self, authenticated_client, offerer_tags):
         offerer = offerers_factories.VenueFactory(
-            offererAddress__address=geography_factories.AddressFactory(
+            location__address=geography_factories.AddressFactory(
                 departmentCode="31", postalCode="31000", city="Toulouse"
             )
         ).managingOfferer
@@ -274,19 +274,19 @@ class GetOffererTest(GetEndpointHelper):
         offerer = offerers_factories.OffererFactory()
         offerers_factories.VenueFactory(
             managingOfferer=offerer,
-            offererAddress__address=geography_factories.AddressFactory(
+            location__address=geography_factories.AddressFactory(
                 departmentCode="35", postalCode="35400", city="Saint-Malo"
             ),
         )
         offerers_factories.VenueFactory(
             managingOfferer=offerer,
-            offererAddress__address=geography_factories.AddressFactory(
+            location__address=geography_factories.AddressFactory(
                 departmentCode="971", postalCode="97110", city="Pointe-à-Pitre"
             ),
         )
         offerers_factories.VenueFactory(
             managingOfferer=offerer,
-            offererAddress__address=geography_factories.AddressFactory(
+            location__address=geography_factories.AddressFactory(
                 departmentCode="29", postalCode="29200", city="Brest"
             ),
         )
@@ -2114,8 +2114,8 @@ class ListOfferersToValidateTest(GetEndpointHelper):
             user__phoneNumber="+33610203040",
         )
         offerer = user_offerer.offerer
-        offerers_factories.VenueFactory(managingOfferer=offerer, offererAddress__address__city="Marseille")
-        offerers_factories.VenueFactory(managingOfferer=offerer, offererAddress__address__city="Lyon")
+        offerers_factories.VenueFactory(managingOfferer=offerer, location__address__city="Marseille")
+        offerers_factories.VenueFactory(managingOfferer=offerer, location__address__city="Lyon")
         tag = offerers_factories.OffererTagFactory(label="Magic Tag")
         category = (
             db.session.query(offerers_models.OffererTagCategory)
@@ -5410,7 +5410,7 @@ class DownloadReimbursementDetailsTest(PostEndpointHelper):
         assert reader.fieldnames == expected_header
 
         rows = list(reader)
-        assert rows[1]["Adresse de l'offre"] == booking.stock.offer.offererAddress.address.fullAddress
+        assert rows[1]["Adresse de l'offre"] == booking.stock.offer.location.address.fullAddress
 
         assert str(response.data).count("Incident") == 3
 
@@ -5583,8 +5583,8 @@ class CreateVenueTest(PostEndpointHelper):
         assert new_venue.bookingEmail == form_data["booking_email"]
         assert set(new_venue.collectiveDomains) == set(domains[:2])
         assert new_venue.isOpenToPublic is boolean_switch_value
-        assert new_venue.offererAddress.address == venue.offererAddress.address
-        assert new_venue.offererAddress != venue.offererAddress
+        assert new_venue.location.address == venue.location.address
+        assert new_venue.location != venue.location
 
         assert response.location == url_for("backoffice.venue.get", venue_id=new_venue.id)
 

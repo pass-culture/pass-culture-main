@@ -34,15 +34,15 @@ class CalculatedOfferAddress:
 
 
 def get_offer_address(offer: Offer) -> CalculatedOfferAddress:
-    offerer_address = offer.offererAddress or offer.venue.offererAddress
+    location = offer.location or offer.venue.location
     return CalculatedOfferAddress(
-        city=offerer_address.address.city,
-        departmentCode=offerer_address.address.departmentCode,
-        label=offerer_address.label or offer.venue.name,
-        latitude=offerer_address.address.latitude,
-        longitude=offerer_address.address.longitude,
-        postalCode=offerer_address.address.postalCode,
-        street=offerer_address.address.street,
+        city=location.address.city,
+        departmentCode=location.address.departmentCode,
+        label=location.label or offer.venue.name,
+        latitude=location.address.latitude,
+        longitude=location.address.longitude,
+        postalCode=location.address.postalCode,
+        street=location.address.street,
     )
 
 

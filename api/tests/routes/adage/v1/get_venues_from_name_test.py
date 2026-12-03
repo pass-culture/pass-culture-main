@@ -88,7 +88,7 @@ class Returns200Test:
         response = client.get("/adage/v1/venues/name/utiful%20name")
 
         assert response.status_code == 200
-        venue_address = venue1.offererAddress.address
+        venue_address = venue1.location.address
         assert response.json == {
             "venues": [
                 {
@@ -253,8 +253,8 @@ class Returns200Test:
         response = client.get("/adage/v1/venues/name/azerty?getRelative=true")
 
         assert response.status_code == 200
-        venue1_address = venue1.offererAddress.address
-        venue2_address = venue2.offererAddress.address
+        venue1_address = venue1.location.address
+        venue2_address = venue2.location.address
         assert response.json == {
             "venues": [
                 {

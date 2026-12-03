@@ -152,14 +152,14 @@ def get_collective_offer_full_address(offer: models.CollectiveOffer | models.Col
             return "En établissement scolaire"
 
         case models.CollectiveLocationType.ADDRESS:
-            assert offer.offererAddress is not None
+            assert offer.location is not None
 
-            address = offer.offererAddress.address.fullAddress
+            address = offer.location.address.fullAddress
             label: str | None
-            if is_venue_address(offer.offererAddress, offer.venue):
+            if is_venue_address(offer.location, offer.venue):
                 label = offer.venue.publicName
             else:
-                label = offer.offererAddress.label
+                label = offer.location.label
 
             if label:
                 address = f"{label} - {address}"

@@ -17,27 +17,27 @@ def create_industrial_venues_with_timezone() -> None:
     offerers_factories.VenueFactory.create(
         publicName="America/Cayenne",
         managingOfferer=offerer,
-        offererAddress__address__timezone="America/Cayenne",
-        offererAddress__address__departmentCode="973",
-        offererAddress__address__postalCode="97300",
+        location__address__timezone="America/Cayenne",
+        location__address__departmentCode="973",
+        location__address__postalCode="97300",
     )
 
     # Indian/Reunion
     offerers_factories.VenueFactory.create(
         publicName="Indian/Reunion",
         managingOfferer=offerer,
-        offererAddress__address__timezone="Indian/Reunion",
-        offererAddress__address__departmentCode="974",
-        offererAddress__address__postalCode="97415",
+        location__address__timezone="Indian/Reunion",
+        location__address__departmentCode="974",
+        location__address__postalCode="97415",
     )
 
     # Pacific/Noumea
     offerers_factories.VenueFactory.create(
         publicName="Pacific/Noumea",
         managingOfferer=offerer,
-        offererAddress__address__timezone="Pacific/Noumea",
-        offererAddress__address__departmentCode="988",
-        offererAddress__address__postalCode="98800",
+        location__address__timezone="Pacific/Noumea",
+        location__address__departmentCode="988",
+        location__address__postalCode="98800",
     )
 
     # Timezone with winter & summer time
@@ -45,18 +45,18 @@ def create_industrial_venues_with_timezone() -> None:
     offerers_factories.VenueFactory.create(
         publicName="Europe/Paris",
         managingOfferer=offerer,
-        offererAddress__address__timezone="Europe/Paris",
-        offererAddress__address__departmentCode="78",
-        offererAddress__address__postalCode="78220",
+        location__address__timezone="Europe/Paris",
+        location__address__departmentCode="78",
+        location__address__postalCode="78220",
     )
 
     # America/Miquelon
     offerers_factories.VenueFactory.create(
         publicName="America/Miquelon",
         managingOfferer=offerer,
-        offererAddress__address__timezone="America/Miquelon",
-        offererAddress__address__departmentCode="975",
-        offererAddress__address__postalCode="97500",
+        location__address__timezone="America/Miquelon",
+        location__address__departmentCode="975",
+        location__address__postalCode="97500",
     )
 
     # Pacific/Pitcairn (Clipperton) has no inhabitants, so I don't create venue for it

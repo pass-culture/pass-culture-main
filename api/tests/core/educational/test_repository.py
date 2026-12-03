@@ -768,10 +768,10 @@ class GetFilteredCollectiveOffersTest:
         )
         assert result.one() == offer_to_be_defined
 
-    def test_filter_offerer_address(self, pro_user):
-        oa = offerers_factories.OfferLocationFactory()
+    def test_filter_location(self, pro_user):
+        location = offerers_factories.OfferLocationFactory()
         offer = educational_factories.CollectiveOfferOnOtherAddressLocationFactory(
-            offererAddress=oa, venue__managingOfferer=pro_user.UserOfferers[0].offerer
+            location=location, venue__managingOfferer=pro_user.UserOfferers[0].offerer
         )
         educational_factories.CollectiveOfferOnOtherAddressLocationFactory(
             venue__managingOfferer=pro_user.UserOfferers[0].offerer
@@ -786,7 +786,7 @@ class GetFilteredCollectiveOffersTest:
         result = educational_repository.get_collective_offers_by_filters(
             filters=schemas.CollectiveOffersFilter(
                 user_id=pro_user.id,
-                offerer_address_id=oa.id,
+                location_id=location.id,
             )
         )
         assert result.one() == offer

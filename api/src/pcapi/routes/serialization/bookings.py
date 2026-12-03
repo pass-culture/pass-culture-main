@@ -36,7 +36,7 @@ class GetBookingResponse(HttpBodyModel):
 
 def get_booking_response(booking: Booking) -> GetBookingResponse:
     birth_date = booking.user.birth_date.isoformat() if booking.user.birth_date else None
-    offerer_address = booking.stock.offer.offererAddress or booking.venue.offererAddress
+    location = booking.stock.offer.location or booking.venue.location
     return GetBookingResponse(
         booking_id=humanize(booking.id),  # type: ignore [arg-type]
         date_of_birth=birth_date,
@@ -55,7 +55,7 @@ def get_booking_response(booking: Booking) -> GetBookingResponse:
         user_name=booking.userName,
         first_name=booking.user.firstName,
         last_name=booking.user.lastName,
-        offer_address=offerer_address.address.street,
-        offer_department_code=offerer_address.address.departmentCode,
+        offer_address=location.address.street,
+        offer_department_code=location.address.departmentCode,
         venue_name=booking.venue.name,
     )

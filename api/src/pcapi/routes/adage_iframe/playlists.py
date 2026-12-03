@@ -167,7 +167,7 @@ def _serialize_playlist_item_with_venue(
         publicName=playlist_item.venue.publicName,
         name=playlist_item.venue.name,
         distance=_format_distance(playlist_item.distanceInKm),
-        city=playlist_item.venue.offererAddress.address.city,
+        city=playlist_item.venue.location.address.city,
         id=playlist_item.venue.id,
     )
 

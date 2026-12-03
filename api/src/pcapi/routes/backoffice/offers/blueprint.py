@@ -92,8 +92,8 @@ SEARCH_FIELD_TO_PYTHON: dict[str, dict[str, typing.Any]] = {
     },
     "ADDRESS": {
         "field": "address",
-        "column": offerers_models.OffererAddress.addressId,
-        "inner_join": "offerer_address",
+        "column": offerers_models.Location.addressId,
+        "inner_join": "location",
     },
     "CATEGORY": {
         "field": "category",
@@ -371,20 +371,20 @@ JOIN_DICT: dict[str, list[dict[str, typing.Any]]] = {
             "args": (criteria_models.OfferCriterion, offers_models.Offer.id == criteria_models.OfferCriterion.offerId),
         },
     ],
-    "offerer_address": [
+    "location": [
         {
-            "name": "offerer_address",
-            "args": (offerers_models.OffererAddress, offers_models.Offer.offererAddress),
+            "name": "location",
+            "args": (offerers_models.Location, offers_models.Offer.location),
         },
     ],
     "address": [
         {
-            "name": "offerer_address",
-            "args": (offerers_models.OffererAddress, offers_models.Offer.offererAddress),
+            "name": "location",
+            "args": (offerers_models.Location, offers_models.Offer.location),
         },
         {
             "name": "address",
-            "args": (geography_models.Address, offerers_models.OffererAddress.address),
+            "args": (geography_models.Address, offerers_models.Location.address),
         },
     ],
     "venue": [
@@ -776,7 +776,7 @@ def _get_offers_by_ids(
                 offers_models.Offer._extraData,
                 offers_models.Offer.lastProviderId,
                 offers_models.Offer.ean,
-                offers_models.Offer.offererAddressId,
+                offers_models.Offer.locationId,
             ),
             sa_orm.contains_eager(offers_models.Offer.venue).options(
                 sa_orm.load_only(
@@ -792,9 +792,9 @@ def _get_offers_by_ids(
                         offerers_models.Offerer.name,
                     ),
                 ),
-                sa_orm.selectinload(offerers_models.Venue.offererAddress)
+                sa_orm.selectinload(offerers_models.Venue.location)
                 .load_only()
-                .joinedload(offerers_models.OffererAddress.address)
+                .joinedload(offerers_models.Location.address)
                 .load_only(geography_models.Address.departmentCode),
             ),
             sa_orm.joinedload(offers_models.Offer.author).load_only(
@@ -812,9 +812,9 @@ def _get_offers_by_ids(
             sa_orm.selectinload(offers_models.Offer.lastProvider).load_only(
                 providers_models.Provider.name,
             ),
-            sa_orm.selectinload(offers_models.Offer.offererAddress)
+            sa_orm.selectinload(offers_models.Offer.location)
             .load_only()
-            .joinedload(offerers_models.OffererAddress.address)
+            .joinedload(offerers_models.Location.address)
             .load_only(
                 geography_models.Address.departmentCode,
                 geography_models.Address.timezone,
@@ -1494,8 +1494,8 @@ def _batch_validate_offers(offer_ids: list[int]) -> None:
                 aliased_venue.publicName,
                 aliased_venue.managingOffererId,
             ),
-            sa_orm.joinedload(offers_models.Offer.offererAddress).options(
-                sa_orm.joinedload(offerers_models.OffererAddress.address),
+            sa_orm.joinedload(offers_models.Offer.location).options(
+                sa_orm.joinedload(offerers_models.Location.address),
             ),
             sa_orm.joinedload(offers_models.Offer.instructor),
         )
@@ -1761,7 +1761,7 @@ def _get_offer_details_actions(offer: offers_models.Offer, threshold: int) -> De
 @access_control.permission_required(perm_models.Permissions.READ_OFFERS)
 def get_offer_details(offer_id: int) -> response_utils.BackofficeResponse:
     logs_utils.log_backoffice_referrer_tracking_data()
-    VenueOffererAddress = sa_orm.aliased(offerers_models.OffererAddress)
+    VenueLocation = sa_orm.aliased(offerers_models.Location)
     VenueAddress = sa_orm.aliased(geography_models.Address)
 
     offer_query = (
@@ -1797,9 +1797,9 @@ def get_offer_details(offer_id: int) -> response_utils.BackofficeResponse:
                 sa_orm.joinedload(offerers_models.Venue.confidenceRule).load_only(
                     offerers_models.OffererConfidenceRule.confidenceLevel
                 ),
-                sa_orm.joinedload(offerers_models.Venue.offererAddress.of_type(VenueOffererAddress))
+                sa_orm.joinedload(offerers_models.Venue.location.of_type(VenueLocation))
                 .load_only()
-                .joinedload(VenueOffererAddress.address.of_type(VenueAddress))
+                .joinedload(VenueLocation.address.of_type(VenueAddress))
                 .load_only(VenueAddress.departmentCode),
             ),
             sa_orm.selectinload(offers_models.Offer.stocks)  # avoid cartesian product which causes OOM
@@ -1813,9 +1813,9 @@ def get_offer_details(offer_id: int) -> response_utils.BackofficeResponse:
             sa_orm.joinedload(offers_models.Offer.mediations),
             sa_orm.joinedload(offers_models.Offer.product).joinedload(offers_models.Product.productMediations),
             sa_orm.joinedload(offers_models.Offer.lastProvider).load_only(providers_models.Provider.name),
-            sa_orm.joinedload(offers_models.Offer.offererAddress)
-            .load_only(offerers_models.OffererAddress.label)
-            .joinedload(offerers_models.OffererAddress.address),
+            sa_orm.joinedload(offers_models.Offer.location)
+            .load_only(offerers_models.Location.label)
+            .joinedload(offerers_models.Location.address),
             sa_orm.joinedload(offers_models.Offer.compliance),
             sa_orm.joinedload(offers_models.Offer.metaData),
             sa_orm.joinedload(offers_models.Offer.culturalOutreach),
@@ -2171,7 +2171,7 @@ def edit_offer_venue(offer_id: int) -> response_utils.BackofficeResponse:
                     offerers_models.VenuePricingPointLink.pricingPointId, offerers_models.VenuePricingPointLink.timespan
                 ),
             )
-            .options(sa_orm.joinedload(offerers_models.Venue.offererAddress))
+            .options(sa_orm.joinedload(offerers_models.Venue.location))
         ).one()
 
         offers_api.move_event_offer(

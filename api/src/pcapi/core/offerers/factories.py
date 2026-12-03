@@ -104,7 +104,7 @@ class VenueFactory(BaseFactory[models.Venue]):
     isReimbursementSuspended: bool = False
     volunteeringUrl: str | None = None
 
-    offererAddress: factory.declarations.BaseDeclaration | None = factory.RelatedFactory(
+    location: factory.declarations.BaseDeclaration | None = factory.RelatedFactory(
         "pcapi.core.offerers.factories.VenueLocationFactory",
         factory_related_name="venue",
         address=factory.SubFactory("pcapi.core.geography.factories.AddressFactory"),
@@ -186,7 +186,7 @@ class CaledonianVenueFactory(VenueFactory):
     venueTypeCode = models.VenueTypeCode.BOOKSTORE
     adageId = None
 
-    offererAddress: factory.declarations.BaseDeclaration | None = factory.RelatedFactory(
+    location: factory.declarations.BaseDeclaration | None = factory.RelatedFactory(
         "pcapi.core.offerers.factories.VenueLocationFactory",
         factory_related_name="venue",
         address=factory.SubFactory("pcapi.core.geography.factories.CaledonianAddressFactory"),
@@ -467,21 +467,21 @@ class AccessibilityProviderFactory(BaseFactory[models.AccessibilityProvider]):
     lastUpdateAtProvider = datetime.datetime(2024, 3, 1, 0, 0)
 
 
-class OffererAddressFactory(BaseFactory[models.OffererAddress]):
+class LocationFactory(BaseFactory[models.Location]):
     class Meta:
-        model = models.OffererAddress
+        model = models.Location
 
     label: factory.declarations.BaseDeclaration | None = factory.Sequence("Address label {}".format)
     address = factory.SubFactory(geography_factories.AddressFactory)
     venue = factory.SubFactory(VenueFactory)
 
 
-class VenueLocationFactory(OffererAddressFactory):
+class VenueLocationFactory(LocationFactory):
     type = models.LocationType.VENUE_LOCATION
     label = None
 
 
-class OfferLocationFactory(OffererAddressFactory):
+class OfferLocationFactory(LocationFactory):
     type = models.LocationType.OFFER_LOCATION
 
 

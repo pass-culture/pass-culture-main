@@ -26,8 +26,8 @@ class MakeOffererDrivenCancellationEmailForOffererTest:
             price=20,
             quantity=10,
             bookingLimitDatetime=booking_limit_datetime,
-            offer__offererAddress=None,
-            offer__venue__offererAddress__address__departmentCode="972",  # Amerique/Martinique,
+            offer__location=None,
+            offer__venue__location__address__departmentCode="972",  # Amerique/Martinique,
         )
         booking = bookings_factories.BookingFactory(stock=stock)
 
@@ -46,9 +46,9 @@ class MakeOffererDrivenCancellationEmailForOffererTest:
         assert f"pour {stock.offer.name}" in html_recap
         assert f"proposé par {venue.name}" in html_recap
         assert "le samedi 20 juillet 2019, 08h00" in html_recap
-        assert venue.offererAddress.address.street in html_recap
-        assert venue.offererAddress.address.city in html_recap
-        assert venue.offererAddress.address.postalCode in html_recap
+        assert venue.location.address.street in html_recap
+        assert venue.location.address.city in html_recap
+        assert venue.location.address.postalCode in html_recap
 
         assert (
             email.subject
@@ -58,7 +58,7 @@ class MakeOffererDrivenCancellationEmailForOffererTest:
         assert "Aucune réservation" in html_no_recap
 
     @pytest.mark.usefixtures("db_session")
-    def test_offer_cancellation_confirmation_by_offerer_event_when_no_other_booking_without_offerer_address(self, app):
+    def test_offer_cancellation_confirmation_by_offerer_event_when_no_other_booking_without_location(self, app):
         # Given
         beginning_datetime = datetime(2019, 7, 20, 12, 0, 0, tzinfo=UTC)
         booking_limit_datetime = beginning_datetime - timedelta(hours=1)
@@ -83,9 +83,9 @@ class MakeOffererDrivenCancellationEmailForOffererTest:
         assert f"pour {stock.offer.name}" in html_recap
         assert f"proposé par {venue.name}" in html_recap
         assert "le samedi 20 juillet 2019, 14h00" in html_recap
-        assert venue.offererAddress.address.street in html_recap
-        assert venue.offererAddress.address.city in html_recap
-        assert venue.offererAddress.address.postalCode in html_recap
+        assert venue.location.address.street in html_recap
+        assert venue.location.address.city in html_recap
+        assert venue.location.address.postalCode in html_recap
 
         assert (
             email.subject
@@ -143,9 +143,9 @@ class MakeOffererDrivenCancellationEmailForOffererTest:
         assert booking.email in html_action
         assert f"pour {stock.offer.name}" in html_recap
         assert f"proposé par {venue.name}" in html_recap
-        assert venue.offererAddress.address.street in html_recap
-        assert venue.offererAddress.address.city in html_recap
-        assert venue.offererAddress.address.postalCode in html_recap
+        assert venue.location.address.street in html_recap
+        assert venue.location.address.city in html_recap
+        assert venue.location.address.postalCode in html_recap
         assert booking2.firstName in html_recap_table
         assert booking2.email in html_recap_table
         assert booking.token not in html_recap_table

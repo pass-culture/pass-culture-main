@@ -66,7 +66,7 @@ class Returns200Test:
         user_offerer = offerers_factories.UserOffererFactory()
         venue = offerers_factories.VenueFactory(managingOfferer=user_offerer.offerer)
         offer = factories.ReimbursedCollectiveOfferFactory(
-            venue=venue, locationType=models.CollectiveLocationType.ADDRESS, offererAddress=venue.offererAddress
+            venue=venue, locationType=models.CollectiveLocationType.ADDRESS, location=venue.location
         )
         fee_1 = factories.CollectiveAdditionalFeeFactory(collectiveStock=offer.collectiveStock)
         fee_2 = factories.CollectiveAdditionalFeeCustomFactory(collectiveStock=offer.collectiveStock)
@@ -79,14 +79,14 @@ class Returns200Test:
         venue = offer.venue
         stock = offer.collectiveStock
         [booking] = stock.collectiveBookings
-        tz = pytz.timezone(offer.offererAddress.address.timezone)
+        tz = pytz.timezone(offer.location.address.timezone)
         reader = _reader_from_response(response)
         assert len(reader) == 1
         assert reader[0] == {
             "Nom de l'offre": offer.name,
             "Numéro de l'offre": offer.id,
             "Type de localisation de l'offre": "À une adresse précise",
-            "Localisation de l'offre": offer.offererAddress.address.fullAddress,
+            "Localisation de l'offre": offer.location.address.fullAddress,
             "Statut de l'offre": format_collective_offer_displayed_status(offer.displayedStatus).lower(),
             "Etablissement": offer.institution.full_name,
             "Code postal de l'établissement": offer.institution.postalCode,
@@ -170,7 +170,7 @@ class Returns200Test:
             venue = offer.venue
             stock = offer.collectiveStock
             [booking] = stock.collectiveBookings
-            tz = pytz.timezone(venue.offererAddress.address.timezone)
+            tz = pytz.timezone(venue.location.address.timezone)
             assert row == {
                 "Nom de l'offre": offer.name,
                 "Numéro de l'offre": offer.id,

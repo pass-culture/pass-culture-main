@@ -126,10 +126,10 @@ def test_update_external_pro_user_attributes(
     venue1 = offerers_factories.VenueFactory(
         managingOfferer=offerer1,
         name="Cinéma de la plage",
-        offererAddress__address__street="Rue des étoiles",
-        offererAddress__address__departmentCode="06",
-        offererAddress__address__postalCode="06590",
-        offererAddress__address__city="Théoule-sur-mer",
+        location__address__street="Rue des étoiles",
+        location__address__departmentCode="06",
+        location__address__postalCode="06590",
+        location__address__city="Théoule-sur-mer",
         bookingEmail=email,
         siret="11122233300001",
         isPermanent=create_permanent,
@@ -144,10 +144,10 @@ def test_update_external_pro_user_attributes(
     venue1b = offerers_factories.VenueFactory(
         managingOfferer=offerer1,
         name="Théâtre de la plage",
-        offererAddress__address__street="Rue des molières",
-        offererAddress__address__departmentCode="06",
-        offererAddress__address__postalCode="06590",
-        offererAddress__address__city="Théoule-sur-mer",
+        location__address__street="Rue des molières",
+        location__address__departmentCode="06",
+        location__address__postalCode="06590",
+        location__address__city="Théoule-sur-mer",
         bookingEmail=email,
         siret="11122233300002",
         isPermanent=create_permanent,
@@ -182,10 +182,10 @@ def test_update_external_pro_user_attributes(
     venue2 = offerers_factories.VenueFactory(
         managingOfferer=offerer2,
         name="Festival de la mer",
-        offererAddress__address__street="Promenade de l'ire landaise",
-        offererAddress__address__departmentCode="83",
-        offererAddress__address__postalCode="83700",
-        offererAddress__address__city="Saint-Raphaël",
+        location__address__street="Promenade de l'ire landaise",
+        location__address__departmentCode="83",
+        location__address__postalCode="83700",
+        location__address__city="Saint-Raphaël",
         bookingEmail=email,
         siret="77789988800001",
         isPermanent=False,
@@ -233,10 +233,10 @@ def test_update_external_pro_user_attributes(
     venue4 = offerers_factories.VenueFactory(
         managingOfferer=offerer4,
         name="Librairie du port",
-        offererAddress__address__street="Rue du phare à éon",
-        offererAddress__address__departmentCode="13",
-        offererAddress__address__postalCode="13260",
-        offererAddress__address__city="Cassis",
+        location__address__street="Rue du phare à éon",
+        location__address__departmentCode="13",
+        location__address__postalCode="13260",
+        location__address__city="Cassis",
         bookingEmail="librairie@example.net",
         siret="00100200300001",
         isPermanent=create_permanent,
@@ -282,10 +282,10 @@ def test_update_external_pro_user_attributes(
     offerers_factories.VenueFactory(
         managingOfferer=inactive_offerer,
         name="Salle de concert des calanques",
-        offererAddress__address__street="Rue des myrtilles",
-        offererAddress__address__departmentCode="13",  # different from others
-        offererAddress__address__postalCode="13260",
-        offererAddress__address__city="Cassis",
+        location__address__street="Rue des myrtilles",
+        location__address__departmentCode="13",  # different from others
+        location__address__postalCode="13260",
+        location__address__city="Cassis",
         bookingEmail=email,
         siret="99999999900009",
         isPermanent=create_permanent,
@@ -395,8 +395,8 @@ def test_update_external_pro_booking_email_attributes():
     venue = offerers_factories.VenueFactory(
         managingOfferer=offerer,
         name="Musée de la châtaigne",
-        offererAddress__address__departmentCode="06",
-        offererAddress__address__postalCode="06420",
+        location__address__departmentCode="06",
+        location__address__postalCode="06420",
         bookingEmail=email,
         siret="12345678900001",
         isPermanent=True,
@@ -417,8 +417,8 @@ def test_update_external_pro_booking_email_attributes():
     assert attributes.venues_names == {venue.name}
     assert attributes.venues_types == {venue.venueTypeCode.name}
     assert attributes.venues_labels == set()
-    assert attributes.departement_code == {venue.offererAddress.address.departmentCode}
-    assert attributes.postal_code == {venue.offererAddress.address.postalCode}
+    assert attributes.departement_code == {venue.location.address.departmentCode}
+    assert attributes.postal_code == {venue.location.address.postalCode}
 
     assert attributes.user_id is None
     assert attributes.first_name is None
@@ -441,8 +441,8 @@ def test_update_external_pro_booking_email_attributes_for_permanent_venue_with_b
     offerers_factories.VenueFactory(
         managingOfferer=offerer,
         name="Musée de la châtaigne",
-        offererAddress__address__departmentCode="06",
-        offererAddress__address__postalCode="06420",
+        location__address__departmentCode="06",
+        location__address__postalCode="06420",
         bookingEmail=email,
         siret="12345678900001",
         isPermanent=True,
@@ -462,8 +462,8 @@ def test_update_external_pro_booking_email_attributes_for_non_permanent_venue_wi
     offerers_factories.VenueFactory(
         managingOfferer=offerer,
         name="Musée de la châtaigne",
-        offererAddress__address__departmentCode="06",
-        offererAddress__address__postalCode="06420",
+        location__address__departmentCode="06",
+        location__address__postalCode="06420",
         bookingEmail=email,
         siret="12345678900001",
         isPermanent=False,
@@ -483,8 +483,8 @@ def test_update_external_pro_booking_email_attributes_for_non_permanent_venue_wi
     offerers_factories.VenueFactory(
         managingOfferer=offerer,
         name="Musée de la châtaigne",
-        offererAddress__address__departmentCode="06",
-        offererAddress__address__postalCode="06420",
+        location__address__departmentCode="06",
+        location__address__postalCode="06420",
         bookingEmail=email,
         siret="12345678900001",
         isPermanent=False,

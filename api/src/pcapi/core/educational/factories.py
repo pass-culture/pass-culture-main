@@ -99,16 +99,16 @@ class CollectiveOfferFactory(BaseFactory[models.CollectiveOffer]):
                 kwargs["lastValidationDate"] = stock_date_created + datetime.timedelta(minutes=10)
 
         if (
-            "offererAddress" not in kwargs
-            and "offererAddressId" not in kwargs
+            "location" not in kwargs
+            and "locationId" not in kwargs
             and kwargs.get("locationType") == models.CollectiveLocationType.ADDRESS
         ):
             venue = kwargs.get("venue")
-            db.session.flush()  # Flush is needed otherwise venue.offererAddress will be empty.
+            db.session.flush()  # Flush is needed otherwise venue.location will be empty.
             if venue:
-                kwargs["offererAddress"] = offerers_api.get_or_create_offer_location(
+                kwargs["location"] = offerers_api.get_or_create_offer_location(
                     venue_id=venue.id,
-                    address_id=venue.offererAddress.addressId,
+                    address_id=venue.location.addressId,
                     label=None,
                 )
         return super()._create(model_class, *args, **kwargs)
@@ -680,16 +680,16 @@ class CollectiveOfferOnSchoolLocationFactory(PublishedCollectiveOfferFactory):
 
 class CollectiveOfferOnAddressVenueLocationFactory(PublishedCollectiveOfferFactory):
     locationType = models.CollectiveLocationType.ADDRESS
-    offererAddress = factory.SubFactory(
+    location = factory.SubFactory(
         offerers_factories.OfferLocationFactory,
-        address=factory.SelfAttribute("..venue.offererAddress.address"),
+        address=factory.SelfAttribute("..venue.location.address"),
         label=None,
     )
 
 
 class CollectiveOfferOnOtherAddressLocationFactory(PublishedCollectiveOfferFactory):
     locationType = models.CollectiveLocationType.ADDRESS
-    offererAddress = factory.SubFactory(
+    location = factory.SubFactory(
         offerers_factories.OfferLocationFactory,
         address=factory.SubFactory(geography_factories.AddressFactory),
     )
@@ -708,9 +708,9 @@ class CollectiveOfferTemplateOnSchoolLocationFactory(CollectiveOfferTemplateFact
 
 class CollectiveOfferTemplateOnAddressVenueLocationFactory(CollectiveOfferTemplateFactory):
     locationType = models.CollectiveLocationType.ADDRESS
-    offererAddress = factory.SubFactory(
+    location = factory.SubFactory(
         offerers_factories.OfferLocationFactory,
-        address=factory.SelfAttribute("..venue.offererAddress.address"),
+        address=factory.SelfAttribute("..venue.location.address"),
         label=None,
         venueId=factory.SelfAttribute("..venue.id"),
     )
@@ -718,7 +718,7 @@ class CollectiveOfferTemplateOnAddressVenueLocationFactory(CollectiveOfferTempla
 
 class CollectiveOfferTemplateOnOtherAddressLocationFactory(CollectiveOfferTemplateFactory):
     locationType = models.CollectiveLocationType.ADDRESS
-    offererAddress = factory.SubFactory(
+    location = factory.SubFactory(
         offerers_factories.OfferLocationFactory,
         address=factory.SubFactory(geography_factories.AddressFactory),
     )

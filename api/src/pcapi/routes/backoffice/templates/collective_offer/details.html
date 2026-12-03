@@ -16,367 +16,386 @@
 {% set collective_booking = collective_stock.lastBooking %}
 {% block title %}{{ collective_offer.name }}{% endblock %}
 {% block header_extra %}
-  {% if collective_offer.providerId %}{{ collective_offer.provider.name | format_badge("primary") }}{% endif %}
-  {{ collective_offer.validation | format_offer_validation_status(with_badge=True) }}
+{% if collective_offer.providerId %}{{ collective_offer.provider.name | format_badge("primary") }}{% endif %}
+{{ collective_offer.validation | format_offer_validation_status(with_badge=True) }}
 {% endblock %}
 {% block action_buttons %}
-  {% if allowed_actions.actions.VALIDATE_BOOKING in allowed_actions.inline_actions %}
-    {{ action_bar_button("check-circle", "Valider la réservation", modal_id="#pc-validate-booking-" + collective_booking.id|string + "-modal") }}
+{% if allowed_actions.actions.VALIDATE_BOOKING in allowed_actions.inline_actions %}
+{{ action_bar_button("check-circle", "Valider la réservation", modal_id="#pc-validate-booking-" +
+collective_booking.id|string + "-modal") }}
+{% endif %}
+{% if allowed_actions.actions.CANCEL_BOOKING in allowed_actions.inline_actions %}
+{{ action_bar_button("x-circle", "Annuler", modal_id="#pc-cancel-booking-" + collective_booking.id|string + "-modal") }}
+{% endif %}
+{% if allowed_actions.actions.VALIDATE_OFFER in allowed_actions.inline_actions %}
+{{ action_bar_button("hand-thumbs-up", "Valider", modal_id="#validate-collective-offer-modal-" +
+collective_offer.id|string) }}
+{% endif %}
+{% if allowed_actions.actions.REJECT_OFFER in allowed_actions.inline_actions %}
+{{ action_bar_button("hand-thumbs-down", "Rejeter", modal_id="#reject-collective-offer-modal-" +
+collective_offer.id|string) }}
+{% endif %}
+{% if allowed_actions.actions.SET_OFFER_INSTRUCTOR in allowed_actions.inline_actions %}
+{{ action_bar_button("person-add", "Attribuer un responsable", modal_id="#set-instructor-modal-" +
+collective_offer.id|string) }}
+{% endif %}
+{% if allowed_actions.actions.CREATE_COMMERCIAL_GESTURE in allowed_actions.inline_actions %}
+{{ action_bar_button("exclamation-triangle", "Créer un geste commercial", modal_id="#commercial-gesture-creation-modal-"
++ collective_booking.id|string) }}
+{% endif %}
+{% if allowed_actions.actions.CREATE_OVERPAYMENT in allowed_actions.inline_actions %}
+{{ action_bar_button("pencil-square", "Créer un incident", modal_id="#overpayment-creation-modal-" +
+collective_booking.id|string) }}
+{% endif %}
+{% if allowed_actions.actions.ADJUST_PRICE in allowed_actions.inline_actions %}
+{{ action_bar_button("pencil-square", "Ajuster le prix", modal_id="#update-collective-offer-price") }}
+{% endif %}
+{% if allowed_actions.actions.MOVE_OFFER in allowed_actions.inline_actions %}
+{{ action_bar_button("shop", "Déplacer l'offre", modal_id="#move-collective-offer") }}
+{% endif %}
+<!-- ADDITIONAL BUTTONS TO PUT IN DROPDOWN MENU -->
+{% if allowed_actions.additional_actions %}
+<ul class="dropdown-menu">
+  {% if allowed_actions.actions.VALIDATE_BOOKING in allowed_actions.additional_actions %}
+  {{ action_bar_additional_button("check-circle", "Valider la réservation", modal_id="#pc-validate-booking-" +
+  collective_booking.id|string + "-modal") }}
   {% endif %}
-  {% if allowed_actions.actions.CANCEL_BOOKING in allowed_actions.inline_actions %}
-    {{ action_bar_button("x-circle", "Annuler", modal_id="#pc-cancel-booking-" + collective_booking.id|string + "-modal") }}
+  {% if allowed_actions.actions.CANCEL_BOOKING in allowed_actions.additional_actions %}
+  {{ action_bar_additional_button("x-circle", "Annuler", modal_id="#pc-cancel-booking-" + collective_booking.id|string +
+  "-modal") }}
   {% endif %}
-  {% if allowed_actions.actions.VALIDATE_OFFER in allowed_actions.inline_actions %}
-    {{ action_bar_button("hand-thumbs-up", "Valider", modal_id="#validate-collective-offer-modal-" + collective_offer.id|string) }}
+  {% if allowed_actions.actions.VALIDATE_OFFER in allowed_actions.additional_actions %}
+  <li>
+    {{ action_bar_additional_button("hand-thumbs-up", "Valider", modal_id="#validate-collective-offer-modal-" +
+    collective_offer.id|string) }}
+  </li>
   {% endif %}
-  {% if allowed_actions.actions.REJECT_OFFER in allowed_actions.inline_actions %}
-    {{ action_bar_button("hand-thumbs-down", "Rejeter", modal_id="#reject-collective-offer-modal-" + collective_offer.id|string) }}
+  {% if allowed_actions.actions.REJECT_OFFER in allowed_actions.additional_actions %}
+  <li>
+    {{ action_bar_additional_button("hand-thumbs-down", "Rejeter", modal_id="#reject-collective-offer-modal-" +
+    collective_offer.id|string) }}
+  </li>
   {% endif %}
-  {% if allowed_actions.actions.SET_OFFER_INSTRUCTOR in allowed_actions.inline_actions %}
-    {{ action_bar_button("person-add", "Attribuer un responsable", modal_id="#set-instructor-modal-" + collective_offer.id|string) }}
+  {% if allowed_actions.actions.SET_OFFER_INSTRUCTOR in allowed_actions.additional_actions %}
+  <li>
+    {{ action_bar_additional_button("person-add", "Attribuer un responsable", modal_id="#set-instructor-modal-" +
+    collective_offer.id|string) }}
+  </li>
   {% endif %}
-  {% if allowed_actions.actions.CREATE_COMMERCIAL_GESTURE in allowed_actions.inline_actions %}
-    {{ action_bar_button("exclamation-triangle", "Créer un geste commercial", modal_id="#commercial-gesture-creation-modal-" + collective_booking.id|string) }}
+  {% if allowed_actions.actions.CREATE_COMMERCIAL_GESTURE in allowed_actions.additional_actions %}
+  {{ action_bar_button("exclamation-triangle", "Créer un geste commercial",
+  modal_id="#commercial-gesture-creation-modal-" + collective_booking.id|string) }}
   {% endif %}
-  {% if allowed_actions.actions.CREATE_OVERPAYMENT in allowed_actions.inline_actions %}
-    {{ action_bar_button("pencil-square", "Créer un incident", modal_id="#overpayment-creation-modal-" + collective_booking.id|string) }}
+  {% if allowed_actions.actions.CREATE_OVERPAYMENT in allowed_actions.additional_actions %}
+  {{ action_bar_button("pencil-square", "Créer un incident", modal_id="#overpayment-creation-modal-" +
+  collective_booking.id|string) }}
   {% endif %}
-  {% if allowed_actions.actions.ADJUST_PRICE in allowed_actions.inline_actions %}
-    {{ action_bar_button("pencil-square", "Ajuster le prix", modal_id="#update-collective-offer-price") }}
+  {% if allowed_actions.actions.ADJUST_PRICE in allowed_actions.additional_actions %}
+  {{ action_bar_additional_button("pencil-square", "Ajuster le prix", modal_id="#update-collective-offer-price") }}
   {% endif %}
-  {% if allowed_actions.actions.MOVE_OFFER in allowed_actions.inline_actions %}
-    {{ action_bar_button("shop", "Déplacer l'offre", modal_id="#move-collective-offer") }}
+  {% if allowed_actions.actions.MOVE_OFFER in allowed_actions.additional_actions %}
+  {{ action_bar_additional_button("shop", "Déplacer l'offre", modal_id="#move-collective-offer") }}
   {% endif %}
-  <!-- ADDITIONAL BUTTONS TO PUT IN DROPDOWN MENU -->
-  {% if allowed_actions.additional_actions %}
-    <ul class="dropdown-menu">
-      {% if allowed_actions.actions.VALIDATE_BOOKING in allowed_actions.additional_actions %}
-        {{ action_bar_additional_button("check-circle", "Valider la réservation", modal_id="#pc-validate-booking-" + collective_booking.id|string + "-modal") }}
-      {% endif %}
-      {% if allowed_actions.actions.CANCEL_BOOKING in allowed_actions.additional_actions %}
-        {{ action_bar_additional_button("x-circle", "Annuler", modal_id="#pc-cancel-booking-" + collective_booking.id|string + "-modal") }}
-      {% endif %}
-      {% if allowed_actions.actions.VALIDATE_OFFER in allowed_actions.additional_actions %}
-        <li>
-          {{ action_bar_additional_button("hand-thumbs-up", "Valider", modal_id="#validate-collective-offer-modal-" + collective_offer.id|string) }}
-        </li>
-      {% endif %}
-      {% if allowed_actions.actions.REJECT_OFFER in allowed_actions.additional_actions %}
-        <li>
-          {{ action_bar_additional_button("hand-thumbs-down", "Rejeter", modal_id="#reject-collective-offer-modal-" + collective_offer.id|string) }}
-        </li>
-      {% endif %}
-      {% if allowed_actions.actions.SET_OFFER_INSTRUCTOR in allowed_actions.additional_actions %}
-        <li>
-          {{ action_bar_additional_button("person-add", "Attribuer un responsable", modal_id="#set-instructor-modal-" + collective_offer.id|string) }}
-        </li>
-      {% endif %}
-      {% if allowed_actions.actions.CREATE_COMMERCIAL_GESTURE in allowed_actions.additional_actions %}
-        {{ action_bar_button("exclamation-triangle", "Créer un geste commercial", modal_id="#commercial-gesture-creation-modal-" + collective_booking.id|string) }}
-      {% endif %}
-      {% if allowed_actions.actions.CREATE_OVERPAYMENT in allowed_actions.additional_actions %}
-        {{ action_bar_button("pencil-square", "Créer un incident", modal_id="#overpayment-creation-modal-" + collective_booking.id|string) }}
-      {% endif %}
-      {% if allowed_actions.actions.ADJUST_PRICE in allowed_actions.additional_actions %}
-        {{ action_bar_additional_button("pencil-square", "Ajuster le prix", modal_id="#update-collective-offer-price") }}
-      {% endif %}
-      {% if allowed_actions.actions.MOVE_OFFER in allowed_actions.additional_actions %}
-        {{ action_bar_additional_button("shop", "Déplacer l'offre", modal_id="#move-collective-offer") }}
-      {% endif %}
-    </ul>
-    <button type="button"
-            class="btn btn-outline-primary-subtle-bg d-flex gap-2"
-            data-bs-toggle="dropdown">
-      Plus d'actions
-      <i class="bi bi-three-dots-vertical"></i>
-    </button>
-  {% endif %}
+</ul>
+<button type="button" class="btn btn-outline-primary-subtle-bg d-flex gap-2" data-bs-toggle="dropdown">
+  Plus d'actions
+  <i class="bi bi-three-dots-vertical"></i>
+</button>
+{% endif %}
 {% endblock action_buttons %}
 {% block details_container %}
-  {% call details_content_wrapper("offer-details") %}
-    <!-- DETAILS -->
-    {% call nav_section("details", "Détails de l'offre") %}
-      <div class="d-flex gap-1">
-        <div class="flex-grow-1">
-          {% if collective_stock %}
-            {% call description_detail_horizontal("Date de l'évènement") %}
-              {% set start_date = collective_offer.start | format_date_time(collective_offer.address) %}
-              {% set end_date = collective_offer.end | format_date_time(collective_offer.address) %}
-              {{ start_date }}
-              {% if end_date and end_date != start_date %}→ {{ end_date }}{% endif %}
-            {% endcall %}
-            {% call description_detail_horizontal("Date limite de réservation") %}
-              {{ collective_stock.bookingLimitDatetime | format_date_time(collective_offer.address) }}
-            {% endcall %}
-          {% endif %}
-          {% if collective_offer.locationType %}
-            {% call description_detail_horizontal("Lieu") %}
-              {% if collective_offer.locationType.value == "ADDRESS" %}
-                {% if collective_offer.offererAddress.label %}
-                  {{ collective_offer.offererAddress.label }}
-                  <br />
-                {% endif %}
-                {% if collective_offer.offererAddress.address.street %}
-                  {{ collective_offer.offererAddress.address.street }}
-                  <br />
-                {% endif %}
-                {{ collective_offer.offererAddress.address.postalCode }} {{ collective_offer.offererAddress.address.city }}
-                <br />
-                {{ links.build_external_address_link(collective_offer.offererAddress.address) }}
-              {% elif collective_offer.locationComment %}
-                {{ collective_offer.locationComment | nl2br }}
-              {% else %}
-                {{ collective_offer.locationType | format_collective_location_type }}
-              {% endif %}
-            {% endcall %}
-            {% call description_detail_horizontal("Nombre d'élèves") %}
-              {{ collective_stock.numberOfTickets }} personne{{ collective_stock.numberOfTickets | pluralize }}
-            {% endcall %}
-            {% call description_detail_horizontal("Accompagnants") %}
-              {{ collective_stock.numberOfTeachers }} personne{{ collective_stock.numberOfTeachers | pluralize }}
-            {% endcall %}
-          {% endif %}
-          {% if collective_offer.durationMinutes %}
-            {% call description_detail_horizontal("Durée") %}
-              {{ collective_offer.durationMinutes | format_time("minutes") }}
-            {% endcall %}
-          {% endif %}
-          {% call description_detail_horizontal("Description") %}
-            {{ collective_offer.description | nl2br }}
-          {% endcall %}
-        </div>
-        {{ offer_detail_image(collective_offer.imageUrl, collective_offer.imageCredit) }}
-      </div>
+{% call details_content_wrapper("offer-details") %}
+<!-- DETAILS -->
+{% call nav_section("details", "Détails de l'offre") %}
+<div class="d-flex gap-1">
+  <div class="flex-grow-1">
+    {% if collective_stock %}
+    {% call description_detail_horizontal("Date de l'évènement") %}
+    {% set start_date = collective_offer.start | format_date_time(collective_offer.address) %}
+    {% set end_date = collective_offer.end | format_date_time(collective_offer.address) %}
+    {{ start_date }}
+    {% if end_date and end_date != start_date %}→ {{ end_date }}{% endif %}
     {% endcall %}
-    <!-- FOLLOW -->
-    {% call nav_section("tunnel", "Suivi de la réservation") %}
-      {{ build_tunnel_history(history_tunnel) }}
+    {% call description_detail_horizontal("Date limite de réservation") %}
+    {{ collective_stock.bookingLimitDatetime | format_date_time(collective_offer.address) }}
     {% endcall %}
-    <!-- FINANCE -->
-    {% call nav_section("finance", "Informations financières") %}
-      {% if collective_stock %}
-        {% call description_detail_horizontal("Tarif de la prestation") %}
-          {{ collective_stock.servicePrice | format_amount }}
-        {% endcall %}
-        {% call description_detail_horizontal("Frais annexes") %}
-          {% for additional_fee in additional_fees %}
-            <div>
-              {% if additional_fee.label %}
-                {{ additional_fee.label }} :
-              {% else %}
-                {{ additional_fee.type | format_collective_additional_fee_type }} :
-              {% endif %}
-              {{ additional_fee.amount | format_amount }}
-            </div>
-          {% else %}
-            {{ ""  | placeholder_if_empty }}
-          {% endfor %}
-        {% endcall %}
-        {% call description_detail_horizontal("Prix total") %}
-          {{ collective_stock.price | format_amount }}
-          {% if collective_stock.numberOfTickets > 0 %}
-            ({{ (collective_stock.price/collective_stock.numberOfTickets) | format_amount }} par participant)
-          {% endif %}
-        {% endcall %}
-        {% call description_detail_horizontal("Informations pratiques") %}
-          {{ collective_offer.additionalDetails | nl2br }}
-        {% endcall %}
-        {% if collective_booking %}
-          {% if last_pricing and last_pricing.cashflow %}
-            {% call description_detail_horizontal("N° de virement") %}
-              {{ collective_booking.cashflow_batch.label }}
-              {{ clipboard.copy_to_clipboard(last_pricing.cashflow.batch.label, "Copier le numéro de virement") }}
-            {% endcall %}
-          {% endif %}
-          {% call description_detail_horizontal("Statut de la réservation") %}
-            {{ collective_booking | format_booking_status(with_badge=True) }}
-          {% endcall %}
-        {% endif %}
-      {% endif %}
-      {% if last_incident %}
-        {% call description_detail_horizontal("Incident comptable") %}
-          <a href="{{ url_for('backoffice.finance_incidents.get_incident', finance_incident_id=last_incident.id) }}"
-             class="link-primary">{{ last_incident.kind | format_finance_incident_type }} ({{ last_incident.id }})</a> {{ last_incident.status | format_finance_incident_status_badge }}
-        {% endcall %}
-      {% endif %}
+    {% endif %}
+    {% if collective_offer.locationType %}
+    {% call description_detail_horizontal("Lieu") %}
+    {% if collective_offer.locationType.value == "ADDRESS" %}
+    {% if collective_offer.location.label %}
+    {{ collective_offer.location.label }}
+    <br />
+    {% endif %}
+    {% if collective_offer.location.address.street %}
+    {{ collective_offer.location.address.street }}
+    <br />
+    {% endif %}
+    {{ collective_offer.location.address.postalCode }} {{ collective_offer.location.address.city }}
+    <br />
+    {{ links.build_external_address_link(collective_offer.location.address) }}
+    {% elif collective_offer.locationComment %}
+    {{ collective_offer.locationComment | nl2br }}
+    {% else %}
+    {{ collective_offer.locationType | format_collective_location_type }}
+    {% endif %}
     {% endcall %}
-    <!-- PUBLICS -->
-    {% call nav_section("publics", "Public concerné") %}
-      {% call description_detail_horizontal("Niveau scolaire") %}
-        {% for students in collective_offer.students %}
-          <div>{{ students.value }}</div>
-        {% endfor %}
-      {% endcall %}
-      {% call description_detail_horizontal("Accessibilité") %}
-        <div class="hstack gap-5">
-          {{ accessibility_indicator(logo.handicap_visual() , collective_offer.visualDisabilityCompliant, "Handicap visuel") }}
-          {{ accessibility_indicator(logo.handicap_mental() , collective_offer.mentalDisabilityCompliant, "Handicap mental") }}
-          {{ accessibility_indicator(logo.handicap_motor() , collective_offer.motorDisabilityCompliant, "Handicap moteur") }}
-          {{ accessibility_indicator(logo.handicap_audio() , collective_offer.audioDisabilityCompliant, "Handicap auditif") }}
-        </div>
-      {% endcall %}
+    {% call description_detail_horizontal("Nombre d'élèves") %}
+    {{ collective_stock.numberOfTickets }} personne{{ collective_stock.numberOfTickets | pluralize }}
     {% endcall %}
-    <!-- CONTACT -->
-    {% call nav_section("contact", "Contact du partenaire culturel") %}
-      {% call description_detail_horizontal("Téléphone") %}
-        {% if collective_offer.contactPhone %}
-          {{ collective_offer.contactPhone }} {{ clipboard.copy_to_clipboard(collective_offer.contactEmail, "Copier le numéro de téléphone ") }}
-        {% endif %}
-      {% endcall %}
-      {% call description_detail_horizontal("Email de contact") %}
-        {% if collective_offer.contactEmail %}
-          {{ collective_offer.contactEmail }} {{ clipboard.copy_to_clipboard(collective_offer.contactEmail, "Copier l'email de contact") }}
-        {% endif %}
-      {% endcall %}
-      {% call description_detail_horizontal("Email auquel envoyer les notifications") %}
-        {% for booking_email in collective_offer.bookingEmails %}
-          {{ booking_email | empty_string_if_null }}
-          {% if booking_email %}{{ clipboard.copy_to_clipboard(booking_email, "Copier l'email") }}{% endif %}
-          <br />
-        {% endfor %}
-      {% endcall %}
+    {% call description_detail_horizontal("Accompagnants") %}
+    {{ collective_stock.numberOfTeachers }} personne{{ collective_stock.numberOfTeachers | pluralize }}
     {% endcall %}
-  {% endcall %}
+    {% endif %}
+    {% if collective_offer.durationMinutes %}
+    {% call description_detail_horizontal("Durée") %}
+    {{ collective_offer.durationMinutes | format_time("minutes") }}
+    {% endcall %}
+    {% endif %}
+    {% call description_detail_horizontal("Description") %}
+    {{ collective_offer.description | nl2br }}
+    {% endcall %}
+  </div>
+  {{ offer_detail_image(collective_offer.imageUrl, collective_offer.imageCredit) }}
+</div>
+{% endcall %}
+<!-- FOLLOW -->
+{% call nav_section("tunnel", "Suivi de la réservation") %}
+{{ build_tunnel_history(history_tunnel) }}
+{% endcall %}
+<!-- FINANCE -->
+{% call nav_section("finance", "Informations financières") %}
+{% if collective_stock %}
+{% call description_detail_horizontal("Tarif de la prestation") %}
+{{ collective_stock.servicePrice | format_amount }}
+{% endcall %}
+{% call description_detail_horizontal("Frais annexes") %}
+{% for additional_fee in additional_fees %}
+<div>
+  {% if additional_fee.label %}
+  {{ additional_fee.label }} :
+  {% else %}
+  {{ additional_fee.type | format_collective_additional_fee_type }} :
+  {% endif %}
+  {{ additional_fee.amount | format_amount }}
+</div>
+{% else %}
+{{ "" | placeholder_if_empty }}
+{% endfor %}
+{% endcall %}
+{% call description_detail_horizontal("Prix total") %}
+{{ collective_stock.price | format_amount }}
+{% if collective_stock.numberOfTickets > 0 %}
+({{ (collective_stock.price/collective_stock.numberOfTickets) | format_amount }} par participant)
+{% endif %}
+{% endcall %}
+{% call description_detail_horizontal("Informations pratiques") %}
+{{ collective_offer.additionalDetails | nl2br }}
+{% endcall %}
+{% if collective_booking %}
+{% if last_pricing and last_pricing.cashflow %}
+{% call description_detail_horizontal("N° de virement") %}
+{{ collective_booking.cashflow_batch.label }}
+{{ clipboard.copy_to_clipboard(last_pricing.cashflow.batch.label, "Copier le numéro de virement") }}
+{% endcall %}
+{% endif %}
+{% call description_detail_horizontal("Statut de la réservation") %}
+{{ collective_booking | format_booking_status(with_badge=True) }}
+{% endcall %}
+{% endif %}
+{% endif %}
+{% if last_incident %}
+{% call description_detail_horizontal("Incident comptable") %}
+<a href="{{ url_for('backoffice.finance_incidents.get_incident', finance_incident_id=last_incident.id) }}"
+  class="link-primary">{{ last_incident.kind | format_finance_incident_type }} ({{ last_incident.id }})</a> {{
+last_incident.status | format_finance_incident_status_badge }}
+{% endcall %}
+{% endif %}
+{% endcall %}
+<!-- PUBLICS -->
+{% call nav_section("publics", "Public concerné") %}
+{% call description_detail_horizontal("Niveau scolaire") %}
+{% for students in collective_offer.students %}
+<div>{{ students.value }}</div>
+{% endfor %}
+{% endcall %}
+{% call description_detail_horizontal("Accessibilité") %}
+<div class="hstack gap-5">
+  {{ accessibility_indicator(logo.handicap_visual() , collective_offer.visualDisabilityCompliant, "Handicap visuel") }}
+  {{ accessibility_indicator(logo.handicap_mental() , collective_offer.mentalDisabilityCompliant, "Handicap mental") }}
+  {{ accessibility_indicator(logo.handicap_motor() , collective_offer.motorDisabilityCompliant, "Handicap moteur") }}
+  {{ accessibility_indicator(logo.handicap_audio() , collective_offer.audioDisabilityCompliant, "Handicap auditif") }}
+</div>
+{% endcall %}
+{% endcall %}
+<!-- CONTACT -->
+{% call nav_section("contact", "Contact du partenaire culturel") %}
+{% call description_detail_horizontal("Téléphone") %}
+{% if collective_offer.contactPhone %}
+{{ collective_offer.contactPhone }} {{ clipboard.copy_to_clipboard(collective_offer.contactEmail, "Copier le numéro de
+téléphone ") }}
+{% endif %}
+{% endcall %}
+{% call description_detail_horizontal("Email de contact") %}
+{% if collective_offer.contactEmail %}
+{{ collective_offer.contactEmail }} {{ clipboard.copy_to_clipboard(collective_offer.contactEmail, "Copier l'email de
+contact") }}
+{% endif %}
+{% endcall %}
+{% call description_detail_horizontal("Email auquel envoyer les notifications") %}
+{% for booking_email in collective_offer.bookingEmails %}
+{{ booking_email | empty_string_if_null }}
+{% if booking_email %}{{ clipboard.copy_to_clipboard(booking_email, "Copier l'email") }}{% endif %}
+<br />
+{% endfor %}
+{% endcall %}
+{% endcall %}
+{% endcall %}
 {% endblock details_container %}
 {% block side_column %}
-  {% call build_connect_as(connect_as) %}
-    <button type="button"
-            class="btn btn-outline-primary-subtle-bg"
-            href="{{ connect_as.href }}"
-            data-bs-toggle="tooltip"
-            data-bs-placement="top"
-            data-bs-title="Accéder à l'offre sur PC Pro"
-            data-submit-form="{{ connect_as.formName }}">
-      Accéder PC Pro
-      <i class="bi bi-briefcase"></i>
-    </button>
+{% call build_connect_as(connect_as) %}
+<button type="button" class="btn btn-outline-primary-subtle-bg" href="{{ connect_as.href }}" data-bs-toggle="tooltip"
+  data-bs-placement="top" data-bs-title="Accéder à l'offre sur PC Pro" data-submit-form="{{ connect_as.formName }}">
+  Accéder PC Pro
+  <i class="bi bi-briefcase"></i>
+</button>
+{% endcall %}
+<div>
+  {% call description_detail_vertical("ID Offre collective") %}
+  {{ collective_offer.id }}
+  {{ clipboard.copy_to_clipboard(collective_offer.id, "Copier l'ID de l'offre") }}
   {% endcall %}
-  <div>
-    {% call description_detail_vertical("ID Offre collective") %}
-      {{ collective_offer.id }}
-      {{ clipboard.copy_to_clipboard(collective_offer.id, "Copier l'ID de l'offre") }}
+  {% set formats_label = collective_offer.formats | length | pluralize("Format", "Formats") %}
+  {% call description_detail_vertical(formats_label) %}
+  {{ collective_offer.formats | format_collective_offer_formats | placeholder_if_empty }}
+  {% endcall %}
+  {% set domains_label = collective_offer.domains | length | pluralize("Domaine artistique", "Domaines artistiques") %}
+  {% call description_detail_vertical(domains_label) %}
+  {% if collective_offer.domains %}
+  {% for domain in collective_offer.domains %}
+  <div>{{ domain.name }}</div>
+  {% endfor %}
+  {% else %}
+  {{ "" | placeholder_if_empty }}
+  {% endif %}
+  {% endcall %}
+  {% call description_detail_vertical("Dispositif national") %}
+  {% if collective_offer.nationalProgram %}
+  {{ collective_offer.nationalProgram.name }}
+  {% else %}
+  {{ "" | placeholder_if_empty }}
+  {% endif %}
+  {% endcall %}
+  <hr />
+  {% call description_detail_vertical("Entité juridique") %}
+  <div class="vstack gap-1">
+    <div>{{ links.build_offerer_name_to_details_link(collective_offer.venue.managingOfferer) }}</div>
+    {% call badges.badges_container() %}
+    {{ badges.build_offer_offerer_fraud_badges(collective_offer.venue.managingOfferer) }}
     {% endcall %}
-    {% set formats_label = collective_offer.formats | length | pluralize("Format", "Formats") %}
-    {% call description_detail_vertical(formats_label) %}
-      {{ collective_offer.formats | format_collective_offer_formats | placeholder_if_empty }}
-    {% endcall %}
-    {% set domains_label = collective_offer.domains | length | pluralize("Domaine artistique", "Domaines artistiques") %}
-    {% call description_detail_vertical(domains_label) %}
-      {% if collective_offer.domains %}
-        {% for domain in collective_offer.domains %}
-          <div>{{ domain.name }}</div>
-        {% endfor %}
-      {% else %}
-        {{ "" | placeholder_if_empty }}
-      {% endif %}
-    {% endcall %}
-    {% call description_detail_vertical("Dispositif national") %}
-      {% if collective_offer.nationalProgram %}
-        {{ collective_offer.nationalProgram.name }}
-      {% else %}
-        {{ "" | placeholder_if_empty }}
-      {% endif %}
-    {% endcall %}
-    <hr />
-    {% call description_detail_vertical("Entité juridique") %}
-      <div class="vstack gap-1">
-        <div>{{ links.build_offerer_name_to_details_link(collective_offer.venue.managingOfferer) }}</div>
-        {% call badges.badges_container() %}
-          {{ badges.build_offer_offerer_fraud_badges(collective_offer.venue.managingOfferer) }}
-        {% endcall %}
-      </div>
-    {% endcall %}
-    {% call description_detail_vertical("Partenaire culturel") %}
-      <div class="vstack gap-1">
-        <div>{{ links.build_venue_name_to_details_link(collective_offer.venue) }}</div>
-        {% call badges.badges_container() %}
-          {{ badges.build_offer_venue_fraud_badges(collective_offer.venue) }}
-        {% endcall %}
-      </div>
-    {% endcall %}
-    {% if collective_offer.template %}
-      {% call description_detail_vertical("Offre vitrine liée") %}
-        {{ links.build_collective_offer_template_details_link(collective_offer.template, text_attr="name") }}
-      {% endcall %}
-    {% endif %}
-    {% if collective_offer.rejectionReason or collective_offer.lastValidationDate or collective_offer.lastValidationAuthor %}
-      <hr />
-    {% endif %}
-    {% if collective_offer.institutionId %}
-      {% call description_detail_vertical("Établissement") %}
-        {{ collective_offer.institution.full_name }}
-      {% endcall %}
-      {% call description_detail_vertical("UAI") %}
-        {{ collective_offer.institution.institutionId }}
-      {% endcall %}
-      {% call description_detail_vertical("Département de l'établissement") %}
-        {{ collective_offer.institution.postalCode | format_postal_code_to_departement_name }}
-        ({{ collective_offer.institution.postalCode | format_postal_code_to_departement_code }})
-      {% endcall %}
-      {% if ministry %}
-        {% call description_detail_vertical("Ministère") %}
-          {{ ministry.value }}
-        {% endcall %}
-      {% endif %}
-      <hr />
-    {% endif %}
-    {% if collective_offer.rejectionReason %}
-      {% call description_detail_vertical("Raison de rejet") %}
-        {{ collective_offer.rejectionReason | format_collective_offer_rejection_reason }}
-      {% endcall %}
-    {% endif %}
-    {% call description_detail_vertical("Date de création") %}
-      {{ collective_offer.dateCreated | format_date_time }}
-    {% endcall %}
-    {% if collective_offer.lastValidationDate %}
-      {% call description_detail_vertical("Date de dernière validation") %}
-        {{ collective_offer.lastValidationDate | format_date_time }}
-      {% endcall %}
-    {% endif %}
-    {% if collective_offer.lastValidationAuthor %}
-      {% call description_detail_vertical("Utilisateur de la dernière validation") %}
-        {{ collective_offer.lastValidationAuthor.full_name }}
-      {% endcall %}
-    {% endif %}
-    {% if has_permission("MANAGE_OFFER_INSTRUCTOR") %}
-      {% if collective_offer.instructor %}
-        {% call description_detail_vertical("Responsable") %}
-          {{ collective_offer.instructor.full_name }}
-        {% endcall %}
-      {% endif %}
-    {% endif %}
   </div>
+  {% endcall %}
+  {% call description_detail_vertical("Partenaire culturel") %}
+  <div class="vstack gap-1">
+    <div>{{ links.build_venue_name_to_details_link(collective_offer.venue) }}</div>
+    {% call badges.badges_container() %}
+    {{ badges.build_offer_venue_fraud_badges(collective_offer.venue) }}
+    {% endcall %}
+  </div>
+  {% endcall %}
+  {% if collective_offer.template %}
+  {% call description_detail_vertical("Offre vitrine liée") %}
+  {{ links.build_collective_offer_template_details_link(collective_offer.template, text_attr="name") }}
+  {% endcall %}
+  {% endif %}
+  {% if collective_offer.rejectionReason or collective_offer.lastValidationDate or collective_offer.lastValidationAuthor
+  %}
+  <hr />
+  {% endif %}
+  {% if collective_offer.institutionId %}
+  {% call description_detail_vertical("Établissement") %}
+  {{ collective_offer.institution.full_name }}
+  {% endcall %}
+  {% call description_detail_vertical("UAI") %}
+  {{ collective_offer.institution.institutionId }}
+  {% endcall %}
+  {% call description_detail_vertical("Département de l'établissement") %}
+  {{ collective_offer.institution.postalCode | format_postal_code_to_departement_name }}
+  ({{ collective_offer.institution.postalCode | format_postal_code_to_departement_code }})
+  {% endcall %}
+  {% if ministry %}
+  {% call description_detail_vertical("Ministère") %}
+  {{ ministry.value }}
+  {% endcall %}
+  {% endif %}
+  <hr />
+  {% endif %}
+  {% if collective_offer.rejectionReason %}
+  {% call description_detail_vertical("Raison de rejet") %}
+  {{ collective_offer.rejectionReason | format_collective_offer_rejection_reason }}
+  {% endcall %}
+  {% endif %}
+  {% call description_detail_vertical("Date de création") %}
+  {{ collective_offer.dateCreated | format_date_time }}
+  {% endcall %}
+  {% if collective_offer.lastValidationDate %}
+  {% call description_detail_vertical("Date de dernière validation") %}
+  {{ collective_offer.lastValidationDate | format_date_time }}
+  {% endcall %}
+  {% endif %}
+  {% if collective_offer.lastValidationAuthor %}
+  {% call description_detail_vertical("Utilisateur de la dernière validation") %}
+  {{ collective_offer.lastValidationAuthor.full_name }}
+  {% endcall %}
+  {% endif %}
+  {% if has_permission("MANAGE_OFFER_INSTRUCTOR") %}
+  {% if collective_offer.instructor %}
+  {% call description_detail_vertical("Responsable") %}
+  {{ collective_offer.instructor.full_name }}
+  {% endcall %}
+  {% endif %}
+  {% endif %}
+</div>
 {% endblock side_column %}
 {% block extra_main_content %}
-  {% if allowed_actions.actions.CANCEL_BOOKING in allowed_actions.allowed_actions %}
-    {{ build_simple_modal_form("pc-cancel-booking-" + collective_booking.id |string,
-      url_for('backoffice.collective_bookings.mark_booking_as_cancelled', collective_booking_id=collective_booking.id) , cancel_booking_form, "Annuler la réservation" + collective_booking.id |string, "Annuler la réservation")
-    }}
-  {% endif %}
-  {% if allowed_actions.actions.VALIDATE_BOOKING in allowed_actions.allowed_actions %}
-    {{ build_simple_modal_form("pc-validate-booking-" + collective_booking.id |string,
-      url_for('backoffice.collective_bookings.mark_booking_as_used', collective_booking_id=collective_booking.id) ,mark_as_used_booking_form, "Valider la réservation" + collective_booking.id |string, "Valider la réservation")
-    }}
-  {% endif %}
-  {% if allowed_actions.actions.VALIDATE_OFFER in allowed_actions.allowed_actions %}
-    {{ build_lazy_modal(url_for('backoffice.collective_offer.get_validate_collective_offer_form', collective_offer_id=collective_offer.id) , "validate-collective-offer-modal-" + collective_offer.id|string) }}
-  {% endif %}
-  {% if allowed_actions.actions.REJECT_OFFER in allowed_actions.allowed_actions %}
-    {{ build_lazy_modal(url_for('backoffice.collective_offer.get_reject_collective_offer_form', collective_offer_id=collective_offer.id) , "reject-collective-offer-modal-" + collective_offer.id|string) }}
-  {% endif %}
-  {% if allowed_actions.actions.SET_OFFER_INSTRUCTOR in allowed_actions.allowed_actions %}
-    {{ build_lazy_modal(url_for('backoffice.collective_offer.get_set_instructor_form', collective_offer_id=collective_offer.id) , "set-instructor-modal-" + collective_offer.id|string) }}
-  {% endif %}
-  {% if allowed_actions.actions.CREATE_OVERPAYMENT in allowed_actions.allowed_actions %}
-    {{ build_lazy_modal(url_for("backoffice.finance_incidents.get_collective_booking_overpayment_creation_form", collective_booking_id=collective_booking.id) , "overpayment-creation-modal-" + collective_booking.id|string) }}
-  {% endif %}
-  {% if allowed_actions.actions.CREATE_COMMERCIAL_GESTURE in allowed_actions.allowed_actions %}
-    {{ build_lazy_modal(url_for("backoffice.finance_incidents.get_collective_booking_commercial_gesture_creation_form", collective_booking_id=collective_booking.id) , "commercial-gesture-creation-modal-" + collective_booking.id|string) }}
-  {% endif %}
-  {% if allowed_actions.actions.ADJUST_PRICE in allowed_actions.allowed_actions %}
-    {{ build_lazy_modal(url_for("backoffice.collective_offer.get_collective_offer_price_form", collective_offer_id=collective_offer.id) , "update-collective-offer-price") }}
-  {% endif %}
-  {% if allowed_actions.actions.MOVE_OFFER in allowed_actions.allowed_actions %}
-    {{ build_lazy_modal(url_for("backoffice.collective_offer.get_move_collective_offer_form", collective_offer_id=collective_offer.id) , "move-collective-offer") }}
-  {% endif %}
+{% if allowed_actions.actions.CANCEL_BOOKING in allowed_actions.allowed_actions %}
+{{ build_simple_modal_form("pc-cancel-booking-" + collective_booking.id |string,
+url_for('backoffice.collective_bookings.mark_booking_as_cancelled', collective_booking_id=collective_booking.id) ,
+cancel_booking_form, "Annuler la réservation" + collective_booking.id |string, "Annuler la réservation")
+}}
+{% endif %}
+{% if allowed_actions.actions.VALIDATE_BOOKING in allowed_actions.allowed_actions %}
+{{ build_simple_modal_form("pc-validate-booking-" + collective_booking.id |string,
+url_for('backoffice.collective_bookings.mark_booking_as_used', collective_booking_id=collective_booking.id)
+,mark_as_used_booking_form, "Valider la réservation" + collective_booking.id |string, "Valider la réservation")
+}}
+{% endif %}
+{% if allowed_actions.actions.VALIDATE_OFFER in allowed_actions.allowed_actions %}
+{{ build_lazy_modal(url_for('backoffice.collective_offer.get_validate_collective_offer_form',
+collective_offer_id=collective_offer.id) , "validate-collective-offer-modal-" + collective_offer.id|string) }}
+{% endif %}
+{% if allowed_actions.actions.REJECT_OFFER in allowed_actions.allowed_actions %}
+{{ build_lazy_modal(url_for('backoffice.collective_offer.get_reject_collective_offer_form',
+collective_offer_id=collective_offer.id) , "reject-collective-offer-modal-" + collective_offer.id|string) }}
+{% endif %}
+{% if allowed_actions.actions.SET_OFFER_INSTRUCTOR in allowed_actions.allowed_actions %}
+{{ build_lazy_modal(url_for('backoffice.collective_offer.get_set_instructor_form',
+collective_offer_id=collective_offer.id) , "set-instructor-modal-" + collective_offer.id|string) }}
+{% endif %}
+{% if allowed_actions.actions.CREATE_OVERPAYMENT in allowed_actions.allowed_actions %}
+{{ build_lazy_modal(url_for("backoffice.finance_incidents.get_collective_booking_overpayment_creation_form",
+collective_booking_id=collective_booking.id) , "overpayment-creation-modal-" + collective_booking.id|string) }}
+{% endif %}
+{% if allowed_actions.actions.CREATE_COMMERCIAL_GESTURE in allowed_actions.allowed_actions %}
+{{ build_lazy_modal(url_for("backoffice.finance_incidents.get_collective_booking_commercial_gesture_creation_form",
+collective_booking_id=collective_booking.id) , "commercial-gesture-creation-modal-" + collective_booking.id|string) }}
+{% endif %}
+{% if allowed_actions.actions.ADJUST_PRICE in allowed_actions.allowed_actions %}
+{{ build_lazy_modal(url_for("backoffice.collective_offer.get_collective_offer_price_form",
+collective_offer_id=collective_offer.id) , "update-collective-offer-price") }}
+{% endif %}
+{% if allowed_actions.actions.MOVE_OFFER in allowed_actions.allowed_actions %}
+{{ build_lazy_modal(url_for("backoffice.collective_offer.get_move_collective_offer_form",
+collective_offer_id=collective_offer.id) , "move-collective-offer") }}
+{% endif %}
 {% endblock extra_main_content %}

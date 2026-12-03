@@ -42,7 +42,7 @@ class UpdateAllOffersActiveStatusPayload(BaseModelV2):
     status: offer_mixin.OfferStatus | None
     period_beginning_date: datetime.date | None
     period_ending_date: datetime.date | None
-    offerer_address_id: int | None
+    location_id: int | None
 
 
 @celery_async_task(
@@ -183,7 +183,7 @@ def _update_offer_and_related_stock(
     offer: offers_models.Offer,
     stock_data: offers_schemas.SerializedProductsStock,
     provider: providers_models.Provider,
-    offerer_address: offerers_models.OffererAddress,
+    location: offerers_models.Location,
 ) -> tuple[bool, offers_models.Offer]:
     """
     Update offer and its stock only when necessary
@@ -194,7 +194,7 @@ def _update_offer_and_related_stock(
     now = datetime.datetime.now(datetime.UTC)
     should_update_offer = (
         offer.lastProviderId != provider.id  # provider has changed
-        or (offer.offererAddress != offerer_address)  # address has changed
+        or (offer.location != location)  # address has changed
         or (
             # offer should be published
             (offer.publicationDatetime is None and stock_data["publication_datetime"])
@@ -211,7 +211,7 @@ def _update_offer_and_related_stock(
 
     if should_update_offer:
         offer.lastProvider = provider
-        offer.offererAddress = offerer_address
+        offer.location = location
         offer.publicationDatetime = stock_data["publication_datetime"]
         offer.bookingAllowedDatetime = stock_data["booking_allowed_datetime"]
         offer.externalTicketOfficeUrl = (

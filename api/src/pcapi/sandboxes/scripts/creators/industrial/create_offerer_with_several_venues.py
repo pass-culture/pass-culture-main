@@ -32,7 +32,7 @@ def create_offerer_with_several_venues() -> offerers_models.Offerer:
         managingOfferer=user_offerer.offerer,
         pricing_point="self",
         venueTypeCode=offerers_models.VenueTypeCode.PERFORMING_ARTS,
-        offererAddress__address=address1,
+        location__address=address1,
     )
     bank_account1 = finance_factories.BankAccountFactory.create(offerer=venue1.managingOfferer)
     offerers_factories.VenueBankAccountLinkFactory.create(bankAccount=bank_account1, venue=venue1)
@@ -51,7 +51,7 @@ def create_offerer_with_several_venues() -> offerers_models.Offerer:
         managingOfferer=user_offerer.offerer,
         pricing_point="self",
         venueTypeCode=offerers_models.VenueTypeCode.MUSEUM,
-        offererAddress__address=address2,
+        location__address=address2,
     )
     bank_account2 = finance_factories.BankAccountFactory.create(offerer=venue2.managingOfferer)
     offerers_factories.VenueBankAccountLinkFactory.create(bankAccount=bank_account2, venue=venue2)
@@ -70,7 +70,7 @@ def create_offerer_with_several_venues() -> offerers_models.Offerer:
         managingOfferer=user_offerer.offerer,
         pricing_point="self",
         venueTypeCode=offerers_models.VenueTypeCode.FESTIVAL,
-        offererAddress__address=address3,
+        location__address=address3,
     )
     offerers_factories.VenueBankAccountLinkFactory.create(bankAccount=bank_account1, venue=venue3)
     address4 = geography_factories.AddressFactory(
@@ -88,7 +88,7 @@ def create_offerer_with_several_venues() -> offerers_models.Offerer:
         managingOfferer=user_offerer.offerer,
         pricing_point=venue1,
         venueTypeCode=offerers_models.VenueTypeCode.LIBRARY,
-        offererAddress__address=address4,
+        location__address=address4,
     )
     offerers_factories.VenueBankAccountLinkFactory.create(bankAccount=bank_account1, venue=venue4)
     in_two_month = date_utils.get_naive_utc_now() + datetime.timedelta(days=60)

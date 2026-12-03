@@ -342,11 +342,11 @@ class GetTest:
                 True,
             ]
 
-        def test_uses_offerer_address_if_available(self, client):
+        def test_uses_location_if_available(self, client):
             # Given
             user = users_factories.UserFactory()
-            offerer_address = offerers_factories.OfferLocationFactory()
-            offer = offers_factories.OfferFactory(offererAddress=offerer_address)
+            location = offerers_factories.OfferLocationFactory()
+            offer = offers_factories.OfferFactory(location=location)
             client.with_token(user)
 
             # When
@@ -357,10 +357,10 @@ class GetTest:
             # Then
             assert response.status_code == 200
             assert response.json["favorites"][0]["offer"]["coordinates"] == {
-                "latitude": str(offerer_address.address.latitude),
-                "longitude": str(offerer_address.address.longitude),
+                "latitude": str(location.address.latitude),
+                "longitude": str(location.address.longitude),
             }
-            assert response.json["favorites"][0]["offer"]["venueName"] == offerer_address.label
+            assert response.json["favorites"][0]["offer"]["venueName"] == location.label
 
     class Returns401Test:
         def when_user_is_not_logged_in(self, client):

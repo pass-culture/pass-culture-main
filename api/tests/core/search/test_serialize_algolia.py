@@ -48,7 +48,7 @@ def test_serialize_offer():
     )
     macro_section = book_macro_section.macroSection.strip()
 
-    offer_offerer_address = offerers_factories.OfferLocationFactory(
+    offer_location = offerers_factories.OfferLocationFactory(
         address__departmentCode="86",
         address__postalCode="86140",
         address__city="Cernay",
@@ -70,12 +70,12 @@ def test_serialize_offer():
         },
         rankingWeight=2,
         subcategoryId=subcategories.LIVRE_PAPIER.id,
-        offererAddress=offer_offerer_address,
+        location=offer_location,
         venue__id=127,
-        venue__offererAddress__address__departmentCode="75",
-        venue__offererAddress__address__postalCode="75001",
-        venue__offererAddress__address__latitude=geography_factories.DEFAULT_LATITUDE,
-        venue__offererAddress__address__longitude=geography_factories.DEFAULT_TRUNCATED_LONGITUDE,
+        venue__location__address__departmentCode="75",
+        venue__location__address__postalCode="75001",
+        venue__location__address__latitude=geography_factories.DEFAULT_LATITUDE,
+        venue__location__address__longitude=geography_factories.DEFAULT_TRUNCATED_LONGITUDE,
         venue__name="La Moyenne Librairie SA",
         venue__publicName="La Moyenne Librairie",
         venue__venueTypeCode=VenueTypeCode.LIBRARY,
@@ -122,11 +122,11 @@ def test_serialize_offer():
         },
         "venue": {
             "activity": offerers_models.Activity.CINEMA.name,
-            "address": offer.offererAddress.address.street,
+            "address": offer.location.address.street,
             "banner_url": offer.venue.bannerUrl,
-            "city": offer.offererAddress.address.city,
+            "city": offer.location.address.city,
             "departmentCode": "86",
-            "postalCode": offer.offererAddress.address.postalCode,
+            "postalCode": offer.location.address.postalCode,
             "id": offer.venueId,
             "isAudioDisabilityCompliant": False,
             "isMentalDisabilityCompliant": False,
@@ -173,7 +173,7 @@ def test_serialize_offer_legacy():
         rankingWeight=2,
         subcategoryId=subcategories.LIVRE_PAPIER.id,
         venue__id=127,
-        venue__offererAddress__address__postalCode="86140",
+        venue__location__address__postalCode="86140",
         venue__name="La Moyenne Librairie SA",
         venue__publicName="La Moyenne Librairie",
         venue__venueTypeCode=VenueTypeCode.LIBRARY,
@@ -219,25 +219,25 @@ def test_serialize_offer_legacy():
             "name": "Les Librairies Associées",
         },
         "venue": {
-            "address": offer.venue.offererAddress.address.street,
+            "address": offer.venue.location.address.street,
             "activity": offerers_models.Activity.BOOKSTORE.name,
             "banner_url": offer.venue.bannerUrl,
-            "city": offer.venue.offererAddress.address.city,
-            "departmentCode": offer.venue.offererAddress.address.departmentCode,
+            "city": offer.venue.location.address.city,
+            "departmentCode": offer.venue.location.address.departmentCode,
             "id": offer.venueId,
             "isAudioDisabilityCompliant": False,
             "isMentalDisabilityCompliant": False,
             "isMotorDisabilityCompliant": False,
             "isVisualDisabilityCompliant": False,
             "name": "La Moyenne Librairie",
-            "postalCode": offer.venue.offererAddress.address.postalCode,
+            "postalCode": offer.venue.location.address.postalCode,
             "publicName": "La Moyenne Librairie",
             "venue_type": VenueTypeCode.LIBRARY.name,
             "isPermanent": True,
         },
         "_geoloc": {
-            "lat": float(offer.venue.offererAddress.address.latitude),
-            "lng": float(offer.venue.offererAddress.address.longitude),
+            "lat": float(offer.venue.location.address.latitude),
+            "lng": float(offer.venue.location.address.longitude),
         },
     }
 
@@ -611,7 +611,7 @@ def test_serialize_venue():
     assert serialized == {
         "objectID": venue.id,
         "activity": offerers_models.Activity.ART_GALLERY.name,
-        "city": venue.offererAddress.address.city,
+        "city": venue.location.address.city,
         "name": venue.name,
         "offerer_name": venue.managingOfferer.name,
         "venue_type": venue.venueTypeCode.name,
@@ -631,14 +631,14 @@ def test_serialize_venue():
         "tags": [],
         "banner_url": venue.bannerUrl,
         "_geoloc": {
-            "lng": float(venue.offererAddress.address.longitude),
-            "lat": float(venue.offererAddress.address.latitude),
+            "lng": float(venue.location.address.longitude),
+            "lat": float(venue.location.address.latitude),
         },
         "has_at_least_one_bookable_offer": False,
         "has_volunteering_url": True,
         "date_created": venue.dateCreated.timestamp(),
-        "postalCode": venue.offererAddress.address.postalCode,
-        "adress": venue.offererAddress.address.street,
+        "postalCode": venue.location.address.postalCode,
+        "adress": venue.location.address.street,
     }
 
 
@@ -683,8 +683,8 @@ def test_serialize_future_offer():
 def test_serialize_collective_offer_template_location_school():
     collective_offer_template = educational_factories.CollectiveOfferTemplateOnSchoolLocationFactory(
         interventionArea=["33", "40", "75", "93"],
-        venue__offererAddress__address__latitude=45,
-        venue__offererAddress__address__longitude=3,
+        venue__location__address__latitude=45,
+        venue__location__address__longitude=3,
     )
 
     serialized = algolia.AlgoliaBackend().serialize_collective_offer_template(collective_offer_template)
@@ -696,9 +696,9 @@ def test_serialize_collective_offer_template_location_school():
 
 def test_serialize_collective_offer_template_location_address():
     collective_offer_template = educational_factories.CollectiveOfferTemplateOnOtherAddressLocationFactory(
-        offererAddress__address__latitude=45,
-        offererAddress__address__longitude=3,
-        offererAddress__address__departmentCode="33",
+        location__address__latitude=45,
+        location__address__longitude=3,
+        location__address__departmentCode="33",
     )
 
     serialized = algolia.AlgoliaBackend().serialize_collective_offer_template(collective_offer_template)
@@ -711,8 +711,8 @@ def test_serialize_collective_offer_template_location_address():
 def test_serialize_collective_offer_template_location_to_be_defined():
     collective_offer_template = educational_factories.CollectiveOfferTemplateOnToBeDefinedLocationFactory(
         interventionArea=["33", "75", "93"],
-        venue__offererAddress__address__latitude=45,
-        venue__offererAddress__address__longitude=3,
+        venue__location__address__latitude=45,
+        venue__location__address__longitude=3,
     )
 
     serialized = algolia.AlgoliaBackend().serialize_collective_offer_template(collective_offer_template)
@@ -760,18 +760,18 @@ def test_serialize_collective_offer_template():
         name="Titre formidable",
         description="description formidable",
         students=[educational_models.StudentLevels.CAP1, educational_models.StudentLevels.CAP2],
-        venue__offererAddress__address__street="Place de la mairie",
-        venue__offererAddress__address__postalCode="86140",
+        venue__location__address__street="Place de la mairie",
+        venue__location__address__postalCode="86140",
         venue__name="La Moyenne Librairie SA",
         venue__publicName="La Moyenne Librairie",
         venue__managingOfferer__name="Les Librairies Associées",
-        venue__offererAddress__address__departmentCode="86",
+        venue__location__address__departmentCode="86",
         venue__adageId="123456",
         educational_domains=[domain1, domain2],
         interventionArea=None,
         locationType=educational_models.CollectiveLocationType.ADDRESS,
-        offererAddress=offerers_factories.OfferLocationFactory(
-            address=venue.offererAddress.address,
+        location=offerers_factories.OfferLocationFactory(
+            address=venue.location.address,
             label=venue.publicName,
             venue=venue,
         ),
@@ -788,7 +788,7 @@ def test_serialize_collective_offer_template():
             "interventionArea": [],
             "locationType": educational_models.CollectiveLocationType.ADDRESS.value,
             "description": collective_offer_template.description,
-            "departmentCodes": [collective_offer_template.offererAddress.address.departmentCode],
+            "departmentCodes": [collective_offer_template.location.address.departmentCode],
             "academies": ["Paris"],
         },
         "offerer": {
@@ -803,8 +803,8 @@ def test_serialize_collective_offer_template():
             "adageId": collective_offer_template.venue.adageId,
         },
         "_geoloc": {
-            "lat": float(collective_offer_template.venue.offererAddress.address.latitude),
-            "lng": float(collective_offer_template.venue.offererAddress.address.longitude),
+            "lat": float(collective_offer_template.venue.location.address.latitude),
+            "lng": float(collective_offer_template.venue.location.address.longitude),
         },
         "isTemplate": True,
         "formats": [format.value for format in collective_offer_template.formats],

@@ -80,7 +80,7 @@ class GetOffererVenuesTest(PublicAPIEndpointBaseHelper):
         ) = self.create_multiple_venue_providers()
 
         num_queries = 1  # select api_key, offerer and provider
-        num_queries += 1  # select offerer, venue, venue oa and venue address
+        num_queries += 1  # select offerer, venue, venue location and venue address
         num_queries += 1  # check provider exists
         num_queries += 1  # select venue_provider_external_urls
         num_queries += 1  # check provider exists
@@ -117,9 +117,9 @@ class GetOffererVenuesTest(PublicAPIEndpointBaseHelper):
                     "id": venue_without_siret.id,
                     "legalName": "Do you diji",
                     "location": {
-                        "address": venue_without_siret.offererAddress.address.street,
-                        "city": venue_without_siret.offererAddress.address.city,
-                        "postalCode": venue_without_siret.offererAddress.address.postalCode,
+                        "address": venue_without_siret.location.address.street,
+                        "city": venue_without_siret.location.address.city,
+                        "postalCode": venue_without_siret.location.address.postalCode,
                         "type": "physical",
                     },
                     "publicName": "Diji",
@@ -138,9 +138,9 @@ class GetOffererVenuesTest(PublicAPIEndpointBaseHelper):
                     "id": physical_venue.id,
                     "legalName": "Coiffeur Librairie",
                     "location": {
-                        "address": physical_venue.offererAddress.address.street,
-                        "city": physical_venue.offererAddress.address.city,
-                        "postalCode": physical_venue.offererAddress.address.postalCode,
+                        "address": physical_venue.location.address.street,
+                        "city": physical_venue.location.address.city,
+                        "postalCode": physical_venue.location.address.postalCode,
                         "type": "physical",
                     },
                     "publicName": "Tiff tuff",
@@ -173,9 +173,9 @@ class GetOffererVenuesTest(PublicAPIEndpointBaseHelper):
                     "id": other_physical_venue.id,
                     "legalName": "Toiletteur Librairie",
                     "location": {
-                        "address": other_physical_venue.offererAddress.address.street,
-                        "city": other_physical_venue.offererAddress.address.city,
-                        "postalCode": other_physical_venue.offererAddress.address.postalCode,
+                        "address": other_physical_venue.location.address.street,
+                        "city": other_physical_venue.location.address.city,
+                        "postalCode": other_physical_venue.location.address.postalCode,
                         "type": "physical",
                     },
                     "publicName": "wiff wuff",
@@ -248,9 +248,9 @@ class GetOffererVenuesTest(PublicAPIEndpointBaseHelper):
                     "id": venue.id,
                     "legalName": "Bien Venue",
                     "location": {
-                        "address": venue.offererAddress.address.street,
-                        "city": venue.offererAddress.address.city,
-                        "postalCode": venue.offererAddress.address.postalCode,
+                        "address": venue.location.address.street,
+                        "city": venue.location.address.city,
+                        "postalCode": venue.location.address.postalCode,
                         "type": "physical",
                     },
                     "publicName": "Bien Venue",

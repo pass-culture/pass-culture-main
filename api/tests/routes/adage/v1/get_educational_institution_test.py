@@ -127,7 +127,7 @@ class Returns200Test:
             educationalYear=educational_year,
             educationalInstitution=educational_institution,
             collectiveStock__collectiveOffer__locationType=models.CollectiveLocationType.SCHOOL,
-            collectiveStock__collectiveOffer__offererAddress=None,
+            collectiveStock__collectiveOffer__location=None,
             collectiveStock__collectiveOffer__locationComment=None,
         )
 
@@ -150,7 +150,7 @@ class Returns200Test:
             educationalInstitution=educational_institution,
             collectiveStock__collectiveOffer__venue=venue,
             collectiveStock__collectiveOffer__locationType=models.CollectiveLocationType.ADDRESS,
-            collectiveStock__collectiveOffer__offererAddress=venue.offererAddress,
+            collectiveStock__collectiveOffer__location=venue.location,
         )
         offer = booking.collectiveStock.collectiveOffer
 
@@ -163,7 +163,7 @@ class Returns200Test:
             "prebookings": [
                 {
                     **expected_serialized_prebooking(booking),
-                    "address": offer.offererAddress.address.fullAddress,
+                    "address": offer.location.address.fullAddress,
                 }
             ],
             "deposits": [],
@@ -176,7 +176,7 @@ class Returns200Test:
             educationalYear=educational_year,
             educationalInstitution=educational_institution,
             collectiveStock__collectiveOffer__locationType=models.CollectiveLocationType.TO_BE_DEFINED,
-            collectiveStock__collectiveOffer__offererAddress=None,
+            collectiveStock__collectiveOffer__location=None,
             collectiveStock__collectiveOffer__locationComment="Somewhere in Paris",
         )
 

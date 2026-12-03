@@ -62,8 +62,8 @@ class GetOfferExposureResponseModel(HttpBodyModel):
 
         # Highlights run on each offer's local calendar day, so they are evaluated in the
         # offer's own timezone (venue's address as a fallback).
-        offerer_address = offer.offererAddress or offer.venue.offererAddress
-        timezone = offerer_address.address.timezone
+        location = offer.location or offer.venue.location
+        timezone = location.address.timezone
 
         events = [ExposureEventResponseModel.build_headline(headline) for headline in offer.headlineOffers]
         events += [

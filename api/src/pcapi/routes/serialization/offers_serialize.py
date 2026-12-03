@@ -36,7 +36,7 @@ from pcapi.routes.serialization import artist_serialize
 from pcapi.routes.serialization import highlight_serialize
 from pcapi.routes.serialization.address_serialize import LocationResponseModel
 from pcapi.routes.serialization.address_serialize import LocationResponseModelV2
-from pcapi.routes.serialization.address_serialize import retrieve_address_info_from_oa
+from pcapi.routes.serialization.address_serialize import retrieve_address_info_from_location
 from pcapi.serialization.exceptions import PydanticError
 from pcapi.serialization.utils import DecimalField
 from pcapi.serialization.utils import HttpUrlStr
@@ -229,7 +229,7 @@ class PatchAllOffersActiveStatusBodyModel(BaseModel):
     status: OfferStatus | None
     period_beginning_date: datetime.date | None
     period_ending_date: datetime.date | None
-    offerer_address_id: int | None
+    location_id: int | None
 
     class Config:
         alias_generator = to_camel
@@ -252,15 +252,15 @@ class ListOffersStockResponseModel(BaseModel):
 
 
 def offer_location_getter_dict_helper(offer: offers_models.Offer) -> LocationResponseModel | None:
-    if not offer.offererAddress:
+    if not offer.location:
         return None
-    label = offer.offererAddress.label
+    label = offer.location.label
     is_venue_location = False
-    if is_venue_address(offer.offererAddress, offer.venue):
+    if is_venue_address(offer.location, offer.venue):
         is_venue_location = True
         label = None
     return LocationResponseModel(
-        **retrieve_address_info_from_oa(offer.offererAddress),
+        **retrieve_address_info_from_location(offer.location),
         label=label,
         isVenueLocation=is_venue_location,
     )
@@ -344,7 +344,7 @@ class ListOffersQueryModel(BaseModel):
     creation_mode: str | None
     period_beginning_date: datetime.date | None
     period_ending_date: datetime.date | None
-    offerer_address_id: int | None
+    location_id: int | None
 
     class Config:
         alias_generator = to_camel
@@ -504,11 +504,11 @@ class EventOfferResponseModel(HttpBodyModel):
     @classmethod
     def build(cls, offer: offers_models.Offer, headline_offer_id: int | None) -> typing.Self:
         location = None
-        if offer.offererAddress:
-            is_venue_location = is_venue_address(offer.offererAddress, offer.venue)
+        if offer.location:
+            is_venue_location = is_venue_address(offer.location, offer.venue)
             location = address_serialize.LocationResponseModelV2.build(
-                offerer_address=offer.offererAddress,
-                label=None if is_venue_location else offer.offererAddress.label,
+                location=offer.location,
+                label=None if is_venue_location else offer.location.label,
                 is_venue_location=is_venue_location,
             )
 
@@ -658,8 +658,8 @@ class OfferHomeResponseModel(HttpBodyModel):
     def build(cls, offer: offers_models.Offer) -> typing.Self:
         bookings_count = sum(stock.dnBookedQuantity for stock in offer.stocks)
 
-        if offer.offererAddress:
-            department_code = offer.offererAddress.address.departmentCode
+        if offer.location:
+            department_code = offer.location.address.departmentCode
         else:
             department_code = None
 
@@ -738,14 +738,14 @@ class GetOfferVenueResponseModelV2(HttpBodyModel):
     def build(cls, venue: offerers_models.Venue) -> Self:
         return cls(
             bookingEmail=venue.bookingEmail,
-            city=venue.offererAddress.address.city,
-            departementCode=venue.offererAddress.address.departmentCode,
+            city=venue.location.address.city,
+            departementCode=venue.location.address.departmentCode,
             id=venue.id,
             managingOfferer=GetOfferManagingOffererResponseModelV2.model_validate(venue.managingOfferer),
             name=venue.name,
-            postalCode=venue.offererAddress.address.postalCode,
+            postalCode=venue.location.address.postalCode,
             publicName=venue.publicName,
-            street=venue.offererAddress.address.street,
+            street=venue.location.address.street,
             audioDisabilityCompliant=venue.audioDisabilityCompliant,
             mentalDisabilityCompliant=venue.mentalDisabilityCompliant,
             motorDisabilityCompliant=venue.motorDisabilityCompliant,
@@ -897,11 +897,11 @@ class GetIndividualOfferResponseModelV2(HttpBodyModel):
         ]
 
         serialized_location = None
-        if offer.offererAddress:
-            is_venue_location = is_venue_address(offer.offererAddress, offer.venue)
-            location_label = None if is_venue_location else offer.offererAddress.label
+        if offer.location:
+            is_venue_location = is_venue_address(offer.location, offer.venue)
+            location_label = None if is_venue_location else offer.location.label
             serialized_location = LocationResponseModelV2.build(
-                offer.offererAddress, label=location_label, is_venue_location=is_venue_location
+                offer.location, label=location_label, is_venue_location=is_venue_location
             )
 
         capabilities: list[nfd.FieldEnum] = []

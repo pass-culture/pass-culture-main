@@ -84,8 +84,8 @@ def create_industrial_venues(offerers_by_name: dict) -> dict[str, Venue]:
             venue = offerers_factories.VenueFactory.create(
                 managingOfferer=offerer,
                 bookingEmail=f"booking-email@offerer{offerer.id}.example.com",
-                offererAddress__address__latitude=latitude,
-                offererAddress__address__longitude=longitude,
+                location__address__latitude=latitude,
+                location__address__longitude=longitude,
                 comment=comment,
                 name=venue_name,
                 publicName=venue_public_name,
@@ -113,8 +113,8 @@ def create_industrial_venues(offerers_by_name: dict) -> dict[str, Venue]:
                 second_venue = offerers_factories.VenueFactory.create(
                     managingOfferer=offerer,
                     bookingEmail=f"booking-email@offerer{offerer.id}.example.com",
-                    offererAddress__address__latitude=latitude,
-                    offererAddress__address__longitude=longitude,
+                    location__address__latitude=latitude,
+                    location__address__longitude=longitude,
                     comment=None,
                     name=second_venue_name,
                     siret=siren_utils.complete_siren_or_siret(f"{offerer.siren}0002"),

@@ -69,7 +69,7 @@ class Returns200Test:
         user_offerer = offerers_factories.UserOffererFactory()
         venue = offerers_factories.VenueFactory(managingOfferer=user_offerer.offerer)
         offer = factories.ReimbursedCollectiveOfferFactory(
-            venue=venue, locationType=models.CollectiveLocationType.ADDRESS, offererAddress=venue.offererAddress
+            venue=venue, locationType=models.CollectiveLocationType.ADDRESS, location=venue.location
         )
         fee_1 = factories.CollectiveAdditionalFeeFactory(collectiveStock=offer.collectiveStock)
         fee_2 = factories.CollectiveAdditionalFeeCustomFactory(collectiveStock=offer.collectiveStock)
@@ -82,7 +82,7 @@ class Returns200Test:
         venue = offer.venue
         stock = offer.collectiveStock
         [booking] = stock.collectiveBookings
-        tz = pytz.timezone(offer.offererAddress.address.timezone)
+        tz = pytz.timezone(offer.location.address.timezone)
 
         reader = _reader_from_response(response)
         row_values = [reader.cell(row=2, column=col_number + 1).value for col_number in range(len(EXPECTED_HEADER))]
@@ -91,7 +91,7 @@ class Returns200Test:
             offer.id,
             format_collective_offer_displayed_status(offer.displayedStatus).lower(),
             "À une adresse précise",
-            offer.offererAddress.address.fullAddress,
+            offer.location.address.fullAddress,
             venue.publicName,
             offer.institution.full_name,
             offer.institution.postalCode,
@@ -174,7 +174,7 @@ class Returns200Test:
             venue = offer.venue
             stock = offer.collectiveStock
             [booking] = stock.collectiveBookings
-            tz = pytz.timezone(venue.offererAddress.address.timezone)
+            tz = pytz.timezone(venue.location.address.timezone)
 
             row_values = [
                 reader.cell(row=i + 2, column=col_number + 1).value for col_number in range(len(EXPECTED_HEADER))

@@ -97,9 +97,9 @@ def _get_individual_bookings_query() -> sa_orm.Query:
                 offers_models.Offer.withdrawalType,
                 offers_models.Offer.venueId,
             )
-            .joinedload(offers_models.Offer.offererAddress)
+            .joinedload(offers_models.Offer.location)
             .load_only()
-            .joinedload(offerers_models.OffererAddress.address)
+            .joinedload(offerers_models.Location.address)
             .load_only(geography_models.Address.timezone),
             sa_orm.joinedload(bookings_models.Booking.user).load_only(
                 users_models.User.id,
@@ -361,9 +361,9 @@ def mark_booking_as_cancelled(booking_id: int) -> response_utils.BackofficeRespo
             .load_only(offers_models.Stock.id)
             .joinedload(offers_models.Stock.offer)
             .load_only(offers_models.Offer.id)
-            .joinedload(offers_models.Offer.offererAddress)
-            .load_only(offerers_models.OffererAddress.label)
-            .joinedload(offerers_models.OffererAddress.address)
+            .joinedload(offers_models.Offer.location)
+            .load_only(offerers_models.Location.label)
+            .joinedload(offerers_models.Location.address)
             .load_only(
                 geography_models.Address.street, geography_models.Address.postalCode, geography_models.Address.city
             )
@@ -925,8 +925,8 @@ def get_individual_booking(booking_id: int) -> response_utils.BackofficeResponse
                 offers_models.Offer.productId,
                 offers_models.Offer.venueId,
             )
-            .joinedload(offers_models.Offer.offererAddress)
-            .joinedload(offerers_models.OffererAddress.address),
+            .joinedload(offers_models.Offer.location)
+            .joinedload(offerers_models.Location.address),
             sa_orm.joinedload(bookings_models.Booking.fraudulentBookingTag).load_only(
                 bookings_models.FraudulentBookingTag.id
             ),

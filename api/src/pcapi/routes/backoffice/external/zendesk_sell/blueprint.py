@@ -128,7 +128,7 @@ def update_venue(venue_id: int) -> response_utils.BackofficeResponse:
         db.session.query(offerers_models.Venue)
         .options(
             sa_orm.joinedload(offerers_models.Venue.contact),
-            sa_orm.joinedload(offerers_models.Venue.offererAddress).joinedload(offerers_models.OffererAddress.address),
+            sa_orm.joinedload(offerers_models.Venue.location).joinedload(offerers_models.Location.address),
         )
         .filter_by(id=venue_id)
         .one_or_none()

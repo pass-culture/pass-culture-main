@@ -48,7 +48,7 @@ def find_by_venue(
     status_filter: models.BookingStatusFilter | None = None,
     event_date: date | None = None,
     offer_id: int | None = None,
-    offerer_address_id: int | None = None,
+    location_id: int | None = None,
     page: int = 1,
     per_page_limit: int = constants.BOOKINGS_PER_PAGE_LIMIT,
 ) -> tuple[sa_orm.Query, int]:
@@ -59,7 +59,7 @@ def find_by_venue(
         status_filter=status_filter,
         event_date=event_date,
         offer_id=offer_id,
-        offerer_address_id=offerer_address_id,
+        location_id=location_id,
     )
 
     bookings_query = _get_filtered_booking_pro(
@@ -69,7 +69,7 @@ def find_by_venue(
         status_filter=status_filter,
         event_date=event_date,
         offer_id=offer_id,
-        offerer_address_id=offerer_address_id,
+        location_id=location_id,
     )
     bookings_query = duplicate_booking_when_quantity_is_two(bookings_query)
     bookings_query = (
@@ -111,8 +111,8 @@ def get_booking_by_token(token: str, load_options: BOOKING_LOAD_OPTIONS = ()) ->
     if "offer" in load_options or "address" in load_options:
         query_options = sa_orm.joinedload(models.Booking.stock).joinedload(offers_models.Stock.offer)
         if "address" in load_options:
-            query_options = query_options.joinedload(offers_models.Offer.offererAddress).joinedload(
-                offerers_models.OffererAddress.address
+            query_options = query_options.joinedload(offers_models.Offer.location).joinedload(
+                offerers_models.Location.address
             )
         query = query.options(query_options)
     return query.one_or_none()
@@ -253,7 +253,7 @@ def get_bookings_from_deposit(deposit_id: int) -> Sequence[models.Booking]:
 
 
 def export_query(offer_id: int, event_beginning_date: date) -> sa_orm.Query:
-    VenueOffererAddress = sa_orm.aliased(offerers_models.OffererAddress)
+    VenueLocation = sa_orm.aliased(offerers_models.Location)
     VenueAddress = sa_orm.aliased(Address)
 
     with_entities: tuple[typing.Any, ...] = (
@@ -286,9 +286,9 @@ def export_query(offer_id: int, event_beginning_date: date) -> sa_orm.Query:
         Address.departmentCode.label("offerDepartmentCode"),
         VenueAddress.departmentCode.label("venueDepartmentCode"),
         # TODO(OA): no more need to publicName here since the offer OA has a label
-        sa.func.coalesce(
-            sa.func.nullif(offerers_models.OffererAddress.label, ""), offerers_models.Venue.publicName
-        ).label("locationName"),
+        sa.func.coalesce(sa.func.nullif(offerers_models.Location.label, ""), offerers_models.Venue.publicName).label(
+            "locationName"
+        ),
         Address.street.label("locationStreet"),
         Address.postalCode.label("locationPostalCode"),
         Address.city.label("locationCity"),
@@ -302,10 +302,10 @@ def export_query(offer_id: int, event_beginning_date: date) -> sa_orm.Query:
         .join(models.Booking.venue)
         .join(models.Booking.stock)
         .join(offers_models.Stock.offer)
-        .outerjoin(offers_models.Offer.offererAddress)
-        .outerjoin(offerers_models.OffererAddress.address)
-        .join(VenueOffererAddress, offerers_models.Venue.offererAddress)
-        .join(VenueAddress, VenueOffererAddress.address)
+        .outerjoin(offers_models.Offer.location)
+        .outerjoin(offerers_models.Location.address)
+        .join(VenueLocation, offerers_models.Venue.location)
+        .join(VenueAddress, VenueLocation.address)
     )
     timezone_column = sa.func.coalesce(Address.timezone, VenueAddress.timezone)
 
@@ -344,20 +344,20 @@ def _get_filtered_bookings_query(
     status_filter: models.BookingStatusFilter | None = None,
     event_date: date | None = None,
     offer_id: int | None = None,
-    offerer_address_id: int | None = None,
+    location_id: int | None = None,
     extra_joins: tuple[tuple[typing.Any, ...], ...] = (),
 ) -> sa_orm.Query[models.Booking]:
-    VenueOffererAddress = sa_orm.aliased(offerers_models.OffererAddress)
+    VenueLocation = sa_orm.aliased(offerers_models.Location)
     VenueAddress = sa_orm.aliased(Address)
     bookings_query = (
         db.session.query(models.Booking)
         .join(models.Booking.stock)
         .join(offers_models.Stock.offer)
         .join(models.Booking.venue, isouter=True)
-        .outerjoin(offers_models.Offer.offererAddress)
-        .outerjoin(offerers_models.OffererAddress.address)
-        .join(VenueOffererAddress, offerers_models.Venue.offererAddress)
-        .join(VenueAddress, VenueOffererAddress.address)
+        .outerjoin(offers_models.Offer.location)
+        .outerjoin(offerers_models.Location.address)
+        .join(VenueLocation, offerers_models.Venue.location)
+        .join(VenueAddress, VenueLocation.address)
     )
     timezone_column = sa.func.coalesce(Address.timezone, VenueAddress.timezone)
     for join_key, *join_conditions in extra_joins:
@@ -373,7 +373,7 @@ def _get_filtered_bookings_query(
             period,
             pro_user_id,
             offer_id=offer_id,
-            offerer_address_id=offerer_address_id,
+            location_id=location_id,
         )
 
         if len(datetime_period_by_timezones) == 1:  # ie. all bookings are on a single timezone
@@ -397,15 +397,15 @@ def _get_filtered_bookings_query(
     if offer_id is not None:
         bookings_query = bookings_query.filter(offers_models.Stock.offerId == offer_id)
 
-    if offerer_address_id:
-        bookings_query = bookings_query.filter(offers_models.Offer.offererAddressId == offerer_address_id)
+    if location_id:
+        bookings_query = bookings_query.filter(offers_models.Offer.locationId == location_id)
 
     if event_date:
         bookings_query = bookings_query.filter(
             field_to_venue_timezone(offers_models.Stock.beginningDatetime, timezone_column) == event_date
         )
-    if offerer_address_id:
-        bookings_query = bookings_query.filter(offerers_models.OffererAddress.id == offerer_address_id)
+    if location_id:
+        bookings_query = bookings_query.filter(offerers_models.Location.id == location_id)
     return bookings_query
 
 
@@ -417,7 +417,7 @@ def _get_filtered_bookings_count(
     status_filter: models.BookingStatusFilter | None = None,
     event_date: date | None = None,
     offer_id: int | None = None,
-    offerer_address_id: int | None = None,
+    location_id: int | None = None,
 ) -> int:
     bookings = (
         _get_filtered_bookings_query(
@@ -427,7 +427,7 @@ def _get_filtered_bookings_count(
             status_filter=status_filter,
             event_date=event_date,
             offer_id=offer_id,
-            offerer_address_id=offerer_address_id,
+            location_id=location_id,
         ).with_entities(models.Booking.id, models.Booking.quantity)
     ).cte()
     # We really want total quantities here (and not the number of bookings),
@@ -444,9 +444,9 @@ def get_filtered_booking_report(
     status_filter: models.BookingStatusFilter | None,
     event_date: date | None = None,
     offer_id: int | None = None,
-    offerer_address_id: int | None = None,
+    location_id: int | None = None,
 ) -> sa_orm.Query:
-    VenueOffererAddress = sa_orm.aliased(offerers_models.OffererAddress)
+    VenueLocation = sa_orm.aliased(offerers_models.Location)
     VenueAddress = sa_orm.aliased(Address)
 
     with_entities: tuple[typing.Any, ...] = (
@@ -480,9 +480,9 @@ def get_filtered_booking_report(
         Address.departmentCode.label("offerDepartmentCode"),
         VenueAddress.departmentCode.label("venueDepartmentCode"),
         # TODO(OA): no more need to publicName here since the offer OA has a label
-        sa.func.coalesce(
-            sa.func.nullif(offerers_models.OffererAddress.label, ""), offerers_models.Venue.publicName
-        ).label("locationName"),
+        sa.func.coalesce(sa.func.nullif(offerers_models.Location.label, ""), offerers_models.Venue.publicName).label(
+            "locationName"
+        ),
         Address.street.label("locationStreet"),
         Address.postalCode.label("locationPostalCode"),
         Address.city.label("locationCity"),
@@ -495,15 +495,15 @@ def get_filtered_booking_report(
         status_filter=status_filter,
         event_date=event_date,
         offer_id=offer_id,
-        offerer_address_id=offerer_address_id,
+        location_id=location_id,
         extra_joins=(
             (models.Booking.offerer,),
             (offers_models.Stock.offer,),
             (models.Booking.user,),
-            (offers_models.Offer.offererAddress,),
-            (offerers_models.OffererAddress.address,),
-            (VenueOffererAddress, offerers_models.Venue.offererAddress),
-            (VenueAddress, VenueOffererAddress.address),
+            (offers_models.Offer.location,),
+            (offerers_models.Location.address,),
+            (VenueLocation, offerers_models.Venue.location),
+            (VenueAddress, VenueLocation.address),
         ),
     ).with_entities(*with_entities)
 
@@ -518,9 +518,9 @@ def _get_filtered_booking_pro(
     status_filter: models.BookingStatusFilter | None = None,
     event_date: date | None = None,
     offer_id: int | None = None,
-    offerer_address_id: int | None = None,
+    location_id: int | None = None,
 ) -> sa_orm.Query:
-    VenueOffererAddress = sa_orm.aliased(offerers_models.OffererAddress)
+    VenueLocation = sa_orm.aliased(offerers_models.Location)
     VenueAddress = sa_orm.aliased(Address)
 
     with_entities: tuple[typing.Any, ...] = (
@@ -556,14 +556,14 @@ def _get_filtered_booking_pro(
         status_filter=status_filter,
         event_date=event_date,
         offer_id=offer_id,
-        offerer_address_id=offerer_address_id,
+        location_id=location_id,
         extra_joins=(
             (offers_models.Stock.offer,),
             (models.Booking.user,),
-            (offers_models.Offer.offererAddress,),
-            (offerers_models.OffererAddress.address,),
-            (VenueOffererAddress, offerers_models.Venue.offererAddress),
-            (VenueAddress, VenueOffererAddress.address),
+            (offers_models.Offer.location,),
+            (offerers_models.Location.address,),
+            (VenueLocation, offerers_models.Venue.location),
+            (VenueAddress, VenueLocation.address),
         ),
     ).with_entities(*with_entities)
 
@@ -653,9 +653,9 @@ def find_individual_bookings_event_happening_tomorrow_query() -> list[models.Boo
             .options(
                 sa_orm.contains_eager(offers_models.Offer.venue),
                 sa_orm.contains_eager(offers_models.Offer.criteria),
-                sa_orm.joinedload(offers_models.Offer.offererAddress)
-                .load_only(offerers_models.OffererAddress.label)
-                .joinedload(offerers_models.OffererAddress.address),
+                sa_orm.joinedload(offers_models.Offer.location)
+                .load_only(offerers_models.Location.label)
+                .joinedload(offerers_models.Location.address),
             )
         )
         .all()

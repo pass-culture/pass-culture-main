@@ -235,7 +235,7 @@ class PostBookingTest:
         assert notification["stock_id"] == stock.id
         assert notification["booking_quantity"] == booking.quantity
         assert notification["booking_creation_date"] == booking.dateCreated
-        assert notification["venue_address"] == stock.offer.venue.offererAddress.address.street
+        assert notification["venue_address"] == stock.offer.venue.location.address.street
         assert notification["user_email"] == user.email
         assert notification["user_first_name"] == user.firstName
         assert notification["user_last_name"] == user.lastName
@@ -314,8 +314,8 @@ class PostBookingTest:
             "user_first_name": user.firstName,
             "user_last_name": user.lastName,
             "user_phone": user.phoneNumber,
-            "venue_address": stock.offer.venue.offererAddress.address.street,
-            "venue_department_code": stock.offer.venue.offererAddress.address.departmentCode,
+            "venue_address": stock.offer.venue.location.address.street,
+            "venue_department_code": stock.offer.venue.location.address.departmentCode,
             "venue_id": stock.offer.venue.id,
             "venue_name": stock.offer.venue.name,
         }
@@ -389,8 +389,8 @@ class PostBookingTest:
             "user_first_name": user.firstName,
             "user_last_name": user.lastName,
             "user_phone": user.phoneNumber,
-            "venue_address": stock.offer.venue.offererAddress.address.street,
-            "venue_department_code": stock.offer.venue.offererAddress.address.departmentCode,
+            "venue_address": stock.offer.venue.location.address.street,
+            "venue_department_code": stock.offer.venue.location.address.departmentCode,
             "venue_id": stock.offer.venue.id,
             "venue_name": stock.offer.venue.name,
         }

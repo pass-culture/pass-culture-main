@@ -283,7 +283,7 @@ class Returns200Test(PatchEventEndpointHelper):
             "extraData": {"stageDirector": "Jean-Luc Godard", "visa": "22757"},
         }
         assert {column: getattr(event, column) for column in expected} == expected
-        assert event.offererAddress.addressId == address.id
+        assert event.location.addressId == address.id
 
     # --- `idAtProvider`
 
@@ -739,19 +739,19 @@ class Returns200Test(PatchEventEndpointHelper):
         assert response.status_code == 200
 
     @pytest.mark.parametrize("address_label", [None, "Salle Truffaut"])
-    def test_should_update_the_offerer_address_with_an_address_location(self, address_label):
+    def test_should_update_the_location_with_an_address_location(self, address_label):
         plain_api_key, venue_provider = self.setup_active_venue_provider()
         venue = venue_provider.venue
         event = self.setup_base_resource(venue=venue, provider=venue_provider.provider)
         address = geography_factories.AddressFactory(street="28 boulevard des Capucines")
-        assert address.id != venue.offererAddress.addressId
-        offerer_address_id = event.offererAddressId
+        assert address.id != venue.location.addressId
+        location_id = event.locationId
 
-        location = {"type": "address", "venueId": venue.id, "addressId": address.id}
+        new_location = {"type": "address", "venueId": venue.id, "addressId": address.id}
         if address_label is not None:
-            location["addressLabel"] = address_label
+            new_location["addressLabel"] = address_label
 
-        response = self.make_request(plain_api_key, {"event_id": event.id}, json_body={"location": location})
+        response = self.make_request(plain_api_key, {"event_id": event.id}, json_body={"location": new_location})
 
         assert response.status_code == 200, response.json
         # `get_location` reports an address location because the offerer address differs from
@@ -764,17 +764,17 @@ class Returns200Test(PatchEventEndpointHelper):
         }
 
         db.session.refresh(event)
-        assert event.offererAddress.addressId == address.id
-        assert event.offererAddress.label == address_label
-        assert event.offererAddress.type is offerers_models.LocationType.OFFER_LOCATION
+        assert event.location.addressId == address.id
+        assert event.location.label == address_label
+        assert event.location.type is offerers_models.LocationType.OFFER_LOCATION
 
-        assert event.offererAddressId != offerer_address_id
+        assert event.locationId != location_id
 
     def test_should_drop_the_address_label_when_the_address_and_label_match_the_venue_ones(self):
         plain_api_key, venue_provider = self.setup_active_venue_provider()
         venue = venue_provider.venue
         event = self.setup_base_resource(venue=venue, provider=venue_provider.provider)
-        offerer_address_id = event.offererAddressId
+        location_id = event.locationId
         before_update = event.dateUpdated
 
         response = self.make_request(
@@ -784,7 +784,7 @@ class Returns200Test(PatchEventEndpointHelper):
                 "location": {
                     "type": "address",
                     "venueId": venue.id,
-                    "addressId": venue.offererAddress.addressId,
+                    "addressId": venue.location.addressId,
                     "addressLabel": venue.publicName,
                 }
             },
@@ -793,11 +793,11 @@ class Returns200Test(PatchEventEndpointHelper):
         assert response.status_code == 200, response.json
 
         db.session.refresh(event)
-        assert event.offererAddress.label is None
-        assert event.offererAddress.addressId == venue.offererAddress.addressId
-        assert event.offererAddress.type is offerers_models.LocationType.OFFER_LOCATION
-        assert event.offererAddress.id != venue.offererAddress.id
-        assert event.offererAddressId == offerer_address_id
+        assert event.location.label is None
+        assert event.location.addressId == venue.location.addressId
+        assert event.location.type is offerers_models.LocationType.OFFER_LOCATION
+        assert event.location.id != venue.location.id
+        assert event.locationId == location_id
         assert event.dateUpdated == before_update
 
     def test_should_keep_the_address_label_when_it_differs_from_the_venue_public_name(self):
@@ -805,7 +805,7 @@ class Returns200Test(PatchEventEndpointHelper):
         venue = venue_provider.venue
         event = self.setup_base_resource(venue=venue, provider=venue_provider.provider)
         assert venue.publicName != "Salle Truffaut"
-        offerer_address_id = event.offererAddressId
+        location_id = event.locationId
 
         response = self.make_request(
             plain_api_key,
@@ -814,7 +814,7 @@ class Returns200Test(PatchEventEndpointHelper):
                 "location": {
                     "type": "address",
                     "venueId": venue.id,
-                    "addressId": venue.offererAddress.addressId,
+                    "addressId": venue.location.addressId,
                     "addressLabel": "Salle Truffaut",
                 }
             },
@@ -823,10 +823,10 @@ class Returns200Test(PatchEventEndpointHelper):
         assert response.status_code == 200, response.json
 
         db.session.refresh(event)
-        assert event.offererAddress.label == "Salle Truffaut"
-        assert event.offererAddress.addressId == venue.offererAddress.addressId
+        assert event.location.label == "Salle Truffaut"
+        assert event.location.addressId == venue.location.addressId
 
-        assert event.offererAddressId != offerer_address_id
+        assert event.locationId != location_id
 
     # --- `image`
 
@@ -1808,7 +1808,7 @@ class Returns400Test(PatchEventEndpointHelper):
             provider=venue_provider.provider,
             subcategoryId=subcategories.LIVESTREAM_MUSIQUE.id,
             url=None,
-            offererAddress=None,
+            location=None,
         )
 
         response = self.make_request(
@@ -1824,7 +1824,7 @@ class Returns400Test(PatchEventEndpointHelper):
         )
 
         assert response.status_code == 400
-        assert response.json == {"offererAddress": ["Une offre numérique ne peut pas avoir d'adresse"]}
+        assert response.json == {"location": ["Une offre numérique ne peut pas avoir d'adresse"]}
 
     def test_should_raise_400_because_an_online_event_must_keep_its_url(self):
         plain_api_key, venue_provider = self.setup_active_venue_provider()
@@ -1833,7 +1833,7 @@ class Returns400Test(PatchEventEndpointHelper):
             provider=venue_provider.provider,
             subcategoryId=subcategories.LIVESTREAM_MUSIQUE.id,
             url="https://cinema.example.com/en-ligne",
-            offererAddress=None,
+            location=None,
         )
 
         response = self.make_request(plain_api_key, {"event_id": event.id}, json_body={"name": "Jules et Jim"})
@@ -2278,7 +2278,7 @@ class Returns400Test(PatchEventEndpointHelper):
             provider=venue_provider.provider,
             subcategoryId=subcategories.LIVESTREAM_MUSIQUE.id,
             url=None,
-            offererAddress=None,
+            location=None,
         )
         before_update = event.dateUpdated
 
@@ -2296,7 +2296,7 @@ class Returns400Test(PatchEventEndpointHelper):
         )
 
         assert response.status_code == 400
-        assert response.json == {"offererAddress": ["Une offre numérique ne peut pas avoir d'adresse"]}
+        assert response.json == {"location": ["Une offre numérique ne peut pas avoir d'adresse"]}
 
         db.session.refresh(event)
         assert event.dateUpdated == before_update

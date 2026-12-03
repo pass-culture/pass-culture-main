@@ -125,7 +125,7 @@ class OfferVenueResponseV2(HttpBodyModel):
 
     @classmethod
     def build(cls, venue: offerers_models.Venue) -> Self:
-        address = venue.offererAddress.address
+        address = venue.locations.address
         return cls(
             id=venue.id,
             address=address.street,
@@ -403,13 +403,13 @@ class OfferResponseV2(HttpBodyModel):
         if offer.ean:
             extra_data.ean = offer.ean
 
-        offerer_address = offer.offererAddress or offer.venue.offererAddress
-        address = offerer_address.address
+        location = offer.location or offer.venue.location
+        address = location.address
         address_response = OfferAddressResponseV2(
             street=address.street,
             postalCode=address.postalCode,
             city=address.city,
-            label=offerer_address.label,
+            label=location.label,
             coordinates=AddressCoordinates(latitude=float(address.latitude), longitude=float(address.longitude)),
             timezone=address.timezone,
         )

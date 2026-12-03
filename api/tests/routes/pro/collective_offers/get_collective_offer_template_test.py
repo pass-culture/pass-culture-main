@@ -38,7 +38,7 @@ class Returns200Test:
         assert "iban" not in response_json["venue"]
         assert "iban" not in response_json["venue"]["managingOfferer"]
         assert "validationStatus" not in response_json["venue"]["managingOfferer"]
-        assert response_json["venue"]["departementCode"] == offer.venue.offererAddress.address.departmentCode
+        assert response_json["venue"]["departementCode"] == offer.venue.location.address.departmentCode
         assert response_json["venue"]["managingOfferer"] == {
             "id": offer.venue.managingOffererId,
             "name": offer.venue.managingOfferer.name,
@@ -76,16 +76,16 @@ class Returns200Test:
     def test_location_address_venue(self, client):
         venue = offerers_factories.VenueFactory()
         # Venue has its location, the offer has another one but they should appear as venue location
-        oa = offerers_factories.OfferLocationFactory(venue=venue, address=venue.offererAddress.address, label=None)
+        location = offerers_factories.OfferLocationFactory(venue=venue, address=venue.location.address, label=None)
 
         offer = educational_factories.CollectiveOfferTemplateFactory(
             venue=venue,
             locationType=educational_models.CollectiveLocationType.ADDRESS,
             locationComment=None,
-            offererAddress=oa,
+            location=location,
             interventionArea=None,
         )
-        assert offer.offererAddress != venue.offererAddress
+        assert offer.location != venue.location
         offerers_factories.UserOffererFactory(user__email="user@example.com", offerer=offer.venue.managingOfferer)
         client = client.with_session_auth(email="user@example.com")
 
@@ -100,14 +100,14 @@ class Returns200Test:
         assert response_location["locationComment"] is None
         assert response_location["location"] is not None
         assert response_location["location"]["isVenueLocation"] is True
-        assert response_location["location"]["banId"] == venue.offererAddress.address.banId
+        assert response_location["location"]["banId"] == venue.location.address.banId
         assert response_json["interventionArea"] == []
 
     def test_location_school(self, client):
         offer = educational_factories.CollectiveOfferTemplateFactory(
             locationType=educational_models.CollectiveLocationType.SCHOOL,
             locationComment=None,
-            offererAddressId=None,
+            locationId=None,
             interventionArea=["33", "75", "93"],
         )
         offerers_factories.UserOffererFactory(user__email="user@example.com", offerer=offer.venue.managingOfferer)
@@ -127,11 +127,11 @@ class Returns200Test:
 
     def test_location_address(self, client):
         venue = offerers_factories.VenueFactory()
-        oa = offerers_factories.OfferLocationFactory(venue=venue, address=geography_factories.AddressFactory())
+        location = offerers_factories.OfferLocationFactory(venue=venue, address=geography_factories.AddressFactory())
         offer = educational_factories.CollectiveOfferTemplateFactory(
             locationType=educational_models.CollectiveLocationType.ADDRESS,
             locationComment=None,
-            offererAddress=oa,
+            location=location,
             interventionArea=None,
             venue=venue,
         )
@@ -149,18 +149,18 @@ class Returns200Test:
         assert response_location["locationComment"] is None
         assert response_location["location"] is not None
         assert response_location["location"]["isVenueLocation"] is False
-        assert response_location["location"]["banId"] == oa.address.banId
+        assert response_location["location"]["banId"] == location.address.banId
         assert response_json["interventionArea"] == []
 
     def test_location_same_address_different_label(self, client):
         venue = offerers_factories.VenueFactory()
-        oa = offerers_factories.OfferLocationFactory(
-            venue=venue, address=venue.offererAddress.address, label="Different label"
+        location = offerers_factories.OfferLocationFactory(
+            venue=venue, address=venue.location.address, label="Different label"
         )
         offer = educational_factories.CollectiveOfferTemplateFactory(
             locationType=educational_models.CollectiveLocationType.ADDRESS,
             locationComment=None,
-            offererAddress=oa,
+            location=location,
             interventionArea=None,
             venue=venue,
         )
@@ -178,14 +178,14 @@ class Returns200Test:
         assert response_location["locationComment"] is None
         assert response_location["location"] is not None
         assert response_location["location"]["isVenueLocation"] is False
-        assert response_location["location"]["banId"] == oa.address.banId
+        assert response_location["location"]["banId"] == location.address.banId
         assert response_json["interventionArea"] == []
 
     def test_location_to_be_defined(self, client):
         offer = educational_factories.CollectiveOfferTemplateFactory(
             locationType=educational_models.CollectiveLocationType.TO_BE_DEFINED,
             locationComment="In space",
-            offererAddressId=None,
+            locationId=None,
             interventionArea=["33", "75", "93"],
         )
         offerers_factories.UserOffererFactory(user__email="user@example.com", offerer=offer.venue.managingOfferer)

@@ -6,12 +6,13 @@ from pcapi.models import db
 
 
 def get_siret_updated_email_data(venue: offerers_models.Venue) -> models.TransactionalEmailData:
+    #TODO bulle check pk doublon
     return models.TransactionalEmailData(
         template=TransactionalEmail.VENUE_SIRET_UPDATED.value,
         params={
             "SIRET": venue.siret,
-            "ADRESS": venue.offererAddress.address.fullAddress,
-            "ADDRESS": venue.offererAddress.address.fullAddress,
+            "ADRESS": venue.location.address.fullAddress,
+            "ADDRESS": venue.location.address.fullAddress,
         },
     )
 

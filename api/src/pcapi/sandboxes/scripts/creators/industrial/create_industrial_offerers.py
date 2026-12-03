@@ -94,9 +94,9 @@ def create_industrial_offerers() -> dict[str, Offerer]:
                 name=offerer.name + " - Salle 1",
                 siret="88145723811111",
                 venueTypeCode=VenueTypeCode.MOVIE,
-                offererAddress__address__street=location.address.upper(),
-                offererAddress__address__city=location.city,
-                offererAddress__address__postalCode=location.postalCode,
+                location__address__street=location.address.upper(),
+                location__address__city=location.city,
+                location__address__postalCode=location.postalCode,
             )
 
         offerers_by_name[offerer_name] = offerer

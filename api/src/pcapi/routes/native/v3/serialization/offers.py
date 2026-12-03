@@ -122,20 +122,20 @@ class OfferVenueResponse(HttpBodyModel):
     def build(cls, venue: offerers_models.Venue) -> "OfferVenueResponse":
         return cls(
             id=venue.id,
-            address=venue.offererAddress.address.street,
+            address=venue.location.address.street,
             banner_url=venue.bannerUrl,
-            city=venue.offererAddress.address.city,
+            city=venue.location.address.city,
             coordinates=OfferVenueCoordinates(
-                latitude=float(venue.offererAddress.address.latitude),
-                longitude=float(venue.offererAddress.address.longitude),
+                latitude=float(venue.location.address.latitude),
+                longitude=float(venue.location.address.longitude),
             ),
             is_permanent=venue.isPermanent,
             is_open_to_public=venue.isOpenToPublic,
             offerer=OfferOffererResponse.model_validate(venue.managingOfferer),
             name=venue.publicName,
-            postal_code=venue.offererAddress.address.postalCode,
+            postal_code=venue.location.address.postalCode,
             public_name=venue.publicName,
-            timezone=venue.offererAddress.address.timezone,
+            timezone=venue.location.address.timezone,
         )
 
 
@@ -365,18 +365,18 @@ class OfferResponse(HttpBodyModel):
             extra_data.ean = offer.ean
 
         address_response = None
-        offerer_address: offerers_models.OffererAddress | None
-        if offer.offererAddress:
-            offerer_address = offer.offererAddress
+        location: offerers_models.Location | None
+        if offer.location:
+            location = offer.location
         else:
-            offerer_address = offer.venue.offererAddress
+            location = offer.venue.location
 
-        if offerer_address:
-            address: Address = offerer_address.address
+        if location:
+            address: Address = location.address
             address_response = OfferAddressResponse(
                 city=address.city,
                 coordinates=OfferVenueCoordinates(latitude=address.latitude, longitude=address.longitude),  # type: ignore [arg-type]
-                label=offerer_address.label,
+                label=location.label,
                 postal_code=address.postalCode,
                 street=address.street,
                 timezone=address.timezone,
@@ -531,12 +531,12 @@ class OfferForStocksResponse(HttpBodyModel):
                 offer.lastProvider.localClass
             ].is_active()
 
-        offerer_address = offer.offererAddress or offer.venue.offererAddress
-        address = offerer_address.address
+        location = offer.location or offer.venue.location
+        address = location.address
         address_response = OfferAddressResponse(
             city=address.city,
             coordinates=OfferVenueCoordinates(latitude=float(address.latitude), longitude=float(address.longitude)),
-            label=offerer_address.label,
+            label=location.label,
             postal_code=address.postalCode,
             street=address.street,
             timezone=address.timezone,

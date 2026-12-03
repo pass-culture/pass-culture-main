@@ -351,12 +351,12 @@ JOIN_DICT: dict[str, list[dict[str, typing.Any]]] = {
     ],
     "address": [
         {
-            "name": "offerer_address",
-            "args": (offerers_models.OffererAddress, educational_models.CollectiveOffer.offererAddress),
+            "name": "location",
+            "args": (offerers_models.Location, educational_models.CollectiveOffer.location),
         },
         {
             "name": "address",
-            "args": (geography_models.Address, offerers_models.OffererAddress.address),
+            "args": (geography_models.Address, offerers_models.Location.address),
         },
     ],
     "instructor": [
@@ -1238,10 +1238,10 @@ def get_collective_offer_details(collective_offer_id: int) -> response_utils.Bac
                 providers_models.Provider.name,
             ),
             sa_orm.joinedload(
-                educational_models.CollectiveOffer.offererAddress,
+                educational_models.CollectiveOffer.location,
             )
             .joinedload(
-                offerers_models.OffererAddress.address,
+                offerers_models.Location.address,
             )
             .load_only(
                 geography_models.Address.city,

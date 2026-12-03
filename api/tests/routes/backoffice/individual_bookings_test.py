@@ -679,7 +679,7 @@ class ListIndividualBookingsTest(GetEndpointHelper):
             dateCreated=datetime.datetime.combine(datetime.date.today(), datetime.time.min),
             stock=offers_factories.EventStockFactory(
                 beginningDatetime=datetime.datetime(2035, 12, 31, 20, 30),
-                offer__offererAddress=offerers_factories.OfferLocationFactory(
+                offer__location=offerers_factories.OfferLocationFactory(
                     address=geography_factories.CaledonianAddressFactory()
                 ),
             ),
@@ -1815,7 +1815,7 @@ class GetIndividualBookingTest(GetEndpointHelper):
             assert response.status_code == 200
 
         descriptions = html_parser.extract_descriptions(response.data)
-        address = booking.stock.offer.offererAddress.address
+        address = booking.stock.offer.location.address
         assert descriptions["Bénéficiaire"] == f"{booking.user.full_name} ({booking.user.id})"
         assert descriptions["État du crédit"] == "Actif"
         assert descriptions["Montant"] == "10,10 €"

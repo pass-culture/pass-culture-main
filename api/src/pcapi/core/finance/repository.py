@@ -211,8 +211,8 @@ def _get_sent_pricings_for_collective_bookings(
         .join(educational_models.CollectiveStock, educational_models.CollectiveBooking.collectiveStock)
         .join(educational_models.CollectiveOffer, educational_models.CollectiveStock.collectiveOffer)
         .join(offerers_models.Venue, educational_models.CollectiveOffer.venue)
-        .join(offerers_models.OffererAddress, offerers_models.Venue.offererAddress)
-        .join(geography_models.Address, offerers_models.OffererAddress.address)
+        .join(offerers_models.Location, offerers_models.Venue.location)
+        .join(geography_models.Address, offerers_models.Location.address)
         .join(offerers_models.Offerer, offerers_models.Venue.managingOfferer)
         .join(
             educational_models.EducationalRedactor,
@@ -299,17 +299,17 @@ def _get_sent_pricings_for_individual_bookings(
     )
 
     sub = sa.select(
-        offerers_models.OffererAddress.id,
-        offerers_models.OffererAddress.venueId,
-        offerers_models.OffererAddress.type,
+        offerers_models.Location.id,
+        offerers_models.Location.venueId,
+        offerers_models.Location.type,
         geography_models.Address.street,
         geography_models.Address.postalCode,
         geography_models.Address.departmentCode,
         geography_models.Address.city,
     ).join_from(
-        offerers_models.OffererAddress,
+        offerers_models.Location,
         geography_models.Address,
-        offerers_models.OffererAddress.addressId == geography_models.Address.id,
+        offerers_models.Location.addressId == geography_models.Address.id,
     )
     sub_venue = sub.subquery("addresses_venue")
     sub_offer = sub.subquery("addresses_offer")
@@ -328,7 +328,7 @@ def _get_sent_pricings_for_individual_bookings(
             sub_venue.c.type == offerers_models.LocationType.VENUE_LOCATION,
         ),
         isouter=True,
-    ).join(sub_offer, sub_offer.c.id == offers_models.Offer.offererAddressId, isouter=True)
+    ).join(sub_offer, sub_offer.c.id == offers_models.Offer.locationId, isouter=True)
 
     return (
         query.order_by(bookings_models.Booking.dateUsed.desc(), bookings_models.Booking.id.desc()).with_entities(
@@ -370,8 +370,8 @@ def _get_collective_booking_reimbursement_data(query: sa_orm.Query) -> list[tupl
         .join(educational_models.CollectiveStock, educational_models.CollectiveBooking.collectiveStock)
         .join(educational_models.CollectiveOffer, educational_models.CollectiveStock.collectiveOffer)
         .join(offerers_models.Venue, educational_models.CollectiveOffer.venue)
-        .join(offerers_models.OffererAddress, offerers_models.Venue.offererAddress)
-        .join(geography_models.Address, offerers_models.OffererAddress.address)
+        .join(offerers_models.Location, offerers_models.Venue.location)
+        .join(geography_models.Address, offerers_models.Location.address)
         .join(offerers_models.Offerer, offerers_models.Venue.managingOfferer)
         .join(
             educational_models.EducationalRedactor,
@@ -467,17 +467,17 @@ def _get_individual_booking_reimbursement_data(query: sa_orm.Query) -> list[tupl
         .order_by(bookings_models.Booking.dateUsed.desc(), bookings_models.Booking.id.desc())
     )
     sub = sa.select(
-        offerers_models.OffererAddress.id,
-        offerers_models.OffererAddress.venueId,
-        offerers_models.OffererAddress.type,
+        offerers_models.Location.id,
+        offerers_models.Location.venueId,
+        offerers_models.Location.type,
         geography_models.Address.street,
         geography_models.Address.postalCode,
         geography_models.Address.departmentCode,
         geography_models.Address.city,
     ).join_from(
-        offerers_models.OffererAddress,
+        offerers_models.Location,
         geography_models.Address,
-        offerers_models.OffererAddress.addressId == geography_models.Address.id,
+        offerers_models.Location.addressId == geography_models.Address.id,
     )
     sub_venue = sub.subquery("addresses_venue")
     sub_offer = sub.subquery("addresses_offer")
@@ -498,7 +498,7 @@ def _get_individual_booking_reimbursement_data(query: sa_orm.Query) -> list[tupl
             ),
             isouter=True,
         )
-        .join(sub_offer, sub_offer.c.id == offers_models.Offer.offererAddressId, isouter=True)
+        .join(sub_offer, sub_offer.c.id == offers_models.Offer.locationId, isouter=True)
         .with_entities(*columns)
     )
     return query.all()

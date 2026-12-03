@@ -115,15 +115,14 @@ class CollectiveOffersPublicGetOfferTest(PublicAPIVenueEndpointHelper):
         plain_api_key, venue_provider = self.setup_active_venue_provider()
 
         venue = offerers_factories.VenueFactory()
-        offerer_address = offerers_factories.OfferLocationFactory(venue=venue)
+        location = offerers_factories.OfferLocationFactory(venue=venue)
 
         offer = factories.CollectiveOfferOnOtherAddressLocationFactory(
             provider=venue_provider.provider,
             venue=venue,
-            offererAddress=offerer_address,
+            location=location,
         )
         offer_id = offer.id
-        oa = offerer_address
 
         with assert_num_queries(self.num_queries):
             response = self.make_request(plain_api_key, {"offer_id": offer_id})
@@ -131,8 +130,8 @@ class CollectiveOffersPublicGetOfferTest(PublicAPIVenueEndpointHelper):
 
         assert response.json["location"] == {
             "type": "ADDRESS",
-            "addressLabel": oa.label,
-            "addressId": oa.addressId,
+            "addressLabel": location.label,
+            "addressId": location.addressId,
             "isVenueAddress": False,
         }
 

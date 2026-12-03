@@ -53,8 +53,8 @@ class PostEventTest(PublicAPIVenueEndpointHelper):
     base_num_queries += 1  # select the provider
     base_num_queries += 1  # select the venue
     base_num_queries += 1  # select the venue (bis ?)
-    base_num_queries += 1  # select offerer_address
-    base_num_queries += 1  # insert offerer_address
+    base_num_queries += 1  # select location
+    base_num_queries += 1  # insert location
     base_num_queries += 1  # insert offer
     base_num_queries += 1  # update offer
     base_num_queries += 1  # select mediation
@@ -124,10 +124,10 @@ class PostEventTest(PublicAPIVenueEndpointHelper):
         assert created_offer.withdrawalType is None
         assert created_offer.withdrawalDelay is None
 
-        assert created_offer.offererAddress.type is offerers_models.LocationType.OFFER_LOCATION
-        assert created_offer.offererAddressId != created_offer.venue.offererAddress.id
-        assert created_offer.offererAddress.addressId == created_offer.venue.offererAddress.addressId
-        assert created_offer.offererAddress.label is None
+        assert created_offer.location.type is offerers_models.LocationType.OFFER_LOCATION
+        assert created_offer.locationId != created_offer.venue.location.id
+        assert created_offer.location.addressId == created_offer.venue.location.addressId
+        assert created_offer.location.label is None
 
         create_offer_requests_total = REGISTRY.get_sample_value(
             "create_offer_requests_total",
@@ -427,7 +427,7 @@ class PostEventTest(PublicAPIVenueEndpointHelper):
         self, request_publication_date, address_tz, expected_publication_date, response_publication_date
     ):
         plain_api_key, venue_provider = self.setup_active_venue_provider()
-        venue_provider.venue.offererAddress.address.timezone = address_tz
+        venue_provider.venue.location.address.timezone = address_tz
 
         payload = self._get_base_payload(venue_provider.venueId)
         payload["publicationDate"] = request_publication_date
@@ -771,7 +771,7 @@ class PostEventTest(PublicAPIVenueEndpointHelper):
         plain_api_key, venue_provider = self.setup_active_venue_provider(provider_has_ticketing_urls=False)
         payload = self._get_base_payload(venue_provider.venueId)
         address = geography_factories.AddressFactory()
-        offerer_address = offerers_factories.OfferLocationFactory(
+        location = offerers_factories.OfferLocationFactory(
             address=address,
             venue=venue_provider.venue,
             label="My beautiful address no one knows about",
@@ -788,18 +788,18 @@ class PostEventTest(PublicAPIVenueEndpointHelper):
         assert response.json["location"]["addressId"] == address.id
         assert response.json["location"]["addressLabel"] == "My beautiful address no one knows about"
         created_offer = db.session.query(offers_models.Offer).one()
-        assert created_offer.offererAddress == offerer_address
+        assert created_offer.location == location
 
-    def test_event_with_custom_address_should_create_offerer_address(self):
+    def test_event_with_custom_address_should_create_location(self):
         plain_api_key, venue_provider = self.setup_active_venue_provider(provider_has_ticketing_urls=False)
         payload = self._get_base_payload(venue_provider.venueId)
         address = geography_factories.AddressFactory()
 
         assert (
-            not db.session.query(offerers_models.OffererAddress)
+            not db.session.query(offerers_models.Location)
             .filter(
-                offerers_models.OffererAddress.addressId == address.id,
-                offerers_models.OffererAddress.label == "My beautiful address no one knows about",
+                offerers_models.Location.addressId == address.id,
+                offerers_models.Location.label == "My beautiful address no one knows about",
             )
             .one_or_none()
         )
@@ -813,15 +813,15 @@ class PostEventTest(PublicAPIVenueEndpointHelper):
         response = self.make_request(plain_api_key, json_body=payload)
         assert response.status_code == 200
         created_offer = db.session.query(offers_models.Offer).one()
-        offerer_address = (
-            db.session.query(offerers_models.OffererAddress)
+        location = (
+            db.session.query(offerers_models.Location)
             .filter(
-                offerers_models.OffererAddress.addressId == address.id,
-                offerers_models.OffererAddress.label == "My beautiful address no one knows about",
+                offerers_models.Location.addressId == address.id,
+                offerers_models.Location.label == "My beautiful address no one knows about",
             )
             .one()
         )
-        assert created_offer.offererAddress == offerer_address
+        assert created_offer.location == location
 
     def test_event_with_custom_address_should_raiser_404_because_address_does_not_exist(self):
         plain_api_key, venue_provider = self.setup_active_venue_provider(provider_has_ticketing_urls=False)
@@ -1237,7 +1237,7 @@ class PostEventTest(PublicAPIVenueEndpointHelper):
         json_body["location"] = {
             "type": "address",
             "venue_id": venue_provider.venueId,
-            "address_id": venue.offererAddress.addressId,
+            "address_id": venue.location.addressId,
             "address_label": venue.publicName,
         }
 
@@ -1248,39 +1248,39 @@ class PostEventTest(PublicAPIVenueEndpointHelper):
 
             assert response.status_code == 200
             assert db.session.query(offers_models.Offer).count() == 1
-            assert db.session.query(offerers_models.OffererAddress).count() == 2
+            assert db.session.query(offerers_models.Location).count() == 2
             created_offer = (
                 db.session.query(offers_models.Offer)
                 .options(
-                    sa_orm.joinedload(offers_models.Offer.offererAddress),
-                    sa_orm.joinedload(offers_models.Offer.venue).joinedload(offerers_models.Venue.offererAddress),
+                    sa_orm.joinedload(offers_models.Offer.location),
+                    sa_orm.joinedload(offers_models.Offer.venue).joinedload(offerers_models.Venue.location),
                 )
                 .order_by(sa.desc(offers_models.Offer.id))
                 .first()
             )
 
-            assert created_offer.offererAddress.type is offerers_models.LocationType.OFFER_LOCATION
-            assert created_offer.offererAddressId != created_offer.venue.offererAddress.id
-            assert created_offer.offererAddress.addressId == created_offer.venue.offererAddress.addressId
-            assert created_offer.offererAddress.label is None
+            assert created_offer.location.type is offerers_models.LocationType.OFFER_LOCATION
+            assert created_offer.locationId != created_offer.venue.location.id
+            assert created_offer.location.addressId == created_offer.venue.location.addressId
+            assert created_offer.location.label is None
 
         with testing.assert_num_queries(self.num_queries_location_type_address_existing + 3):  # +3 for the checks
             response = self.make_request(plain_api_key, json_body=json_body)
 
             assert response.status_code == 200
             assert db.session.query(offers_models.Offer).count() == 2
-            assert db.session.query(offerers_models.OffererAddress).count() == 2
+            assert db.session.query(offerers_models.Location).count() == 2
             created_offer = (
                 db.session.query(offers_models.Offer)
                 .options(
-                    sa_orm.joinedload(offers_models.Offer.offererAddress),
-                    sa_orm.joinedload(offers_models.Offer.venue).joinedload(offerers_models.Venue.offererAddress),
+                    sa_orm.joinedload(offers_models.Offer.location),
+                    sa_orm.joinedload(offers_models.Offer.venue).joinedload(offerers_models.Venue.location),
                 )
                 .order_by(sa.desc(offers_models.Offer.id))
                 .first()
             )
 
-            assert created_offer.offererAddress.type is offerers_models.LocationType.OFFER_LOCATION
-            assert created_offer.offererAddressId != created_offer.venue.offererAddress.id
-            assert created_offer.offererAddress.addressId == created_offer.venue.offererAddress.addressId
-            assert created_offer.offererAddress.label is None
+            assert created_offer.location.type is offerers_models.LocationType.OFFER_LOCATION
+            assert created_offer.locationId != created_offer.venue.location.id
+            assert created_offer.location.addressId == created_offer.venue.location.addressId
+            assert created_offer.location.label is None

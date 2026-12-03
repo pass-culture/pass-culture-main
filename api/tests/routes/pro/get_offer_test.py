@@ -234,24 +234,24 @@ class Returns200Test:
             "url": None,
             "location": {
                 "label": None,
-                "id": offer.offererAddress.address.id,
-                "banId": offer.offererAddress.address.banId,
-                "departmentCode": offer.offererAddress.address.departmentCode,
-                "inseeCode": offer.offererAddress.address.inseeCode,
-                "city": offer.offererAddress.address.city,
-                "latitude": float(offer.offererAddress.address.latitude),
-                "longitude": float(offer.offererAddress.address.longitude),
-                "postalCode": offer.offererAddress.address.postalCode,
-                "street": offer.offererAddress.address.street,
-                "isManualEdition": offer.offererAddress.address.isManualEdition,
+                "id": offer.location.address.id,
+                "banId": offer.location.address.banId,
+                "departmentCode": offer.location.address.departmentCode,
+                "inseeCode": offer.location.address.inseeCode,
+                "city": offer.location.address.city,
+                "latitude": float(offer.location.address.latitude),
+                "longitude": float(offer.location.address.longitude),
+                "postalCode": offer.location.address.postalCode,
+                "street": offer.location.address.street,
+                "isManualEdition": offer.location.address.isManualEdition,
                 "isVenueLocation": True,
             },
             "venue": {
-                "street": venue.offererAddress.address.street,
+                "street": venue.location.address.street,
                 "audioDisabilityCompliant": False,
                 "bookingEmail": "test@test.com",
-                "city": venue.offererAddress.address.city,
-                "departementCode": venue.offererAddress.address.departmentCode,
+                "city": venue.location.address.city,
+                "departementCode": venue.location.address.departmentCode,
                 "id": venue.id,
                 "managingOfferer": {
                     "id": offerer.id,
@@ -260,7 +260,7 @@ class Returns200Test:
                 "mentalDisabilityCompliant": False,
                 "motorDisabilityCompliant": False,
                 "name": "La petite librairie",
-                "postalCode": venue.offererAddress.address.postalCode,
+                "postalCode": venue.location.address.postalCode,
                 "publicName": "La petite librairie",
                 "visualDisabilityCompliant": False,
             },
@@ -437,7 +437,7 @@ class Returns200Test:
         user_offerer = offerers_factories.UserOffererFactory()
         offer = offers_factories.ThingOfferFactory(
             venue__managingOfferer=user_offerer.offerer,
-            offererAddress=None,
+            location=None,
         )
 
         auth_client = client.with_session_auth(email=user_offerer.user.email)
@@ -449,18 +449,18 @@ class Returns200Test:
         assert response.json["location"] is None
 
     @pytest.mark.parametrize("is_venue_location", [True, False])
-    def test_return_offer_offerer_address_is_venue_location(self, is_venue_location, client):
+    def test_return_offer_location_is_venue_location(self, is_venue_location, client):
         user_offerer = offerers_factories.UserOffererFactory()
         venue = offerers_factories.VenueFactory(managingOfferer=user_offerer.offerer)
         if is_venue_location:
             location = offerers_factories.OfferLocationFactory(
-                venue=venue, address=venue.offererAddress.address, label=None
+                venue=venue, address=venue.location.address, label=None
             )
         else:
             location = offerers_factories.OfferLocationFactory(venue=venue)
         offer = offers_factories.OfferFactory(
             venue=venue,
-            offererAddress=location,
+            location=location,
         )
 
         auth_client = client.with_session_auth(email=user_offerer.user.email)

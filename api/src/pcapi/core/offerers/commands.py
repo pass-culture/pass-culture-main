@@ -178,10 +178,11 @@ def acceslibre_matching(apply: bool = False, batch_size: int = BATCH_SIZE, n_day
     offerers_api.acceslibre_matching(batch_size=batch_size, apply=apply, n_days_to_fetch=n_days_to_fetch)
 
 
+#TODO bulle change name ?
 @blueprint.cli.command("clean_unused_offerer_address")
 @click.option("--apply", is_flag=True)
-def clean_unused_offerer_address(apply: bool = False) -> None:
-    offerers_api.clean_unused_offerer_address()
+def clean_unused_location(apply: bool = False) -> None:
+    offerers_api.clean_unused_location()
 
     if apply:
         db.session.commit()

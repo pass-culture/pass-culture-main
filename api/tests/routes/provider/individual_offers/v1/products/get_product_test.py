@@ -65,15 +65,15 @@ class GetProductTest(PublicAPIVenueEndpointHelper):
 
         offer_location = offerers_factories.OfferLocationFactory(
             label=venue.publicName,
-            addressId=venue.offererAddress.addressId,
-            venueId=venue.offererAddress.venueId,
+            addressId=venue.location.addressId,
+            venueId=venue.location.venueId,
         )
         offer = offers_factories.ThingOfferFactory(
             venue=venue,
             description="Un livre de contrepèterie",
             name="Vieux motard que jamais",
             idAtProvider="provider_id_at_provider",
-            offererAddress=offer_location,
+            location=offer_location,
         )
         offer_id = offer.id
 

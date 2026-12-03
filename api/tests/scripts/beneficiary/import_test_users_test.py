@@ -104,9 +104,9 @@ class ReadFileTest:
         venue = db.session.query(offerers_models.Venue).filter_by(name="Structure Pierre Pro").one()
         assert venue.siret == "11122233700011"
         assert venue.validationStatus == offerers_models.VenueValidationStatus.APPROVED
-        assert venue.offererAddress
-        assert venue.offererAddress.address.postalCode == "75001"
-        assert venue.offererAddress.address.city == "PARIS"
+        assert venue.location
+        assert venue.location.address.postalCode == "75001"
+        assert venue.location.address.city == "PARIS"
         assert venue.managingOfferer == offerer
         assert venue.adageId is not None
 
@@ -125,13 +125,13 @@ class ReadFileTest:
             else:
                 assert not bank_account.venueLinks
 
-        offerer_addresses = (
-            db.session.query(offerers_models.OffererAddress)
-            .options(sa_orm.joinedload(offerers_models.OffererAddress.address))
+        locations = (
+            db.session.query(offerers_models.Location)
+            .options(sa_orm.joinedload(offerers_models.Location.address))
             .all()
         )
-        assert len(offerer_addresses) == 4
-        assert {oa.address.postalCode for oa in offerer_addresses} == {"75001", "06400"}
+        assert len(locations) == 4
+        assert {location.address.postalCode for location in locations} == {"75001", "06400"}
 
         assert pierre.checkPassword("PierrePro$123")  # ggignore
 

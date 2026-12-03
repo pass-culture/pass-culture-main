@@ -470,9 +470,9 @@ class Venue(PcObject, Model, HasThumbMixin, AccessibilityMixin, SoftDeletableMix
         "OpeningHours", foreign_keys="OpeningHours.venueId", back_populates="venue", passive_deletes=True
     )
 
-    offererAddress: sa_orm.Mapped["OffererAddress"] = sa_orm.relationship(
-        "OffererAddress",
-        primaryjoin="and_(Venue.id==OffererAddress.venueId, OffererAddress.type=='VENUE_LOCATION')",
+    location: sa_orm.Mapped["Location"] = sa_orm.relationship(
+        "Location",
+        primaryjoin="and_(Venue.id==Location.venueId, Location.type=='VENUE_LOCATION')",
         back_populates="venue",
     )
 
@@ -911,7 +911,7 @@ class Venue(PcObject, Model, HasThumbMixin, AccessibilityMixin, SoftDeletableMix
     @property
     def is_caledonian(self) -> bool:
         return siren_utils.is_ridet(self.siret) or bool(
-            self.offererAddress and self.offererAddress.address.departmentCode == NEW_CALEDONIA_DEPARTMENT_CODE
+            self.location and self.location.address.departmentCode == NEW_CALEDONIA_DEPARTMENT_CODE
         )
 
     @property
@@ -1320,7 +1320,7 @@ class Offerer(
         """
         Note that Caledonian offerers may be registered with their SIREN.
         However, all offerers imported in New Caledonia are registered with a RID7 => avoid complex requests with joins
-        on venue, offerer_address and address to check department code.
+        on venue, location and address to check department code.
         """
         return siren_utils.is_rid7(self.siren)
 
@@ -1345,12 +1345,12 @@ class Offerer(
             sa.select(sa.func.array_agg(sa.distinct(geography_models.Address.departmentCode)))
             .select_from(Venue)
             # FIXME (prouzet, 2026-01-19) Why does the following exception occurs without explicit join conditions?
-            # AttributeError: Neither 'InstrumentedAttribute' object nor 'Comparator' object associated with Venue.offererAddress has an attribute '_deannotate'
+            # AttributeError: Neither 'InstrumentedAttribute' object nor 'Comparator' object associated with Venue.Location has an attribute '_deannotate'
             .join(
-                OffererAddress,
-                sa.and_(Venue.id == OffererAddress.venueId, OffererAddress.type == LocationType.VENUE_LOCATION),
+                Location,
+                sa.and_(Venue.id == Location.venueId, Location.type == LocationType.VENUE_LOCATION),
             )
-            .join(geography_models.Address, OffererAddress.addressId == geography_models.Address.id)
+            .join(geography_models.Address, Location.addressId == geography_models.Address.id)
             .filter(Venue.managingOffererId == Offerer.id)
             .filter(sa.not_(Venue.isSoftDeleted.is_(True)))
             .correlate(Offerer)
@@ -1365,12 +1365,12 @@ class Offerer(
             sa.select(sa.func.array_agg(sa.distinct(geography_models.Address.city)))
             .select_from(Venue)
             # FIXME (prouzet, 2026-01-19) Why does the following exception occurs without explicit join conditions?
-            # AttributeError: Neither 'InstrumentedAttribute' object nor 'Comparator' object associated with Venue.offererAddress has an attribute '_deannotate'
+            # AttributeError: Neither 'InstrumentedAttribute' object nor 'Comparator' object associated with Venue.Location has an attribute '_deannotate'
             .join(
-                OffererAddress,
-                sa.and_(Venue.id == OffererAddress.venueId, OffererAddress.type == LocationType.VENUE_LOCATION),
+                Location,
+                sa.and_(Venue.id == Location.venueId, Location.type == LocationType.VENUE_LOCATION),
             )
-            .join(geography_models.Address, OffererAddress.addressId == geography_models.Address.id)
+            .join(geography_models.Address, Location.addressId == geography_models.Address.id)
             .filter(Venue.managingOffererId == Offerer.id)
             .filter(sa.not_(Venue.isSoftDeleted.is_(True)))
             .correlate(Offerer)
@@ -1609,7 +1609,7 @@ class LocationType(enum.Enum):
     OFFER_LOCATION = "OFFER_LOCATION"
 
 
-class OffererAddress(PcObject, Model):
+class Location(PcObject, Model):
     __tablename__ = "offerer_address"
     label: sa_orm.Mapped[str | None] = sa_orm.mapped_column(sa.Text(), nullable=True)
     addressId: sa_orm.Mapped[int] = sa_orm.mapped_column(
@@ -1622,12 +1622,12 @@ class OffererAddress(PcObject, Model):
     venueId: sa_orm.Mapped[int] = sa_orm.mapped_column(
         sa.BigInteger, sa.ForeignKey("venue.id", ondelete="CASCADE"), nullable=False
     )
-    # Do not add back_populates="offererAddress" because it is not always the venue location
+    # Do not add back_populates="Location" because it is not always the venue location
     venue: sa_orm.Mapped[Venue | None] = sa_orm.relationship("Venue", foreign_keys=[venueId])
 
     __table_args__ = (
         sa.Index(
-            "ix_unique_offerer_address_per_label",
+            "ix_unique_offerer_address_per_label",  # TODO bulle check index change name
             "venueId",
             "type",
             "addressId",
@@ -1636,13 +1636,13 @@ class OffererAddress(PcObject, Model):
             postgresql_nulls_not_distinct=True,
         ),
         sa.Index(
-            "ix_offerer_address_unique_venue_location_per_venue_id",
+            "ix_offerer_address_unique_venue_location_per_venue_id",  # TODO bulle check index change name
             "venueId",
             unique=True,
             postgresql_where=(type == LocationType.VENUE_LOCATION),
         ),
         sa.Index(
-            "ix_offerer_address_venueId_type",
+            "ix_offerer_address_venueId_type",  # TODO check index change name
             "venueId",
             "type",
         ),

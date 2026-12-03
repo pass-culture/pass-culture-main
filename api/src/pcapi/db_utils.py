@@ -172,7 +172,7 @@ tables_to_clean: list[type[Model]] = [
     offerers_models.OffererStats,
     offerers_models.OffererTag,
     offerers_models.OffererTagCategory,
-    offerers_models.OffererAddress,
+    offerers_models.Location,
     geography_models.Address,
     finance_models.Recredit,
     finance_models.Deposit,

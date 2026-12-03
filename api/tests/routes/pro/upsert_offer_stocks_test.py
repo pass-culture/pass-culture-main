@@ -145,7 +145,7 @@ class Returns200Test:
     )
     def test_create_stock_with_booking_limit_date(self, client, timezone, expected_booking_limit_datetime):
         offer = offers_factories.ThingOfferFactory()
-        offer.offererAddress.address.timezone = timezone
+        offer.location.address.timezone = timezone
         user = users_factories.UserFactory()
         offerers_factories.UserOffererFactory(user=user, offerer=offer.venue.managingOfferer)
 

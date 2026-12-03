@@ -99,7 +99,7 @@ class ValidateBookingByTokenTest(PublicAPIVenueEndpointHelper):
 
         cancellation_limit_date = datetime.datetime.strftime(
             date_utils.utc_datetime_to_department_timezone(
-                booking.cancellationLimitDate, booking.venue.offererAddress.address.departmentCode
+                booking.cancellationLimitDate, booking.venue.location.address.departmentCode
             ),
             "%d/%m/%Y à %H:%M",
         )

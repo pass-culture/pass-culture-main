@@ -345,7 +345,7 @@ def get_export(
     status_filter: models.BookingStatusFilter | None = models.BookingStatusFilter.BOOKED,
     event_date: date | None = None,
     offer_id: int | None = None,
-    offerer_address_id: int | None = None,
+    location_id: int | None = None,
     export_type: models.BookingExportType | None = models.BookingExportType.CSV,
 ) -> str | bytes:
     bookings_query = repository.get_filtered_booking_report(
@@ -355,7 +355,7 @@ def get_export(
         status_filter=status_filter,
         event_date=event_date,
         offer_id=offer_id,
-        offerer_address_id=offerer_address_id,
+        location_id=location_id,
     )
     bookings_query = repository.duplicate_booking_when_quantity_is_two(bookings_query)
     if export_type == models.BookingExportType.EXCEL:

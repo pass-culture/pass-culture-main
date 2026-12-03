@@ -70,7 +70,7 @@ def list_offers(query: offers_serialize.ListOffersQueryModel) -> offers_serializ
         creation_mode=query.creation_mode,
         period_beginning_date=query.period_beginning_date,
         period_ending_date=query.period_ending_date,
-        offerer_address_id=query.offerer_address_id,
+        location_id=query.location_id,
     )
 
     return offers_serialize.ListOffersResponseModel(__root__=offers_serialize.serialize_capped_offers(paginated_offers))
@@ -282,7 +282,8 @@ def get_offer(offer_id: int) -> offers_serialize.GetIndividualOfferResponseModel
         "price_category",
         "venue",
         "bookings_count",
-        "offerer_address",
+        # "offerer_address",
+        "location",
         "future_offer",
         "pending_bookings",
         "headline_offer",
@@ -312,7 +313,8 @@ def get_offer_exposure(
 ) -> offer_exposure_serialize.GetOfferExposureResponseModel:
     load_options: offers_repository.OFFER_LOAD_OPTIONS = [
         "venue",
-        "offerer_address",
+        # "offerer_address",
+        "location",
         "headline_offer",
         "highlight_criteria",
     ]
@@ -337,7 +339,7 @@ def get_offer_exposure(
 @atomic()
 def get_stocks(offer_id: int, query: offers_serialize.StocksQueryModel) -> offers_serialize.GetStocksResponseModel:
     try:
-        offer = offers_repository.get_offer_by_id(offer_id, load_options=["offerer_address"])
+        offer = offers_repository.get_offer_by_id(offer_id, load_options=["location"])
     except exceptions.OfferNotFound:
         raise api_errors.resource_not_found_error()
     rest.check_user_has_access_to_offerer(current_user, offer.venue.managingOffererId)
@@ -510,7 +512,7 @@ def create_offer(
         db.session.query(offerers_models.Venue)
         .filter(offerers_models.Venue.id == offer_data.venue_id)
         .options(
-            sa_orm.joinedload(offerers_models.Venue.offererAddress).joinedload(offerers_models.OffererAddress.address),
+            sa_orm.joinedload(offerers_models.Venue.location).joinedload(offerers_models.Location.address),
             sa_orm.joinedload(offerers_models.Venue.managingOfferer),
         )
     )
@@ -575,7 +577,7 @@ def patch_publish_offer(
             "price_category",
             "is_non_free_offer",
             "bookings_count",
-            "offerer_address",
+            "location",
             "highlight_requests",
             "venue",
             "meta_data",
@@ -640,7 +642,7 @@ def patch_all_offers_active_status(
         "creation_mode": body.creation_mode,
         "period_beginning_date": body.period_beginning_date,
         "period_ending_date": body.period_ending_date,
-        "offerer_address_id": body.offerer_address_id,
+        "location_id": body.location_id,
     }
     payload = tasks.UpdateAllOffersActiveStatusPayload(is_active=body.is_active, **filters)
     tasks.update_all_offers_active_status_task.delay(payload.model_dump())
@@ -670,7 +672,8 @@ NOT_EDITABLE_WHEN_SYNCHRONIZED = {
     "isDuo",
     "isNational",
     "name",
-    "offererAddress",
+    # "offererAddress",
+    "location",
     "publicationDatetime",
     "subcategoryId",
     "url",
@@ -728,7 +731,7 @@ def patch_offer(
                 "cultural_outreach",
                 "is_non_free_offer",
                 "meta_data",
-                "offerer_address",
+                "location",
                 "product",
                 "stock",
                 "venue",
@@ -763,12 +766,10 @@ def patch_offer(
             ean = body_extra_data.pop("ean")
         extra_data = body_extra_data
 
-    offerer_address = None
+    location = None
 
     if body.location:
-        offerer_address = offers_api.get_or_create_offerer_address_from_address_body(
-            address_body=body.location, venue=offer.venue
-        )
+        location = offers_api.get_or_create_location_from_address_body(address_body=body.location, venue=offer.venue)
 
     not_editable_fields = _get_not_editable_fields(offer)
 
@@ -811,7 +812,7 @@ def patch_offer(
         name=updates.get("name", offers_api.UNCHANGED),
         nature=updates.get("nature") or offers_api.UNCHANGED,
         format=updates.get("format") or offers_api.UNCHANGED,
-        offerer_address=offerer_address,
+        location=location,
         publication_datetime=updates.get("publicationDatetime", offers_api.UNCHANGED),
         subcategory_id=updates.get("subcategoryId", offers_api.UNCHANGED),
         url=updates.get("url", offers_api.UNCHANGED),
@@ -829,7 +830,8 @@ def patch_offer(
             "headline_offer",
             "is_non_free_offer",
             "meta_data",
-            "offerer_address",
+            # "offerer_address",
+            "location",
             "pending_bookings",
             "product",
             "stock",
@@ -1010,7 +1012,8 @@ def replace_offer_price_categories(
         "price_category",
         "venue",
         "bookings_count",
-        "offerer_address",
+        # "offerer_address",
+        "location",
         "future_offer",
         "pending_bookings",
         "headline_offer",
@@ -1160,7 +1163,8 @@ def post_highlight_request_offer(
         "headline_offer",
         "is_non_free_offer",
         "meta_data",
-        "offerer_address",
+        # "offerer_address",
+        "location",
         "pending_bookings",
         "product",
         "stock",

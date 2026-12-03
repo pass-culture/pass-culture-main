@@ -56,7 +56,7 @@ def create_venue(
         managingOfferer=offerer,
         name=name or offerer.name,
         venueTypeCode=offerers_utils.ACTIVITY_NAME_TO_VENUE_TYPE_CODE_MAPPING[activity.name],
-        offererAddress__address=address,
+        location__address=address,
         withdrawalDetails=fake.paragraph(nb_sentences=6),
         description=fake.paragraph(nb_sentences=20),
     )

@@ -101,7 +101,7 @@ def test_with_pricings(client: TestClient):
     assert row["SIRET de la structure"] == venue1.siret
     assert row["IBAN"] == bank_account_1.iban
     assert row["Raison sociale de la structure"] == venue1.name
-    assert row["Adresse de l'offre"] == venue1.offererAddress.address.fullAddress
+    assert row["Adresse de l'offre"] == venue1.location.address.fullAddress
     assert row["SIRET de la structure"] == venue1.siret
     assert row["Nom de l'offre"] == offer.name
     assert row["N° de réservation (offre collective)"] == ""
@@ -111,7 +111,7 @@ def test_with_pricings(client: TestClient):
     assert row["Date de l'évènement (offre collective)"] == ""
     assert row["Contremarque"] == booking.token
     assert row["Date de validation de la réservation"] == utc_datetime_to_department_timezone(
-        booking.dateUsed, venue1.offererAddress.address.departmentCode
+        booking.dateUsed, venue1.location.address.departmentCode
     ).strftime("%Y-%m-%d %H:%M:%S%:z")
     assert row["Intitulé du tarif"] == ""
     assert row["Montant de la réservation"] == str(booking.amount).replace(".", ",")
@@ -198,7 +198,7 @@ def test_with_pricings_collective_use_case(client: TestClient):
     assert row["SIRET de la structure"] == venue1.siret
     assert row["IBAN"] == bank_account_1.iban
     assert row["Raison sociale de la structure"] == venue1.name
-    assert row["Adresse de l'offre"] == venue1.offererAddress.address.fullAddress
+    assert row["Adresse de l'offre"] == venue1.location.address.fullAddress
     assert row["SIRET de la structure"] == venue1.siret
     assert row["Nom de l'offre"] == collective_offer.name
     assert row["N° de réservation (offre collective)"] == str(collective_booking.id)
@@ -206,11 +206,11 @@ def test_with_pricings_collective_use_case(client: TestClient):
     assert row["Prénom (offre collective)"] == redactor.firstName
     assert row["Nom de l'établissement (offre collective)"] == institution.name
     assert row["Date de l'évènement (offre collective)"] == utc_datetime_to_department_timezone(
-        collective_booking.collectiveStock.startDatetime, venue1.offererAddress.address.departmentCode
+        collective_booking.collectiveStock.startDatetime, venue1.location.address.departmentCode
     ).strftime("%d/%m/%Y %H:%M%:z")
     assert row["Contremarque"] == ""
     assert row["Date de validation de la réservation"] == utc_datetime_to_department_timezone(
-        collective_booking.dateUsed, venue1.offererAddress.address.departmentCode
+        collective_booking.dateUsed, venue1.location.address.departmentCode
     ).strftime("%Y-%m-%d %H:%M:%S%:z")
     assert row["Intitulé du tarif"] == ""
     assert row["Montant de la réservation"] == str(collective_booking.collectiveStock.price).replace(".", ",")
@@ -357,7 +357,7 @@ def test_pending_invoice(client: TestClient, status: finance_models.InvoiceStatu
     assert row["SIRET de la structure"] == venue.siret
     assert row["IBAN"] == bank_account.iban
     assert row["Raison sociale de la structure"] == venue.name
-    assert row["Adresse de l'offre"] == venue.offererAddress.address.fullAddress
+    assert row["Adresse de l'offre"] == venue.location.address.fullAddress
     assert row["SIRET de la structure"] == venue.siret
     assert row["Nom de l'offre"] == offer.name
     assert row["N° de réservation (offre collective)"] == ""
@@ -367,7 +367,7 @@ def test_pending_invoice(client: TestClient, status: finance_models.InvoiceStatu
     assert row["Date de l'évènement (offre collective)"] == ""
     assert row["Contremarque"] == booking.token
     assert row["Date de validation de la réservation"] == utc_datetime_to_department_timezone(
-        booking.dateUsed, venue.offererAddress.address.departmentCode
+        booking.dateUsed, venue.location.address.departmentCode
     ).strftime("%Y-%m-%d %H:%M:%S%:z")
     assert row["Intitulé du tarif"] == ""
     assert row["Montant de la réservation"] == str(booking.amount).replace(".", ",")

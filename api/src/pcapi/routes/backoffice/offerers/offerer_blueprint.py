@@ -1099,9 +1099,9 @@ def create_venue(offerer_id: int) -> response_utils.BackofficeResponse:
     if not attachment_venue:
         raise NotFound()
 
-    assert attachment_venue.offererAddress
+    assert attachment_venue.location
 
-    attachment_address = attachment_venue.offererAddress.address
+    attachment_address = attachment_venue.location.address
 
     address_body_model = address_serialize.LocationBodyModelV2(
         street=attachment_address.street,

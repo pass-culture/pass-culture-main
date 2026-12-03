@@ -89,7 +89,8 @@
           <a href="{{ url_for('backoffice.offerer.get', offerer_id=venue.managingOfferer.id, active_tab='subscription') }}"
              title="Parcours auto-entrepreneur">
         {% endif %}
-        {{ (individual_subscription.isCriminalRecordReceived and individual_subscription.isExperienceReceived) | format_bool_badge }}
+        {{ (individual_subscription.isCriminalRecordReceived and individual_subscription.isExperienceReceived) |
+          format_bool_badge }}
         {% if has_read_ae_permission %}</a>{% endif %}
       {% endif %}
     </td>
@@ -97,7 +98,7 @@
     <td>{{ links.build_siret_to_external_link(venue) }}</td>
     <td>{{ (item.creator_email) | empty_string_if_null }}</td>
     <td>{{ links.build_pro_user_name_to_details_link(item.creator_id, item.creator_name) }}</td>
-    <td>{{ venue.offererAddress.address.city }}</td>
+    <td>{{ venue.location.address.city }}</td>
   </tr>
   {{ build_venue_validation_extra_row(venue.id, item.dn_venues) }}
 {% endfor %}

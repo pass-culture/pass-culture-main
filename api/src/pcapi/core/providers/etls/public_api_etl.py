@@ -34,7 +34,7 @@ def batch_update_cinema_offers_etl(provider_id: int, request_payload: events_ser
             transform_result,
             extract_result["provider"],
             extract_result["venue"],
-            extract_result["offerer_addresses_by_label_address_id"],
+            extract_result["locations_by_label_address_id"],
         )
 
 
@@ -47,7 +47,7 @@ class _ExtractResult(typing.TypedDict):
     # Products
     products_by_film_id: dict[str, offers_models.Product]
     # Addresses
-    offerer_addresses_by_label_address_id: dict[tuple[int, str | None], offerers_models.OffererAddress]
+    locations_by_label_address_id: dict[tuple[int, str | None], offerers_models.Location]
     # Offers and Stocks
     offers_by_id_at_provider: dict[str, offers_models.Offer]
 
@@ -68,7 +68,7 @@ def _extract(provider_id: int, request_payload: events_serializers.PutCinemaSess
         "venue": venue,
         "provider": provider,
         "products_by_film_id": _get_existing_movie_products(allocine_ids, visas),
-        "offerer_addresses_by_label_address_id": _get_offerer_addresses(offers_addresses, venue_id=venue.id),
+        "locations_by_label_address_id": _get_locations(offers_addresses, venue_id=venue.id),
         "offers_by_id_at_provider": _get_offers(offers_computed_ids, venue_id=venue.id),
     }
 
@@ -124,7 +124,7 @@ def _transform(
         if (
             offer_data.address
             and (offer_data.address.id, offer_data.address.label)
-            not in extract_result["offerer_addresses_by_label_address_id"]
+            not in extract_result["locations_by_label_address_id"]
         ):
             offerers_addresses_to_create[(offer_data.address.id, offer_data.address.label)] = offer_data.address
 
@@ -196,10 +196,10 @@ def _load(
     transform_result: _TransformResult,
     provider: providers_models.Provider,
     venue: offerers_models.Venue,
-    offerer_addresses_by_label_address_id: dict[tuple[int, str | None], offerers_models.OffererAddress],
+    locations_by_label_address_id: dict[tuple[int, str | None], offerers_models.Location],
 ) -> None:
     # to avoid mutating arg
-    _offerer_addresses_by_label_address_id = dict(offerer_addresses_by_label_address_id.items())
+    _locations_by_label_address_id = dict(locations_by_label_address_id.items())
     # Update offers
     for offer_to_update in transform_result["offers_to_update"]:
         with atomic():
@@ -207,20 +207,20 @@ def _load(
 
     # Create missing offerer addresses
     with atomic():
-        for offerer_address_data in transform_result["offerers_addresses_to_create"]:
-            offerer_address = offerers_api.get_or_create_offer_location(
+        for location_data in transform_result["offerers_addresses_to_create"]:
+            location = offerers_api.get_or_create_offer_location(
                 venue_id=venue.id,
-                address_id=offerer_address_data.id,
-                label=offerer_address_data.label,
+                address_id=location_data.id,
+                label=location_data.label,
             )
-            _offerer_addresses_by_label_address_id[(offerer_address.addressId, offerer_address.label)] = offerer_address
+            _locations_by_label_address_id[(location.addressId, location.label)] = location
 
     # Create offers
     for offer_data in transform_result["offers_to_create"]:
         with atomic():
             _create_offer(
                 offer_data,
-                offerer_addresses_by_label_address_id=_offerer_addresses_by_label_address_id,
+                locations_by_label_address_id=_locations_by_label_address_id,
                 venue=venue,
                 provider=provider,
             )
@@ -286,19 +286,19 @@ def _get_offers(computed_ids: set[str], venue_id: int) -> dict[str, offers_model
     return result
 
 
-def _get_offerer_addresses(
+def _get_locations(
     filters_params: list[events_serializers.CinemaOfferAddress],
     venue_id: int,
-) -> dict[tuple[int, str | None], offerers_models.OffererAddress]:
+) -> dict[tuple[int, str | None], offerers_models.Location]:
     if not filters_params:
         return {}
 
     filters = [
         sa.and_(
-            offerers_models.OffererAddress.label == param.label,
-            offerers_models.OffererAddress.addressId == param.id,
-            offerers_models.OffererAddress.type == offerers_models.LocationType.OFFER_LOCATION,
-            offerers_models.OffererAddress.venueId == venue_id,
+            offerers_models.Location.label == param.label,
+            offerers_models.Location.addressId == param.id,
+            offerers_models.Location.type == offerers_models.LocationType.OFFER_LOCATION,
+            offerers_models.Location.venueId == venue_id,
         )
         for param in filters_params
     ]
@@ -307,14 +307,14 @@ def _get_offerer_addresses(
     else:
         sa_filters = filters[0]
 
-    offerer_addresses = db.session.query(offerers_models.OffererAddress).filter(sa_filters).all()
+    locations = db.session.query(offerers_models.Location).filter(sa_filters).all()
 
-    offerer_addresses_by_label_address_id = {}
+    locations_by_label_address_id = {}
 
-    for offerer_address in offerer_addresses:
-        offerer_addresses_by_label_address_id[(offerer_address.addressId, offerer_address.label)] = offerer_address
+    for location in locations:
+        locations_by_label_address_id[(location.addressId, location.label)] = location
 
-    return offerer_addresses_by_label_address_id
+    return locations_by_label_address_id
 
 
 # Load helpers
@@ -323,14 +323,14 @@ def _get_offerer_addresses(
 def _create_offer(
     data: _OfferCreate,
     *,
-    offerer_addresses_by_label_address_id: dict[tuple[int, str | None], offerers_models.OffererAddress],
+    locations_by_label_address_id: dict[tuple[int, str | None], offerers_models.Location],
     venue: offerers_models.Venue,
     provider: providers_models.Provider,
 ) -> None:
     product = data["product"]
-    oa: None | offerers_models.OffererAddress = None
+    location: None | offerers_models.Location = None
     if data["address"]:
-        oa = offerer_addresses_by_label_address_id[(data["address"].id, data["address"].label)]
+        location = locations_by_label_address_id[(data["address"].id, data["address"].label)]
 
     offer = offers_api.create_offer(
         offers_schemas.CreateOffer(  # type: ignore[call-arg]
@@ -348,7 +348,7 @@ def _create_offer(
         product=data["product"],
         venue=venue,
         provider=provider,
-        offerer_address=oa,
+        location=location,
     )
     offers_api.finalize_offer(offer, publication_datetime=date_utils.get_naive_utc_now(), booking_allowed_datetime=None)
     offer.lastValidationDate = date_utils.get_naive_utc_now()

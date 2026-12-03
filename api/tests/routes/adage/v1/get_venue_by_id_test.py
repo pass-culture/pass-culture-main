@@ -25,7 +25,7 @@ class Returns200Test:
         response = client.get(f"/adage/v1/venues/id/{venue.id}")
 
         assert response.status_code == 200
-        venue_address = venue.offererAddress.address
+        venue_address = venue.location.address
         assert response.json == {
             "id": venue.id,
             "adageId": venue.adageId,
@@ -94,8 +94,8 @@ class Returns200Test:
         response = client.get(f"/adage/v1/venues/relative/id/{venue1.id}")
 
         assert response.status_code == 200
-        venue1_address = venue1.offererAddress.address
-        venue2_address = venue2.offererAddress.address
+        venue1_address = venue1.location.address
+        venue2_address = venue2.location.address
         assert response.json == {
             "venues": [
                 {

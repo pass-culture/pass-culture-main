@@ -50,7 +50,7 @@ def test_loads_all_venues_ids_and_names(client: TestClient):
                 "banId": "75102_7560_00001",
                 "city": "Paris",
                 "departmentCode": "75",
-                "id": venue.offererAddress.addressId,
+                "id": venue.location.addressId,
                 "inseeCode": "75102",
                 "isManualEdition": False,
                 "isVenueLocation": True,
@@ -58,7 +58,7 @@ def test_loads_all_venues_ids_and_names(client: TestClient):
                 "latitude": 48.87055,
                 "longitude": 2.34765,
                 "postalCode": "75002",
-                "street": venue.offererAddress.address.street,
+                "street": venue.location.address.street,
             },
         }
         for venue in sorted(venues, key=lambda v: v.publicName)
@@ -78,7 +78,7 @@ def test_loads_all_venues_ids_and_names(client: TestClient):
                 "banId": "75102_7560_00001",
                 "city": "Paris",
                 "departmentCode": "75",
-                "id": with_pending_validation.offererAddress.addressId,
+                "id": with_pending_validation.location.addressId,
                 "inseeCode": "75102",
                 "isManualEdition": False,
                 "isVenueLocation": True,
@@ -86,7 +86,7 @@ def test_loads_all_venues_ids_and_names(client: TestClient):
                 "latitude": 48.87055,
                 "longitude": 2.34765,
                 "postalCode": "75002",
-                "street": with_pending_validation.offererAddress.address.street,
+                "street": with_pending_validation.location.address.street,
             },
         }
         for with_pending_validation in with_pending_validations

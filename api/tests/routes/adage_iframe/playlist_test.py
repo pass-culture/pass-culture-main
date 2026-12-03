@@ -143,7 +143,7 @@ class GetClassroomPlaylistTest(SharedPlaylistsErrorTests, AuthError):
             venue=venue,
             locationType=educational_models.CollectiveLocationType.ADDRESS,
             locationComment=None,
-            offererAddressId=venue.offererAddress.id,
+            locationId=venue.location.id,
             interventionArea=None,
         )
         db.session.add(
@@ -155,7 +155,7 @@ class GetClassroomPlaylistTest(SharedPlaylistsErrorTests, AuthError):
             ),
         )
 
-        ban_id = venue.offererAddress.address.banId
+        ban_id = venue.location.address.banId
         iframe_client = _get_iframe_client(client, uai=institution.institutionId)
         db.session.expunge_all()
 
@@ -235,7 +235,7 @@ class GetNewTemplateOffersPlaylistQueryTest(SharedPlaylistsErrorTests, AuthError
             venue=venue,
             locationType=educational_models.CollectiveLocationType.ADDRESS,
             locationComment=None,
-            offererAddressId=venue.offererAddress.id,
+            locationId=venue.location.id,
             interventionArea=None,
         )
         db.session.add(
@@ -257,7 +257,7 @@ class GetNewTemplateOffersPlaylistQueryTest(SharedPlaylistsErrorTests, AuthError
         assert response_location["locationComment"] is None
         assert response_location["location"] is not None
         assert response_location["location"]["isVenueLocation"] is True
-        assert response_location["location"]["banId"] == venue.offererAddress.address.banId
+        assert response_location["location"]["banId"] == venue.location.address.banId
 
     def test_no_rows(self, client):
         iframe_client = _get_iframe_client(client)
@@ -377,13 +377,13 @@ class SharedOfferersPlaylistTests:
             assert response_venue["id"] == venues[idx].id
             assert response_venue["distance"] == expected_distance
             assert response_venue["imgUrl"] == IMAGE_URL
-            assert response_venue["city"] == venues[idx].offererAddress.address.city
+            assert response_venue["city"] == venues[idx].location.address.city
 
         # item above
         assert response_venues[-1]["id"] == venues[-1].id
         assert response_venues[-1]["distance"] == 150
         assert response_venues[-1]["imgUrl"] == IMAGE_URL
-        assert response_venues[-1]["city"] == venues[-1].offererAddress.address.city
+        assert response_venues[-1]["city"] == venues[-1].location.address.city
 
     def test_no_data(self, client):
         iframe_client = _get_iframe_client(client)

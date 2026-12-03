@@ -170,15 +170,15 @@ class GetEventsTest(PublicAPIVenueEndpointHelper):
 
     def test_should_return_offers_linked_to_address_id(self):
         plain_api_key, venue_provider = self.setup_active_venue_provider()
-        offerer_address_1 = offerers_factories.OfferLocationFactory(venue=venue_provider.venue, label="location1")
-        offerer_address_2 = offerers_factories.OfferLocationFactory(venue=venue_provider.venue, label="location2")
-        offerer_address_3 = offerers_factories.OfferLocationFactory(
-            venue=venue_provider.venue, address=offerer_address_1.address
+        location_1 = offerers_factories.OfferLocationFactory(venue=venue_provider.venue, label="location1")
+        location_2 = offerers_factories.OfferLocationFactory(venue=venue_provider.venue, label="location2")
+        location_3 = offerers_factories.OfferLocationFactory(
+            venue=venue_provider.venue, address=location_1.address
         )
-        offer1 = offers_factories.EventOfferFactory(venue=venue_provider.venue, offererAddress=offerer_address_1)
-        offers_factories.EventOfferFactory(venue=venue_provider.venue, offererAddress=offerer_address_2)
-        offers_factories.EventOfferFactory(offererAddress=offerer_address_3)
-        address_id = offerer_address_1.addressId
+        offer1 = offers_factories.EventOfferFactory(venue=venue_provider.venue, location=location_1)
+        offers_factories.EventOfferFactory(venue=venue_provider.venue, location=location_2)
+        offers_factories.EventOfferFactory(location=location_3)
+        address_id = location_1.addressId
 
         # num_queries -1 because it doesn't use the venue
         with testing.assert_num_queries(self.num_queries - 1):

@@ -66,7 +66,7 @@ def criteria_fixture() -> list:
 def offers_fixture(criteria) -> tuple:
     offer_with_unlimited_stock = offers_factories.OfferFactory(
         criteria=[criteria[0]],
-        offererAddress=offerers_factories.OfferLocationFactory(
+        location=offerers_factories.OfferLocationFactory(
             address__postalCode="47000", address__departmentCode="47"
         ),
         subcategoryId=subcategories.SUPPORT_PHYSIQUE_MUSIQUE_VINYLE.id,
@@ -81,7 +81,7 @@ def offers_fixture(criteria) -> tuple:
     offer_with_limited_stock = offers_factories.EventOfferFactory(
         name="A Very Specific Name",
         lastValidationDate=datetime.date(2022, 2, 22),
-        offererAddress=offerers_factories.OfferLocationFactory(
+        location=offerers_factories.OfferLocationFactory(
             address__postalCode="97400", address__departmentCode="974"
         ),
         subcategoryId=subcategories.FESTIVAL_LIVRE.id,
@@ -93,7 +93,7 @@ def offers_fixture(criteria) -> tuple:
         criteria=[criteria[0], criteria[1]],
         dateCreated=datetime.datetime.now(datetime.UTC) - datetime.timedelta(days=2),
         validation=offers_models.OfferValidationStatus.REJECTED,
-        offererAddress=offerers_factories.OfferLocationFactory(
+        location=offerers_factories.OfferLocationFactory(
             address__postalCode="74000", address__departmentCode="74"
         ),
         subcategoryId=subcategories.LIVRE_PAPIER.id,
@@ -101,7 +101,7 @@ def offers_fixture(criteria) -> tuple:
     )
     offer_with_a_lot_of_types = offers_factories.OfferFactory(
         criteria=[criteria[3]],
-        offererAddress=offerers_factories.OfferLocationFactory(
+        location=offerers_factories.OfferLocationFactory(
             address__postalCode="10000", address__departmentCode="10"
         ),
         subcategoryId=subcategories.JEU_EN_LIGNE.id,
@@ -198,7 +198,7 @@ class ListOffersTest(GetEndpointHelper):
         assert rows[0]["État"] == "Validée"
         assert rows[0]["Date de création"] == (datetime.date.today()).strftime("%d/%m/%Y")
         assert rows[0]["Dernière validation"] == ""
-        assert rows[0]["Dép."] == offers[0].offererAddress.address.departmentCode
+        assert rows[0]["Dép."] == offers[0].location.address.departmentCode
         assert rows[0]["Entité juridique"] == offers[0].venue.managingOfferer.name
         assert rows[0]["Partenaire culturel"] == offers[0].venue.name
         assert rows[0]["Date(s) de l'évènement"] == ""
@@ -262,7 +262,7 @@ class ListOffersTest(GetEndpointHelper):
         assert rows[0]["État"] == "Validée"
         assert rows[0]["Date de création"] == (datetime.date.today()).strftime("%d/%m/%Y")
         assert rows[0]["Dernière validation"] == "22/02/2022"
-        assert rows[0]["Dép."] == offers[1].offererAddress.address.departmentCode
+        assert rows[0]["Dép."] == offers[1].location.address.departmentCode
         assert rows[0]["Entité juridique"] == offers[1].venue.managingOfferer.name
         assert rows[0]["Partenaire culturel"] == offers[1].venue.name
         assert rows[1]["ID"] == str(offers[2].id)
@@ -836,11 +836,11 @@ class ListOffersTest(GetEndpointHelper):
 
     def test_list_offers_by_address(self, authenticated_client, offers):
         for offer in offers[:3]:
-            offer.offererAddress = offerers_factories.OfferLocationFactory(venue=offer.venue)
+            offer.location = offerers_factories.OfferLocationFactory(venue=offer.venue)
             db.session.add(offer)
         db.session.flush()
 
-        address_id = offers[2].offererAddress.addressId
+        address_id = offers[2].location.addressId
         query_args = {
             "search-0-search_field": "ADDRESS",
             "search-0-operator": "IN",
@@ -1485,7 +1485,7 @@ class ListOffersTest(GetEndpointHelper):
         offer = offers_factories.OfferFactory(
             subcategoryId=subcategories.FESTIVAL_CINE.id,
             venue=venue,
-            offererAddress=offerers_factories.OfferLocationFactory(
+            location=offerers_factories.OfferLocationFactory(
                 venue=venue,
                 address__postalCode=postal_code,
                 address__departmentCode=get_department_code_from_city_code(postal_code),
@@ -1830,7 +1830,7 @@ class EditOfferTest(PostEndpointHelper):
         assert cells[next(i)] == "Validée"  # État
         assert cells[next(i)] == datetime.date.today().strftime("%d/%m/%Y")  # Date de création
         assert cells[next(i)] == ""  # Dernière validation
-        assert cells[next(i)] == offer_to_edit.offererAddress.address.departmentCode  # Département
+        assert cells[next(i)] == offer_to_edit.location.address.departmentCode  # Département
         assert cells[next(i)] == offer_to_edit.venue.managingOfferer.name  # Entité juridique
         assert cells[next(i)] == offer_to_edit.venue.name  # Partenaire culturel
         assert cells[next(i)] == "Voir toutes les offres"  # Offres du partenaire culturel
@@ -2307,7 +2307,7 @@ class ValidateOfferTest(PostEndpointHelper):
         assert cells[next(i)] == "Validée"  # État
         assert cells[next(i)] == datetime.date.today().strftime("%d/%m/%Y")  # Date de création
         assert cells[next(i)] == datetime.date.today().strftime("%d/%m/%Y")  # Dernière validation
-        assert cells[next(i)] == offer_to_validate.offererAddress.address.departmentCode  # Département
+        assert cells[next(i)] == offer_to_validate.location.address.departmentCode  # Département
         assert cells[next(i)] == offer_to_validate.venue.managingOfferer.name  # Entité juridique
         assert cells[next(i)] == offer_to_validate.venue.name  # Partenaire culturel
         assert cells[next(i)] == "Voir toutes les offres"  # Offres du partenaire culturel
@@ -2406,7 +2406,7 @@ class QualifyCulturalOutreachTest(PostEndpointHelper):
         assert cells[next(i)] == "Validée"  # État
         assert cells[next(i)] == datetime.date.today().strftime("%d/%m/%Y")  # Date de création
         assert cells[next(i)] == ""  # Dernière validation
-        assert cells[next(i)] == offer.offererAddress.address.departmentCode  # Département
+        assert cells[next(i)] == offer.location.address.departmentCode  # Département
         assert cells[next(i)] == offer.venue.managingOfferer.name  # Entité juridique
         assert cells[next(i)] == offer.venue.name  # Partenaire culturel
         assert cells[next(i)] == "Voir toutes les offres"  # Offres du partenaire culturel
@@ -2472,7 +2472,7 @@ class BatchQualifyCulturalOutreachTest(PostEndpointHelper):
         expected_queries = 1  # user + session
         expected_queries += 1  # insert cultural outreach
         expected_queries += 1  # select offerer
-        expected_queries += 1  # select offerer_address
+        expected_queries += 1  # select location
         expected_queries += 1  # select venue
         response = self.post_to_endpoint(
             authenticated_client, form={"object_ids": parameter_ids}, expected_num_queries=expected_queries
@@ -2563,7 +2563,7 @@ class DisqualifyCulturalOutreachTest(PostEndpointHelper):
         assert cells[next(i)] == "Validée"  # État
         assert cells[next(i)] == datetime.date.today().strftime("%d/%m/%Y")  # Date de création
         assert cells[next(i)] == ""  # Dernière validation
-        assert cells[next(i)] == offer.offererAddress.address.departmentCode  # Département
+        assert cells[next(i)] == offer.location.address.departmentCode  # Département
         assert cells[next(i)] == offer.venue.managingOfferer.name  # Entité juridique
         assert cells[next(i)] == offer.venue.name  # Partenaire culturel
         assert cells[next(i)] == "Voir toutes les offres"  # Offres du partenaire culturel
@@ -2641,7 +2641,7 @@ class BatchDisqualifyCulturalOutreachTest(PostEndpointHelper):
         expected_queries = 1  # user + session
         expected_queries += 1  # update cultural outreach
         expected_queries += 1  # select offerer
-        expected_queries += 1  # select offerer_address
+        expected_queries += 1  # select location
         expected_queries += 1  # select venue
         response = self.post_to_endpoint(
             authenticated_client, form={"object_ids": parameter_ids}, expected_num_queries=expected_queries
@@ -2718,7 +2718,7 @@ class PendingOfferTest(PostEndpointHelper):
         assert cells[next(i)] == "En attente"  # État
         assert cells[next(i)] == datetime.date.today().strftime("%d/%m/%Y")  # Date de création
         assert cells[next(i)] == datetime.date.today().strftime("%d/%m/%Y")  # Dernière validation
-        assert cells[next(i)] == offer_to_validate.offererAddress.address.departmentCode  # Département
+        assert cells[next(i)] == offer_to_validate.location.address.departmentCode  # Département
         assert cells[next(i)] == offer_to_validate.venue.managingOfferer.name  # Entité juridique
         assert cells[next(i)] == offer_to_validate.venue.name  # Partenaire culturel
         assert cells[next(i)] == "Voir toutes les offres"  # Offres du partenaire culturel
@@ -2824,7 +2824,7 @@ class RejectOfferTest(PostEndpointHelper):
         assert cells[next(i)] == "Rejetée"  # État
         assert cells[next(i)] == datetime.date.today().strftime("%d/%m/%Y")  # Date de création
         assert cells[next(i)] == datetime.date.today().strftime("%d/%m/%Y")  # Dernière validation
-        assert cells[next(i)] == offer_to_reject.offererAddress.address.departmentCode  # Département
+        assert cells[next(i)] == offer_to_reject.location.address.departmentCode  # Département
         assert cells[next(i)] == offer_to_reject.venue.managingOfferer.name  # Entité juridique
         assert cells[next(i)] == offer_to_reject.venue.name  # Partenaire culturel
         assert cells[next(i)] == "Voir toutes les offres"  # Offres du partenaire culturel
@@ -2900,7 +2900,7 @@ class BatchOfferValidateTest(PostEndpointHelper):
         expected_queries += 1  # select offers
         expected_queries += 1  # update offers
         expected_queries += 1  # select offerer
-        expected_queries += 1  # select offerer_address
+        expected_queries += 1  # select location
         expected_queries += 1  # select venue
 
         if additional_queries:
@@ -2945,7 +2945,7 @@ class BatchOfferPendingTest(PostEndpointHelper):
         expected_queries = 1  # user + session
         expected_queries += 1  # update offers
         expected_queries += 1  # select offerer
-        expected_queries += 1  # select offerer_address
+        expected_queries += 1  # select location
         expected_queries += 1  # select venue
         response = self.post_to_endpoint(
             authenticated_client, form={"object_ids": parameter_ids}, expected_num_queries=expected_queries
@@ -3093,7 +3093,7 @@ class EditOfferVenueTest(PostEndpointHelper):
         expected_error: str | None = None,
     ):
         offer = offers_factories.EventOfferFactory(venue=source_venue)
-        original_address_id = offer.offererAddress.address.id
+        original_address_id = offer.location.address.id
 
         stock1 = offers_factories.EventStockFactory(offer=offer)
         booking1_1 = bookings_factories.BookingFactory(stock=stock1)
@@ -3163,11 +3163,11 @@ class EditOfferVenueTest(PostEndpointHelper):
         assert finance_event2_1.venueId == expected_venue.id
         assert finance_event2_1.pricingPointId == expected_venue.current_pricing_point.id
         if move_offer_address:
-            assert offer.offererAddress.address.id == expected_venue.offererAddress.address.id
+            assert offer.location.address.id == expected_venue.location.address.id
         else:
-            assert offer.offererAddress.id != expected_venue.offererAddress.id
-            assert offer.offererAddress.id != source_venue.offererAddress.id
-            assert offer.offererAddress.address.id == original_address_id
+            assert offer.location.id != expected_venue.location.id
+            assert offer.location.id != source_venue.location.id
+            assert offer.location.address.id == original_address_id
 
     @pytest.mark.parametrize("move_offer_address, notify_beneficiary", [(False, False), (True, False), (True, True)])
     @patch("pcapi.core.search.async_index_offer_ids")
@@ -3283,7 +3283,7 @@ class EditOfferVenueTest(PostEndpointHelper):
         )
 
     @patch("pcapi.core.search.async_index_offer_ids")
-    def test_sould_move_event_offerer_address(
+    def test_sould_move_event_location(
         self, mocked_async_index_offer_ids, authenticated_client, venues_in_same_offerer
     ):
         source_venue, _, _, _ = venues_in_same_offerer
@@ -3301,12 +3301,12 @@ class EditOfferVenueTest(PostEndpointHelper):
         )
 
     @patch("pcapi.core.search.async_index_offer_ids")
-    def test_should_create_new_offerer_address(
+    def test_should_create_new_location(
         self, mocked_async_index_offer_ids, authenticated_client, venues_in_same_offerer
     ):
         source_venue, destination_venue, _, _ = venues_in_same_offerer
-        offerer_address = offerers_factories.OfferLocationFactory(venue=source_venue)
-        offer = offers_factories.EventOfferFactory(venue=source_venue, offererAddress=offerer_address)
+        location = offerers_factories.OfferLocationFactory(venue=source_venue)
+        offer = offers_factories.EventOfferFactory(venue=source_venue, location=location)
 
         response = self.post_to_endpoint(
             authenticated_client,
@@ -3322,11 +3322,11 @@ class EditOfferVenueTest(PostEndpointHelper):
         )
 
         assert offer.venueId == destination_venue.id
-        assert offer.offererAddress.addressId == offerer_address.addressId
-        assert offer.offererAddress.venueId == destination_venue.id
+        assert offer.location.addressId == location.addressId
+        assert offer.location.venueId == destination_venue.id
 
-        assert offer.offererAddress != offerer_address
-        assert offerer_address.venueId == source_venue.id
+        assert offer.location != location
+        assert location.venueId == source_venue.id
 
 
 class GetOfferStockEditFormTest(GetEndpointHelper):
@@ -4130,7 +4130,7 @@ class ActivateOfferTest(PostEndpointHelper):
         assert cells[next(i)] == "Validée"  # État
         assert cells[next(i)] == datetime.date.today().strftime("%d/%m/%Y")  # Date de création
         assert cells[next(i)] == ""  # Dernière validation
-        assert cells[next(i)] == offer_to_activate.offererAddress.address.departmentCode  # Département
+        assert cells[next(i)] == offer_to_activate.location.address.departmentCode  # Département
         assert cells[next(i)] == offer_to_activate.venue.managingOfferer.name  # Entité juridique
         assert cells[next(i)] == offer_to_activate.venue.name  # Partenaire culturel
         assert cells[next(i)] == "Voir toutes les offres"  # Offres du partenaire culturel
@@ -4224,7 +4224,7 @@ class DeactivateOfferTest(PostEndpointHelper):
         assert cells[next(i)] == "Validée"  # État
         assert cells[next(i)] == datetime.date.today().strftime("%d/%m/%Y")  # Date de création
         assert cells[next(i)] == ""  # Dernière validation
-        assert cells[next(i)] == offer_to_deactivate.offererAddress.address.departmentCode  # Département
+        assert cells[next(i)] == offer_to_deactivate.location.address.departmentCode  # Département
         assert cells[next(i)] == offer_to_deactivate.venue.managingOfferer.name  # Entité juridique
         assert cells[next(i)] == offer_to_deactivate.venue.name  # Partenaire culturel
         assert cells[next(i)] == "Voir toutes les offres"  # Offres du partenaire culturel
@@ -4477,7 +4477,7 @@ class GetOfferDetailsTest(GetEndpointHelper):
         )
         offer = offers_factories.OfferFactory(
             product=product,
-            offererAddress=None,
+            location=None,
             idAtProvider="pouet provider",
             isActive=True,
             isDuo=False,
@@ -4623,14 +4623,14 @@ class GetOfferDetailsTest(GetEndpointHelper):
         assert descriptions["Date du dernier rejet"] == format_date(validation_date, "%d/%m/%Y à %Hh%M")
 
     def test_get_offer_details_overseas(self, legit_user, authenticated_client):
-        offerer_address = offerers_factories.OfferLocationFactory(
+        location = offerers_factories.OfferLocationFactory(
             address=geography_factories.AddressFactory(
                 postalCode="97200", departmentCode="972", timezone="America/Martinique"
             )
         )
         venue = offerers_factories.VenueFactory()
         offer = offers_factories.OfferFactory(
-            venue=venue, subcategoryId=subcategories.CONCERT.id, offererAddress=offerer_address
+            venue=venue, subcategoryId=subcategories.CONCERT.id, location=location
         )
 
         stock_id = offers_factories.EventStockFactory(
@@ -4767,7 +4767,7 @@ class GetOfferDetailsTest(GetEndpointHelper):
         assert stocks_rows[0]["Stock restant"] == expected_remaining
         assert stocks_rows[0]["Prix"] == expected_price
         assert stocks_rows[0][f"Date / Heure ({expected_timezone})"] == format_date(
-            stock.beginningDatetime, "%d/%m/%Y à %Hh%M", address=offer.offererAddress.address
+            stock.beginningDatetime, "%d/%m/%Y à %Hh%M", address=offer.location.address
         )
 
     def test_get_offer_details_with_soft_deleted_stock(self, authenticated_client):
@@ -4894,7 +4894,7 @@ class GetOfferDetailsTest(GetEndpointHelper):
             banId="75107_4803_00001_v",
         )
         offerer_adress = offerers_factories.OfferLocationFactory(label="Champ de Mars", address=address)
-        offer = offers_factories.OfferFactory(offererAddressId=offerer_adress.id)
+        offer = offers_factories.OfferFactory(locationId=offerer_adress.id)
 
         url = url_for(self.endpoint, offer_id=offer.id)
         with assert_num_queries(self.expected_num_queries):

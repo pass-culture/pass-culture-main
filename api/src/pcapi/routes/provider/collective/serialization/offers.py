@@ -293,17 +293,17 @@ def get_collective_offer_location_from_offer(offer: CollectiveOffer) -> Collecti
                 comment=offer.locationComment,
             )
         case CollectiveLocationType.ADDRESS:
-            if offer.offererAddress and is_venue_address(offer.offererAddress, offer.venue):
+            if offer.location and is_venue_address(offer.location, offer.venue):
                 return CollectiveOfferLocationAddressVenueModel(
                     type=CollectiveLocationType.ADDRESS.value, isVenueAddress=True
                 )
             else:
-                assert offer.offererAddress
+                assert offer.location
                 return CollectiveOfferLocationAddressModel(
                     type=CollectiveLocationType.ADDRESS.value,
                     isVenueAddress=False,
-                    addressLabel=offer.offererAddress.label,
-                    addressId=offer.offererAddress.addressId,
+                    addressLabel=offer.location.label,
+                    addressId=offer.location.addressId,
                 )
 
 

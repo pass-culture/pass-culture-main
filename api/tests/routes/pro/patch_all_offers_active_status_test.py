@@ -212,15 +212,15 @@ class Returns204Test:
         assert not offer_from_deleted_venue_provider.publicationDatetime
         assert not offer_from_deleted_venue_provider.bookingAllowedDatetime
 
-    def test_update_all_offer_on_offerer_address(self, client):
+    def test_update_all_offer_on_location(self, client):
         venue = offerers_factories.VenueFactory()
-        offerer_address = offerers_factories.OfferLocationFactory()
-        offer1 = offers_factories.OfferFactory(offererAddress=offerer_address, isActive=False, venue=venue)
+        location = offerers_factories.OfferLocationFactory(venue=venue)
+        offer1 = offers_factories.OfferFactory(location=location, isActive=False, venue=venue)
         offer2 = offers_factories.OfferFactory(isActive=False, venue=venue)
         offerers_factories.UserOffererFactory(user__email="pro@example.com", offerer=venue.managingOfferer)
 
         authentified_client = client.with_session_auth("pro@example.com")
-        data = {"isActive": True, "offererAddressId": offerer_address.id}
+        data = {"isActive": True, "locationId": location.id}
         response = authentified_client.patch("/offers/all-active-status", json=data)
         assert response.status_code == 202
         offer1 = db.session.get(Offer, offer1.id)

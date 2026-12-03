@@ -34,11 +34,11 @@ from . import serialization
 logger = logging.getLogger(__name__)
 
 
-def get_venue_with_offerer_address(venue_id: int) -> offerers_models.Venue:
+def get_venue_with_location(venue_id: int) -> offerers_models.Venue:
     return (
         db.session.query(offerers_models.Venue)
         .filter(offerers_models.Venue.id == venue_id)
-        .options(sa_orm.joinedload(offerers_models.Venue.offererAddress))
+        .options(sa_orm.joinedload(offerers_models.Venue.location))
         .one()
     )
 
@@ -61,14 +61,14 @@ def retrieve_offer_relations_query(query: sa_orm.Query) -> sa_orm.Query:
         )
         .options(sa_orm.selectinload(offers_models.Offer.priceCategories))
         .options(
-            sa_orm.joinedload(offers_models.Offer.offererAddress).load_only(
-                offerers_models.OffererAddress.addressId, offerers_models.OffererAddress.label
+            sa_orm.joinedload(offers_models.Offer.location).load_only(
+                offerers_models.Location.addressId, offerers_models.Location.label
             )
         )
         .options(
             sa_orm.joinedload(offers_models.Offer.venue)
-            .joinedload(offerers_models.Venue.offererAddress)
-            .load_only(offerers_models.OffererAddress.addressId, offerers_models.OffererAddress.label)
+            .joinedload(offerers_models.Venue.location)
+            .load_only(offerers_models.Location.addressId, offerers_models.Location.label)
         )
         .options(
             sa_orm.joinedload(offers_models.Offer.artistOfferLinks)
@@ -148,7 +148,7 @@ def _retrieve_offer_tied_to_user_query() -> sa_orm.Query:
         .join(providers_models.VenueProvider.provider)
         .filter(providers_models.VenueProvider.providerId == current_api_key.providerId)
         .filter(providers_models.VenueProvider.isActive)
-        .options(sa_orm.joinedload(offers_models.Offer.venue).joinedload(offerers_models.Venue.offererAddress))
+        .options(sa_orm.joinedload(offers_models.Offer.venue).joinedload(offerers_models.Venue.location))
     )
 
 
@@ -168,13 +168,13 @@ def get_filtered_offers_linked_to_provider(
         .options(
             sa_orm.joinedload(offers_models.Offer.venue).options(
                 sa_orm.load_only(offerers_models.Venue.id),
-                sa_orm.joinedload(offerers_models.Venue.offererAddress).load_only(
-                    offerers_models.OffererAddress.addressId
+                sa_orm.joinedload(offerers_models.Venue.location).load_only(
+                    offerers_models.Location.addressId
                 ),
             ),
-            sa_orm.joinedload(offers_models.Offer.offererAddress).load_only(
-                offerers_models.OffererAddress.addressId,
-                offerers_models.OffererAddress.label,
+            sa_orm.joinedload(offers_models.Offer.location).load_only(
+                offerers_models.Location.addressId,
+                offerers_models.Location.label,
             ),
         )
     )
@@ -187,9 +187,9 @@ def get_filtered_offers_linked_to_provider(
 
     if query_filters.address_id:
         offers_query = offers_query.join(
-            offerers_models.OffererAddress,
-            offerers_models.OffererAddress.id == offers_models.Offer.offererAddressId,
-        ).filter(offerers_models.OffererAddress.addressId == query_filters.address_id)
+            offerers_models.Location,
+            offerers_models.Location.id == offers_models.Offer.locationId,
+        ).filter(offerers_models.Location.addressId == query_filters.address_id)
 
     offers_query = retrieve_offer_relations_query(offers_query).limit(query_filters.limit)
 
@@ -293,38 +293,38 @@ def load_venue_and_provider_query(query: sa_orm.Query) -> sa_orm.Query:
         sa_orm.joinedload(offers_models.Offer.lastProvider).joinedload(providers_models.Provider.offererProvider),
     )
 
-
-def extract_offerer_address_from_location(
+#TODO bulle oupsi
+def extract_location_from_location(
     location: v1_serialization.PhysicalLocation
     | v1_serialization.DigitalLocation
     | v1_serialization.AddressLocation
     | None,
     venue: offerers_models.Venue,
-) -> offerers_models.OffererAddress | None:
+) -> offerers_models.Location | None:
     if not location:
         return None
 
     if location.type == "address":
         address = provider_utils.get_address_or_raise_404(location.address_id)
         # "merge" the location with the one from the venue if both match
-        if address.id == venue.offererAddress.addressId and location.address_label == venue.publicName:
-            offerer_address = offers_api.get_or_create_offerer_address_from_address_body(
+        if address.id == venue.location.addressId and location.address_label == venue.publicName:
+            location = offers_api.get_or_create_location_from_address_body(
                 offerers_schemas.LocationOnlyOnVenueModel(),
                 venue,
             )
         else:
-            offerer_address = offerers_api.get_or_create_offer_location(
+            location = offerers_api.get_or_create_offer_location(
                 venue_id=venue.id,
                 address_id=address.id,
                 label=location.address_label,
             )
     else:
-        offerer_address = offers_api.get_or_create_offerer_address_from_address_body(
+        location = offers_api.get_or_create_location_from_address_body(
             offerers_schemas.LocationOnlyOnVenueModel(),
             venue,
         )
 
-    return offerer_address
+    return location
 
 
 def mandatory_extra_data_fields(subcategory_id: str) -> set[str]:
@@ -362,7 +362,7 @@ EDITABLE_FIELDS_FOR_OFFER_FROM_PROVIDER = {
     "motorDisabilityCompliant",
     "visualDisabilityCompliant",
     "description",
-    "offererAddress",
+    "location",
     "venue",
     "url",
 }

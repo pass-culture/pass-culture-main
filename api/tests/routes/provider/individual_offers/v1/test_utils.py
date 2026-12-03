@@ -33,18 +33,19 @@ from pcapi.utils import image_conversion
 pytestmark = pytest.mark.usefixtures("db_session")
 
 
-class ExtractOffererAddressFromLocationTest:
+#TODO bulle rename
+class ExtractlocationFromLocationTest:
     GET_ADDRESS = "pcapi.routes.provider.utils.get_address_or_raise_404"
-    GET_VENUE_LOCATION = "pcapi.core.offers.api.get_or_create_offerer_address_from_address_body"
+    GET_VENUE_LOCATION = "pcapi.core.offers.api.get_or_create_location_from_address_body"
     GET_OFFER_LOCATION = "pcapi.core.offerers.api.get_or_create_offer_location"
 
     # --- No location sent
 
     @mock.patch(GET_ADDRESS)
-    def test_should_return_no_offerer_address_when_no_location_is_sent(self, get_address_or_raise_404):
+    def test_should_return_no_location_when_no_location_is_sent(self, get_address_or_raise_404):
         venue = offerers_factories.VenueFactory()
 
-        assert utils.extract_offerer_address_from_location(None, venue=venue) is None
+        assert utils.extract_location_from_location(None, venue=venue) is None
         get_address_or_raise_404.assert_not_called()
 
     # --- Physical and digital locations
@@ -60,17 +61,17 @@ class ExtractOffererAddressFromLocationTest:
     @mock.patch(GET_ADDRESS)
     @mock.patch(GET_VENUE_LOCATION)
     def test_should_reuse_the_venue_location_without_looking_up_an_address(
-        self, get_or_create_offerer_address_from_address_body, get_address_or_raise_404, build_location
+        self, get_or_create_location_from_address_body, get_address_or_raise_404, build_location
     ):
         venue = offerers_factories.VenueFactory()
 
-        offerer_address = utils.extract_offerer_address_from_location(build_location(venue), venue=venue)
+        location = utils.extract_location_from_location(build_location(venue), venue=venue)
 
         get_address_or_raise_404.assert_not_called()
-        get_or_create_offerer_address_from_address_body.assert_called_once_with(
+        get_or_create_location_from_address_body.assert_called_once_with(
             offerers_schemas.LocationOnlyOnVenueModel(), venue
         )
-        assert offerer_address == get_or_create_offerer_address_from_address_body.return_value
+        assert location == get_or_create_location_from_address_body.return_value
 
     # --- Address location
 
@@ -80,7 +81,7 @@ class ExtractOffererAddressFromLocationTest:
         address = geography_factories.AddressFactory()
         get_address_or_raise_404.return_value = address
 
-        utils.extract_offerer_address_from_location(
+        utils.extract_location_from_location(
             serialization.AddressLocation(venue_id=venue.id, address_id=address.id, address_label="Salle Jean Vilar"),
             venue=venue,
         )
@@ -96,7 +97,7 @@ class ExtractOffererAddressFromLocationTest:
         address = geography_factories.AddressFactory()
         get_address_or_raise_404.return_value = address
 
-        offerer_address = utils.extract_offerer_address_from_location(
+        location = utils.extract_location_from_location(
             serialization.AddressLocation(venue_id=venue.id, address_id=address.id, address_label="Salle Jean Vilar"),
             venue=venue,
         )
@@ -106,7 +107,7 @@ class ExtractOffererAddressFromLocationTest:
             address_id=address.id,
             label="Salle Jean Vilar",
         )
-        assert offerer_address == get_or_create_offer_location.return_value
+        assert location == get_or_create_offer_location.return_value
 
     @mock.patch(GET_OFFER_LOCATION)
     @mock.patch(GET_ADDRESS)
@@ -114,12 +115,12 @@ class ExtractOffererAddressFromLocationTest:
         self, get_address_or_raise_404, get_or_create_offer_location
     ):
         venue = offerers_factories.VenueFactory()
-        get_address_or_raise_404.return_value = venue.offererAddress.address
+        get_address_or_raise_404.return_value = venue.location.address
 
-        utils.extract_offerer_address_from_location(
+        utils.extract_location_from_location(
             serialization.AddressLocation(
                 venue_id=venue.id,
-                address_id=venue.offererAddress.addressId,
+                address_id=venue.location.addressId,
                 address_label="Salle Jean Vilar",
             ),
             venue=venue,
@@ -127,77 +128,77 @@ class ExtractOffererAddressFromLocationTest:
 
         get_or_create_offer_location.assert_called_once_with(
             venue_id=venue.id,
-            address_id=venue.offererAddress.addressId,
+            address_id=venue.location.addressId,
             label="Salle Jean Vilar",
         )
 
     @mock.patch(GET_VENUE_LOCATION)
     @mock.patch(GET_ADDRESS)
     def test_should_reuse_the_venue_location_when_the_address_and_the_label_match_the_venue_ones(
-        self, get_address_or_raise_404, get_or_create_offerer_address_from_address_body
+        self, get_address_or_raise_404, get_or_create_location_from_address_body
     ):
         venue = offerers_factories.VenueFactory()
-        get_address_or_raise_404.return_value = venue.offererAddress.address
+        get_address_or_raise_404.return_value = venue.location.address
 
-        offerer_address = utils.extract_offerer_address_from_location(
+        location = utils.extract_location_from_location(
             serialization.AddressLocation(
                 venue_id=venue.id,
-                address_id=venue.offererAddress.addressId,
+                address_id=venue.location.addressId,
                 address_label=venue.publicName,
             ),
             venue=venue,
         )
 
-        get_or_create_offerer_address_from_address_body.assert_called_once_with(
+        get_or_create_location_from_address_body.assert_called_once_with(
             offerers_schemas.LocationOnlyOnVenueModel(), venue
         )
-        assert offerer_address == get_or_create_offerer_address_from_address_body.return_value
+        assert location == get_or_create_location_from_address_body.return_value
 
     @mock.patch(GET_OFFER_LOCATION)
     @mock.patch(GET_VENUE_LOCATION)
     @mock.patch(GET_ADDRESS)
     def test_should_create_an_offer_location_when_no_label_is_sent_and_the_venue_has_a_public_name(
-        self, get_address_or_raise_404, get_or_create_offerer_address_from_address_body, get_or_create_offer_location
+        self, get_address_or_raise_404, get_or_create_location_from_address_body, get_or_create_offer_location
     ):
         venue = offerers_factories.VenueFactory()
-        get_address_or_raise_404.return_value = venue.offererAddress.address
+        get_address_or_raise_404.return_value = venue.location.address
 
-        utils.extract_offerer_address_from_location(
+        utils.extract_location_from_location(
             serialization.AddressLocation(
-                venue_id=venue.id, address_id=venue.offererAddress.addressId, address_label=None
+                venue_id=venue.id, address_id=venue.location.addressId, address_label=None
             ),
             venue=venue,
         )
 
-        get_or_create_offerer_address_from_address_body.assert_not_called()
+        get_or_create_location_from_address_body.assert_not_called()
         get_or_create_offer_location.assert_called_once_with(
             venue_id=venue.id,
-            address_id=venue.offererAddress.addressId,
+            address_id=venue.location.addressId,
             label=None,
         )
 
 
-class GetVenueWithOffererAddressTest:
+class GetVenueWithlocationTest:
     def test_should_return_the_venue_matching_the_id(self):
         venue = offerers_factories.VenueFactory()
         offerers_factories.VenueFactory()
 
-        assert utils.get_venue_with_offerer_address(venue.id) == venue
+        assert utils.get_venue_with_location(venue.id) == venue
 
     def test_should_raise_when_no_venue_matches_the_id(self):
         venue = offerers_factories.VenueFactory()
 
         with pytest.raises(sa_orm.exc.NoResultFound):
-            utils.get_venue_with_offerer_address(venue.id + 1000)
+            utils.get_venue_with_location(venue.id + 1000)
 
-    def test_should_load_the_offerer_address_along_with_the_venue(self):
+    def test_should_load_the_location_along_with_the_venue(self):
         venue = offerers_factories.VenueFactory()
 
         venue_id = venue.id
 
         with testing.assert_num_queries(1):
-            fetched_venue = utils.get_venue_with_offerer_address(venue_id)
-            assert fetched_venue.offererAddress.addressId
+            fetched_venue = utils.get_venue_with_location(venue_id)
+            assert fetched_venue.location.addressId
 
 
 class CheckLocationBelongsToOfferVenueTest:

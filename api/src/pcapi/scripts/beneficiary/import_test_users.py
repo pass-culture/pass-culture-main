@@ -201,14 +201,14 @@ def _create_pro_user(row: dict) -> User:
         street="1 place de la Concorde",
     )
 
-    address = offerers_api.create_offerer_address_from_address_api(address_body)
-    offerer_address = offerers_models.OffererAddress(
+    address = offerers_api.create_location_from_address_api(address_body)
+    location = offerers_models.ocation(
         addressId=address.id,
         type=offerers_models.LocationType.VENUE_LOCATION,
         label=None,  # venue location always gets an empty label
         venue=venue,
     )
-    db.session.add(offerer_address)
+    db.session.add(location)
     db.session.flush()
 
     # create finance objects

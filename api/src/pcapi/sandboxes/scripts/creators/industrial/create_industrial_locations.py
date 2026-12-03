@@ -10,8 +10,8 @@ logger = logging.getLogger(__name__)
 
 
 @log_func_duration
-def create_industrial_offerer_addresses() -> None:
-    logger.info("create_industrial_offerer_addresses")
+def create_industrial_locations() -> None:
+    logger.info("create_industrial_locations")
     offerer_with_addresses = offerers_factories.OffererFactory.create(name="2 - Structure avec plusieurs adresses")
     venue_with_addresses = offerers_factories.VenueFactory.create(
         managingOfferer=offerer_with_addresses, name="Lieu de la structure avec plusieurs adresses"
@@ -54,20 +54,20 @@ def create_industrial_offerer_addresses() -> None:
             label="La cigale", address=lacigale_address, venue=venue_with_addresses
         ),
     ]
-    for offerer_address in offerer_adresses:
+    for location in offerer_adresses:
         offers_factories.OfferFactory.create(
             venue=venue_with_addresses,
-            name=f"Offre localisée à {offerer_address.label}",
-            offererAddress=offerer_address,
+            name=f"Offre localisée à {location.label}",
+            location=location,
         )
 
     offerer_with_one_address = offerers_factories.OffererFactory.create(name="2 - Structure avec une adresse")
     venue_with_one_address = offerers_factories.VenueFactory.create(
         managingOfferer=offerer_with_one_address, name="Lieu de la structure avec une adresse"
     )
-    offerer_address_one = offerers_factories.OfferLocationFactory.create(
+    location_one = offerers_factories.OfferLocationFactory.create(
         label="Bercy Accor Arena", address=bercy_address, venue=venue_with_one_address
     )
     offers_factories.OfferFactory.create(
-        venue=venue_with_one_address, name="Offre avec une adresse", offererAddress=offerer_address_one
+        venue=venue_with_one_address, name="Offre avec une adresse", location=location_one
     )

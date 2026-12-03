@@ -207,10 +207,10 @@ class NotifyOfferersOfExpiredBookingsTest:
         assert mails_testing.outbox[0]["Bcc"] == "test2@mail.com"
 
         start = default_timezone_to_local_datetime(
-            stock_one.startDatetime, stock_one.collectiveOffer.venue.offererAddress.address.timezone
+            stock_one.startDatetime, stock_one.collectiveOffer.venue.location.address.timezone
         )
         end = default_timezone_to_local_datetime(
-            stock_one.endDatetime, stock_one.collectiveOffer.venue.offererAddress.address.timezone
+            stock_one.endDatetime, stock_one.collectiveOffer.venue.location.address.timezone
         )
         assert mails_testing.outbox[0]["params"] == {
             "OFFER_NAME": "Ma première offre expirée",
@@ -234,10 +234,10 @@ class NotifyOfferersOfExpiredBookingsTest:
         }
 
         start = default_timezone_to_local_datetime(
-            stock_two.startDatetime, stock_two.collectiveOffer.venue.offererAddress.address.timezone
+            stock_two.startDatetime, stock_two.collectiveOffer.venue.location.address.timezone
         )
         end = default_timezone_to_local_datetime(
-            stock_two.endDatetime, stock_two.collectiveOffer.venue.offererAddress.address.timezone
+            stock_two.endDatetime, stock_two.collectiveOffer.venue.location.address.timezone
         )
         second_educational_institution = second_expired_booking.educationalInstitution
         assert mails_testing.outbox[1]["To"] == "new_test@mail.com"

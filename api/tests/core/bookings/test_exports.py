@@ -40,11 +40,11 @@ class GetOfferBookingsByStatusCSVTest:
     ):
         assert data_dict["Structure"] == venue.name
         assert data_dict["Nom de l’offre"] == offer.name
-        offerer_address = booking.stock.offer.offererAddress
-        location = f"{offerer_address.label or venue.publicName} - {offerer_address.address.street} {offerer_address.address.postalCode} {offerer_address.address.city}"
-        assert data_dict["Localisation"] == location
-        booking.venueDepartmentCode = booking.venue.offererAddress.address.departmentCode
-        booking.offerDepartmentCode = booking.stock.offer.offererAddress.address.departmentCode
+        location = booking.stock.offer.location
+        displayed_location = f"{location.label or venue.publicName} - {location.address.street} {location.address.postalCode} {location.address.city}"
+        assert data_dict["Localisation"] == displayed_location
+        booking.venueDepartmentCode = booking.venue.location.address.departmentCode
+        booking.offerDepartmentCode = booking.stock.offer.location.address.departmentCode
         assert data_dict["Date de l'évènement"] == str(
             convert_booking_dates_utc_to_venue_timezone(booking.stock.beginningDatetime, booking)
         )

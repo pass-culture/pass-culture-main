@@ -89,9 +89,9 @@ class BuildOfferExposureTest:
 
     def test_highlight_event_uses_offer_timezone(self):
         venue = offerers_factories.VenueFactory(
-            offererAddress__address__timezone="America/Martinique",
-            offererAddress__address__departmentCode="972",
-            offererAddress__address__postalCode="97200",
+            location__address__timezone="America/Martinique",
+            location__address__departmentCode="972",
+            location__address__postalCode="97200",
         )
         offer = offers_factories.OfferFactory(venue=venue)
         highlight = highlights_factories.HighlightFactory(

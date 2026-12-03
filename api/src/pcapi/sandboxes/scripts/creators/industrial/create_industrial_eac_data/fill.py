@@ -24,9 +24,7 @@ def fill_adage_playlists() -> None:
     venues: list[offerers_models.Venue] = (
         db.session.query(offerers_models.Venue)
         .join(offerers_models.Venue.collectiveOfferTemplates)
-        .options(
-            sa_orm.joinedload(offerers_models.Venue.offererAddress).joinedload(offerers_models.OffererAddress.address)
-        )
+        .options(sa_orm.joinedload(offerers_models.Venue.location).joinedload(offerers_models.Location.address))
         .all()
     )
 
@@ -88,11 +86,11 @@ def fill_adage_playlists() -> None:
 
 @cache
 def _compute_distance(venue: offerers_models.Venue, institution: educational_models.EducationalInstitution) -> float:
-    assert venue.offererAddress is not None
+    assert venue.location is not None
     assert institution.latitude is not None
     assert institution.longitude is not None
 
-    venue_address = venue.offererAddress.address
+    venue_address = venue.location.address
     return geography_api.compute_distance(
         first_point=geography_models.Coordinates(latitude=venue_address.latitude, longitude=venue_address.longitude),
         second_point=geography_models.Coordinates(latitude=institution.latitude, longitude=institution.longitude),

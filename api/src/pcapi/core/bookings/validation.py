@@ -138,7 +138,7 @@ def check_is_usable(booking: Booking) -> None:
         if booking.cancellationLimitDate is None:
             raise ValueError("Can't compute max_cancellation_date with None as cancellationLimitDate")
         offer_department_code = (
-            booking.stock.offer.offererAddress.address.departmentCode if booking.stock.offer.offererAddress else None
+            booking.stock.offer.location.address.departmentCode if booking.stock.offer.location else None
         )
         max_cancellation_date = datetime.datetime.strftime(
             date_utils.utc_datetime_to_department_timezone(

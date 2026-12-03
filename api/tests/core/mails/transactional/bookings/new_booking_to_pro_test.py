@@ -30,10 +30,10 @@ def make_booking(**kwargs):
         "stock__offer__subcategoryId": subcategories.SPECTACLE_REPRESENTATION.id,
         "stock__offer__venue__managingOfferer__name": "Théâtre du coin",
         "stock__offer__venue__name": "Lieu de l'offreur",
-        "stock__offer__venue__offererAddress__address__street": "25 avenue du lieu",
-        "stock__offer__venue__offererAddress__address__postalCode": "75010",
-        "stock__offer__venue__offererAddress__address__city": "Paris",
-        "stock__offer__venue__offererAddress__address__departmentCode": "75",
+        "stock__offer__venue__location__address__street": "25 avenue du lieu",
+        "stock__offer__venue__location__address__postalCode": "75010",
+        "stock__offer__venue__location__address__city": "Paris",
+        "stock__offer__venue__location__address__departmentCode": "75",
     }
     attributes.update(kwargs)
     return bookings_factories.BookingFactory(**attributes)
@@ -351,10 +351,10 @@ class OffererBookingRecapTest:
         offerers_factories.VenueBankAccountLinkFactory(venue=venue)
         booking = make_booking(stock__offer__venue=venue)
         # Preload available data - calling functions should do that
-        _ = booking.stock.offer.venue.offererAddress.address
+        _ = booking.stock.offer.venue.location.address
         _ = booking.user
         # 1 - SELECT venue with bank account
-        # 1 - SELECT offer's offererAddress
+        # 1 - SELECT offer's location
         # 0 - SELECT feature (already cached by BeneficiaryGrant18Factory.beneficiaryImports)
         # 1 - SELECT external booking (might be preloaded ?)
         # 1 - SELECT activation code (might be preloaded ?)
@@ -380,10 +380,10 @@ class OffererBookingRecapTest:
         )
         booking = make_booking(stock__offer__venue=venue)
         # Preload available data - calling functions should do that
-        _ = booking.stock.offer.venue.offererAddress.address
+        _ = booking.stock.offer.venue.location.address
         _ = booking.user
         # 1 - SELECT venue with bank account
-        # 1 - SELECT offer's offererAddress
+        # 1 - SELECT offer's location
         # 0 - SELECT feature (already cached by BeneficiaryGrant18Factory.beneficiaryImports)
         # 1 - SELECT external booking (might be preloaded ?)
         # 1 - SELECT activation code (might be preloaded ?)

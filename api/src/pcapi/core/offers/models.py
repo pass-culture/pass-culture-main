@@ -62,7 +62,7 @@ if typing.TYPE_CHECKING:
     from pcapi.core.educational.models import CollectiveOfferTemplate
     from pcapi.core.favorites.models import FavoriteOffer
     from pcapi.core.history.models import ActionHistory
-    from pcapi.core.offerers.models import OffererAddress
+    from pcapi.core.offerers.models import Location
     from pcapi.core.offerers.models import Venue
     from pcapi.core.reactions.models import Reaction
     from pcapi.core.reminders.models import OfferReminder
@@ -912,11 +912,14 @@ class Offer(PcObject, Model, ValidationMixin, AccessibilityMixin):
     withdrawalType: sa_orm.Mapped[WithdrawalTypeEnum | None] = sa_orm.mapped_column(
         db_utils.MagicEnum(WithdrawalTypeEnum, use_values=False), nullable=True
     )
-    offererAddressId: sa_orm.Mapped[int | None] = sa_orm.mapped_column(
-        sa.BigInteger, sa.ForeignKey("offerer_address.id"), nullable=True
+    locationId: sa_orm.Mapped[int | None] = sa_orm.mapped_column(
+        "offererAddressId", sa.BigInteger, sa.ForeignKey("offerer_address.id"), nullable=True
     )
-    offererAddress: sa_orm.Mapped["OffererAddress | None"] = sa_orm.relationship(
-        "OffererAddress", foreign_keys=[offererAddressId], uselist=False
+    # location: sa_orm.Mapped["OffererAddress | None"] = sa_orm.relationship(
+    #     "OffererAddress", foreign_keys=[locationId], uselist=False
+    # )
+    location: sa_orm.Mapped["Location | None"] = sa_orm.relationship(
+        "Location", foreign_keys=[locationId], uselist=False
     )
     reactions: sa_orm.Mapped[list["Reaction"]] = sa_orm.relationship(
         "Reaction",
@@ -1546,12 +1549,12 @@ class Offer(PcObject, Model, ValidationMixin, AccessibilityMixin):
 
     @property
     def fullAddress(self) -> str | None:
-        if self.offererAddress is None:
+        if self.location is None:
             return None
-        label = self.offererAddress.label
+        label = self.location.label
         if not label:
-            return self.offererAddress.address.fullAddress
-        return f"{label} - {self.offererAddress.address.fullAddress}"
+            return self.location.address.fullAddress
+        return f"{label} - {self.location.address.fullAddress}"
 
     @hybrid_property
     def is_headline_offer(self) -> bool:
@@ -1586,7 +1589,7 @@ class Offer(PcObject, Model, ValidationMixin, AccessibilityMixin):
 
     @property
     def address(self) -> geography_models.Address | None:
-        return self.offererAddress.address if self.offererAddress else None
+        return self.location.address if self.location else None
 
 
 class ActivationCode(PcObject, Model):

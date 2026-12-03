@@ -68,10 +68,10 @@ class BookingVenueResponseV3(HttpBodyModel):
     def build(cls, venue: Venue) -> typing.Self:
         return cls(
             id=venue.id,
-            address=BookingVenueAddressResponseV3(id=venue.offererAddress.address.id),
+            address=BookingVenueAddressResponseV3(id=venue.location.address.id),
             name=venue.publicName,
             public_name=venue.publicName,
-            timezone=venue.offererAddress.address.timezone,
+            timezone=venue.location.address.timezone,
             banner_url=venue.bannerUrl,
             is_open_to_public=venue.isOpenToPublic,
         )
@@ -114,16 +114,16 @@ class BookingOfferResponseV3(HttpBodyModel):
     @classmethod
     def build(cls, offer: Offer) -> typing.Self:
         address_response = None
-        offerer_address = offer.offererAddress or (offer.venue.offererAddress if offer.venue else None)
+        location = offer.location or (offer.venue.location if offer.venue else None) #TODO bulle check
 
-        if offerer_address:
-            address = offerer_address.address
+        if location:
+            address = location.address
 
             address_response = BookingOfferResponseAddressV3(
                 id=address.id,
                 city=address.city,
                 coordinates=CoordinatesV3(latitude=float(address.latitude), longitude=float(address.longitude)),
-                label=offerer_address.label,
+                label=location.label,
                 postal_code=address.postalCode,
                 street=address.street,
                 timezone=address.timezone,

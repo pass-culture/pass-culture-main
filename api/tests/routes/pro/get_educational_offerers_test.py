@@ -40,13 +40,13 @@ class GetEducationalOfferersTest:
                     "managedVenues": [
                         {
                             "audioDisabilityCompliant": venue_offerer_1.audioDisabilityCompliant,
-                            "city": venue_offerer_1.offererAddress.address.city,
+                            "city": venue_offerer_1.location.address.city,
                             "id": venue_offerer_1.id,
                             "mentalDisabilityCompliant": venue_offerer_1.mentalDisabilityCompliant,
                             "motorDisabilityCompliant": venue_offerer_1.motorDisabilityCompliant,
                             "publicName": venue_offerer_1.publicName,
-                            "postalCode": venue_offerer_1.offererAddress.address.postalCode,
-                            "street": venue_offerer_1.offererAddress.address.street,
+                            "postalCode": venue_offerer_1.location.address.postalCode,
+                            "street": venue_offerer_1.location.address.street,
                             "visualDisabilityCompliant": venue_offerer_1.visualDisabilityCompliant,
                             "name": venue_offerer_1.name,
                             "collectiveInterventionArea": None,
@@ -62,13 +62,13 @@ class GetEducationalOfferersTest:
                     "managedVenues": [
                         {
                             "audioDisabilityCompliant": venue_offerer_2.audioDisabilityCompliant,
-                            "city": venue_offerer_2.offererAddress.address.city,
+                            "city": venue_offerer_2.location.address.city,
                             "id": venue_offerer_2.id,
                             "mentalDisabilityCompliant": venue_offerer_2.mentalDisabilityCompliant,
                             "motorDisabilityCompliant": venue_offerer_2.motorDisabilityCompliant,
                             "publicName": venue_offerer_2.publicName,
-                            "postalCode": venue_offerer_2.offererAddress.address.postalCode,
-                            "street": venue_offerer_2.offererAddress.address.street,
+                            "postalCode": venue_offerer_2.location.address.postalCode,
+                            "street": venue_offerer_2.location.address.street,
                             "visualDisabilityCompliant": venue_offerer_2.visualDisabilityCompliant,
                             "name": venue_offerer_2.name,
                             "collectiveInterventionArea": ["75", "92"],
