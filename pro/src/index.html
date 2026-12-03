@@ -39,10 +39,10 @@
       so they are preconnected with and without the `crossorigin` attribute.
     -->
     <% if (apiOrigin) { %>
-    <link rel="preconnect" href="<%- apiOrigin %>" />
-    <link rel="preconnect" href="<%- apiOrigin %>" crossorigin />
+    <link rel="preconnect" href="<%= apiOrigin %>" />
+    <link rel="preconnect" href="<%= apiOrigin %>" crossorigin />
     <% } %> <% if (sentryOrigin) { %>
-    <link rel="preconnect" href="<%- sentryOrigin %>" crossorigin />
+    <link rel="preconnect" href="<%= sentryOrigin %>" crossorigin />
     <% } %>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
