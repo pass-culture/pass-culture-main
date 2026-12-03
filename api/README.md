@@ -119,14 +119,14 @@ D'abord, il faut installer les dépendances systèmes.
 
 ```sh
 # --- macOS ---
-# vous devez installer PostgreSQL 15 et postgis 3 via https://postgresapp.com/downloads.html
+# vous devez installer PostgreSQL 18 et postgis 3 via https://postgresapp.com/downloads.html
 brew install coreutils libxmlsec1 weasyprint redis uv
 brew services start redis
 # --- macOS ---
 
 # --- Ubuntu ---
 # vous devez configurer le dépôt distant https://www.postgresql.org/download/linux/ubuntu/
-sudo apt install python3-dev libpq-dev xmlsec1 libpango-1.0-0 libpangoft2-1.0-0 postgresql-15-postgis-3 uv
+sudo apt install python3-dev libpq-dev xmlsec1 libpango-1.0-0 libpangoft2-1.0-0 postgresql-18-postgis-3 uv
 sudo systemctl enable redis
 sudo systemctl enable postgresql
 # --- Ubuntu ---
@@ -263,8 +263,8 @@ Si les tests ne se lancent pas avec Docker, il faut recréer la base de données
 ```shell
 docker run -d --name postgres -p 5434:5432 \
 --env-file ../env_file \
--v postgres_local_data:/var/lib/postgresql/data \
-postgis/postgis:15-3.4-alpine
+-v postgres_local_data:/var/lib/postgresql \
+postgis/postgis:18-3.6-alpine
 
 docker run -d --name redis -p 6379:6379 \
     -v redis_local_data:/data \

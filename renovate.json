@@ -26,6 +26,12 @@
       "minimumReleaseAge": "7 days"
     },
     {
+      "description": ["Must follow api/ declared >=3.13, <3.14."],
+      "matchPackageNames": ["python"],
+      "minimumReleaseAge": "7 days",
+      "allowedVersions": "3.13.*"
+    },
+    {
       "description": ["passdirector is a private repo: Mend gives public repos a token scoped to each repo, not to the entire org. So Renovate can't reach it. Bumped manually for now."],
       "matchPackageNames": ["pass-culture/passdirector"],
       "enabled": false
