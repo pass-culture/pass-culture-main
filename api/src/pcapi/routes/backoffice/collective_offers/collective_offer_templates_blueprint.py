@@ -16,6 +16,7 @@ from pcapi.core.educational import exceptions as educational_exceptions
 from pcapi.core.educational import models as educational_models
 from pcapi.core.educational.api import offer as educational_offer_api
 from pcapi.core.mails import transactional as transactional_mails
+from pcapi.core.mails.transactional.utils import get_offer_recipients
 from pcapi.core.offerers import models as offerers_models
 from pcapi.core.offers import models as offers_models
 from pcapi.core.permissions import models as perm_models
@@ -374,13 +375,7 @@ def _batch_validate_or_reject_collective_offer_templates(
 
             collective_offer_template_update_succeed_ids.append(collective_offer_template.id)
 
-            recipients = (
-                [collective_offer_template.venue.bookingEmail]
-                if collective_offer_template.venue.bookingEmail
-                else [
-                    recipient.user.email for recipient in collective_offer_template.venue.managingOfferer.UserOfferers
-                ]
-            )
+            recipients = get_offer_recipients(collective_offer_template)
             offer_data = transactional_mails.get_email_data_from_offer(
                 collective_offer_template, old_validation_status, new_validation_status
             )
