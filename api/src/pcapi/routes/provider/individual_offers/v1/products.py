@@ -12,6 +12,7 @@ from pcapi.core.categories.genres import show
 from pcapi.core.finance import utils as finance_utils
 from pcapi.core.offers import api as offers_api
 from pcapi.core.offers import exceptions as offers_exceptions
+from pcapi.core.offers import metrics as offers_metrics
 from pcapi.core.offers import models as offers_models
 from pcapi.core.offers import schemas as offers_schemas
 from pcapi.core.offers import tasks as offers_tasks
@@ -163,75 +164,96 @@ def post_product_offer(body: products_serializers.ProductOfferCreation) -> seria
 
     Create a product in authorized categories.
     """
-    authorization.get_venue_provider_or_raise_404(body.location.venue_id)
-    venue = utils.get_venue_with_offerer_address(body.location.venue_id)
-    offerer_address = utils.extract_offerer_address_from_location(body.location, venue=venue)
+    metrics_data = {
+        "origin": "provider_product_offer",
+        "provider_id": current_api_key.provider.id,
+        "provider_label": current_api_key.provider.name,
+        "subcategory_id": body.category_related_fields.subcategory_id,
+    }
 
-    create_offer_schema = offers_schemas.CreateOffer(
-        name=body.name,
-        subcategoryId=body.category_related_fields.subcategory_id,
-        audioDisabilityCompliant=body.accessibility.audio_disability_compliant,
-        mentalDisabilityCompliant=body.accessibility.mental_disability_compliant,
-        motorDisabilityCompliant=body.accessibility.motor_disability_compliant,
-        visualDisabilityCompliant=body.accessibility.visual_disability_compliant,
-        bookingContact=body.booking_contact,
-        bookingEmail=body.booking_email,
-        description=body.description,
-        externalTicketOfficeUrl=body.external_ticket_office_url,
-        ean=body.category_related_fields.ean if hasattr(body.category_related_fields, "ean") else None,
-        extraData=serialization.deserialize_extra_data(body.category_related_fields, venue_id=venue.id),
-        idAtProvider=body.id_at_provider,
-        isDuo=body.enable_double_bookings,
-        url=body.location.url if isinstance(body.location, serialization.DigitalLocation) else None,
-        withdrawalDetails=body.withdrawal_details,
-    )  # type: ignore[call-arg]
-    offer = offers_api.create_offer(
-        create_offer_schema,
-        venue=venue,
-        provider=current_api_key.provider,
-        offerer_address=offerer_address,
-    )
+    try:
+        authorization.get_venue_provider_or_raise_404(body.location.venue_id)
+        venue = utils.get_venue_with_offerer_address(body.location.venue_id)
+        offerer_address = utils.extract_offerer_address_from_location(body.location, venue=venue)
 
-    if body.image:
-        utils.save_image(body.image, offer)
-
-    if body.stock:
-        offers_api.create_stock(
-            offer=offer,
-            price=finance_utils.cents_to_full_unit(body.stock.price),
-            quantity=serialization.deserialize_quantity(body.stock.quantity),
-            booking_limit_datetime=body.stock.booking_limit_datetime,
-            creating_provider=current_api_key.provider,
+        create_offer_schema = offers_schemas.CreateOffer(
+            name=body.name,
+            subcategoryId=body.category_related_fields.subcategory_id,
+            audioDisabilityCompliant=body.accessibility.audio_disability_compliant,
+            mentalDisabilityCompliant=body.accessibility.mental_disability_compliant,
+            motorDisabilityCompliant=body.accessibility.motor_disability_compliant,
+            visualDisabilityCompliant=body.accessibility.visual_disability_compliant,
+            bookingContact=body.booking_contact,
+            bookingEmail=body.booking_email,
+            description=body.description,
+            externalTicketOfficeUrl=body.external_ticket_office_url,
+            ean=body.category_related_fields.ean if hasattr(body.category_related_fields, "ean") else None,
+            extraData=serialization.deserialize_extra_data(body.category_related_fields, venue_id=venue.id),
+            idAtProvider=body.id_at_provider,
+            isDuo=body.enable_double_bookings,
+            url=body.location.url if isinstance(body.location, serialization.DigitalLocation) else None,
+            withdrawalDetails=body.withdrawal_details,
+        )  # type: ignore[call-arg]
+        offer = offers_api.create_offer(
+            create_offer_schema,
+            venue=venue,
+            provider=current_api_key.provider,
+            offerer_address=offerer_address,
         )
 
-    offers_api.update_offer_fraud_information(offer, user=None)
+        if body.image:
+            utils.save_image(body.image, offer)
 
-    updates = body.dict(by_alias=True, exclude_unset=True)
-    now = datetime.now(UTC).replace(tzinfo=None)
-    publication_datetime = updates.get("publicationDatetime", now)
+        if body.stock:
+            offers_api.create_stock(
+                offer=offer,
+                price=finance_utils.cents_to_full_unit(body.stock.price),
+                quantity=serialization.deserialize_quantity(body.stock.quantity),
+                booking_limit_datetime=body.stock.booking_limit_datetime,
+                creating_provider=current_api_key.provider,
+            )
 
-    # if publication_datetime is explicitly set to None, the offer
-    # is a draft and it should not be finalized.
-    if publication_datetime:
-        offers_api.finalize_offer(
-            offer,
-            publication_datetime=body.publication_datetime,  # type: ignore[arg-type]
-            booking_allowed_datetime=body.booking_allowed_datetime,
-        )
+        offers_api.update_offer_fraud_information(offer, user=None)
 
-    provider_utils.public_api_add_log_extra(venue_id=venue.id, ean=create_offer_schema.ean)
-    if body.stock:
-        provider_utils.public_api_add_log_extra(
-            stock_price=body.stock.price,
-            stock_quantity=body.stock.quantity,
-            stock_booking_limit=body.stock.booking_limit_datetime,
-        )
+        updates = body.dict(by_alias=True, exclude_unset=True)
+        now = datetime.now(UTC).replace(tzinfo=None)
+        publication_datetime = updates.get("publicationDatetime", now)
 
-    if publication_datetime:
-        provider_utils.public_api_add_log_extra(
-            publication_datetime=body.publication_datetime,
-            booking_allowed_datetime=body.booking_allowed_datetime,
-        )
+        # if publication_datetime is explicitly set to None, the offer
+        # is a draft and it should not be finalized.
+        if publication_datetime:
+            offers_api.finalize_offer(
+                offer,
+                publication_datetime=body.publication_datetime,  # type: ignore[arg-type]
+                booking_allowed_datetime=body.booking_allowed_datetime,
+            )
+
+        provider_utils.public_api_add_log_extra(venue_id=venue.id, ean=create_offer_schema.ean)
+        if body.stock:
+            provider_utils.public_api_add_log_extra(
+                stock_price=body.stock.price,
+                stock_quantity=body.stock.quantity,
+                stock_booking_limit=body.stock.booking_limit_datetime,
+            )
+
+        if publication_datetime:
+            provider_utils.public_api_add_log_extra(
+                publication_datetime=body.publication_datetime,
+                booking_allowed_datetime=body.booking_allowed_datetime,
+            )
+    except Exception as exp:
+        offers_metrics.create_offer_requests_counter.labels(
+            status="failure",
+            error_type=type(exp).__name__,
+            **metrics_data,
+        ).inc()
+        raise
+
+    offers_metrics.create_offer_requests_counter.labels(
+        status="success",
+        error_type=None,
+        **metrics_data,
+    ).inc()
 
     return serialization.ProductOfferResponse.build_product_offer(offer)
 
@@ -280,6 +302,15 @@ def post_product_offer_by_ean(body: products_serializers.ProductsOfferByEanCreat
 
     chunk_size = settings.PUBLIC_API_EAN_PRODUCTS_BATCH_SIZE
     for products in chunks_utils.get_chunks(body.products, chunk_size=chunk_size):
+        offers_metrics.create_offer_requests_counter.labels(
+            origin="provider_product_offer_by_ean",
+            provider_id=current_api_key.provider.id,
+            provider_label=current_api_key.provider.name,
+            subcategory_id="ean",
+            status="sucess",
+            error_type=None,
+        ).inc(len(products))
+
         payload = offers_schemas.CreateOrUpdateEANOffersRequest(
             serialized_products_stocks=_serialize_products_from_body(products),
             venue_id=venue.id,
