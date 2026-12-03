@@ -115,7 +115,7 @@ dev = [
   "types-protobuf==7.35.1.20260906",
   "types-python-dateutil==2.9.0.20261116",
   "types-pytz==2026.6.0.20261031",
-  "types-pyyaml==6.0.12.20261113",
+  "types-pyyaml==6.0.12.20261122",
 ]
 
 [build-system]
