@@ -26,6 +26,7 @@ from pcapi.core.offers import repository as offers_repository
 from pcapi.core.offers import validation as offers_validation
 from pcapi.core.providers import models as providers_models
 from pcapi.models.offer_mixin import OfferStatus
+from pcapi.models.offer_mixin import OfferStatusGroup
 from pcapi.routes.serialization import BaseModel
 from pcapi.routes.serialization import ConfiguredBaseModel
 from pcapi.routes.serialization import HttpBodyModel
@@ -543,6 +544,41 @@ class ListEventOffersResponseModel(HttpBodyModel):
             nextCursor=encode_offers_cursor(next_cursor) if next_cursor else None,
             total=min(paginated_offer_ids.total, offers_constants.OFFERS_LIST_TOTAL_MAX),
             totalIsCapped=paginated_offer_ids.total > offers_constants.OFFERS_LIST_TOTAL_MAX,
+        )
+
+
+class OffersCountsQueryModel(HttpQueryParamsModel):
+    venue_id: int
+    name_or_ean: str | None = None
+    creation_mode: offers_constants.CreationMode | None = None
+    is_digital: bool | None = None
+    period_beginning_date: datetime.date | None = None
+    period_ending_date: datetime.date | None = None
+
+
+class OffersCountResponseModel(HttpBodyModel):
+    total: int
+    totalIsCapped: bool
+    countByStatusGroup: dict[OfferStatusGroup, int] | None
+
+    @classmethod
+    def build(cls, count: offers_repository.OffersCount) -> typing.Self:
+        return cls(
+            total=min(count.total, offers_constants.OFFERS_LIST_TOTAL_MAX),
+            totalIsCapped=count.total > offers_constants.OFFERS_LIST_TOTAL_MAX,
+            countByStatusGroup=count.count_by_status_group,
+        )
+
+
+class OffersCountsResponseModel(HttpBodyModel):
+    things: OffersCountResponseModel
+    events: OffersCountResponseModel
+
+    @classmethod
+    def build(cls, counts: offers_repository.OffersCounts) -> typing.Self:
+        return cls(
+            things=OffersCountResponseModel.build(counts.things),
+            events=OffersCountResponseModel.build(counts.events),
         )
 
 
