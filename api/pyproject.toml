@@ -112,7 +112,7 @@ dev = [
   "requests-mock ==1.12.1",
   "ruff==0.17.5",
   "squawk-cli==2.71.0",
-  "types-protobuf==7.35.1.20260906",
+  "types-protobuf==7.35.1.20261122",
   "types-python-dateutil==2.9.0.20261116",
   "types-pytz==2026.6.0.20261031",
   "types-pyyaml==6.0.12.20261113",
