@@ -329,10 +329,14 @@ class BaseFinanceBackend:
             )
         return res
 
+    def get_invoice_amount(self, invoice_id: int) -> int:
+        invoice = db.session.query(finance_models.Invoice).filter(finance_models.Invoice.id == invoice_id).one()
+        return invoice.amount
+
     def check_can_push_invoice(self) -> bool:
         return True
 
-    def push_invoice(self, invoice_payload: InvoicePayload) -> dict | None:
+    def push_invoice(self, invoice_payload: InvoicePayload, is_debt_transfer: bool = False) -> dict | None:
         raise NotImplementedError()
 
     def push_bank_account(self, bank_account: finance_models.BankAccount) -> dict | None:

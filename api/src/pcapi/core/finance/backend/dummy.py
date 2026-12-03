@@ -12,9 +12,11 @@ bank_accounts: list[finance_models.BankAccount] = []
 
 
 class DummyFinanceBackend(BaseFinanceBackend):
-    def push_invoice(self, invoice_payload: InvoicePayload) -> dict:
+    def push_invoice(self, invoice_payload: InvoicePayload, is_debt_transfer: bool = False) -> dict:
         invoices.append(invoice_payload)
-        return invoice_payload.__dict__
+        invoice_dict = invoice_payload.__dict__
+        invoice_dict["is_debt_transfer"] = is_debt_transfer
+        return invoice_dict
 
     def push_bank_account(self, bank_account: finance_models.BankAccount) -> dict:
         bank_accounts.append(bank_account)

@@ -70,7 +70,7 @@ def push_bank_accounts(count: int) -> None:
                     synchronize_session=False,
                 )
                 db.session.commit()
-                time_to_sleep = finance_backend.get_time_to_sleep_between_two_sync_requests()
+                time_to_sleep = finance_backend.get_minimum_delay_between_two_sync_requests()
                 time.sleep(time_to_sleep)
     finally:
         get_redis_client().delete(conf.REDIS_PUSH_BANK_ACCOUNT_LOCK)
@@ -131,7 +131,7 @@ def push_invoices(count: int, override_work_hours_check: bool = False) -> None:
                     finance_api.validate_invoices([invoice_id])
 
                 db.session.commit()
-                time_to_sleep = finance_backend.get_time_to_sleep_between_two_sync_requests()
+                time_to_sleep = finance_backend.get_minimum_delay_between_two_sync_requests()
                 time.sleep(time_to_sleep)
 
         # no break, all invoices processed without error
@@ -476,6 +476,7 @@ def transfer_debt_after_rejected_settlements() -> None:
         return
 
     backend_name = finance_backend.get_backend_name()
+    time_to_sleep = finance_backend.get_minimum_delay_between_two_sync_requests()
 
     for result in results:
         extra = {
@@ -489,9 +490,11 @@ def transfer_debt_after_rejected_settlements() -> None:
             finance_backend.push_invoice_debt_cancellation(
                 result.invoiceId, result.oldBankAccountId, result.newBankAccountId
             )
+            time.sleep(time_to_sleep)
             logger.info("Push invoice debt recreation", extra=extra)
             finance_backend.push_invoice_debt_recreation(
                 result.invoiceId, result.oldBankAccountId, result.newBankAccountId
             )
+            time.sleep(time_to_sleep)
         except Exception as exc:
             logger.exception("Unable to push invoice", extra=extra | {"exc": str(exc)})

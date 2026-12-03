@@ -54,6 +54,8 @@ INVENTORY_IDS = {
     "OCCOLMEG": "CTCOLMEG0000",
     "CGCOLMEG": "CGCOLMEG0000",
 }
+DEBT_TRANSFER_INVENTORY_ID = "ATTENTEBO"
+DEBT_TRANSFER_TITLE = "Transfert de dette"
 
 
 class CegidFinanceBackend(BaseFinanceBackend):
@@ -215,7 +217,7 @@ class CegidFinanceBackend(BaseFinanceBackend):
         now = datetime.datetime.now(finance_utils.ACCOUNTING_TIMEZONE)
         return now.weekday() in allowed_weekdays or now.hour in allowed_hours
 
-    def push_invoice(self, invoice_payload: InvoicePayload) -> dict:
+    def push_invoice(self, invoice_payload: InvoicePayload, is_debt_transfer: bool = False) -> dict:
         """
         Create a new invoice.
         """
@@ -223,22 +225,39 @@ class CegidFinanceBackend(BaseFinanceBackend):
         params = {"$expand": "Details"}
 
         is_debit_note = invoice_payload.reference.startswith("A")
-        invoice_lines = self.get_invoice_lines(invoice_payload.invoice_id)
-        lines = [
-            {
-                "Amount": {"value": self._format_amount(line["amount"], is_debit_note)},
-                "Branch": {"value": "PASSCULT"},
-                "InventoryID": {"value": INVENTORY_IDS[line["product_id"]]},
-                "TransactionDescription": {"value": line["title"]},
-                "Description": {"value": line["title"]},
-                "Qty": {"value": 1},
-                "UnitCost": {"value": self._format_amount(line["amount"], is_debit_note)},
-                "UOM": {"value": "UNITE"},
-            }
-            for line in invoice_lines
-        ]
 
-        total_amount_str = self._format_amount(sum(e["amount"] for e in invoice_lines), is_debit_note)
+        if is_debt_transfer:
+            total_amount_str = self._format_amount(self.get_invoice_amount(invoice_payload.invoice_id), is_debit_note)
+            lines = [
+                {
+                    "Amount": {"value": total_amount_str},
+                    "Branch": {"value": "PASSCULT"},
+                    "InventoryID": {"value": DEBT_TRANSFER_INVENTORY_ID},
+                    "TransactionDescription": {"value": DEBT_TRANSFER_TITLE},
+                    "Description": {"value": DEBT_TRANSFER_TITLE},
+                    "Qty": {"value": 1},
+                    "UnitCost": {"value": total_amount_str},
+                    "UOM": {"value": "UNITE"},
+                }
+            ]
+
+        else:
+            invoice_lines = self.get_invoice_lines(invoice_payload.invoice_id)
+            lines = [
+                {
+                    "Amount": {"value": self._format_amount(line["amount"], is_debit_note)},
+                    "Branch": {"value": "PASSCULT"},
+                    "InventoryID": {"value": INVENTORY_IDS[line["product_id"]]},
+                    "TransactionDescription": {"value": line["title"]},
+                    "Description": {"value": line["title"]},
+                    "Qty": {"value": 1},
+                    "UnitCost": {"value": self._format_amount(line["amount"], is_debit_note)},
+                    "UOM": {"value": "UNITE"},
+                }
+                for line in invoice_lines
+            ]
+
+            total_amount_str = self._format_amount(sum(e["amount"] for e in invoice_lines), is_debit_note)
 
         body = {
             "Amount": {"value": total_amount_str},

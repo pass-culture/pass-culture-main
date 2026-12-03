@@ -18,7 +18,6 @@ from pcapi.core.finance.backend.base import SettlementType
 from pcapi.core.finance.backend.dummy import DummyFinanceBackend
 from pcapi.core.finance.backend.dummy import bank_accounts as dummy_bank_accounts
 from pcapi.core.finance.backend.dummy import invoices as dummy_invoices
-from pcapi.core.finance.backend.dummy import invoices as test_invoices
 from pcapi.core.finance.conf import REDIS_PUSH_INVOICE_LOCK
 from pcapi.core.mails.transactional.brevo_template_ids import TransactionalEmail
 from pcapi.core.offerers import factories as offerers_factories
@@ -660,8 +659,8 @@ class TransferDebtAfterRejectedSettlementsTest:
 
         external.transfer_debt_after_rejected_settlements()
 
-        assert len(test_invoices) == 2
-        for payload in test_invoices:
+        assert len(dummy_invoices) == 2
+        for payload in dummy_invoices:
             assert isinstance(payload, InvoicePayload)
             assert payload.invoice_id == pending_invoice_2.id
             assert payload.invoice_date.timestamp() == pytest.approx(now.timestamp(), rel=1)
@@ -669,12 +668,14 @@ class TransferDebtAfterRejectedSettlementsTest:
                 payload.description
                 == f"REC_{pending_invoice_2.reference} - Changement BA de {old_ba.id} \xe0 {new_ba.id}"
             )
-        assert test_invoices[0].reference == f"{pending_invoice_2.reference}_A"
-        assert test_invoices[0].bank_account_id == str(old_ba.id)
-        assert test_invoices[0].invoice_external_type == ExternalType.ADR.value
-        assert test_invoices[1].reference == f"{pending_invoice_2.reference}_R"
-        assert test_invoices[1].bank_account_id == str(new_ba.id)
-        assert test_invoices[1].invoice_external_type == ExternalType.ACR.value
+        assert dummy_invoices[0].reference == f"{pending_invoice_2.reference}_A"
+        assert dummy_invoices[0].bank_account_id == str(old_ba.id)
+        assert dummy_invoices[0].invoice_external_type == ExternalType.ADR.value
+        assert dummy_invoices[0].is_debt_transfer is True
+        assert dummy_invoices[1].reference == f"{pending_invoice_2.reference}_R"
+        assert dummy_invoices[1].bank_account_id == str(new_ba.id)
+        assert dummy_invoices[1].invoice_external_type == ExternalType.ACR.value
+        assert dummy_invoices[1].is_debt_transfer is True
 
     def test_transfer_debt_select_first_link_which_replaces(self):
         now = date_utils.get_naive_utc_now()
@@ -697,18 +698,20 @@ class TransferDebtAfterRejectedSettlementsTest:
 
         external.transfer_debt_after_rejected_settlements()
 
-        assert len(test_invoices) == 2
-        for payload in test_invoices:
+        assert len(dummy_invoices) == 2
+        for payload in dummy_invoices:
             assert isinstance(payload, InvoicePayload)
             assert payload.invoice_id == invoice.id
             assert payload.invoice_date.timestamp() == pytest.approx(now.timestamp(), rel=1)
             assert payload.description == f"REC_{invoice.reference} - Changement BA de {old_ba.id} \xe0 {new_ba.id}"
-        assert test_invoices[0].reference == f"{invoice.reference}_A"
-        assert test_invoices[0].bank_account_id == str(old_ba.id)
-        assert test_invoices[0].invoice_external_type == ExternalType.ADR.value
-        assert test_invoices[1].reference == f"{invoice.reference}_R"
-        assert test_invoices[1].bank_account_id == str(new_ba.id)
-        assert test_invoices[1].invoice_external_type == ExternalType.ACR.value
+        assert dummy_invoices[0].reference == f"{invoice.reference}_A"
+        assert dummy_invoices[0].bank_account_id == str(old_ba.id)
+        assert dummy_invoices[0].invoice_external_type == ExternalType.ADR.value
+        assert dummy_invoices[0].is_debt_transfer is True
+        assert dummy_invoices[1].reference == f"{invoice.reference}_R"
+        assert dummy_invoices[1].bank_account_id == str(new_ba.id)
+        assert dummy_invoices[1].invoice_external_type == ExternalType.ACR.value
+        assert dummy_invoices[1].is_debt_transfer is True
 
     @pytest.mark.parametrize("timespan_end", [None, date_utils.get_naive_utc_now() - datetime.timedelta(days=10)])
     def test_transfer_debt_no_new_bank_account(self, timespan_end):
@@ -726,7 +729,7 @@ class TransferDebtAfterRejectedSettlementsTest:
 
         external.transfer_debt_after_rejected_settlements()
 
-        assert len(test_invoices) == 0
+        assert len(dummy_invoices) == 0
 
     @pytest.mark.parametrize(
         "status",
@@ -756,7 +759,7 @@ class TransferDebtAfterRejectedSettlementsTest:
 
         external.transfer_debt_after_rejected_settlements()
 
-        assert len(test_invoices) == 0
+        assert len(dummy_invoices) == 0
 
     def test_transfer_debt_new_bank_account_does_not_replace_old(self):
         now = date_utils.get_naive_utc_now()
@@ -776,7 +779,7 @@ class TransferDebtAfterRejectedSettlementsTest:
 
         external.transfer_debt_after_rejected_settlements()
 
-        assert len(test_invoices) == 0
+        assert len(dummy_invoices) == 0
 
 
 class ExternalFinanceCommandTest:
