@@ -15,6 +15,8 @@ import pcapi.core.finance.api as finance_api
 import pcapi.core.finance.factories as finance_factories
 import pcapi.core.finance.models as finance_models
 from pcapi.connectors.dms import models as dms_models
+from pcapi.core.auth import factories as auth_factories
+from pcapi.core.auth import models as auth_models
 from pcapi.core.finance import deposit_api
 from pcapi.core.offerers import factories as offerers_factories
 from pcapi.core.subscription import factories as subscription_factories
@@ -612,7 +614,7 @@ class UserLoginTest:
     @pytest.mark.usefixtures("clean_database")
     def test_empty_password_update_with_sso(self):
         user = users_factories.UserFactory()
-        users_factories.SingleSignOnFactory(user=user)
+        auth_factories.SingleSignOnFactory(user=user)
 
         with transaction():
             user.password = None
@@ -623,7 +625,7 @@ class UserLoginTest:
     @pytest.mark.usefixtures("clean_database")
     def test_empty_password_insert_with_sso(self):
         new_user = user_models.User(email="test@example.com")
-        single_sign_on = user_models.SingleSignOn(user=new_user, ssoProvider="google", ssoUserId="user_id")
+        single_sign_on = auth_models.SingleSignOn(user=new_user, ssoProvider="google", ssoUserId="user_id")
 
         with transaction():
             new_user.password = None

@@ -15,6 +15,7 @@ from flask import url_for
 from pcapi import settings as pcapi_settings
 from pcapi.connectors.dms import models as dms_models
 from pcapi.core import token as token_utils
+from pcapi.core.auth import factories as auth_factories
 from pcapi.core.bookings import factories as bookings_factories
 from pcapi.core.bookings import models as bookings_models
 from pcapi.core.categories import subcategories
@@ -2341,7 +2342,7 @@ class UpdatePublicAccountTest(PostEndpointHelper):
             id_piece_number="123456654321",
             phoneNumber="+33601234567",
         )
-        users_factories.SingleSignOnFactory(user=user)
+        auth_factories.SingleSignOnFactory(user=user)
 
         form_data = {
             "first_name": "Comte ",

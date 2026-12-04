@@ -10,6 +10,8 @@ from dateutil.relativedelta import relativedelta
 
 import pcapi.core.mails.testing as mails_testing
 from pcapi import settings
+from pcapi.core.auth import factories as auth_factories
+from pcapi.core.auth import models as auth_models
 from pcapi.core.bookings import api as bookings_api
 from pcapi.core.bookings import exceptions as bookings_exceptions
 from pcapi.core.bookings import factories as bookings_factories
@@ -368,7 +370,7 @@ class ChangeUserEmailTest:
     def test_change_user_email(self):
         # Given
         user = users_factories.UserFactory(email=self.old_email, firstName="UniqueNameForEmailChangeTest")
-        users_factories.SingleSignOnFactory(user=user)
+        auth_factories.SingleSignOnFactory(user=user)
         users_factories.UserSessionFactory(user=user)
         users_factories.NativeUserSessionFactory(user=user)
 
@@ -381,7 +383,7 @@ class ChangeUserEmailTest:
         assert db.session.query(users_models.User).filter_by(email=self.old_email).first() is None
         assert db.session.query(users_models.UserSession).filter_by(userId=user.id).first() is None
         assert db.session.query(users_models.NativeUserSession).filter_by(userId=user.id).first() is None
-        assert db.session.query(users_models.SingleSignOn).filter_by(userId=user.id).first() is None
+        assert db.session.query(auth_models.SingleSignOn).filter_by(userId=user.id).first() is None
 
         assert len(user.email_history) == 1
 
@@ -395,7 +397,7 @@ class ChangeUserEmailTest:
     def test_change_user_email_new_email_already_existing(self):
         # Given
         user = users_factories.UserFactory(email=self.old_email, firstName="UniqueNameForEmailChangeTest")
-        users_factories.SingleSignOnFactory(user=user)
+        auth_factories.SingleSignOnFactory(user=user)
         other_user = users_factories.UserFactory(email=self.new_email)
 
         # When
@@ -409,9 +411,7 @@ class ChangeUserEmailTest:
         assert other_user.email == self.new_email
 
         single_sign_on = (
-            db.session.query(users_models.SingleSignOn)
-            .filter(users_models.SingleSignOn.userId == user.id)
-            .one_or_none()
+            db.session.query(auth_models.SingleSignOn).filter(auth_models.SingleSignOn.userId == user.id).one_or_none()
         )
         assert single_sign_on is not None
 

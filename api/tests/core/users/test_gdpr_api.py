@@ -19,6 +19,8 @@ import pcapi.core.subscription.models as subscription_models
 from pcapi import settings
 from pcapi.connectors.dms import models as dms_models
 from pcapi.connectors.sso.apple import AppleSSOProvider
+from pcapi.core.auth import factories as auth_factories
+from pcapi.core.auth.models import SingleSignOn
 from pcapi.core.bookings import factories as bookings_factories
 from pcapi.core.bookings import models as bookings_models
 from pcapi.core.chronicles import factories as chronicles_factories
@@ -45,7 +47,6 @@ from pcapi.core.users import factories as users_factories
 from pcapi.core.users import gdpr_api
 from pcapi.core.users import models as users_models
 from pcapi.core.users import testing as brevo_testing
-from pcapi.core.users.models import SingleSignOn
 from pcapi.models import db
 from pcapi.models.validation_status_mixin import ValidationStatus
 from pcapi.utils import date as date_utils
@@ -2843,11 +2844,11 @@ class AnonymizeUserByIdTest:
         user = users_factories.UserFactory(
             email=email,
             single_sign_ons=[
-                users_factories.SingleSignOnFactory(
+                auth_factories.SingleSignOnFactory(
                     ssoProvider="apple",
                     ssoExtraData={"mobile": "a-good-refresh-token"},
                 ),
-                users_factories.SingleSignOnFactory(ssoProvider="google"),
+                auth_factories.SingleSignOnFactory(ssoProvider="google"),
             ],
         )
 
