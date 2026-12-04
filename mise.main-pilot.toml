@@ -1,0 +1,31 @@
+# This mise config represents the future default `mise.toml` config,
+# which will be automatically inherited by all the env-specific `mise.*.toml` config.
+# In the meantime, it's opt-in only: `MISE_ENV=main-pilot mise [command]`.
+
+min_version = "2026.11.16"
+
+[settings]
+lockfile = true
+experimental = true
+lockfile_platforms = ["linux-x64", "linux-arm64", "macos-x64", "macos-arm64"]
+minimum_release_age = "7d"
+
+[tools]
+"pipx:commitizen" = { version = "4.20.1", minimum_release_age = "7d" }
+gcloud = "594.0.1"
+gitleaks = "8.30.1"
+kubectl = "1.36.7"
+node = "24.22.1"
+pnpm = { version = "11.11.0", os = ["linux", "macos/arm64"] }
+# pnpm ≥ 11 ships no macOS binary for Intel chips, that's why we get it from npm instead.
+"npm:pnpm" = { version = "11.11.0", os = ["macos/x64"], minimum_release_age = "7d" }
+python = "3.13.18"
+"pipx:semgrep" = { version = "1.156.0", minimum_release_age = "7d" }
+uv = "0.13.5"
+
+[env]
+# https://mise.jdx.dev/environments/#env-python-venv
+_.python.venv = { path = "api/.venv", create = true }
+# https://docs.astral.sh/uv/reference/environment/
+UV_PYTHON = { value = "{% if tools.python is defined %}{{ tools.python.path }}{% endif %}", tools = true }
+UV_PYTHON_DOWNLOADS = "never"
