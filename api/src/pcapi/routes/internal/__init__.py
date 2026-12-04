@@ -13,6 +13,7 @@ def install_routes(app: Flask) -> None:
     if settings.ENABLE_TEST_ROUTES:
         from . import e2e
         from . import e2e_account
+        from . import e2e_auth
         from . import e2e_offer
         from . import e2e_provider
         from . import e2e_venue
