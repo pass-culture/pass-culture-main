@@ -10,13 +10,16 @@ import pytest
 
 from pcapi import settings
 from pcapi.core.auth.mfa_api import USER_BAN_REDIS_KEY
+from pcapi.core.auth.mfa_api import get_hashed_password_salt
 from pcapi.core.history import factories as history_factories
 from pcapi.core.mails import testing as mails_testing
 from pcapi.core.mails.transactional.brevo_template_ids import TransactionalEmail
+from pcapi.core.users import api as users_api
 from pcapi.core.users import constants as users_constants
 from pcapi.core.users import factories as users_factories
 from pcapi.core.users import models as users_models
 from pcapi.models import db
+from pcapi.utils.transaction_manager import atomic
 
 
 pytestmark = pytest.mark.usefixtures("db_session")
@@ -339,12 +342,13 @@ def _count_native_sessions(user_id: int) -> int:
 class OtpMfaHelper:
     default_token = secrets.token_urlsafe(64)  # reuse the same token for all tests and avoid security warning
 
-    def _generate_session(self, user_id, redis, second_factor=None, current_step=None):
+    def _generate_session(self, user, redis, second_factor=None, current_step=None):
         redis.set(
             SESSION_KEY_PATTERN % self.default_token,
             json.dumps(
                 {
-                    "user_id": user_id,
+                    "user_id": user.id,
+                    "hashed_salt": get_hashed_password_salt(user),
                     "expiration": (int(time.time()) + 900),
                     "available_second_factors": second_factor if second_factor is not None else ["OTP_MAIL"],
                     "current_step": current_step,
@@ -360,7 +364,7 @@ class OtpMailChallengeTest(OtpMfaHelper):
 
     def test_nominal(self, client, redis):
         user = users_factories.UserFactory()
-        self._generate_session(user.id, redis=redis)
+        self._generate_session(user, redis=redis)
 
         response = client.post(self.url, json={"mfaToken": self.default_token})
         assert response.status_code == 200
@@ -389,7 +393,7 @@ class OtpMailChallengeTest(OtpMfaHelper):
     def test_new_otp(self, client, redis):
         user = users_factories.UserFactory()
         self._generate_session(
-            user.id,
+            user,
             redis=redis,
             current_step={"otp": "AZERTY", "next_email_at": int(time.time()), "retry_left": 1},
         )
@@ -421,7 +425,7 @@ class OtpMailChallengeTest(OtpMfaHelper):
     def test_new_otp_too_early(self, client, redis):
         user = users_factories.UserFactory()
         self._generate_session(
-            user.id,
+            user,
             redis=redis,
             current_step={
                 "otp": "AZERTY",
@@ -451,7 +455,7 @@ class OtpMailChallengeTest(OtpMfaHelper):
 
     def test_user_blocked(self, client, redis):
         user = users_factories.UserFactory()
-        self._generate_session(user.id, redis=redis)
+        self._generate_session(user, redis=redis)
         redis.set(USER_BAN_REDIS_KEY % user.id, "1", ex=250)
 
         response = client.post(self.url, json={"mfaToken": self.default_token})
@@ -468,7 +472,7 @@ class OtpMailChallengeTest(OtpMfaHelper):
     def test_invalid_second_factor(self, client, redis):
         user = users_factories.UserFactory()
         users_factories.NativeUserSessionFactory(user=user)
-        self._generate_session(user.id, redis=redis, second_factor=[])
+        self._generate_session(user, redis=redis, second_factor=[])
 
         response = client.post(self.url, json={"mfaToken": self.default_token})
         assert response.status_code == 403
@@ -481,7 +485,7 @@ class OtpMailChallengeTest(OtpMfaHelper):
         assert mails_testing.outbox[0]["template"] == dataclasses.asdict(TransactionalEmail.MFA_FAILED.value)
 
 
-class SubmitOtpMailTest(OtpMfaHelper):
+class OtpResponseMailTest(OtpMfaHelper):
     url = "/native/v3/otp/response"
 
     def test_success(self, client, redis):
@@ -490,7 +494,7 @@ class SubmitOtpMailTest(OtpMfaHelper):
             lastConnectionDate=datetime.datetime(2020, 1, 1),
         )
         self._generate_session(
-            user.id,
+            user,
             redis=redis,
             current_step={"otp": "AZERTY", "next_email_at": int(time.time()) + 20, "retry_left": 1},
         )
@@ -517,7 +521,7 @@ class SubmitOtpMailTest(OtpMfaHelper):
         user = users_factories.UserFactory(isActive=True)
         users_factories.NativeUserSessionFactory(user=user)
         self._generate_session(
-            user.id,
+            user,
             redis=redis,
             current_step={"otp": "AZERTY", "next_email_at": int(time.time()) + 20, "retry_left": 3},
         )
@@ -551,7 +555,7 @@ class SubmitOtpMailTest(OtpMfaHelper):
     def test_wrong_otp_no_retry(self, client, redis):
         user = users_factories.UserFactory(isActive=True)
         self._generate_session(
-            user.id,
+            user,
             redis=redis,
             current_step={"otp": "AZERTY", "next_email_at": int(time.time()) + 20, "retry_left": 1},
         )
@@ -579,7 +583,7 @@ class SubmitOtpMailTest(OtpMfaHelper):
     def test_user_blocked(self, client, redis):
         user = users_factories.UserFactory(isActive=True)
         self._generate_session(
-            user.id,
+            user,
             redis=redis,
             current_step={"otp": "AZERTY", "next_email_at": int(time.time()) + 20, "retry_left": 3},
         )
@@ -594,7 +598,7 @@ class SubmitOtpMailTest(OtpMfaHelper):
     def test_invalid_second_factor(self, client, redis):
         user = users_factories.UserFactory(isActive=True)
         users_factories.NativeUserSessionFactory(user=user)
-        self._generate_session(user.id, redis=redis, second_factor=[])
+        self._generate_session(user, redis=redis, second_factor=[])
 
         response = client.post(self.url, json={"response": "AZERTY", "mfaToken": self.default_token})
 
@@ -611,10 +615,7 @@ class SubmitOtpMailTest(OtpMfaHelper):
     def test_never_called_get(self, client, redis):
         user = users_factories.UserFactory(isActive=True)
         users_factories.NativeUserSessionFactory(user=user)
-        self._generate_session(
-            user.id,
-            redis=redis,
-        )
+        self._generate_session(user, redis=redis)
 
         response = client.post(self.url, json={"response": "AZERTY", "mfaToken": self.default_token})
 
@@ -628,11 +629,42 @@ class SubmitOtpMailTest(OtpMfaHelper):
         assert len(mails_testing.outbox) == 1
         assert mails_testing.outbox[0]["template"] == dataclasses.asdict(TransactionalEmail.MFA_FAILED.value)
 
-    def test_user_deleted(self, client, redis):
+    def test_user_password_changed(self, client, redis):
+        user = users_factories.UserFactory(isActive=True)
+        users_factories.NativeUserSessionFactory(user=user)
         self._generate_session(
-            0,
+            user,
             redis=redis,
             current_step={"otp": "AZERTY", "next_email_at": int(time.time()) + 20, "retry_left": 3},
+        )
+
+        with atomic():
+            users_api.update_user_password(user, "new_password")
+
+        response = client.post(self.url, json={"response": "AZERTY", "mfaToken": self.default_token})
+
+        assert response.status_code == 400, response.json
+        assert response.json == {"general": ["Identifiant ou Mot de passe incorrect"]}
+        assert redis.keys(SESSION_KEY_PATTERN % "*") == []
+        assert not redis.exists(USER_BAN_REDIS_KEY % user.id)
+
+        assert _count_native_sessions(user.id) == 0
+        assert len(mails_testing.outbox) == 0
+
+    def test_user_deleted(self, client, redis):
+        redis.set(
+            SESSION_KEY_PATTERN % self.default_token,
+            json.dumps(
+                {
+                    "user_id": 0,
+                    "hashed_salt": "abc",
+                    "expiration": (int(time.time()) + 900),
+                    "available_second_factors": ["OTP_MAIL"],
+                    "current_step": {"otp": "AZERTY", "next_email_at": int(time.time()) + 20, "retry_left": 3},
+                    "device_info": DEVICE_INFO,
+                },
+            ),
+            ex=123,
         )
 
         response = client.post(self.url, json={"response": "AZERTY", "mfaToken": self.default_token})

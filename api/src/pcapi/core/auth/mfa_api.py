@@ -1,4 +1,5 @@
 import enum
+import hashlib
 import logging
 import secrets
 import time
@@ -61,6 +62,10 @@ class MultifactorAuthenticationExpiredSession(Exception):
     pass
 
 
+class OnlySSOLoginAllowed(Exception):
+    pass
+
+
 class OtpMailStep(pydantic.BaseModel):
     otp: str
     next_email_at: int
@@ -69,6 +74,7 @@ class OtpMailStep(pydantic.BaseModel):
 
 class MfaAuthSession(pydantic.BaseModel):
     user_id: int
+    hashed_salt: str
     expiration: int
     available_second_factors: list[SecondFactor]
     current_step: OtpMailStep | None
@@ -158,12 +164,23 @@ def create_auth_session(
 ) -> tuple[MfaAuthSession, str]:
     session = MfaAuthSession(
         user_id=user.id,
+        hashed_salt=get_hashed_password_salt(user),
         expiration=int(time.time()) + settings.NATIVE_APP_AUTHENTICATION_SESSION_MAX_DURATION,
         available_second_factors=_get_available_mfas(user),
         current_step=None,
         device_info=device_info,
     )
     return session, save_auth_session(session)
+
+
+def get_hashed_password_salt(user: users_models.User) -> str:
+    if not user.password:
+        raise OnlySSOLoginAllowed()
+    if settings.USE_FAST_AND_INSECURE_PASSWORD_HASHING_ALGORITHM:
+        salt = user.password
+    else:
+        salt = user.password[7:29]
+    return hashlib.sha256(f"{user.id}{salt.decode()}".encode()).hexdigest()
 
 
 def load_auth_session(token: str, second_factor: SecondFactor) -> MfaAuthSession:
@@ -223,8 +240,6 @@ def check_otp_mail_response(user_id: int, step: OtpMailStep, response: str) -> b
     if response == step.otp:
         return True
 
-    # TODO(dnguyen): add a check on the user password salt to invalidate response on password change
-
     step.retry_left -= 1
     if step.retry_left <= 0:
         raise MultifactorAuthenticationTooManyAttempts(
@@ -238,6 +253,11 @@ def get_session_user(session: MfaAuthSession) -> users_models.User:
     if not user:
         # this should not be possible but let's be defensive
         raise users_exceptions.UserDoesNotExist()
+
+    current_password_salt = get_hashed_password_salt(user)
+    has_password_changed = session.hashed_salt != current_password_salt
+    if has_password_changed:
+        raise users_exceptions.InvalidToken()
 
     return user
 
