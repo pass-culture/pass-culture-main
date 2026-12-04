@@ -40,6 +40,7 @@ from pcapi.core.finance import models as finance_models
 from pcapi.core.geography import models as geography_models
 from pcapi.core.highlights import models as highlights_models
 from pcapi.core.mails import transactional as transactional_mails
+from pcapi.core.mails.transactional.utils import get_offer_recipients
 from pcapi.core.offerers import models as offerers_models
 from pcapi.core.offerers import repository as offerers_repository
 from pcapi.core.offers import api as offers_api
@@ -1539,23 +1540,6 @@ def reject_offer(offer_id: int) -> response_utils.BackofficeResponse:
     return request_utils.safe_redirect_back(request, url_for("backoffice.offer.list_offers"))
 
 
-def _get_offer_recipients(offer: offers_models.Offer) -> list[str]:
-    if offer.venue.bookingEmail:
-        return [offer.venue.bookingEmail]
-
-    # Additional query in a loop is acceptable here since we rarely have no venue.bookingEmail
-    user_offerer_emails = (
-        db.session.query(users_models.User.email)
-        .join(users_models.User.UserOfferers)
-        .filter(
-            offerers_models.UserOfferer.offererId == offer.venue.managingOffererId,
-            offerers_models.UserOfferer.isValidated,
-        )
-        .all()
-    )
-    return [email for (email,) in user_offerer_emails]
-
-
 def _batch_validate_offers(offer_ids: list[int]) -> None:
     new_validation = offers_models.OfferValidationStatus.APPROVED
 
@@ -1616,7 +1600,7 @@ def _batch_validate_offers(offer_ids: list[int]) -> None:
             db.session.add(offer)
 
             if not was_manually_pending:
-                recipients = _get_offer_recipients(offer)
+                recipients = get_offer_recipients(offer)
                 offer_data = transactional_mails.get_email_data_from_offer(offer, old_validation, new_validation)
                 transactional_mails.send_offer_validation_status_update_email(offer_data, recipients)
 
@@ -1670,7 +1654,7 @@ def _batch_reject_offers(offer_ids: list[int]) -> None:
             db.session.add(offer)
             db.session.flush()
 
-            recipients = _get_offer_recipients(offer)
+            recipients = get_offer_recipients(offer)
             offer_data = transactional_mails.get_email_data_from_offer(offer, old_validation, new_validation)
             transactional_mails.send_offer_validation_status_update_email(offer_data, recipients)
 
