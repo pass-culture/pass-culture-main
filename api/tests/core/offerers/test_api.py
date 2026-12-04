@@ -5400,7 +5400,8 @@ class DetectUnexpectedVenueStatusTest:
 
 class NotifyTaggedVenuesStillClosedTest:
     def test_nothing_sent_if_there_is_no_event(self):
-        offerers_api.notify_tagged_venues_still_closed(30)
+        with atomic():
+            offerers_api.notify_tagged_venues_still_closed(30)
         assert not mails_testing.outbox
 
     def test_nothing_sent_to_venue_without_a_booking_email(self):
@@ -5410,8 +5411,48 @@ class NotifyTaggedVenuesStillClosedTest:
             venueId=venue.id, actionType=history_constants.ActionType.VENUE_ADD_CLOSURE_TAG, actionDate=two_months_ago
         )
 
-        offerers_api.notify_tagged_venues_still_closed(30)
+        with atomic():
+            offerers_api.notify_tagged_venues_still_closed(30)
         assert not mails_testing.outbox
+
+    def test_ignore_venue_that_already_has_been_notified(self):
+        two_months_ago = datetime.datetime.now(datetime.UTC) - datetime.timedelta(days=60)
+
+        history_factories.ActionHistoryFactory(
+            venueId=offerers_factories.VenueFactory().id,
+            actionType=history_constants.ActionType.VENUE_ADD_CLOSURE_TAG,
+            actionDate=two_months_ago,
+        )
+        history_factories.ActionHistoryFactory(
+            venueId=offerers_factories.VenueFactory().id,
+            actionType=history_constants.ActionType.VENUE_ADD_CLOSURE_TAG,
+            actionDate=two_months_ago,
+        )
+
+        # 1. fetch action history rows
+        # 2. fetch related venues
+        # 3. fetch all history rows for these venues
+        # 4. fetch venues' addresses (through offerer address)
+        # 5. save venue closure notification event for first venue
+        # 6. save venue closure notification event for second venue
+        with assert_num_queries(6):
+            with atomic():
+                # first call should acknowledge that the venue has been notified
+                offerers_api.notify_tagged_venues_still_closed(30)
+
+            assert len(mails_testing.outbox) == 2  # one per venue
+            assert mails_testing.outbox[0]["template"] == dataclasses.asdict(
+                TransactionalEmail.VENUE_STILL_NOT_CLOSED_REMINDER.value
+            )
+
+        # 1. fetch action history rows
+        # 2. fetch related venues
+        # 3. fetch all history rows for these venues
+        # 4. fetch venues' addresses (through offerer address)
+        with assert_num_queries(4):
+            with atomic():
+                offerers_api.notify_tagged_venues_still_closed(30)
+            assert len(mails_testing.outbox) == 2  # no new e-mail
 
     @time_machine.travel("2025-06-01 10:00:00")
     def test_send_email_as_expected(self):
@@ -5423,7 +5464,8 @@ class NotifyTaggedVenuesStillClosedTest:
             venueId=venue.id, actionType=history_constants.ActionType.VENUE_ADD_CLOSURE_TAG, actionDate=two_months_ago
         )
 
-        offerers_api.notify_tagged_venues_still_closed(30)
+        with atomic():
+            offerers_api.notify_tagged_venues_still_closed(30)
 
         assert len(mails_testing.outbox) == 1
         assert mails_testing.outbox[0]["template"] == dataclasses.asdict(
