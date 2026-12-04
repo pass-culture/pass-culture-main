@@ -1834,3 +1834,38 @@ class VenueEligibilityDocument(PcObject, Model):
     dateUpdated: sa_orm.Mapped[datetime] = sa_orm.mapped_column(
         sa.DateTime, nullable=False, default=date_utils.get_naive_utc_now, onupdate=date_utils.get_naive_utc_now
     )
+
+    files: sa_orm.Mapped[list["VenueEligibilityDocumentFile"]] = sa_orm.relationship(
+        "VenueEligibilityDocumentFile",
+        foreign_keys="VenueEligibilityDocumentFile.documentId",
+        back_populates="document",
+    )
+
+
+class VenueEligibilityDocumentFileMetadata(typing.TypedDict):
+    name: str
+    content_type: str  # application/pdf, image/png, ...
+    size: int  # in bytes
+
+
+class VenueEligibilityDocumentFile(PcObject, Model):
+    __tablename__ = "venue_eligibility_document_file"
+
+    documentId: sa_orm.Mapped[int] = sa_orm.mapped_column(
+        sa.BigInteger, sa.ForeignKey("venue_eligibility_document.id"), nullable=False, index=True
+    )
+    document: sa_orm.Mapped["VenueEligibilityDocument"] = sa_orm.relationship(
+        "VenueEligibilityDocument", foreign_keys=[documentId], back_populates="files"
+    )
+
+    # id of the object on the storage side
+    objectId: sa_orm.Mapped[str] = sa_orm.mapped_column(sa.Text, nullable=False)
+
+    dateCreated: sa_orm.Mapped[datetime] = sa_orm.mapped_column(
+        sa.DateTime, nullable=False, default=date_utils.get_naive_utc_now
+    )
+    dateDeleted: sa_orm.Mapped[datetime | None] = sa_orm.mapped_column(sa.DateTime, nullable=True)
+
+    metaData: sa_orm.Mapped[VenueEligibilityDocumentFileMetadata] = sa_orm.mapped_column(
+        MutableDict.as_mutable(JSONB), nullable=False
+    )
