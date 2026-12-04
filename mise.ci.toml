@@ -1,6 +1,7 @@
 [settings]
 lockfile = true
 experimental = true
+minimum_release_age = "7d"
 
 [tools]
 pipx = "latest"
