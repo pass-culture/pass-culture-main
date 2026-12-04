@@ -2,6 +2,10 @@
 @use "styles/mixins/_rem.scss" as rem;
 @use "styles/mixins/_fonts.scss" as fonts;
 
+.content {
+  position: relative;
+}
+
 .headings-wrapper {
   margin-bottom: var(--size-spacing-2xl);
 }

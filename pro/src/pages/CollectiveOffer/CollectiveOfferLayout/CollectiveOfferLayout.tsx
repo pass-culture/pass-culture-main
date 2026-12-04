@@ -140,31 +140,33 @@ export const CollectiveOfferLayout = ({
 
   return (
     <ContentLayout>
-      <div className={styles['headings-wrapper']}>
-        {isTemplate && <Tag label="Offre vitrine" />}
-        <h1 className={styles['title']}>{getTitle()}</h1>
-        {subTitle && <p className={styles['subtitle']}>{subTitle}</p>}
+      <div className={styles['content']}>
+        <div className={styles['headings-wrapper']}>
+          {isTemplate && <Tag label="Offre vitrine" />}
+          <h1 className={styles['title']}>{getTitle()}</h1>
+          {subTitle && <p className={styles['subtitle']}>{subTitle}</p>}
+        </div>
+        {!isClosed && (
+          <>
+            {/* TODO (igabriele, 2026-04-27): Isn't that the role of routing permissions to guarantee this prop is true? */}
+            {selectedPartnerVenue.allowedOnAdage &&
+              (isTemplateOffer
+                ? _renderCollectiveOfferTemplateNavigation({
+                    isCreation,
+                    pathname,
+                    offer,
+                    backBtnId,
+                  })
+                : _renderCollectiveOfferNavigation({
+                    isCreation,
+                    pathname,
+                    offer,
+                    requestId,
+                  }))}
+          </>
+        )}
+        <div {...contentDivProps}>{children}</div>
       </div>
-      {!isClosed && (
-        <>
-          {/* TODO (igabriele, 2026-04-27): Isn't that the role of routing permissions to guarantee this prop is true? */}
-          {selectedPartnerVenue.allowedOnAdage &&
-            (isTemplateOffer
-              ? _renderCollectiveOfferTemplateNavigation({
-                  isCreation,
-                  pathname,
-                  offer,
-                  backBtnId,
-                })
-              : _renderCollectiveOfferNavigation({
-                  isCreation,
-                  pathname,
-                  offer,
-                  requestId,
-                }))}
-        </>
-      )}
-      <div {...contentDivProps}>{children}</div>
     </ContentLayout>
   )
 }
