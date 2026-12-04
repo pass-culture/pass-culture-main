@@ -1,6 +1,6 @@
 import { SvgIcon } from 'ui-kit/SvgIcon/SvgIcon'
 
-import homeShell from '../../assets/offer-home-shell.png'
+import homeShell from '../../assets/offer-home-shell.webp'
 import offerShell from '../../assets/offer-shell.svg'
 import { ImagePreview } from '../../ImagePreview'
 import { ImagePreviewsWrapper } from '../../ImagePreviewsWrapper'
