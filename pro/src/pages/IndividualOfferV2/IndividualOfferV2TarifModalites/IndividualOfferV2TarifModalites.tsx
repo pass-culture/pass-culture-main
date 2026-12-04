@@ -1,42 +1,94 @@
-import type { SubmitEvent } from 'react'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useEffect, useRef, useState } from 'react'
+import { FormProvider, useForm } from 'react-hook-form'
 import { useLocation, useNavigate } from 'react-router'
+import useSWR, { mutate } from 'swr'
 
+import { api } from '@/apiClient/api'
+import { isErrorAPIError } from '@/apiClient/helpers'
+import { FieldEnum } from '@/apiClient/v1'
+import {
+  GET_OFFER_QUERY_KEY,
+  GET_STOCKS_QUERY_KEY,
+} from '@/commons/config/swrQueryKeys'
 import { useIndividualOfferContext } from '@/commons/context/IndividualOfferContext/IndividualOfferContext'
 import {
   INDIVIDUAL_OFFER_WIZARD_STEP_IDS,
   OFFER_WIZARD_MODE,
 } from '@/commons/core/Offers/constants'
 import { getIndividualOfferUrl } from '@/commons/core/Offers/utils/getIndividualOfferUrl'
+import {
+  HasCapability,
+  OfferCapabilityProvider,
+} from '@/commons/core/Offers/utils/offerCapabilityContext/offerCapabilityContext'
+import { PATCH_SUCCESS_MESSAGE } from '@/commons/core/shared/constants'
+import { assertOrFrontendError } from '@/commons/errors/assertOrFrontendError'
+import { useAppSelector } from '@/commons/hooks/useAppSelector'
+import { useFormNavigationGuard } from '@/commons/hooks/useFormNavigationGuard/useFormNavigationGuard'
+import { useIsCaledonian } from '@/commons/hooks/useIsCaledonian'
+import { useOfferWizardMode } from '@/commons/hooks/useOfferWizardMode'
+import {
+  ensureCurrentUser,
+  ensureSelectedPartnerVenue,
+} from '@/commons/store/user/selectors'
+import { getDepartmentCode } from '@/commons/utils/getDepartmentCode'
+import { toNumberOrNull } from '@/commons/utils/toNumberOrNull'
 import { ActionsBarSticky } from '@/components/ActionsBarSticky/ActionsBarSticky'
 import { FormLayout } from '@/components/FormLayout/FormLayout'
+import { MandatoryInfo } from '@/components/FormLayout/FormLayoutMandatoryInfo'
+import { AccessibilityForm } from '@/components/VenueEdition/AccessibilityForm/AccessibilityForm'
 import { Button } from '@/design-system/Button/Button'
 import {
   ButtonColor,
   ButtonVariant,
   IconPositionEnum,
 } from '@/design-system/Button/types'
+import { Checkbox } from '@/design-system/Checkbox/Checkbox'
+import { RadioButtonGroup } from '@/design-system/RadioButtonGroup/RadioButtonGroup'
+import { TextInput } from '@/design-system/TextInput/TextInput'
 import strokeLeftIcon from '@/icons/stroke-left.svg'
 import strokeRightIcon from '@/icons/stroke-right.svg'
+import { getAfterSubmitPath } from '@/pages/IndividualOffer/commons/utils/getAfterSubmitPath'
+import { PhysicalLocationSubform } from '@/pages/IndividualOffer/IndividualOfferLocation/components/LocationForm/PhysicalLocationSubform/PhysicalLocationSubform'
+import { DatePicker } from '@/ui-kit/form/DatePicker/DatePicker'
+import { PriceInput } from '@/ui-kit/form/PriceInput/PriceInput'
+import { QuantityInput } from '@/ui-kit/form/QuantityInput/QuantityInput'
+import { TextArea } from '@/ui-kit/form/TextArea/TextArea'
+
+import { serializeOffer, serializeStocks } from './serializers'
+import { getInitialValues } from './utils'
+import {
+  type TarifModalitesFormInputValues,
+  type TarifModalitesFormValues,
+  zCombinedSchema,
+} from './validationSchema'
 
 const IndividualOfferV2TarifModalites = () => {
   const { offer } = useIndividualOfferContext()
+  const selectedPartnerVenue = useAppSelector(ensureSelectedPartnerVenue)
+  const currentUser = useAppSelector(ensureCurrentUser)
+  const mode = useOfferWizardMode()
+  const hasSavedOfferRef = useRef(false)
+
+  const getStocksQuery = useSWR(
+    offer ? [GET_STOCKS_QUERY_KEY, offer.id] : null,
+    ([, offerId]) => api.getStocks({ path: { offer_id: offerId } })
+  )
+  const initialValues = offer
+    ? getInitialValues({
+        offer,
+        venue: selectedPartnerVenue,
+        stocks: getStocksQuery.data,
+      })
+    : undefined
+  const [isNotify, setIsNotify] = useState(Boolean(initialValues?.bookingEmail))
+  const [hasBookingLimit, setHasBookingLimit] = useState(
+    Boolean(initialValues?.bookingLimitDatetime)
+  )
+
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const isOnboarding = pathname.includes('onboarding')
-
-  // temporary, waiting for tarifs to be implemented
-  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    void navigate(
-      getIndividualOfferUrl({
-        offerId: offer?.id,
-        step: INDIVIDUAL_OFFER_WIZARD_STEP_IDS.SUMMARY_V2,
-        mode: OFFER_WIZARD_MODE.CREATION,
-        isOnboarding,
-      })
-    )
-  }
-
   const handlePreviousStep = () => {
     void navigate(
       getIndividualOfferUrl({
@@ -48,38 +100,317 @@ const IndividualOfferV2TarifModalites = () => {
     )
   }
 
+  const form = useForm<
+    TarifModalitesFormInputValues,
+    unknown,
+    TarifModalitesFormValues
+  >({
+    defaultValues: initialValues,
+    mode: 'onBlur',
+    resolver: zodResolver(zCombinedSchema),
+  })
+
+  useEffect(() => {
+    if (!offer || !getStocksQuery.data) {
+      return
+    }
+
+    const values = getInitialValues({
+      offer,
+      venue: selectedPartnerVenue,
+      stocks: getStocksQuery.data,
+    })
+
+    form.reset(values, { keepDirtyValues: true })
+    setIsNotify(Boolean(values.bookingEmail))
+    setHasBookingLimit(Boolean(values.bookingLimitDatetime))
+  }, [form.reset, getStocksQuery.data, offer, selectedPartnerVenue])
+
+  const isCaledonian = useIsCaledonian()
+
+  const onSubmit = async (
+    formValues: TarifModalitesFormValues
+  ): Promise<boolean> => {
+    assertOrFrontendError(
+      offer,
+      'Offer is missing when submitting "Tarifs et modalités" step.'
+    )
+
+    try {
+      await mutate(
+        [GET_OFFER_QUERY_KEY, offer.id],
+        api.patchOffer({
+          path: { offer_id: offer.id },
+          body: serializeOffer(offer, formValues, isNotify),
+        }),
+        { revalidate: false }
+      )
+
+      const departementCode = getDepartmentCode(offer, selectedPartnerVenue)
+
+      await mutate(
+        [GET_STOCKS_QUERY_KEY, offer.id],
+        api.upsertOfferStocks({
+          path: { offer_id: offer.id },
+          body: serializeStocks(
+            formValues,
+            offer.id,
+            departementCode,
+            hasBookingLimit,
+            selectedPartnerVenue.isCaledonian
+          ),
+        }),
+        { revalidate: false }
+      )
+
+      hasSavedOfferRef.current = true
+
+      return true
+    } catch (error) {
+      if (isErrorAPIError(error)) {
+        for (const field in error.body) {
+          form.setError(field as keyof TarifModalitesFormInputValues, {
+            message: error.body[field],
+          })
+        }
+      }
+
+      return false
+    }
+  }
+
+  const afterSubmitPath = () =>
+    getAfterSubmitPath({
+      offerId: offer?.id,
+      mode,
+      isOnboarding,
+      followingStep: INDIVIDUAL_OFFER_WIZARD_STEP_IDS.SUMMARY_V2,
+    })
+  const afterSubmitState = () =>
+    hasSavedOfferRef.current
+      ? { successMessage: 'Votre offre a bien été modifiée.' }
+      : undefined
+
+  const { navigationGuardedSubmitHandler, navigationGuardDialog } =
+    useFormNavigationGuard({
+      afterSubmitPath,
+      afterSubmitState,
+      form,
+      onSubmit,
+      saveAndLeaveSuccessMessage: PATCH_SUCCESS_MESSAGE,
+    })
+  const isVenueAddress = form.watch('location.isVenueLocation')
+
+  if (!offer) {
+    return
+  }
+
   return (
-    <form onSubmit={handleSubmit}>
-      <FormLayout>
-        <FormLayout.Section title="Tarif et modalités">
-          <FormLayout.Row>
-            Cette étape est en cours de construction.
-          </FormLayout.Row>
-        </FormLayout.Section>
-      </FormLayout>
-      <ActionsBarSticky hasSideNav={false} isEmbedded>
-        <ActionsBarSticky.Left>
-          <Button
-            color={ButtonColor.NEUTRAL}
-            variant={ButtonVariant.SECONDARY}
-            onClick={handlePreviousStep}
-            label="Étape précédente"
-            icon={strokeLeftIcon}
-            iconPosition={IconPositionEnum.LEFT}
-          />
-        </ActionsBarSticky.Left>
-        <ActionsBarSticky.Right>
-          <Button
-            type="submit"
-            color={ButtonColor.BRAND}
-            variant={ButtonVariant.PRIMARY}
-            label="Enregistrer et continuer"
-            icon={strokeRightIcon}
-            iconPosition={IconPositionEnum.RIGHT}
-          />
-        </ActionsBarSticky.Right>
-      </ActionsBarSticky>
-    </form>
+    <OfferCapabilityProvider capabilities={offer.capabilities}>
+      <FormProvider {...form}>
+        <form onSubmit={navigationGuardedSubmitHandler}>
+          <FormLayout>
+            <MandatoryInfo />
+            <FormLayout.Section title="Tarifs et stocks">
+              <FormLayout.Row inline mdSpaceAfter>
+                <HasCapability name={FieldEnum.PRICE}>
+                  <PriceInput
+                    {...form.register('price', {
+                      valueAsNumber: true,
+                    })}
+                    value={form.watch('price')}
+                    disabled={false}
+                    error={form.formState.errors.price?.message}
+                    label="Prix"
+                    currency={isCaledonian ? 'XPF' : 'EUR'}
+                    showFreeCheckbox={false}
+                    required={offer.mandatoryFields.includes(FieldEnum.PRICE)}
+                  />
+                </HasCapability>
+                <HasCapability name={FieldEnum.STOCK}>
+                  <QuantityInput
+                    disabled={false}
+                    error={form.formState.errors?.quantity?.message}
+                    label="Stock"
+                    min={1}
+                    onChange={(e) =>
+                      form.setValue(
+                        'quantity',
+                        toNumberOrNull(e.target.value),
+                        {
+                          shouldDirty: true,
+                        }
+                      )
+                    }
+                    value={form.watch('quantity')}
+                    required={offer.mandatoryFields.includes(FieldEnum.STOCK)}
+                  />
+                </HasCapability>
+              </FormLayout.Row>
+            </FormLayout.Section>
+
+            <HasCapability name={FieldEnum.LOCATION}>
+              <FormLayout.Section title="Où récupérer l’offre">
+                <PhysicalLocationSubform isDisabled={false} />
+              </FormLayout.Section>
+            </HasCapability>
+            {isVenueAddress && (
+              <HasCapability name={FieldEnum.ACCESSIBILITY_VENUE}>
+                <FormLayout.Section title="Accessibilité de votre structure">
+                  <AccessibilityForm
+                    externalAccessibilityId={
+                      selectedPartnerVenue.externalAccessibilityId
+                    }
+                    externalAccessibilityData={
+                      selectedPartnerVenue.externalAccessibilityData
+                    }
+                    isSubSubSection
+                  />
+                </FormLayout.Section>
+              </HasCapability>
+            )}
+            <FormLayout.Section title="Informations pratiques">
+              <HasCapability name={FieldEnum.BOOKING_LIMIT}>
+                <FormLayout.Row mdSpaceAfter>
+                  <RadioButtonGroup
+                    label="Votre offre a-t-elle une date limite de réservation ? *"
+                    name="hasBookingLimit"
+                    variant="detailed"
+                    display="horizontal"
+                    disabled={false}
+                    sizing="hug"
+                    options={[
+                      {
+                        label: 'Oui',
+                        value: 'yes',
+                      },
+                      {
+                        label: 'Non',
+                        value: 'no',
+                      },
+                    ]}
+                    checkedOption={hasBookingLimit ? 'yes' : 'no'}
+                    onChange={(e) =>
+                      setHasBookingLimit(e.target.value === 'yes')
+                    }
+                  />
+                </FormLayout.Row>
+
+                {hasBookingLimit && (
+                  <FormLayout.Row mdSpaceAfter>
+                    <DatePicker
+                      {...form.register('bookingLimitDatetime')}
+                      label="Date"
+                      required
+                      error={
+                        form.formState.errors.bookingLimitDatetime?.message
+                      }
+                    />
+                  </FormLayout.Row>
+                )}
+              </HasCapability>
+              <HasCapability name={FieldEnum.COMPLEMENTARY_INFO}>
+                <FormLayout.Row mdSpaceAfter>
+                  <TextArea
+                    {...form.register('withdrawalDetails')}
+                    label="Informations complémentaires à communiquer aux jeunes après qu’ils aient effectué une réservation "
+                    maxLength={500}
+                    disabled={false}
+                    required={offer.mandatoryFields.includes(
+                      FieldEnum.COMPLEMENTARY_INFO
+                    )}
+                  />
+                </FormLayout.Row>
+              </HasCapability>
+            </FormLayout.Section>
+            <HasCapability name={FieldEnum.NO_CREDIT_LINK}>
+              <FormLayout.Section
+                title="Lien de réservation externe en l’absence de crédit"
+                description="S’ils ne disposent pas ou plus de crédit, les utilisateurs de
+                      l’application seront redirigés sur ce lien pour pouvoir néanmoins
+                      profiter de votre offre."
+              >
+                <FormLayout.Row mdSpaceAfter>
+                  <TextInput
+                    {...form.register('externalTicketOfficeUrl')}
+                    label="URL de votre site ou billetterie"
+                    type="url"
+                    disabled={false}
+                    description="Format : https://exemple.com"
+                    error={
+                      form.formState.errors.externalTicketOfficeUrl?.message
+                    }
+                    required={offer.mandatoryFields.includes(
+                      FieldEnum.NO_CREDIT_LINK
+                    )}
+                  />
+                </FormLayout.Row>
+              </FormLayout.Section>
+            </HasCapability>
+            <HasCapability name={FieldEnum.EMAIL_NOTIFICATION}>
+              <FormLayout.Section title="Notifications">
+                <FormLayout.Row mdSpaceAfter>
+                  <Checkbox
+                    label="Être notifié par email des réservations"
+                    checked={isNotify}
+                    disabled={false}
+                    onChange={(e) => {
+                      if (e.target.checked && !form.watch('bookingEmail')) {
+                        form.setValue(
+                          'bookingEmail',
+                          offer?.venue.bookingEmail ?? currentUser.email,
+                          { shouldDirty: true }
+                        )
+                      }
+
+                      setIsNotify(e.target.checked)
+                    }}
+                  />
+                </FormLayout.Row>
+                {isNotify && (
+                  <FormLayout.Row mdSpaceAfter>
+                    <TextInput
+                      {...form.register('bookingEmail')}
+                      type="email"
+                      label="Email auquel envoyer les notifications"
+                      maxCharactersCount={90}
+                      disabled={false}
+                      description="Format : email@exemple.com"
+                      required
+                      requiredIndicator="explicit"
+                      error={form.formState.errors.bookingEmail?.message}
+                    />
+                  </FormLayout.Row>
+                )}
+              </FormLayout.Section>
+            </HasCapability>
+          </FormLayout>
+          <ActionsBarSticky hasSideNav={false} isEmbedded>
+            <ActionsBarSticky.Left>
+              <Button
+                color={ButtonColor.NEUTRAL}
+                variant={ButtonVariant.SECONDARY}
+                onClick={handlePreviousStep}
+                label="Étape précédente"
+                icon={strokeLeftIcon}
+                iconPosition={IconPositionEnum.LEFT}
+              />
+            </ActionsBarSticky.Left>
+            <ActionsBarSticky.Right>
+              <Button
+                type="submit"
+                color={ButtonColor.BRAND}
+                variant={ButtonVariant.PRIMARY}
+                label="Enregistrer et continuer"
+                icon={strokeRightIcon}
+                iconPosition={IconPositionEnum.RIGHT}
+              />
+            </ActionsBarSticky.Right>
+          </ActionsBarSticky>
+          {navigationGuardDialog}
+        </form>
+      </FormProvider>
+    </OfferCapabilityProvider>
   )
 }
 
