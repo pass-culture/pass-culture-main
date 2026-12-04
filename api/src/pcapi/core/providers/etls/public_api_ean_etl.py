@@ -12,6 +12,7 @@ from pcapi.core.offerers import models as offerers_models
 from pcapi.core.offerers import schemas as offerers_schemas
 from pcapi.core.offers import api as offers_api
 from pcapi.core.offers import exceptions as offers_exceptions
+from pcapi.core.offers import metrics as offers_metrics
 from pcapi.core.offers import models as offers_models
 from pcapi.core.offers import schemas as offers_schemas
 from pcapi.core.providers import models as providers_models
@@ -118,6 +119,12 @@ def _transform(
                 technical_message_id="product.not_found",
             )
     for product in extract_result["products_by_ean"].values():
+        metrics_data = {
+            "origin": "provider_product_offer_by_ean",
+            "provider_id": extract_result["provider"].id,
+            "provider_label": extract_result["provider"].name,
+            "subcategory_id": product.subcategoryId,
+        }
         try:
             assert product.ean  # to make mypy happy
             stock_data = request_payload.serialized_products_stocks[product.ean]
@@ -133,16 +140,22 @@ def _transform(
                 else None,
             )
             offers_to_create.append(created_offer)
-        except offers_exceptions.OfferException as exc:
-            logger.warning(
-                "Error while creating offer by ean",
-                extra={
-                    "ean": product.ean,
-                    "venue_id": request_payload.venue_id,
-                    "provider_id": request_payload.provider_id,
-                    "exc": exc.__class__.__name__,
-                },
-            )
+        except Exception as exc:
+            offers_metrics.create_offer_requests_counter.labels(
+                status="failure",
+                error_type=type(exc).__name__,
+                **metrics_data,
+            ).inc()
+            if isinstance(exc, offers_exceptions.OfferException):
+                logger.warning(
+                    "Error while creating offer by ean",
+                    extra={
+                        "ean": product.ean,
+                        "venue_id": request_payload.venue_id,
+                        "provider_id": request_payload.provider_id,
+                        "exc": exc.__class__.__name__,
+                    },
+                )
 
     return {
         "offers_to_create": offers_to_create,
@@ -156,6 +169,12 @@ def _load(
     result: _TransformResult,
 ) -> None:
     for offer_to_create in result["offers_to_create"]:
+        metrics_data = {
+            "origin": "provider_product_offer_by_ean",
+            "provider_id": str(extract_result["provider"].id),
+            "provider_label": extract_result["provider"].name,
+            "subcategory_id": str(offer_to_create.subcategoryId),
+        }
         try:
             with atomic():
                 ean = offer_to_create.ean
@@ -171,16 +190,28 @@ def _load(
                     booking_limit_datetime=stock_data["booking_limit_datetime"],
                     creating_provider=extract_result["provider"],
                 )
-        except offers_exceptions.OfferException as exc:
-            logger.warning(
-                "Error while creating offer by ean",
-                extra={
-                    "ean": ean,
-                    "venue_id": extract_result["venue"].id,
-                    "provider_id": extract_result["provider"].id,
-                    "exc": exc.__class__.__name__,
-                },
-            )
+        except Exception as exc:
+            offers_metrics.create_offer_requests_counter.labels(
+                status="failure",
+                error_type=type(exc).__name__,
+                **metrics_data,
+            ).inc()
+            if isinstance(exc, offers_exceptions.OfferException):
+                logger.warning(
+                    "Error while creating offer by ean",
+                    extra={
+                        "ean": ean,
+                        "venue_id": extract_result["venue"].id,
+                        "provider_id": extract_result["provider"].id,
+                        "exc": exc.__class__.__name__,
+                    },
+                )
+        else:
+            offers_metrics.create_offer_requests_counter.labels(
+                status="success",
+                error_type=None,
+                **metrics_data,
+            ).inc()
 
     offers_to_index = []
     for offer in result["offers_to_update"]:
