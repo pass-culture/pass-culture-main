@@ -1,8 +1,8 @@
+import datetime
 import typing
 
 import pydantic
 
-from pcapi.core.educational import schemas
 from pcapi.routes.serialization import HttpBodyModel
 
 
@@ -10,11 +10,16 @@ if typing.TYPE_CHECKING:
     from pcapi.core.educational.models import EducationalDeposit
 
 
+class EducationalDepositPeriodResponse(HttpBodyModel):
+    start: datetime.datetime
+    end: datetime.datetime
+
+
 class EducationalDepositResponse(HttpBodyModel):
     uai: str
     deposit: float
     isFinal: bool
-    period: schemas.EducationalDepositPeriodResponseV2
+    period: EducationalDepositPeriodResponse
 
     @classmethod
     def build(cls, educational_deposit: "EducationalDeposit") -> typing.Self:
@@ -22,7 +27,7 @@ class EducationalDepositResponse(HttpBodyModel):
             deposit=float(educational_deposit.amount),
             uai=educational_deposit.educationalInstitution.institutionId,
             isFinal=educational_deposit.isFinal,
-            period=schemas.EducationalDepositPeriodResponseV2(
+            period=EducationalDepositPeriodResponse(
                 start=educational_deposit.period.lower, end=educational_deposit.period.upper
             ),
         )
