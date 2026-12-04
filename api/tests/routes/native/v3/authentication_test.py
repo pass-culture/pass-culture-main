@@ -9,6 +9,7 @@ from unittest.mock import patch
 import pytest
 
 from pcapi import settings
+from pcapi.core import token as token_utils
 from pcapi.core.auth.mfa_api import USER_BAN_REDIS_KEY
 from pcapi.core.auth.mfa_api import get_hashed_password_salt
 from pcapi.core.history import factories as history_factories
@@ -611,6 +612,8 @@ class OtpResponseMailTest(OtpMfaHelper):
 
         assert len(mails_testing.outbox) == 1
         assert mails_testing.outbox[0]["template"] == dataclasses.asdict(TransactionalEmail.MFA_FAILED.value)
+
+        assert token_utils.Token.token_exists(token_utils.TokenType.RESET_PASSWORD, user.id)
 
     def test_never_called_get(self, client, redis):
         user = users_factories.UserFactory(isActive=True)

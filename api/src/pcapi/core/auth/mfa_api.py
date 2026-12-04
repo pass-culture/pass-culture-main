@@ -102,7 +102,7 @@ def block_user_connection(user_id: int) -> None:
     Ban the user and delete all their native sessions.
 
     The caller must not raise after this call: an exception would make @atomic roll back the
-    sessions disconnection.
+    session disconnections.
     """
     get_redis_client().set(USER_BAN_REDIS_KEY % user_id, 1, ex=settings.NATIVE_APP_AUTHENTICATION_BAN_DURATION)
     disconnect_native_user_sessions(user_id=user_id)
@@ -110,7 +110,8 @@ def block_user_connection(user_id: int) -> None:
 
     user = users_repository.find_user_by_id(user_id)
     if user:
-        mfa_mails.send_failed_mfa_email(user)
+        reset_password_token = users_api.create_reset_password_token(user)
+        mfa_mails.send_failed_mfa_email(user, reset_password_token)
     else:
         logger.error(
             "User disappeared during MFA",
@@ -235,7 +236,7 @@ def get_otp_mail_step(session: MfaAuthSession) -> OtpMailStep:
     return session.current_step
 
 
-def check_otp_mail_response(user_id: int, step: OtpMailStep, response: str) -> bool:
+def is_otp_mail_response_valid(user_id: int, step: OtpMailStep, response: str) -> bool:
     """Return whether the response is valid. A wrong response consumes one retry of `step`"""
     if response == step.otp:
         return True
