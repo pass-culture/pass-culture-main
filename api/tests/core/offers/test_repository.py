@@ -1506,6 +1506,57 @@ class GetPaginatedOfferIdsFiltersTest:
 
         assert set(result.offer_ids) == {active_offer.id, inactive_offer.id}
 
+    @pytest.mark.parametrize("order_by_desc", [True, False])
+    def test_headline_offer_is_ranked_first_whatever_the_sort(
+        self, get_paginated_offer_ids, offer_factory, stock_factory, order_by_desc
+    ):
+        venue = offerers_factories.VenueFactory()
+        offers = [offer_factory(venue=venue) for _ in range(3)]
+        for offer in offers:
+            stock_factory(offer=offer)
+
+        # in the middle of the list for both sorts
+        headline_offer = offers[1]
+        factories.HeadlineOfferFactory(offer=headline_offer, venue=venue)
+
+        result = get_paginated_offer_ids(venue_id=venue.id, per_page=10, order_by_desc=order_by_desc)
+
+        assert result.offer_ids[0] == headline_offer.id
+        assert result.total == 3
+        assert result.headline_offer_id == headline_offer.id
+
+    def test_headline_offer_is_added_on_top_of_the_first_page(
+        self, get_paginated_offer_ids, offer_factory, stock_factory
+    ):
+        venue = offerers_factories.VenueFactory()
+        offers = [offer_factory(venue=venue) for _ in range(3)]
+        for offer in offers:
+            stock_factory(offer=offer)
+
+        # in the middle of the list
+        headline_offer = offers[1]
+        factories.HeadlineOfferFactory(offer=headline_offer, venue=venue)
+
+        first_page = get_paginated_offer_ids(venue_id=venue.id, per_page=1)
+        second_page = get_paginated_offer_ids(venue_id=venue.id, per_page=1, cursor=first_page.next_cursor)
+
+        assert first_page.offer_ids[0] == headline_offer.id
+        assert len(first_page.offer_ids) == 2
+        assert second_page.next_cursor is None
+        assert sorted(first_page.offer_ids + second_page.offer_ids) == sorted(offer.id for offer in offers)
+
+    def test_headline_offer_is_not_listed_if_it_does_not_match_the_filters(
+        self, get_paginated_offer_ids, offer_factory, stock_factory
+    ):
+        venue = offerers_factories.VenueFactory()
+        headline_offer = offer_factory(venue=venue, name="Harry Potter")
+        factories.HeadlineOfferFactory(offer=headline_offer, venue=venue)
+        other_offer = offer_factory(venue=venue, name="Le Hobbit")
+
+        result = get_paginated_offer_ids(venue_id=venue.id, per_page=10, name_keywords_or_ean="hobbit")
+
+        assert result.offer_ids == [other_offer.id]
+
 
 @pytest.mark.usefixtures("db_session")
 class GetPaginatedThingOfferIdsTest:
@@ -1611,7 +1662,7 @@ class GetPaginatedThingOfferIdsTest:
         )
         venue_id = venue.id
 
-        with assert_num_queries(3):  # candidates + total + page
+        with assert_num_queries(4):  # candidates + total + page + headline offer
             repository.get_paginated_thing_offer_ids(venue_id=venue_id, per_page=10, status=status)
 
     @pytest.mark.parametrize(
@@ -1639,7 +1690,7 @@ class GetPaginatedThingOfferIdsTest:
     def test_does_not_read_candidates_for_other_statuses(self, status):
         venue_id = offerers_factories.VenueFactory().id
 
-        with assert_num_queries(2):  # total + page
+        with assert_num_queries(3):  # total + page + headline offer
             repository.get_paginated_thing_offer_ids(venue_id=venue_id, per_page=10, status=status)
 
     @patch("pcapi.core.offers.constants.OFFERS_CANDIDATES_MAX", 1)
@@ -1762,7 +1813,7 @@ class GetPaginatedEventOfferIdsTest:
         factories.EventOfferFactory()
         venue_id = venue.id
 
-        with assert_num_queries(2):  # total + page
+        with assert_num_queries(3):  # total + page + headline offer
             result = repository.get_paginated_event_offer_ids(venue_id=venue_id, per_page=10)
 
         assert result.offer_ids == [offer.id]
