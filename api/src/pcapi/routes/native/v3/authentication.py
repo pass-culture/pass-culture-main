@@ -164,7 +164,11 @@ def submit_otp_response(body: authentication.OtpRequestV3) -> flask.Response:
     try:
         user = mfa_api.get_session_user(session)
         access, refresh = mfa_api.conclude_authentication(user, session.device_info)
-    except (users_exceptions.InvalidIdentifier, users_exceptions.UserDoesNotExist) as exc:
+    except (
+        users_exceptions.InvalidToken,
+        users_exceptions.InvalidIdentifier,
+        users_exceptions.UserDoesNotExist,
+    ) as exc:
         raise ApiErrors({"general": ["Identifiant ou Mot de passe incorrect"]}) from exc
 
     return make_json_response(
