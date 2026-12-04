@@ -1,5 +1,3 @@
-import typing
-
 import pydantic
 
 from pcapi.connectors.clickhouse.queries import CollectiveRevenue
@@ -7,11 +5,10 @@ from pcapi.connectors.clickhouse.queries import IndividualRevenue
 from pcapi.connectors.clickhouse.queries import TotalRevenue
 from pcapi.routes.serialization import HttpBodyModel
 from pcapi.routes.serialization import HttpQueryParamsModel
-from pcapi.serialization.utils import ArgsAsListBeforeValidator
 
 
 class StatisticsQueryModel(HttpQueryParamsModel):
-    venue_ids: typing.Annotated[list[int], ArgsAsListBeforeValidator] = []
+    venue_ids: list[int] = []
 
 
 class AggregatedRevenueModel(HttpBodyModel):

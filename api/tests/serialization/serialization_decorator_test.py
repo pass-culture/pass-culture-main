@@ -3,10 +3,8 @@ from unittest.mock import patch
 
 from flask.blueprints import Blueprint
 from pydantic import BaseModel
-from werkzeug.datastructures import MultiDict
 
 from pcapi.routes.provider.documentation_constants import http_responses
-from pcapi.serialization.decorator import _transform_query_args_to_dict
 from pcapi.serialization.decorator import feature_flag_required
 from pcapi.serialization.decorator import spectree_serialize
 from pcapi.serialization.spec_tree import ExtendResponse as SpectreeResponse
@@ -244,41 +242,3 @@ class LinkRouteToFeatureFlagDecoratorTest:
     def test_should_return_404(self, client):
         response = client.get("/test-blueprint/test-ff-inactive")
         assert response.status_code == 404
-
-
-class TransformQueryArgsToDictTest:
-    def test_basic_transformation(self, client):
-        query_params = MultiDict([("a", "1"), ("b", "2"), ("c", "3")])
-        use_as_list = ["b"]
-        expected = {"a": "1", "b": ["2"], "c": "3"}
-        assert _transform_query_args_to_dict(query_params, use_as_list) == expected
-
-    def test_multiple_values_for_list_param(self, client):
-        query_params = MultiDict([("a", "1"), ("b", "2"), ("b", "3"), ("c", "4")])
-        use_as_list = ["b"]
-        expected = {"a": "1", "b": ["2", "3"], "c": "4"}
-        assert _transform_query_args_to_dict(query_params, use_as_list) == expected
-
-    def test_empty_query_params(self, client):
-        query_params = MultiDict()
-        use_as_list = ["a"]
-        expected = {}
-        assert _transform_query_args_to_dict(query_params, use_as_list) == expected
-
-    def test_all_params_as_list(self, client):
-        query_params = MultiDict([("a", "1"), ("b", "2"), ("c", "3")])
-        use_as_list = ["a", "b", "c"]
-        expected = {"a": ["1"], "b": ["2"], "c": ["3"]}
-        assert _transform_query_args_to_dict(query_params, use_as_list) == expected
-
-    def test_no_params_as_list(self, client):
-        query_params = MultiDict([("a", "1"), ("b", "2"), ("c", "3")])
-        use_as_list = []
-        expected = {"a": "1", "b": "2", "c": "3"}
-        assert _transform_query_args_to_dict(query_params, use_as_list) == expected
-
-    def test_empty_string_as_list_param(self, client):
-        query_params = MultiDict([("a", "1"), ("b", ""), ("c", "3")])
-        use_as_list = ["b"]
-        expected = {"a": "1", "b": [""], "c": "3"}
-        assert _transform_query_args_to_dict(query_params, use_as_list) == expected

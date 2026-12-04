@@ -71,7 +71,6 @@ def get_collective_offer_template(
     response_model=serializers.ListCollectiveOfferTemplateResponseModel,
     api=blueprint.api,
     on_error_statuses=[404],
-    query_params_as_list=["ids"],
 )
 def get_collective_offer_templates(
     authenticated_information: AuthenticatedInformation, query: serializers.GetTemplateIdsModel
