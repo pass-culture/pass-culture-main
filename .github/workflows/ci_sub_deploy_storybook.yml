@@ -20,7 +20,7 @@ jobs:
           cache: pnpm
           node-version-file: "pro/package.json"
           cache-dependency-path: "pro/pnpm-lock.yaml"
-      - uses: pass-culture/common-workflows/actions/setup-safe-chain@setup-pcsi/v1.0
+      - uses: pass-culture/common-workflows/actions/setup-safe-chain@setup-pcsi/v1.1
       - run: pnpm ci
         working-directory: pro
       - run: pnpm build-storybook

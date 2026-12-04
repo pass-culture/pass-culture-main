@@ -26,7 +26,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.0.0'
         - 'google-github-actions/auth@v3.0.0'
-        - 'pass-culture/common-workflows@setup-pcsi/v1.0'
+        - 'pass-culture/common-workflows@setup-pcsi/v1.1'
         - 'pnpm/action-setup@v6.1.0'
     '.github/workflows/cd_sub_deploy_app.yml':
         - 'actions/checkout@v7.0.1'
@@ -42,7 +42,7 @@ workflows:
         - 'google-github-actions/get-secretmanager-secrets@v3.0.0'
         - 'nick-fields/retry@v4.0.0'
         - 'pass-culture/common-workflows@setup-passdirector/v1.0.0'
-        - 'pass-culture/common-workflows@setup-pcsi/v1.0'
+        - 'pass-culture/common-workflows@setup-pcsi/v1.1'
         - 'pnpm/action-setup@v6.1.0'
     '.github/workflows/cd_sub_deploy_front_pro_preview.yml':
         - 'actions/checkout@v7.0.1'
@@ -50,7 +50,7 @@ workflows:
         - 'google-github-actions/auth@v3.0.0'
         - 'nick-fields/retry@v4.0.0'
         - 'pass-culture/common-workflows@setup-passdirector/v1.0.0'
-        - 'pass-culture/common-workflows@setup-pcsi/v1.0'
+        - 'pass-culture/common-workflows@setup-pcsi/v1.1'
         - 'pnpm/action-setup@v6.1.0'
     '.github/workflows/cd_sub_deploy_maintenance_site.yml':
         - 'actions/checkout@v7.0.1'
@@ -81,7 +81,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'google-github-actions/auth@v3.0.0'
         - 'pass-culture/common-workflows@setup-passdirector/v1.0.0'
-        - 'pass-culture/common-workflows@setup-pcsi/v1.0'
+        - 'pass-culture/common-workflows@setup-pcsi/v1.1'
     '.github/workflows/ci_deploy_pr_preview.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/create-github-app-token@v3.3.0'
@@ -94,7 +94,7 @@ workflows:
         - 'google-github-actions/auth@v3.0.0'
         - 'pass-culture/common-workflows@IC-1390-create-setup-firebase-tools-action'
         - 'pass-culture/common-workflows@setup-passdirector/v1.0.0'
-        - 'pass-culture/common-workflows@setup-pcsi/v1.0'
+        - 'pass-culture/common-workflows@setup-pcsi/v1.1'
         - 'pnpm/action-setup@v6.1.0'
     '.github/workflows/ci_ping_data_on_pr_db_changes.yml':
         - 'actions/checkout@v7.0.1'
@@ -112,7 +112,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.0.0'
         - 'jamesives/github-pages-deploy-action@v4.9.0'
-        - 'pass-culture/common-workflows@setup-pcsi/v1.0'
+        - 'pass-culture/common-workflows@setup-pcsi/v1.1'
         - 'pnpm/action-setup@v6.1.0'
     '.github/workflows/ci_sub_mypy_cop.yml':
         - 'actions/checkout@v7.0.1'
@@ -127,12 +127,12 @@ workflows:
         - 'actions/setup-node@v7.0.0'
         - 'ifaxity/wait-on-action@v1.2.1'
         - 'nick-fields/retry@v4.0.0'
-        - 'pass-culture/common-workflows@setup-pcsi/v1.0'
+        - 'pass-culture/common-workflows@setup-pcsi/v1.1'
         - 'pnpm/action-setup@v6.1.0'
     '.github/workflows/ci_sub_test_api_documentation.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.0.0'
-        - 'pass-culture/common-workflows@setup-pcsi/v1.0'
+        - 'pass-culture/common-workflows@setup-pcsi/v1.1'
         - 'pnpm/action-setup@v6.1.0'
     '.github/workflows/ci_sub_test_backend.yml':
         - 'actions/cache@v6.1.0'
@@ -155,7 +155,7 @@ workflows:
         - 'kengotoda/actions-setup-docker-compose@v1.2.11'
         - 'nick-fields/retry@v4.0.0'
         - 'pass-culture-github-actions/cache@v1.0.0'
-        - 'pass-culture/common-workflows@setup-pcsi/v1.0'
+        - 'pass-culture/common-workflows@setup-pcsi/v1.1'
         - 'pnpm/action-setup@v6.1.0'
     '.github/workflows/ci_sub_test_front_pro.yml':
         - 'actions/checkout@v7.0.1'
@@ -166,7 +166,7 @@ workflows:
         - 'google-github-actions/get-secretmanager-secrets@v3.0.0'
         - 'nick-fields/retry@v4.0.0'
         - 'pass-culture-github-actions/cache@v1.0.0'
-        - 'pass-culture/common-workflows@setup-pcsi/v1.0'
+        - 'pass-culture/common-workflows@setup-pcsi/v1.1'
         - 'pnpm/action-setup@v6.1.0'
         - 'sonarsource/sonarqube-scan-action@v8.4.1'
     '.github/workflows/dev_on_workflow_check_folder_changes.yml':
@@ -416,9 +416,9 @@ dependencies:
         uses:
             - 'actions/create-github-app-token@f8d387b68d61c58ab83c6c016672934102569859'
             - 'astral-sh/setup-uv@cec208311dfd045dd5311c1add060b2062131d57'
-    'pass-culture/common-workflows@setup-pcsi/v1.0':
-        ref: 'setup-pcsi/v1.0'
-        commit: 'sha1-3d060891bfebd78f808b477d773c2dc18e287f02'
+    'pass-culture/common-workflows@setup-pcsi/v1.1':
+        ref: 'setup-pcsi/v1.1'
+        commit: 'sha1-fbe8fe73650cdab8f891aef88c36aceb943ac990'
         owner_id: 52448870
         repo_id: 801391899
     'peter-evans/create-or-update-comment@v5.0.0':
