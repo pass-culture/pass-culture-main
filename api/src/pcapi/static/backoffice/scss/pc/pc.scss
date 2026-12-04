@@ -1,3 +1,9 @@
+@import "../../js/libs/@pass-culture/design-system@0.13.0/lib/global/font-faces";
+@import "../../js/libs/@pass-culture/design-system@0.13.0/lib/pro/light";
+
+// =============================================================================
+// Pre-migration (to Design System) styles
+
 // Utilities
 @import "./_variables";
 @import "./_utilities";
@@ -24,3 +30,13 @@
 @import "./_collapse";
 @import "./_nav";
 @import "./_buttons";
+
+// =============================================================================
+// Post-migration (to Design System) styles
+
+// ---------------------------------------------------------
+// Standalone (= non-Bootstrap) elements and components
+
+@import "./base/_reset";
+@import "./base/_typography";
+@import "./base/_base";

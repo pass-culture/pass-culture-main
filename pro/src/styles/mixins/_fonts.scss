@@ -1,3 +1,5 @@
+// /!\ IMPORTANT: Keep api/src/pcapi/static/backoffice/scss/pc/base/_typography.scss mixins in sync with this file.
+
 @mixin body() {
   font-family: var(--typography-body-font-family), system-ui, sans-serif;
   font-size: var(--typography-body-font-size);

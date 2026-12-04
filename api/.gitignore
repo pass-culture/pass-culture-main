@@ -133,3 +133,4 @@ licenses.html
 
 # backoffice
 !**/backoffice/**/dist
+!/src/pcapi/static/backoffice/js/libs/**/lib/
