@@ -14,7 +14,6 @@ import pcapi.core.finance.repository as finance_repository
 import pcapi.core.finance.utils as finance_utils
 from pcapi.core.bookings.exports import serialize_offer_type_educational_or_individual
 from pcapi.routes.serialization import HttpQueryParamsModel
-from pcapi.serialization.utils import ArgsAsListBeforeValidator
 from pcapi.utils.date import MONTHS_IN_FRENCH
 from pcapi.utils.date import utc_datetime_to_department_timezone
 from pcapi.utils.string import u_nbsp
@@ -267,4 +266,4 @@ def find_reimbursement_details_by_invoices(
 
 class ReimbursementCsvByInvoicesModel(HttpQueryParamsModel):
     # use a set to implement unicity (https://github.com/pydantic/pydantic-core/issues/296)
-    invoicesReferences: typing.Annotated[set[str], ArgsAsListBeforeValidator] = pydantic_v2.Field(max_length=75)
+    invoicesReferences: set[str] = pydantic_v2.Field(max_length=75)

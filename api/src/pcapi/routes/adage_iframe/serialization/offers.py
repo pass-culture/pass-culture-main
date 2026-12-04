@@ -263,4 +263,4 @@ class PostCollectiveRequestBodyModel(HttpBodyModel):
 
 
 class GetTemplateIdsModel(HttpBodyModel):
-    ids: typing.Annotated[list[int], utils.ArgsAsListBeforeValidator]
+    ids: list[int]

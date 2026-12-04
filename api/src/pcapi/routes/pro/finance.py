@@ -86,7 +86,6 @@ def get_invoices(query: finance_serialize.InvoiceListQueryModel) -> finance_seri
         "Content-Type": "application/pdf; charset=utf-8;",
         "Content-Disposition": "attachment; filename=justificatifs_de_remboursement.pdf",
     },
-    query_params_as_list=["invoiceReferences"],
 )
 def get_combined_invoices(query: finance_serialize.GetCombinedInvoicesQueryModel) -> bytes:
     invoices = (
@@ -189,7 +188,6 @@ def get_rejected_bank_accounts(
         "Content-Disposition": "attachment; filename=remboursements_pass_culture.csv",
     },
     api=blueprint.pro_schema,
-    query_params_as_list=["invoicesReferences"],
 )
 def get_reimbursements_csv(query: reimbursement_csv_serialize.ReimbursementCsvByInvoicesModel) -> bytes:
     offerers_ids = repository.get_offerer_ids_from_invoice_references(references=query.invoicesReferences)

@@ -49,13 +49,6 @@ class InvoiceListQueryModel(HttpQueryParamsModel):
 class GetCombinedInvoicesQueryModel(HttpQueryParamsModel):
     invoice_references: list[str]
 
-    @pydantic.field_validator("invoice_references", mode="before")
-    @classmethod
-    def validate_list(cls, v: list[str] | str) -> list[str]:
-        if isinstance(v, str):
-            return [v]
-        return v
-
 
 class SettlementListQueryModel(HttpQueryParamsModel):
     offerer_id: int

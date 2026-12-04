@@ -329,17 +329,6 @@ def validate_url(field_name: str, always: bool = False) -> classmethod:
     return pydantic_v1.validator(field_name, pre=False, allow_reuse=True, always=always)(validation_function)
 
 
-def parse_args_as_list(args: typing.Any) -> list[typing.Any] | None:
-    if args is None or isinstance(args, list):
-        return args
-
-    return [args]
-
-
-# use this validator for a query parameter that we need to parse as a list
-ArgsAsListBeforeValidator = pydantic_v2.BeforeValidator(parse_args_as_list)
-
-
 def _ensure_http_url(url: str) -> str:
     """Apply pydantic HttpUrl validation while still returning the original str"""
     pydantic_v2.TypeAdapter(pydantic_v2.HttpUrl).validate_python(url)

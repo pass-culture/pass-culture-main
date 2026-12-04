@@ -59,7 +59,6 @@ def _get_filters_from_query(
 @spectree_serialize(
     response_model=collective_offers_serialize.ListCollectiveOffersResponseModel,
     api=blueprint.pro_schema,
-    query_params_as_list=["status"],
 )
 def get_collective_offers(
     query: collective_offers_serialize.ListCollectiveOffersQueryModel,
@@ -101,7 +100,6 @@ def get_collective_offers_home(
 @spectree_serialize(
     response_model=collective_offers_serialize.ListCollectiveOfferTemplatesResponseModel,
     api=blueprint.pro_schema,
-    query_params_as_list=["status"],
 )
 def get_collective_offer_templates(
     query: collective_offers_serialize.ListCollectiveOffersQueryModel,
