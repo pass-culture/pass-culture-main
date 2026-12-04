@@ -4760,6 +4760,33 @@ class CloseVenueTest:
         assert db.session.query(offers_models.Offer).filter(offers_models.Offer.id == regular_offer_id).one()
         assert not db.session.query(offers_models.Offer).filter(offers_models.Offer.id == draft_offer_id).one_or_none()
 
+    @patch("pcapi.core.mails.transactional.send_venue_closed_email")
+    @patch("pcapi.core.mails.transactional.send_venue_closure_request_email")
+    @pytest.mark.parametrize(
+        "offerer_status", [ValidationStatus.REJECTED, ValidationStatus.DELETED, ValidationStatus.CLOSED]
+    )
+    def test_no_email_sent_if_managing_offerer_is_not_opened(
+        self,
+        mock_send_venue_closure_request_email,
+        mock_send_venue_closed_email,
+        offerer_status,
+    ):
+        # venue bank account link should not be changed
+        venue = offerers_factories.VenueBankAccountLinkFactory(
+            venue__state=None, venue__managingOfferer__validationStatus=offerer_status
+        ).venue
+        author = users_factories.BaseUserFactory()
+
+        with atomic():
+            offerers_api.close_venue(venue, author, send_mail=True)
+
+        db.session.refresh(venue)
+
+        assert venue.current_bank_account_link
+        assert venue.is_closed
+        mock_send_venue_closed_email.assert_not_called()
+        mock_send_venue_closure_request_email.assert_not_called()
+
 
 class ReopenVenueTest:
     """Test the overall behaviour
@@ -5397,6 +5424,30 @@ class DetectUnexpectedVenueStatusTest:
         assert not venue.criteria
         assert not mails_testing.outbox
 
+    @patch(QUERY_PATH)
+    @pytest.mark.parametrize(
+        "offerer_status", [ValidationStatus.REJECTED, ValidationStatus.DELETED, ValidationStatus.CLOSED]
+    )
+    def test_ignore_venue_from_not_opened_offerer(self, query, offerer_status):
+        venue = offerers_factories.VenueFactory(
+            managingOfferer__validationStatus=offerer_status, state=None, criteria=[]
+        )
+        query.return_value = [
+            big_query.ClosedVenueSirenModel(siret=venue.siret, status=big_query.ClosedVenueStatusEnum.F)
+        ]
+
+        offerers_api.detect_unexpected_venue_status(days_count=2, apply=True)
+
+        db.session.refresh(venue)
+        assert len(venue.criteria) == 1
+
+        criterion = venue.criteria[0]
+        assert criterion.name == criteria_constants.CLOSURE_DETECTED_LABEL
+
+        # offerer is not opened, therefore no notification e-mail should
+        # have been sent
+        assert not mails_testing.outbox
+
 
 class NotifyTaggedVenuesStillClosedTest:
     def test_nothing_sent_if_there_is_no_event(self):
@@ -5435,6 +5486,19 @@ class NotifyTaggedVenuesStillClosedTest:
             "VENUE_DETECTED_AS_CLOSED_DATE": "mercredi 2 avril 2025 12h00",
             "VENUE_PUBLIC_NAME": "Le Petit Traintrain",
         }
+
+    @pytest.mark.parametrize(
+        "offerer_status", [ValidationStatus.REJECTED, ValidationStatus.DELETED, ValidationStatus.CLOSED]
+    )
+    def test_ignore_venue_from_not_opened_offerer(self, offerer_status):
+        two_months_ago = datetime.datetime.now(datetime.UTC) - datetime.timedelta(days=60)
+        venue = offerers_factories.VenueFactory(managingOfferer__validationStatus=offerer_status)
+        history_factories.ActionHistoryFactory(
+            venueId=venue.id, actionType=history_constants.ActionType.VENUE_ADD_CLOSURE_TAG, actionDate=two_months_ago
+        )
+
+        offerers_api.notify_tagged_venues_still_closed(30)
+        assert not mails_testing.outbox
 
 
 class ForceCloseVenueAfterClosureTagTest:

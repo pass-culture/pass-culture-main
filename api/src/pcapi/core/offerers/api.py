@@ -3687,12 +3687,22 @@ def get_user_pending_and_validated_offerers(
     return PendingAndValidatedOfferers(validated=validated, pending=pending)
 
 
+def is_offerer_opened(offerer: models.Offerer) -> bool:
+    # NOTE(jbaudet - 11/2026): ideally this should be inside
+    # venue.is_closed but its an hybrid property and hiding a query to
+    # fetch its managingOfferer's status inside it might lead to some
+    # unexpected behaviour.
+    return offerer.isNew or offerer.isPending or offerer.isValidated
+
+
 def close_venue(
     venue: models.Venue,
     author: users_models.User | None = None,
     comment: str | None = None,
     send_mail: bool = True,
 ) -> None:
+    send_mail = send_mail and is_offerer_opened(venue.managingOfferer)
+
     author_id = author.id if author else None
     logger.info(
         "close_venue called",
@@ -3851,7 +3861,7 @@ def venue_has_ongoing_bookings(venue: models.Venue) -> bool:
     ).scalar()
 
 
-def _mark_as_closed_and_send_warning_email(venue: offerers_models.Venue, *, apply: bool) -> None:
+def _mark_as_closed(venue: offerers_models.Venue, *, apply: bool) -> None:
     with atomic(apply=apply):
         criteria_api.link_criterion_to_venue(
             criterion=criteria_api.get_or_create_criteria(
@@ -3871,22 +3881,25 @@ def _mark_as_closed_and_send_warning_email(venue: offerers_models.Venue, *, appl
         )
 
         on_commit(partial(logger.info, "Adding closure tag to venue: done.", extra={"venue_id": venue.id}))
-        if not venue.bookingEmail:
-            return
 
-        on_commit(
-            partial(
-                send,
-                recipients=[venue.bookingEmail],
-                data=mails_models.TransactionalEmailData(
-                    template=TransactionalEmail.VENUE_SHOULD_BE_CLOSED.value,
-                    params={
-                        "SIRET": venue.siret,
-                        "VENUE_PUBLIC_NAME": venue.publicName,
-                    },
-                ),
-            )
+
+def _send_warning_email(venue: offerers_models.Venue, *, apply: bool) -> None:
+    if not venue.bookingEmail:
+        return
+
+    on_commit(
+        partial(
+            send,
+            recipients=[venue.bookingEmail],
+            data=mails_models.TransactionalEmailData(
+                template=TransactionalEmail.VENUE_SHOULD_BE_CLOSED.value,
+                params={
+                    "SIRET": venue.siret,
+                    "VENUE_PUBLIC_NAME": venue.publicName,
+                },
+            ),
         )
+    )
 
 
 def _has_been_tagged_as_closed(venue: models.Venue) -> bool:
@@ -3901,7 +3914,11 @@ def detect_unexpected_venue_status(apply: bool, days_count: int) -> None:
     """
     rows = big_query.ClosedVenuesSirenQuery(days_count).execute()
     venues_mapping = {row.siret: row for row in rows}
-    venues = db.session.query(models.Venue).filter(models.Venue.siret.in_(venues_mapping.keys()))
+    venues = (
+        db.session.query(models.Venue)
+        .filter(models.Venue.siret.in_(venues_mapping.keys()))
+        .options(sa_orm.selectinload(models.Venue.managingOfferer).load_only(models.Offerer.validationStatus))
+    )
 
     for venue in venues:
         venue_siret_data = venues_mapping[venue.siret]
@@ -3913,13 +3930,26 @@ def detect_unexpected_venue_status(apply: bool, days_count: int) -> None:
             logger.info(
                 "Found one open venue that should have been closed... adding closure tag", extra={"venue_id": venue.id}
             )
-            _mark_as_closed_and_send_warning_email(venue, apply=apply)
+
+            _mark_as_closed(venue, apply=apply)
+            if is_offerer_opened(venue.managingOfferer):
+                _send_warning_email(venue, apply=apply)
         elif siret_data_says_open and venue.is_closed:
             logger.warning("Venue is closed but SIRET data says it is open", extra={"venue_id": venue.id})
 
 
 def notify_tagged_venues_still_closed(days_count: int) -> None:
-    for event in history_repository.get_events_regarding_venue_closure_before(days_count):
+    query = history_repository.get_events_regarding_venue_closure_before(days_count)
+    query = query.options(
+        sa_orm.selectinload(history_models.ActionHistory.venue)
+        .selectinload(models.Venue.managingOfferer)
+        .load_only(models.Offerer.validationStatus)
+    )
+
+    for event in query:
+        if not is_offerer_opened(event.venue.managingOfferer):
+            continue
+
         if not event.venue.bookingEmail:
             continue
 
@@ -3941,7 +3971,13 @@ def notify_tagged_venues_still_closed(days_count: int) -> None:
 
 
 def force_close_venue_after_closure_tag(days_count: int) -> None:
-    events = history_repository.get_events_regarding_venue_closure_before(days_count)
+    query = history_repository.get_events_regarding_venue_closure_before(days_count)
+    events = query.options(
+        sa_orm.selectinload(history_models.ActionHistory.venue)
+        .selectinload(models.Venue.managingOfferer)
+        .load_only(models.Offerer.validationStatus)
+    )
+
     venues = [event.venue for event in events]
 
     for venue in venues:
