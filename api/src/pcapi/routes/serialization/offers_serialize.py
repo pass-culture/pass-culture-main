@@ -1051,13 +1051,6 @@ class VideoMetatdataQueryModel(HttpQueryParamsModel):
     video_url: HttpUrlStr
 
 
-class OfferVideo(ConfiguredBaseModel):
-    id: str
-    title: str | None
-    thumbnailUrl: str | None
-    duration: int | None
-
-
 class PostBaseOfferBodyModel(HttpBodyModel):
     name: str = pydantic_v2.Field(max_length=offers_constants.MAX_OFFER_NAME_LENGTH)
     venue_id: int
