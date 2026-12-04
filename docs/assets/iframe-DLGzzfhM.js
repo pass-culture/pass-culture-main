@@ -1,1 +1,0 @@
-import{t as e}from"./iframe-Bo50-po7.js";e();
