@@ -135,7 +135,7 @@ def submit_otp_response(body: authentication.OtpRequestV3) -> flask.Response:
     try:
         session = mfa_api.load_auth_session(body.mfa_token, mfa_api.SecondFactor.OTP_MAIL)
         step = mfa_api.get_otp_mail_step(session)
-        is_valid_response = mfa_api.check_otp_mail_response(session.user_id, step, body.response)
+        is_valid_response = mfa_api.is_otp_mail_response_valid(session.user_id, step, body.response)
     except users_exceptions.InvalidToken as exc:
         raise ApiErrors({"token": ["Token invalide"]}, status_code=401) from exc
     except mfa_api.MultifactorAuthenticationBanned as exc:
