@@ -1,0 +1,256 @@
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { PendingOffersTables } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferTable/PendingOffersTables'
+import { PublishedOffersTables } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferTable/PublishedOffersTables'
+import { axe } from 'vitest-axe'
+
+import { api } from '@/apiClient/api'
+import {
+  type ListThingOffersResponseModel,
+  OfferStatus,
+  type ThingOfferResponseModel,
+} from '@/apiClient/v1'
+import { makeGetVenueResponseModel } from '@/commons/utils/factories/venueFactories'
+import { renderWithProviders } from '@/commons/utils/renderWithProviders'
+
+import { ArchivedOffersTables } from './ArchivedOffersTables'
+import { IndividualOfferTable } from './IndividualOfferTable'
+
+const offer = (id: number, name: string): ThingOfferResponseModel => ({
+  id,
+  name,
+  isHeadlineOffer: false,
+  remainingQuantity: 10,
+  bookingsCount: 0,
+  thumbUrl: null,
+})
+
+const response = (
+  offers: ThingOfferResponseModel[],
+  nextCursor: string | null = null
+): ListThingOffersResponseModel => ({
+  offers,
+  nextCursor,
+  total: offers.length,
+  totalIsCapped: false,
+})
+
+const renderTable = (
+  doApiCall: (cursor: string | null) => Promise<ListThingOffersResponseModel>,
+  offerStatus: OfferStatus
+) =>
+  renderWithProviders(
+    <IndividualOfferTable
+      label="Offers"
+      isThing
+      offerStatus={offerStatus}
+      doApiCall={doApiCall}
+    />,
+    {
+      storeOverrides: {
+        user: {
+          selectedPartnerVenue: makeGetVenueResponseModel({ id: 1 }),
+        },
+      },
+    }
+  )
+
+describe('IndividualOfferTable', () => {
+  it('should render without accessibility violations', async () => {
+    const doApiCall = vi
+      .fn<(cursor: string | null) => Promise<ListThingOffersResponseModel>>()
+      .mockResolvedValueOnce(response([offer(1, 'First offer')], 'next-page'))
+
+    const { container } = renderTable(doApiCall, OfferStatus.ACTIVE)
+
+    expect(doApiCall).toHaveBeenCalled()
+    expect(
+      await screen.findByRole('link', { name: 'First offer' })
+    ).toBeInTheDocument()
+
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('appends cursor results and stops when the response has no next cursor', async () => {
+    const doApiCall = vi
+      .fn<(cursor: string | null) => Promise<ListThingOffersResponseModel>>()
+      .mockResolvedValueOnce(response([offer(1, 'First offer')], 'next-page'))
+      .mockResolvedValueOnce(response([offer(2, 'Second offer')]))
+    const user = userEvent.setup()
+
+    renderTable(doApiCall, OfferStatus.ACTIVE)
+
+    expect(
+      await screen.findByRole('link', { name: 'First offer' })
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Voir plus' }))
+
+    expect(
+      await screen.findByRole('link', { name: 'Second offer' })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'First offer' })
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Voir plus' })).toBeNull()
+    expect(doApiCall).toHaveBeenNthCalledWith(1, null)
+    expect(doApiCall).toHaveBeenNthCalledWith(2, 'next-page')
+  })
+
+  it('does not render a table when there are no offers', async () => {
+    const doApiCall = vi.fn().mockResolvedValue(response([]))
+
+    renderTable(doApiCall, OfferStatus.ACTIVE)
+
+    await waitFor(() => expect(doApiCall).toHaveBeenCalledWith(null))
+    expect(screen.queryByRole('button', { name: 'Offers' })).toBeNull()
+  })
+})
+
+describe('TypedOffersTables', () => {
+  const counts = {
+    things: { total: 1, totalIsCapped: false, countByStatusGroup: null },
+    events: { total: 1, totalIsCapped: false, countByStatusGroup: null },
+  }
+  const emptyResponse = {
+    offers: [],
+    nextCursor: null,
+    total: 0,
+    totalIsCapped: false,
+  }
+  describe('ArchivedOffersTables', () => {
+    it('queries all archived sub-statuses and shows the empty message', async () => {
+      const listOffers = vi
+        .spyOn(api, 'listThingOffers')
+        .mockResolvedValue(emptyResponse)
+
+      renderWithProviders(<ArchivedOffersTables isThing counts={counts} />, {
+        storeOverrides: {
+          user: {
+            selectedPartnerVenue: makeGetVenueResponseModel({ id: 17 }),
+          },
+        },
+      })
+
+      expect(
+        await screen.findByText("Aucune offre archivée pour l'instant")
+      ).toBeInTheDocument()
+      await waitFor(() => {
+        expect(listOffers).toHaveBeenCalledWith({
+          query: {
+            venueId: 17,
+            status: OfferStatus.EXPIRED,
+            cursor: null,
+            limit: 3,
+          },
+        })
+        expect(listOffers).toHaveBeenCalledWith({
+          query: {
+            venueId: 17,
+            status: OfferStatus.INACTIVE,
+            cursor: null,
+            limit: 3,
+          },
+        })
+        expect(listOffers).toHaveBeenCalledWith({
+          query: {
+            venueId: 17,
+            status: OfferStatus.REJECTED,
+            cursor: null,
+            limit: 3,
+          },
+        })
+      })
+    })
+  })
+
+  describe('PendingOffersTables', () => {
+    afterEach(() => vi.restoreAllMocks())
+
+    it('queries event offers by pending sub-status and shows the empty message', async () => {
+      const listOffers = vi
+        .spyOn(api, 'listEventOffers')
+        .mockResolvedValue(emptyResponse)
+
+      renderWithProviders(
+        <PendingOffersTables isThing={false} counts={counts} />,
+        {
+          storeOverrides: {
+            user: {
+              selectedPartnerVenue: makeGetVenueResponseModel({ id: 17 }),
+            },
+          },
+        }
+      )
+
+      expect(
+        await screen.findByText("Aucune offre en attente pour l'instant")
+      ).toBeInTheDocument()
+      await waitFor(() => {
+        expect(listOffers).toHaveBeenCalledWith({
+          query: {
+            venueId: 17,
+            status: OfferStatus.SCHEDULED,
+            cursor: null,
+            limit: 3,
+          },
+        })
+        expect(listOffers).toHaveBeenCalledWith({
+          query: {
+            venueId: 17,
+            status: OfferStatus.DRAFT,
+            cursor: null,
+            limit: 3,
+          },
+        })
+        expect(listOffers).toHaveBeenCalledWith({
+          query: {
+            venueId: 17,
+            status: OfferStatus.PENDING,
+            cursor: null,
+            limit: 3,
+          },
+        })
+      })
+    })
+  })
+
+  describe('PublishedOffersTables', () => {
+    afterEach(() => vi.restoreAllMocks())
+
+    it('queries thing offers by published sub-status and shows the empty message', async () => {
+      const listOffers = vi
+        .spyOn(api, 'listThingOffers')
+        .mockResolvedValue(emptyResponse)
+
+      renderWithProviders(<PublishedOffersTables isThing counts={counts} />, {
+        storeOverrides: {
+          user: {
+            selectedPartnerVenue: makeGetVenueResponseModel({ id: 17 }),
+          },
+        },
+      })
+
+      expect(
+        await screen.findByText("Aucune offre publiée pour l'instant")
+      ).toBeInTheDocument()
+      await waitFor(() => {
+        expect(listOffers).toHaveBeenCalledWith({
+          query: {
+            venueId: 17,
+            status: OfferStatus.SOLD_OUT,
+            cursor: null,
+            limit: 3,
+          },
+        })
+        expect(listOffers).toHaveBeenCalledWith({
+          query: {
+            venueId: 17,
+            status: OfferStatus.ACTIVE,
+            cursor: null,
+            limit: 3,
+          },
+        })
+      })
+    })
+  })
+})

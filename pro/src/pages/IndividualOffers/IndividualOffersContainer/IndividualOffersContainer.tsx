@@ -1,3 +1,6 @@
+import { GET_OFFERS_COUNTS_QUERY_KEY } from 'commons/config/swrQueryKeys'
+import { useAppSelector } from 'commons/hooks/useAppSelector'
+import { ensureSelectedPartnerVenue } from 'commons/store/user/selectors'
 import { Button } from 'design-system/Button/Button'
 import {
   ButtonColor,
@@ -6,134 +9,73 @@ import {
   IconPositionEnum,
 } from 'design-system/Button/types'
 import { SearchInput } from 'design-system/SearchInput/SearchInput'
-import { type ChangeEvent, type SubmitEvent, useId, useState } from 'react'
-import { Accordion } from 'ui-kit/Accordion/Accordion'
+import { ArchivedOffersTables } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferTable/ArchivedOffersTables'
+import { PendingOffersTables } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferTable/PendingOffersTables'
+import { PublishedOffersTables } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferTable/PublishedOffersTables'
+import { useId, useState } from 'react'
+import useSWR from 'swr'
 import { Tabs } from 'ui-kit/Tabs/Tabs'
 
-import type { ListOffersOfferResponseModel } from '@/apiClient/v1'
-import {
-  DEFAULT_PAGE,
-  NUMBER_OF_OFFERS_PER_PAGE,
-} from '@/commons/core/Offers/constants'
-import { hasSearchFilters } from '@/commons/core/Offers/utils/hasSearchFilters'
-import type { Audience } from '@/commons/core/shared/types'
-import type { SelectOption } from '@/commons/custom_types/form'
-import { useStoredFilterConfig } from '@/components/OffersTableSearch/utils'
 import fullCheckIcon from '@/icons/full-check.svg'
 import fullDownIcon from '@/icons/full-down.svg'
+import fullMoreIcon from '@/icons/full-more.svg'
 import fullUpIcon from '@/icons/full-up.svg'
 import strokeFilterIcon from '@/icons/stroke-filter.svg'
 
-import type { IndividualOffersFilters } from '../common/types'
+import { api } from 'apiClient/api'
+import emptyImageSrc from './assets/EmptyTablet.svg'
 import styles from './IndividualOffersContainer.module.scss'
-
-export type IndividualOffersContainerProps = {
-  currentPageNumber: number
-  isLoading: boolean
-  initialSearchFilters: IndividualOffersFilters
-  redirectWithSelectedFilters: (
-    filters: Partial<IndividualOffersFilters> & {
-      audience?: Audience
-    }
-  ) => void
-  venueAddresses: SelectOption<number>[]
-  categories?: SelectOption[]
-  offers?: ListOffersOfferResponseModel[]
-}
 
 type SortTypes = 'title_desc' | 'title_asc'
 type OfferTypes = 'thing' | 'event'
-type OfferStatuses = 'published' | 'waiting' | 'archived'
+type OfferStatuses = 'published' | 'pending' | 'archived'
 
-export const IndividualOffersContainer = ({
-  currentPageNumber,
-  isLoading,
-  initialSearchFilters,
-  redirectWithSelectedFilters,
-  offers = [],
-}: IndividualOffersContainerProps): JSX.Element => {
-  const { onApplyFilters } = useStoredFilterConfig('individual')
+export const IndividualOffersContainer = (): JSX.Element => {
+  const selectedPartnerVenue = useAppSelector(ensureSelectedPartnerVenue)
+
   const [selectedTab, setSelectedTab] = useState<OfferTypes>('thing')
   const [selectedStatus, setSelectedStatus] =
     useState<OfferStatuses>('published')
   const [selectedSort, setSelectedSort] = useState<SortTypes>('title_desc')
-  const [selectedFilters, setSelectedFilters] = useState(initialSearchFilters)
 
   const searchButtonId = useId()
-
-  const currentPageOffersSubset = offers.slice(
-    (currentPageNumber - 1) * NUMBER_OF_OFFERS_PER_PAGE,
-    currentPageNumber * NUMBER_OF_OFFERS_PER_PAGE
+  const countQuery = useSWR([GET_OFFERS_COUNTS_QUERY_KEY], () =>
+    api.getOffersCounts({ query: { venueId: selectedPartnerVenue.id } })
   )
 
-  const hasOffers = currentPageOffersSubset.length > 0
-
-  const hasFilters = hasSearchFilters({
-    searchFilters: initialSearchFilters,
-    ignore: ['nameOrIsbn', 'venueId'],
-  })
-  const hasFiltersOrNameSearch = hasFilters || !!initialSearchFilters.nameOrIsbn
-
-  const userHasNoOffers = !isLoading && !hasOffers && !hasFiltersOrNameSearch
-
-  const applySelectedFiltersAndRedirect = (
-    filters: Partial<IndividualOffersFilters> & {
-      audience?: Audience
-    }
-  ) => {
-    redirectWithSelectedFilters(filters)
+  if (
+    !countQuery.isLoading &&
+    countQuery?.data?.things.total === 0 &&
+    countQuery?.data?.events.total === 0
+  ) {
+    return (
+      <div className={styles['offers-table-no-offers']}>
+        <img alt="" aria-hidden src={emptyImageSrc} />
+        <p className={styles['offers-table-no-offers-text']}>
+          Vous n'avez pas encore créé d'offre
+        </p>
+        <Button
+          as="router-link"
+          label="Créer une offre"
+          to="/offre/creation"
+          icon={fullMoreIcon}
+        />
+      </div>
+    )
   }
-
-  const applyFilters = (filters: IndividualOffersFilters) => {
-    onApplyFilters(filters)
-    applySelectedFiltersAndRedirect({ ...filters, page: DEFAULT_PAGE })
-  }
-
-  /* Filter form */
-  const updateSearchFilters = (patch: Partial<IndividualOffersFilters>) => {
-    setSelectedFilters((prev) => ({ ...prev, ...patch }))
-  }
-
-  const handleNameChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const value = event.currentTarget.value
-    updateSearchFilters({
-      nameOrIsbn: value === '' ? undefined : value,
-    })
-  }
-
-  const requestFilteredOffers = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    applyFilters(selectedFilters)
-  }
-  /* filter form */
 
   return (
     <div>
-      <form
-        onSubmit={requestFilteredOffers}
-        className={styles['offers-table-search']}
-      >
+      <form className={styles['offers-table-search']}>
         <div className={styles['offers-table-search-input-wrapper']}>
-          <SearchInput
-            label="Nom de l’offre ou EAN-13"
-            disabled={userHasNoOffers}
-            onChange={handleNameChange}
-            value={selectedFilters.nameOrIsbn ?? ''}
-            name="nameOrIsbn"
-          />
+          <SearchInput label="Nom de l’offre ou EAN-13" name="nameOrIsbn" />
         </div>
-        <Button
-          type="submit"
-          disabled={userHasNoOffers}
-          id={searchButtonId}
-          label="Rechercher"
-        />
+        <Button type="submit" id={searchButtonId} label="Rechercher" />
       </form>
 
       <Tabs
         className={styles['offers-table-tabs']}
         navLabel="Catégorie des offres"
-        type="tabs"
         onClick={setSelectedTab}
         selectedKey={selectedTab}
         items={[
@@ -169,18 +111,18 @@ export const IndividualOffersContainer = ({
           <Button
             label="En attente"
             color={
-              selectedStatus === 'waiting'
+              selectedStatus === 'pending'
                 ? ButtonColor.BRAND
                 : ButtonColor.NEUTRAL
             }
             variant={
-              selectedStatus === 'waiting'
+              selectedStatus === 'pending'
                 ? ButtonVariant.SECONDARY
                 : ButtonVariant.TERTIARY
             }
             size={ButtonSize.SMALL}
-            icon={selectedStatus === 'waiting' ? fullCheckIcon : undefined}
-            onClick={() => setSelectedStatus('waiting')}
+            icon={selectedStatus === 'pending' ? fullCheckIcon : undefined}
+            onClick={() => setSelectedStatus('pending')}
           />
           <Button
             label="Archivées"
@@ -199,26 +141,6 @@ export const IndividualOffersContainer = ({
             onClick={() => setSelectedStatus('archived')}
           />
         </div>
-        {/*<Tabs
-          navLabel="Status des offres"
-          type="tabs"
-          onClick={setSelectedStatus}
-          selectedKey={selectedStatus}
-          items={[
-            {
-              label: 'Publiées',
-              key: 'published',
-            },
-            {
-              label: 'En attente',
-              key: 'waiting',
-            },
-            {
-              label: 'Archivées',
-              key: 'archived',
-            },
-          ]}
-        />*/}
         <div className={styles['offers-table-header-actions']}>
           <Button
             label="Trier de A à Z"
@@ -247,8 +169,30 @@ export const IndividualOffersContainer = ({
         </div>
       </div>
       <div className={styles['offers-table-accordions']}>
-        <Accordion label="Offres épuisées">Mes offres épuisées</Accordion>
-        <Accordion label="Offres actives">Mes offres actives</Accordion>
+        {!countQuery.isLoading &&
+          countQuery.data &&
+          selectedStatus === 'published' && (
+            <PublishedOffersTables
+              isThing={selectedTab === 'thing'}
+              counts={countQuery.data}
+            />
+          )}
+        {!countQuery.isLoading &&
+          countQuery.data &&
+          selectedStatus === 'pending' && (
+            <PendingOffersTables
+              isThing={selectedTab === 'thing'}
+              counts={countQuery.data}
+            />
+          )}
+        {!countQuery.isLoading &&
+          countQuery.data &&
+          selectedStatus === 'archived' && (
+            <ArchivedOffersTables
+              isThing={selectedTab === 'thing'}
+              counts={countQuery.data}
+            />
+          )}
       </div>
     </div>
   )

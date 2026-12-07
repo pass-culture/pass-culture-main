@@ -1,4 +1,3 @@
-import { getOfferEnhancementActionsVisibility } from 'commons/core/Offers/utils/getOfferEnhancementActionsVisibility'
 import { Button } from 'design-system/Button/Button'
 import {
   ButtonColor,
@@ -9,7 +8,11 @@ import { useCallback, useRef, useState } from 'react'
 import { useSWRConfig } from 'swr'
 
 import { api } from '@/apiClient/api'
-import { type ListOffersOfferResponseModel, OfferStatus } from '@/apiClient/v1'
+import {
+  type EventOfferResponseModel,
+  OfferStatus,
+  type ThingOfferResponseModel,
+} from '@/apiClient/v1'
 import { useAnalytics } from '@/app/App/analytics/firebase'
 import { GET_OFFERS_QUERY_KEY } from '@/commons/config/swrQueryKeys'
 import { useHeadlineOfferContext } from '@/commons/context/HeadlineOfferContext/HeadlineOfferContext'
@@ -41,11 +44,13 @@ import { computeIndividualApiFilters } from '@/pages/IndividualOffers/utils/comp
 import styles from './IndividualActionsCells.module.scss'
 
 interface IndividualActionsCellsProps {
-  offer: ListOffersOfferResponseModel
+  offer: ThingOfferResponseModel | EventOfferResponseModel
   editionOfferLink: string
   editionStockLink: string
   isHeadline: boolean
   searchBtnId?: string
+  offerStatus: OfferStatus
+  isThing: boolean
 }
 
 export const IndividualActionsCells = ({
@@ -54,6 +59,8 @@ export const IndividualActionsCells = ({
   editionStockLink,
   isHeadline,
   searchBtnId,
+  offerStatus,
+  isThing,
 }: IndividualActionsCellsProps) => {
   const { storedFilters } = useStoredFilterConfig('individual')
   const { headlineOffer, upsertHeadlineOffer, removeHeadlineOffer } =
@@ -92,8 +99,8 @@ export const IndividualActionsCells = ({
     setIsConfirmDialogReplaceHeadlineOfferOpen(false)
   }, [])
 
-  const { shouldDisplayHeadlineAction } =
-    getOfferEnhancementActionsVisibility(offer)
+  const shouldDisplayHeadlineAction = true
+  // TODO getOfferEnhancementActionsVisibility(offer)
 
   const apiFilters = computeIndividualApiFilters({
     finalSearchFilters,
@@ -203,7 +210,7 @@ export const IndividualActionsCells = ({
                     ),
                 },
               },
-              ...(offer.status === OfferStatus.DRAFT
+              ...(offerStatus === OfferStatus.DRAFT
                 ? [
                     {
                       text: 'Supprimer l’offre',
@@ -216,7 +223,7 @@ export const IndividualActionsCells = ({
                   ]
                 : [
                     {
-                      text: offer.isEvent ? 'Dates et capacités' : 'Stocks',
+                      text: isThing ? 'Stocks' : 'Dates et capacités',
                       icon: fullStockIcon,
                       link: {
                         to: editionStockLink,
