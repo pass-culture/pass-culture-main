@@ -72,9 +72,11 @@ interface InstitutionOption extends SelectOptionNormalized {
   institutionId: string
 }
 
+const MAX_DISPLAYED_INSTITUTIONS = 50
+
 // Defined at module level to keep a stable reference (lets SelectAutocomplete memoize the filtering)
 const searchInInstitutions = (options: SelectOption[], pattern: string) =>
-  searchPatternInOptions(options, pattern, 300)
+  searchPatternInOptions(options, pattern, MAX_DISPLAYED_INSTITUTIONS)
 
 interface TeacherOption extends SelectOption {
   surname: string | null
