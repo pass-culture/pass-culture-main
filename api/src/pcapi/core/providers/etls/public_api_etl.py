@@ -9,9 +9,11 @@ from pcapi.core.finance import utils as finance_utils
 from pcapi.core.offerers import api as offerers_api
 from pcapi.core.offerers import models as offerers_models
 from pcapi.core.offers import api as offers_api
+from pcapi.core.offers import constants as offers_constants
 from pcapi.core.offers import models as offers_models
 from pcapi.core.offers import schemas as offers_schemas
 from pcapi.core.providers import models as providers_models
+from pcapi.core.providers.etls import constants
 from pcapi.models import db
 from pcapi.models.offer_mixin import OfferValidationType
 from pcapi.routes.provider.individual_offers.v1.serializers import events as events_serializers
@@ -32,6 +34,32 @@ def batch_update_cinema_offers_etl(provider_id: int, request_payload: events_ser
             extract_result["venue"],
             extract_result["offerer_addresses_by_label_address_id"],
         )
+
+
+def _dispatch_features_to_inner_enums(
+    features: list[constants.ShowFeatures],
+) -> list[
+    offers_constants.LanguageFeatures
+    | offers_constants.VideoFeatures
+    | offers_constants.AccessibilityFeatures
+    | offers_constants.SpecialEventFeatures
+]:
+    results: list[
+        offers_constants.LanguageFeatures
+        | offers_constants.VideoFeatures
+        | offers_constants.AccessibilityFeatures
+        | offers_constants.SpecialEventFeatures
+    ] = []
+    for feature_name in {f.name for f in features}:
+        if feature_name in offers_constants.LanguageFeatures:
+            results.append(offers_constants.LanguageFeatures[feature_name])
+        if feature_name in offers_constants.VideoFeatures:
+            results.append(offers_constants.VideoFeatures[feature_name])
+        if feature_name in offers_constants.SpecialEventFeatures:
+            results.append(offers_constants.SpecialEventFeatures[feature_name])
+        if feature_name in offers_constants.AccessibilityFeatures:
+            results.append(offers_constants.AccessibilityFeatures[feature_name])
+    return results
 
 
 # ETL steps
@@ -396,7 +424,6 @@ def _update_offer(data: _OfferUpdate, *, provider: providers_models.Provider) ->
 
     # Update existing stock
     for stock, stock_data in data["stocks_to_update"]:
-        stock.features = [feature.value for feature in stock_data.features]
         offers_api.edit_stock(
             stock,
             price_category=price_category_by_id_at_provider[stock_data.price_category_id_at_provider],
@@ -404,6 +431,7 @@ def _update_offer(data: _OfferUpdate, *, provider: providers_models.Provider) ->
             beginning_datetime=stock_data.beginning_datetime,
             booking_limit_datetime=stock_data.beginning_datetime,
             editing_provider=provider,
+            features=_dispatch_features_to_inner_enums(stock_data.features),
         )
         db.session.flush()
 

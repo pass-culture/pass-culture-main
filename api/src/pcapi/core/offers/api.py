@@ -58,6 +58,7 @@ from pcapi.core.finance import models as finance_models
 from pcapi.core.nature_format_domain import nature_format_domain as nfd
 from pcapi.core.offerers import api as offerers_api
 from pcapi.core.offerers import schemas as offerers_schemas
+from pcapi.core.offers import constants as offers_constants
 from pcapi.core.offers import models as offers_models
 from pcapi.core.providers.allocine import get_allocine_products_provider
 from pcapi.core.providers.constants import GTL_IDS_BY_MUSIC_GENRE_CODE
@@ -96,6 +97,19 @@ logger = logging.getLogger(__name__)
 AnyOffer = educational_models.CollectiveOffer | educational_models.CollectiveOfferTemplate | models.Offer
 type OfferIds = tuple[int, ...]
 type VenueIds = tuple[int, ...]
+Features = (
+    offers_constants.LanguageFeatures
+    | offers_constants.VideoFeatures
+    | offers_constants.AccessibilityFeatures
+    | offers_constants.SpecialEventFeatures
+)
+Feature = typing.TypeVar(
+    "Feature",
+    offers_constants.LanguageFeatures,
+    offers_constants.VideoFeatures,
+    offers_constants.AccessibilityFeatures,
+    offers_constants.SpecialEventFeatures,
+)
 
 
 OFFER_LIKE_MODELS = {
@@ -792,6 +806,19 @@ def create_stock(
     return created_stock
 
 
+def _filter_features_per_type(features: list[Features], feature_type: type[Feature]) -> list[Feature]:
+    return [f for f in features if isinstance(f, feature_type)]
+
+
+def _filter_single_feature_per_type(features: list[Features], feature_type: type[Feature]) -> Feature | None:
+    results = _filter_features_per_type(features, feature_type)
+    if not results:
+        return None
+    elif len(results) == 1:
+        return results[0]
+    raise ValueError()
+
+
 def edit_stock(
     stock: models.Stock,
     *,
@@ -803,11 +830,37 @@ def edit_stock(
     price_category: models.PriceCategory | None | T_UNCHANGED = UNCHANGED,
     id_at_provider: str | None | T_UNCHANGED = UNCHANGED,
     price_error_key: str = "price",
+    features: list[Features] | T_UNCHANGED = UNCHANGED,
 ) -> tuple[models.Stock | None, bool]:
     """If anything has changed, return the stock and whether the
     "beginning datetime" has changed. Otherwise, return `(None, False)`.
     """
     modifications: dict[str, typing.Any] = {}
+
+    if features is not UNCHANGED:
+        # TODO(xordoquy): stock.features is legacy and will be removed some day
+        stock.features = list({f.name for f in features if f.name in offers_constants.LEGACY_SCREENING_FEATURES})
+
+        language = _filter_single_feature_per_type(features, offers_constants.LanguageFeatures)
+        video_format = _filter_single_feature_per_type(features, offers_constants.VideoFeatures)
+        accessibility = _filter_features_per_type(features, offers_constants.AccessibilityFeatures)
+        special_event_type = _filter_single_feature_per_type(features, offers_constants.SpecialEventFeatures)
+
+        # TODO(xordoquy): clean the screening creation after the screening table is filled with existing data
+        if not stock.screening:
+            screening = models.Screening(
+                stock=stock,
+                language=language,
+                videoFormat=video_format,
+                accessibility=accessibility,
+                specialEventType=special_event_type,
+            )
+            db.session.add(screening)
+        else:
+            stock.screening.language = language
+            stock.screening.videoFormat = video_format
+            stock.screening.accessibility = accessibility
+            stock.screening.specialEventType = special_event_type
 
     if beginning_datetime is not UNCHANGED or booking_limit_datetime is not UNCHANGED:
         changed_beginning = beginning_datetime if beginning_datetime is not UNCHANGED else stock.beginningDatetime
