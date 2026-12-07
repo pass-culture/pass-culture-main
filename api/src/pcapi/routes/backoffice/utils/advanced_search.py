@@ -10,6 +10,7 @@ from dataclasses import dataclass
 import sqlalchemy.orm as sa_orm
 from sqlalchemy.dialects import postgresql
 
+from pcapi.core.bookings import constants as bookings_constants
 from pcapi.models import db
 from pcapi.utils import date as date_utils
 
@@ -170,6 +171,18 @@ GCP_LOGS_SEARCH_TYPES: dict[str, typing.Iterable[FilterLog]] = {
             field="jsonPayload.technical_origin.action",
             operator="=",
             value="login",
+        ),
+    ),
+    "BOOKING_VALIDATION": (
+        FilterLog(
+            field="jsonPayload.technical_origin.feature",
+            operator="=",
+            value=bookings_constants.FEATURE_NAME,
+        ),
+        FilterLog(
+            field="jsonPayload.technical_origin.action",
+            operator="=",
+            value=bookings_constants.ACTION_USED,
         ),
     ),
 }

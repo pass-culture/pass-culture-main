@@ -247,17 +247,23 @@ def validate_booking_by_token(token: str) -> None:
         .one_or_none()
     )
     if booking is None:
+        bookings_api.log_booking_to_validate_not_found_error(logger, token)
         raise api_errors.ResourceNotFoundError({"global": "This countermark cannot be found"})
 
     try:
         bookings_api.mark_as_used(booking, booking_models.BookingValidationAuthorType.OFFERER)
-    except exceptions.BookingIsAlreadyRefunded:
+        bookings_api.log_validation_success(logger, booking)
+    except exceptions.BookingIsAlreadyRefunded as e:
+        bookings_api.log_validation_error(logger, booking, e)
         raise api_errors.ForbiddenError({"payment": "This booking has already been reimbursed"})
-    except exceptions.BookingIsAlreadyUsed:
+    except exceptions.BookingIsAlreadyUsed as e:
+        bookings_api.log_validation_error(logger, booking, e)
         raise api_errors.ResourceGoneError({"booking": "This booking has already been validated"})
-    except exceptions.BookingIsAlreadyCancelled:
+    except exceptions.BookingIsAlreadyCancelled as e:
+        bookings_api.log_validation_error(logger, booking, e)
         raise api_errors.ResourceGoneError({"booking": "This booking has been cancelled"})
     except exceptions.BookingIsNotConfirmed as exc:
+        bookings_api.log_validation_error(logger, booking, exc)
         raise api_errors.ForbiddenError({"booking": str(exc)})
 
 

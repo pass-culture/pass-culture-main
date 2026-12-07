@@ -1,3 +1,4 @@
+import logging
 import math
 from datetime import date
 from typing import cast
@@ -43,6 +44,9 @@ from pcapi.utils.rest import check_user_has_access_to_offerer
 from pcapi.utils.transaction_manager import atomic
 
 from . import blueprint
+
+
+logger = logging.getLogger(__name__)
 
 
 @pro_blueprint.route("/bookings/pro", methods=["GET"])
@@ -345,10 +349,20 @@ def get_booking_by_token(token: str) -> serialization_bookings.GetBookingRespons
     ),
 )
 def patch_booking_use_by_token(token: str) -> None:
-    booking = _get_booking_by_token_or_404(token)
+    try:
+        booking = _get_booking_by_token_or_404(token)
+    except Exception:
+        bookings_api.log_booking_to_validate_not_found_error(logger, token)
+        raise
+
     check_user_can_validate_bookings_v2(current_user, booking.offererId)
     rest_utils.check_venue_is_opened(booking.venue)
-    bookings_api.mark_as_used(booking, bookings_models.BookingValidationAuthorType.OFFERER)
+    try:
+        bookings_api.mark_as_used(booking, bookings_models.BookingValidationAuthorType.OFFERER)
+        bookings_api.log_validation_success(logger, booking)
+    except Exception as e:
+        bookings_api.log_validation_error(logger, booking, e)
+        raise e
 
 
 @pro_blueprint.route("/bookings/keep/token/<token>", methods=["PATCH"])
