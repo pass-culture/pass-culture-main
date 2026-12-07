@@ -151,7 +151,11 @@ class GetProUserTest(GetEndpointHelper):
             assert "Déconnecter les sessions" not in response.text
 
     def test_get_pro_user(self, authenticated_client):
-        user = offerers_factories.UserOffererFactory(user__phoneNumber="+33638656565", user__postalCode="29000").user
+        user = offerers_factories.UserOffererFactory(
+            user__phoneNumber="+33638656565",
+            user__postalCode="29000",
+            user__lastConnectionDate=datetime.datetime(2026, 12, 7, 15, 23),
+        ).user
         url = url_for(self.endpoint, user_id=user.id)
 
         with assert_num_queries(self.expected_num_queries):
@@ -168,6 +172,7 @@ class GetProUserTest(GetEndpointHelper):
         assert f"Code postal : {user.postalCode} " in content
         assert f"Département : {user.departementCode} " in content
         assert "Email validé : Oui" in content
+        assert "Date de dernière connexion : 07/12/2026 à 16h23" in content
         assert url_for("backoffice.users.redirect_to_brevo_user_page", user_id=user.id).encode() in response.data
 
         badges = html_parser.extract(response.data, tag="span", class_="badge")
