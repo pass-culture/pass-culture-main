@@ -66,6 +66,7 @@ from pcapi.utils.transaction_manager import on_commit
 
 from . import constants
 from . import exceptions
+from . import logging as bookings_logging
 from . import models
 from . import repository
 from . import utils
@@ -564,8 +565,8 @@ def cancel_booking_for_finance_incident(booking: models.Booking) -> None:
         "reason": models.BookingCancellationReasons.FINANCE_INCIDENT.name,
         "booking_token": booking.token,
         "beneficiary_user_id": booking.user.id,
-        "feature": constants.FEATURE_NAME,
-        "action": constants.ACTION_CANCEL,
+        "feature": bookings_logging.FEATURE_NAME,
+        "action": bookings_logging.ACTION_CANCEL,
     }
     try:
         _execute_cancel_booking(
@@ -631,8 +632,8 @@ def _cancel_booking(
         "reason": reason.name,
         "booking_token": booking.token,
         "beneficiary_user_id": booking.user.id,
-        "feature": constants.FEATURE_NAME,
-        "action": constants.ACTION_CANCEL,
+        "feature": bookings_logging.FEATURE_NAME,
+        "action": bookings_logging.ACTION_CANCEL,
     }
     try:
         if not _execute_cancel_booking(
@@ -736,8 +737,8 @@ def _execute_cancel_booking(
                     "booking_id": booking.id,
                     "stock_dnBookedQuantity": stock.dnBookedQuantity,
                     "booking_quantity": booking.quantity,
-                    "feature": constants.FEATURE_NAME,
-                    "action": constants.ACTION_CANCEL,
+                    "feature": bookings_logging.FEATURE_NAME,
+                    "action": bookings_logging.ACTION_CANCEL,
                 },
             )
             try:
@@ -1723,51 +1724,3 @@ def move_booking(booking: models.Booking, destination_venue_id: int) -> None:
 
     update_external_pro(source_booking_email)
     update_external_pro(destination_venue.bookingEmail)
-
-
-def _get_booking_extra_data(booking: models.Booking) -> dict[str, str | int]:
-    return {
-        "token": booking.token,
-        "booking_id": booking.id,
-        "stock_id": booking.stockId,
-        "offer_id": booking.stock.offerId,
-    }
-
-
-# error logs
-def log_validation_error(target_logger: logging.Logger, booking: models.Booking, exception: Exception) -> None:
-    booking_extra_data = _get_booking_extra_data(booking)
-    booking_extra_data["feature"] = constants.FEATURE_NAME
-    booking_extra_data["action"] = constants.ACTION_USED
-    booking_extra_data["expection"] = exception.__class__.__name__
-    target_logger.warning("Booking validation failed", extra=booking_extra_data)
-
-
-def log_booking_to_validate_not_found_error(target_logger: logging.Logger, token: str) -> None:
-    target_logger.warning(
-        "Booking not found",
-        extra={"feature": constants.FEATURE_NAME, "action": constants.ACTION_USED, "token": token},
-    )
-
-
-def log_used_cancellation_error(target_logger: logging.Logger, booking: models.Booking, exception: Exception) -> None:
-    booking_extra_data = _get_booking_extra_data(booking)
-    booking_extra_data["feature"] = constants.FEATURE_NAME
-    booking_extra_data["action"] = constants.ACTION_UNUSED
-    booking_extra_data["expection"] = exception.__class__.__name__
-    target_logger.warning("Booking validation cancellation failed", extra=booking_extra_data)
-
-
-# success logs
-def log_validation_success(target_logger: logging.Logger, booking: models.Booking) -> None:
-    booking_extra_data = _get_booking_extra_data(booking)
-    booking_extra_data["feature"] = constants.FEATURE_NAME
-    booking_extra_data["action"] = constants.ACTION_USED
-    target_logger.info("Booking successfully validated", extra=booking_extra_data)
-
-
-def log_used_cancellation_success(target_logger: logging.Logger, booking: models.Booking) -> None:
-    booking_extra_data = _get_booking_extra_data(booking)
-    booking_extra_data["feature"] = constants.FEATURE_NAME
-    booking_extra_data["action"] = constants.ACTION_UNUSED
-    target_logger.info("Booking validation successfully canceled", extra=booking_extra_data)

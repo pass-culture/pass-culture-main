@@ -4,8 +4,8 @@ import sqlalchemy.orm as sa_orm
 
 from pcapi.core.achievements import models as achievements_models
 from pcapi.core.bookings import api as bookings_api
-from pcapi.core.bookings import constants as bookings_constants
 from pcapi.core.bookings import exceptions
+from pcapi.core.bookings import logging as bookings_logging
 from pcapi.core.bookings import models as booking_models
 from pcapi.core.bookings import validation as bookings_validation
 from pcapi.core.offerers import models as offerers_models
@@ -248,23 +248,23 @@ def validate_booking_by_token(token: str) -> None:
         .one_or_none()
     )
     if booking is None:
-        bookings_api.log_booking_to_validate_not_found_error(logger, token)
+        bookings_logging.log_booking_to_validate_not_found_error(logger, token)
         raise api_errors.ResourceNotFoundError({"global": "This countermark cannot be found"})
 
     try:
         bookings_api.mark_as_used(booking, booking_models.BookingValidationAuthorType.OFFERER)
-        bookings_api.log_validation_success(logger, booking)
+        bookings_logging.log_validation_success(logger, booking)
     except exceptions.BookingIsAlreadyRefunded as e:
-        bookings_api.log_validation_error(logger, booking, e)
+        bookings_logging.log_validation_error(logger, booking, e)
         raise api_errors.ForbiddenError({"payment": "This booking has already been reimbursed"})
     except exceptions.BookingIsAlreadyUsed as e:
-        bookings_api.log_validation_error(logger, booking, e)
+        bookings_logging.log_validation_error(logger, booking, e)
         raise api_errors.ResourceGoneError({"booking": "This booking has already been validated"})
     except exceptions.BookingIsAlreadyCancelled as e:
-        bookings_api.log_validation_error(logger, booking, e)
+        bookings_logging.log_validation_error(logger, booking, e)
         raise api_errors.ResourceGoneError({"booking": "This booking has been cancelled"})
     except exceptions.BookingIsNotConfirmed as exc:
-        bookings_api.log_validation_error(logger, booking, exc)
+        bookings_logging.log_validation_error(logger, booking, exc)
         raise api_errors.ForbiddenError({"booking": str(exc)})
 
 
@@ -304,23 +304,23 @@ def cancel_booking_validation_by_token(token: str) -> None:
 
     try:
         bookings_api.mark_as_unused(booking)
-        bookings_api.log_used_cancellation_success(logger, booking)
+        bookings_logging.log_used_cancellation_success(logger, booking)
     except exceptions.BookingIsAlreadyRefunded as e:
-        bookings_api.log_used_cancellation_error(logger, booking, e)
+        bookings_logging.log_used_cancellation_error(logger, booking, e)
         raise api_errors.ForbiddenError({"payment": "This booking has been reimbursed"})
     except exceptions.BookingIsNotUsed as e:
-        bookings_api.log_used_cancellation_error(logger, booking, e)
+        bookings_logging.log_used_cancellation_error(logger, booking, e)
         raise api_errors.ForbiddenError({"booking": "This booking has not been used"})
     except exceptions.BookingIsAlreadyCancelled as e:
-        bookings_api.log_used_cancellation_error(logger, booking, e)
+        bookings_logging.log_used_cancellation_error(logger, booking, e)
         raise api_errors.ResourceGoneError({"booking": "This booking has been cancelled"})
     except exceptions.BookingHasActivationCode as e:
-        bookings_api.log_used_cancellation_error(logger, booking, e)
+        bookings_logging.log_used_cancellation_error(logger, booking, e)
         raise api_errors.ForbiddenError(
             {"booking": "This booking has validation codes, and cannot be marked as unused"}
         )
     except Exception as e:
-        bookings_api.log_used_cancellation_error(logger, booking, e)
+        bookings_logging.log_used_cancellation_error(logger, booking, e)
         raise
 
 
@@ -354,8 +354,8 @@ def cancel_booking_by_token(token: str) -> None:
     """
     log_extra_data = {
         "booking_token": token,
-        "feature": bookings_constants.FEATURE_NAME,
-        "action": bookings_constants.ACTION_CANCEL,
+        "feature": bookings_logging.FEATURE_NAME,
+        "action": bookings_logging.ACTION_CANCEL,
     }
     booking = _get_booking_by_token(token)
     if booking is None:

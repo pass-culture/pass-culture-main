@@ -10,7 +10,7 @@ from dataclasses import dataclass
 import sqlalchemy.orm as sa_orm
 from sqlalchemy.dialects import postgresql
 
-from pcapi.core.bookings import constants as bookings_constants
+from pcapi.core.bookings import logging as bookings_logging
 from pcapi.models import db
 from pcapi.utils import date as date_utils
 
@@ -141,24 +141,24 @@ GCP_LOGS_SEARCH_TYPES: dict[str, typing.Iterable[FilterLog]] = {
         FilterLog(
             field="jsonPayload.technical_origin.feature",
             operator="=",
-            value=bookings_constants.FEATURE_NAME,
+            value=bookings_logging.FEATURE_NAME,
         ),
         FilterLog(
             field="jsonPayload.technical_origin.action",
             operator="=",
-            value=bookings_constants.ACTION_BOOK,
+            value=bookings_logging.ACTION_BOOK,
         ),
     ),
     "CANCEL_BOOKING": (
         FilterLog(
             field="jsonPayload.technical_origin.feature",
             operator="=",
-            value=bookings_constants.FEATURE_NAME,
+            value=bookings_logging.FEATURE_NAME,
         ),
         FilterLog(
             field="jsonPayload.technical_origin.action",
             operator="=",
-            value=bookings_constants.ACTION_CANCEL,
+            value=bookings_logging.ACTION_CANCEL,
         ),
     ),
     "USER_LOGIN": (
@@ -177,24 +177,24 @@ GCP_LOGS_SEARCH_TYPES: dict[str, typing.Iterable[FilterLog]] = {
         FilterLog(
             field="jsonPayload.technical_origin.feature",
             operator="=",
-            value=bookings_constants.FEATURE_NAME,
+            value=bookings_logging.FEATURE_NAME,
         ),
         FilterLog(
             field="jsonPayload.technical_origin.action",
             operator="=",
-            value=bookings_constants.ACTION_USED,
+            value=bookings_logging.ACTION_USED,
         ),
     ),
     "CANCEL_BOOKING_VALIDATION": (
         FilterLog(
             field="jsonPayload.technical_origin.feature",
             operator="=",
-            value=bookings_constants.FEATURE_NAME,
+            value=bookings_logging.FEATURE_NAME,
         ),
         FilterLog(
             field="jsonPayload.technical_origin.action",
             operator="=",
-            value=bookings_constants.ACTION_UNUSED,
+            value=bookings_logging.ACTION_UNUSED,
         ),
     ),
 }

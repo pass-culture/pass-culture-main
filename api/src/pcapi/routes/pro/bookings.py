@@ -15,6 +15,7 @@ from pcapi.core.bookings import api as bookings_api
 from pcapi.core.bookings import constants as bookings_constants
 from pcapi.core.bookings import exceptions as bookings_exceptions
 from pcapi.core.bookings import exports as bookings_exports
+from pcapi.core.bookings import logging as bookings_logging
 from pcapi.core.bookings import models as bookings_models
 from pcapi.core.bookings import repository as bookings_repository
 from pcapi.core.bookings import validation as bookings_validation
@@ -352,16 +353,16 @@ def patch_booking_use_by_token(token: str) -> None:
     try:
         booking = _get_booking_by_token_or_404(token)
     except Exception:
-        bookings_api.log_booking_to_validate_not_found_error(logger, token)
+        bookings_logging.log_booking_to_validate_not_found_error(logger, token)
         raise
 
     check_user_can_validate_bookings_v2(current_user, booking.offererId)
     rest_utils.check_venue_is_opened(booking.venue)
     try:
         bookings_api.mark_as_used(booking, bookings_models.BookingValidationAuthorType.OFFERER)
-        bookings_api.log_validation_success(logger, booking)
+        bookings_logging.log_validation_success(logger, booking)
     except Exception as e:
-        bookings_api.log_validation_error(logger, booking, e)
+        bookings_logging.log_validation_error(logger, booking, e)
         raise e
 
 
@@ -388,25 +389,25 @@ def patch_booking_keep_by_token(token: str) -> None:
     try:
         booking = _get_booking_by_token_or_404(token)
     except Exception:
-        bookings_api.log_booking_to_validate_not_found_error(logger, token)
+        bookings_logging.log_booking_to_validate_not_found_error(logger, token)
         raise
     check_user_can_validate_bookings_v2(current_user, booking.offererId)
     rest_utils.check_venue_is_opened(booking.venue)
     try:
         bookings_api.mark_as_unused(booking)
-        bookings_api.log_used_cancellation_success(logger, booking)
+        bookings_logging.log_used_cancellation_success(logger, booking)
     except bookings_exceptions.BookingIsAlreadyCancelled as e:
-        bookings_api.log_used_cancellation_error(logger, booking, e)
+        bookings_logging.log_used_cancellation_error(logger, booking, e)
         raise api_errors.ResourceGoneError({"booking": ["Cette réservation a été annulée"]})
     except bookings_exceptions.BookingIsNotUsed as e:
-        bookings_api.log_used_cancellation_error(logger, booking, e)
+        bookings_logging.log_used_cancellation_error(logger, booking, e)
         raise api_errors.ResourceGoneError({"booking": ["Cette réservation n'a pas encore été validée"]})
     except bookings_exceptions.BookingHasActivationCode as e:
-        bookings_api.log_used_cancellation_error(logger, booking, e)
+        bookings_logging.log_used_cancellation_error(logger, booking, e)
         raise api_errors.ForbiddenError({"booking": ["Cette réservation ne peut pas être marquée comme inutilisée"]})
     except bookings_exceptions.BookingIsAlreadyRefunded as e:
-        bookings_api.log_used_cancellation_error(logger, booking, e)
+        bookings_logging.log_used_cancellation_error(logger, booking, e)
         raise api_errors.ResourceGoneError({"payment": ["Le remboursement est en cours de traitement"]})
     except Exception as e:
-        bookings_api.log_used_cancellation_error(logger, booking, e)
+        bookings_logging.log_used_cancellation_error(logger, booking, e)
         raise
