@@ -15,7 +15,7 @@ const MockHeadlineOfferImageDialogs = vi.fn(({ isFirstDialogOpen }) => (
 ))
 
 vi.mock(
-  '@/pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferColumns/components/HeadlineOfferImageDialogs',
+  '@/pages/IndividualOffers/old/OldIndividualOffersContainer/components/IndividualOfferColumns/components/HeadlineOfferImageDialogs',
   () => ({
     HeadlineOfferImageDialogs: (props: any) =>
       MockHeadlineOfferImageDialogs(props),

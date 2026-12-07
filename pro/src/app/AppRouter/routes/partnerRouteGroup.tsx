@@ -32,7 +32,7 @@ export const partnerRouteGroup: CustomRouteGroup = {
 
     {
       path: 'offres',
-      lazy: () => import('@/pages/IndividualOffers/IndividualOffers'),
+      lazy: () => import('pages/IndividualOffers/old/OldIndividualOffers'),
       handle: {
         title: 'Offres individuelles',
       },
