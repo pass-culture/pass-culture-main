@@ -10,6 +10,7 @@ export const searchPatternInOptions = (
   maxDisplayedCount?: number
 ): SelectOptionNormalized[] => {
   const matchingOptions: SelectOptionNormalized[] = []
+  const patternWords = normalizeStrForSearch(pattern || '').split(' ')
 
   for (const option of options) {
     //  Only search for matches while there are less matches found than max expected results
@@ -21,9 +22,9 @@ export const searchPatternInOptions = (
       option.normalizedLabel ?? normalizeStrForSearch(option.label)
 
     //  Look for options containing all of the pattern words
-    const isLabelMatchingPattern = normalizeStrForSearch(pattern || '')
-      .split(' ')
-      .every((word) => normalizedOptionLabel.includes(word))
+    const isLabelMatchingPattern = patternWords.every((word) =>
+      normalizedOptionLabel.includes(word)
+    )
 
     if (isLabelMatchingPattern) {
       matchingOptions.push(option)
