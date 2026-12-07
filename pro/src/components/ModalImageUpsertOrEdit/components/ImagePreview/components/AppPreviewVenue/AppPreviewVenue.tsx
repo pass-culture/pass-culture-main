@@ -1,5 +1,5 @@
-import homeShell from '../../assets/partner-home-shell.jpg'
-import partnerShell from '../../assets/partner-shell.png'
+import homeShell from '../../assets/partner-home-shell.webp'
+import partnerShell from '../../assets/partner-shell.webp'
 import { ImagePreview } from '../../ImagePreview'
 import { ImagePreviewsWrapper } from '../../ImagePreviewsWrapper'
 import homeStyle from './HomeScreenPreview.module.scss'

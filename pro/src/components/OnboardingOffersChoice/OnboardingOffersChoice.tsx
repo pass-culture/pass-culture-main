@@ -15,8 +15,8 @@ import {
 import fullNextIcon from '@/icons/full-next.svg'
 import { Card } from '@/ui-kit/Card/Card'
 
-import collective from './assets/collective.jpg'
-import individuelle from './assets/individuelle.jpg'
+import collective from './assets/collective.webp'
+import individuelle from './assets/individuelle.webp'
 import { OnboardingCollectiveModal } from './components/OnboardingCollectiveModal/OnboardingCollectiveModal'
 import styles from './OnboardingOffersChoice.module.scss'
 

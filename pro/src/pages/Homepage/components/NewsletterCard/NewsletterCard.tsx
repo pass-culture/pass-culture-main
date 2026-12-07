@@ -9,7 +9,7 @@ import {
 } from '@/design-system/Button/types'
 import { Card } from '@/ui-kit/Card/Card'
 
-import newsletter from './assets/newsletter.png'
+import newsletter from './assets/newsletter.webp'
 import styles from './NewsletterCard.module.scss'
 
 export const NewsletterCard = () => {

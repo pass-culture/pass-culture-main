@@ -5,9 +5,9 @@ import { ButtonColor, ButtonVariant } from '@/design-system/Button/types'
 import { Card } from '@/ui-kit/Card/Card'
 
 import type { OffersCardVariant } from '../types'
-import bookableOffers from './assets/bookable-offers.png'
-import individualOffers from './assets/individual-offers.png'
-import templateOffers from './assets/template-offers.png'
+import bookableOffers from './assets/bookable-offers.webp'
+import individualOffers from './assets/individual-offers.webp'
+import templateOffers from './assets/template-offers.webp'
 import styles from './OffersEmptyStateCard.module.scss'
 
 const EMPTY_STATE_CONFIG = {
