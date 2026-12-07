@@ -37,3 +37,4 @@ FEATURE_NAME = "bookings"
 
 # list of action available for this feature (for logging purposes)
 ACTION_USED = "used"
+ACTION_UNUSED = "unused"

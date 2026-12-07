@@ -28,6 +28,7 @@ class LogSearchType(enum.StrEnum):
     CANCEL_BOOKING = "Annulation de réservation"
     USER_LOGIN = "Connexion d'un utilisateur"
     BOOKING_VALIDATION = "Validation d'une contre-marque"
+    CANCEL_BOOKING_VALIDATION = "Annulation de la validation d'une contre-marque"
 
 
 operator_no_require_value = ["NOT_EXIST"]
