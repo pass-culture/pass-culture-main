@@ -6,6 +6,7 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useMemo,
   useRef,
   useState,
 } from 'react'
@@ -65,6 +66,11 @@ export type SelectAutocompleteProps = {
   creatableOption?: string
 }
 
+const defaultSearchInOptions = (options: SelectOption[], pattern: string) =>
+  options.filter((opt) =>
+    opt.label.toLowerCase().includes(pattern.trim().toLowerCase())
+  )
+
 export const SelectAutocomplete = forwardRef(
   (
     {
@@ -82,10 +88,7 @@ export const SelectAutocomplete = forwardRef(
       onBlur = () => noop,
       value,
       onSearch = () => noop,
-      searchInOptions = (options, pattern) =>
-        options.filter((opt) =>
-          opt.label.toLowerCase().includes(pattern.trim().toLowerCase())
-        ),
+      searchInOptions = defaultSearchInOptions,
       creatableOption,
       shouldResetOnOpen = false,
     }: SelectAutocompleteProps,
@@ -128,7 +131,13 @@ export const SelectAutocomplete = forwardRef(
       }
     }, [handleClickOutside])
 
-    const filteredOptions = searchInOptions(options, searchField)
+    // Memoized because `options` can be very large (e.g. ~12k educational institutions)
+    // and this component re-renders on every hover/keyboard navigation.
+    // Pass a stable `searchInOptions` reference to benefit from it.
+    const filteredOptions = useMemo(
+      () => searchInOptions(options, searchField),
+      [searchInOptions, options, searchField]
+    )
 
     const optionsListSize = filteredOptions.length + (creatableOption ? 1 : 0)
 

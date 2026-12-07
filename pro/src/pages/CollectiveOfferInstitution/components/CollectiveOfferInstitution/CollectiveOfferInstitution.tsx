@@ -72,6 +72,10 @@ interface InstitutionOption extends SelectOptionNormalized {
   institutionId: string
 }
 
+// Defined at module level to keep a stable reference (lets SelectAutocomplete memoize the filtering)
+const searchInInstitutions = (options: SelectOption[], pattern: string) =>
+  searchPatternInOptions(options, pattern, 300)
+
 interface TeacherOption extends SelectOption {
   surname: string | null
   name: string
@@ -411,9 +415,7 @@ export const CollectiveOfferInstitutionScreen = ({
                         setValue('teacherName', '')
                       }}
                       disabled={!canEditInstitution}
-                      searchInOptions={(options, pattern) =>
-                        searchPatternInOptions(options, pattern, 300)
-                      }
+                      searchInOptions={searchInInstitutions}
                       value={selectedInstitution?.value ?? ''}
                       error={errors.educationalInstitution?.message}
                       required
