@@ -12,6 +12,7 @@ from pcapi.core.finance.utils import cents_to_full_unit
 from pcapi.core.offerers import models as offerers_models
 from pcapi.routes.serialization import HttpBodyModel
 from pcapi.routes.serialization import HttpQueryParamsModel
+from pcapi.serialization.utils import ArgsAsListBeforeValidator
 from pcapi.utils.date import get_naive_utc_now
 
 
@@ -47,14 +48,7 @@ class InvoiceListQueryModel(HttpQueryParamsModel):
 
 
 class GetCombinedInvoicesQueryModel(HttpQueryParamsModel):
-    invoice_references: list[str]
-
-    @pydantic.field_validator("invoice_references", mode="before")
-    @classmethod
-    def validate_list(cls, v: list[str] | str) -> list[str]:
-        if isinstance(v, str):
-            return [v]
-        return v
+    invoice_references: typing.Annotated[list[str], ArgsAsListBeforeValidator]
 
 
 class SettlementListQueryModel(HttpQueryParamsModel):
