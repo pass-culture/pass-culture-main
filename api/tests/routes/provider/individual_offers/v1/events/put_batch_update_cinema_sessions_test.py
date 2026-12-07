@@ -225,7 +225,11 @@ class PutCinemaSessionsTest(PublicAPIVenueEndpointHelper):
             ),
             (
                 [_get_stock_payload({"features": ["COUCOUUUUUUUUU"]})],
-                {"offers.0.stocks.0.features.0": ["Input should be 'VF', 'VO', '3D' or 'ICE'"]},
+                {
+                    "offers.0.stocks.0.features.0": [
+                        "Input should be 'VF', 'VO', '3D', 'ICE', 'SUBTITLE_CCAP', 'AUDIO_HI', 'STSME', 'BOUCLE_MAG', 'RENFO_SONORE', 'AUDITION', 'SR_TWAVOX', 'SR_CINE_ACCESS', 'ST_CINE_ACCESS', 'SR_GRETA', 'ST_GRETA', 'RELAX', 'COGNITIF', 'PMR', 'MOBILITE', 'AUDIO_DESCRIPTION', 'VAST', 'VISION', 'AD_TWAVOX', 'AD_CINE_ACCESS', 'AD_GRETA', 'VOST', 'VFO', 'VD', '4DX', '4DX_3D', 'IMAX', 'IMAX_3D', 'SCREEN_X', 'DOLBY_VISION', 'DOLBY_VISION_3D', '2D', '4K', 'ODYSEE', 'SPHERA', 'HFR', 'ONYX', '70MM', 'OMNIMAX', 'LASER', 'MX_4D', 'MX_4D_3D', 'PLEIN_AIR', 'DRIVE_IN', 'CINE_CONCERT', 'AVANT_PREMIERE', 'AVANT_PREMIERE_EQUIPE', 'CINE_DEBAT', 'DERNIERE_PROJECTION', 'SEANCE_UNIQUE', 'PREMIERE_PROJECTION', 'RENCONTRE', 'REPLAY', 'LIVE', 'ATELIER', 'ANIMATION_15_25', 'PUBLIC_ADAPTE', 'CINE_CLUB', 'FESTIVAL' or 'CINE_RELAX'"
+                    ]
+                },
             ),
             # checks on `idAtProvider`
             (
