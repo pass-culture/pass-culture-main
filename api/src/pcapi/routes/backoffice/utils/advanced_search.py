@@ -141,24 +141,24 @@ GCP_LOGS_SEARCH_TYPES: dict[str, typing.Iterable[FilterLog]] = {
         FilterLog(
             field="jsonPayload.technical_origin.feature",
             operator="=",
-            value="bookings",
+            value=bookings_constants.FEATURE_NAME,
         ),
         FilterLog(
             field="jsonPayload.technical_origin.action",
             operator="=",
-            value="book",
+            value=bookings_constants.ACTION_BOOK,
         ),
     ),
     "CANCEL_BOOKING": (
         FilterLog(
             field="jsonPayload.technical_origin.feature",
             operator="=",
-            value="bookings",
+            value=bookings_constants.FEATURE_NAME,
         ),
         FilterLog(
             field="jsonPayload.technical_origin.action",
             operator="=",
-            value="cancel",
+            value=bookings_constants.ACTION_CANCEL,
         ),
     ),
     "USER_LOGIN": (
