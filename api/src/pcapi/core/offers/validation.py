@@ -680,6 +680,13 @@ def check_can_update_offer(
     elif offer.url and resulting_url is None:
         check_url_is_coherent_with_subcategory(subcategory, None)
 
+    if "publicationDatetime" in updates:
+        publication_datetime = get_field(offer, updates, "publicationDatetime")
+        if publication_datetime is not None:
+            # offer is being published
+            offer_ean = get_field(offer, updates, "ean")
+            check_other_offer_with_ean_does_not_exist(offer_ean, offer.venue, offer.id)
+
 
 def format_extra_data(subcategory_id: str, extra_data: dict[str, typing.Any] | None) -> models.OfferExtraData | None:
     """Keep only the fields that are defined in the subcategory conditional fields"""
