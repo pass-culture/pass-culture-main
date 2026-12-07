@@ -62,6 +62,11 @@
                 <p class="mb-1">
                   <span class="fw-bold">Nombre de sessions actives :</span> {{ sessions_count }}
                 </p>
+                {% if user.lastConnectionDate %}
+                  <p class="mb-1">
+                    <span class="fw-bold">Date de dernière connexion :</span> {{ user.lastConnectionDate | format_date_time }}
+                  </p>
+                {% endif %}
               </div>
             </div>
             <div class="col-4">
