@@ -1,6 +1,5 @@
 import datetime
 import decimal
-import enum
 import logging
 import typing
 
@@ -25,13 +24,6 @@ from pcapi.utils.transaction_manager import atomic
 
 
 logger = logging.getLogger(__name__)
-
-
-class ShowFeatures(enum.StrEnum):
-    VF = "VF"
-    VO = "VO"
-    THREE_D = "3D"
-    ICE = "ICE"
 
 
 class ShowStockData(typing.TypedDict):
