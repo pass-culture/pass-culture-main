@@ -33,10 +33,10 @@ def create_offers_with_artists() -> None:
         )
         offers_factories.StockFactory(offer=book_offer)
 
-        theater_offer = offers_factories.OfferFactory.create(
+        theater_offer = offers_factories.EventOfferFactory.create(
             venue=venue, subcategoryId=subcategories.SPECTACLE_REPRESENTATION.id, name="Une pièce sympa avec artiste 🪙"
         )
-        offers_factories.StockFactory(offer=theater_offer)
+        offers_factories.EventStockFactory(offer=theater_offer)
 
         # Book offer, just 1 artist link, linked to an Artist()
         author_artist = artist_factories.ArtistFactory.create()
