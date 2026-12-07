@@ -21,6 +21,7 @@ from pcapi.core.testing import assert_num_queries
 from pcapi.core.users import factories as users_factories
 from pcapi.models import db
 from pcapi.models.offer_mixin import OfferValidationStatus
+from pcapi.routes.native.v1.serialization.offers import MAX_PREVIEW_CHRONICLES
 from pcapi.utils import date as date_utils
 
 
@@ -282,6 +283,34 @@ class OffersStocksV2Test:
 
         assert response_offer["publicationDate"] is None
         assert response_offer["bookingAllowedDatetime"] is None
+
+    def test_load_chronicles_of_all_offers_without_n_plus_one(self, client):
+        product = offers_factories.ProductFactory()
+        offers_with_product = offers_factories.OfferFactory.create_batch(3, product=product)
+        offers_without_product = offers_factories.OfferFactory.create_batch(3)
+        product_chronicles = chronicles_factories.ChronicleFactory.create_batch(
+            MAX_PREVIEW_CHRONICLES + 1, products=[product], isActive=True, isSocialMediaDiffusible=True
+        )
+        offer_chronicles = [
+            chronicles_factories.ChronicleFactory(offers=[offer], isActive=True, isSocialMediaDiffusible=True)
+            for offer in offers_without_product
+        ]
+        offer_ids = [offer.id for offer in offers_with_product + offers_without_product]
+
+        with assert_no_duplicated_queries():
+            response = client.post("/native/v2/offers/stocks", json={"offer_ids": offer_ids})
+
+        assert response.status_code == 200
+        chronicle_ids_by_offer_id = {
+            offer["id"]: [chronicle["id"] for chronicle in offer["chronicles"]] for offer in response.json["offers"]
+        }
+        latest_product_chronicle_ids = [chronicle.id for chronicle in reversed(product_chronicles)][
+            :MAX_PREVIEW_CHRONICLES
+        ]
+        assert chronicle_ids_by_offer_id == {
+            **{offer.id: latest_product_chronicle_ids for offer in offers_with_product},
+            **{offer.id: [chronicle.id] for offer, chronicle in zip(offers_without_product, offer_chronicles)},
+        }
 
 
 class SendOfferWebAppLinkTest:
