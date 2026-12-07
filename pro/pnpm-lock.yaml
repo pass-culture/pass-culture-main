@@ -296,6 +296,9 @@ importers:
       magic-bytes.js:
         specifier: ^1.13.1
         version: 1.13.1
+      orejime:
+        specifier: 3.1.0
+        version: 3.1.0
       pica:
         specifier: 10.0.3
         version: 10.0.3
@@ -3395,6 +3398,9 @@ packages:
   open@11.0.4:
     resolution: {integrity: sha512-++Zlftm0kVLPmzC06t6epuWmcRMDbI4z5P3NNX979WA/k23+NtSOynEGzsVfZwguKw2mi5umVgnBlJQMwRz4Pg==}
     engines: {node: '>=20'}
+
+  orejime@3.1.0:
+    resolution: {integrity: sha512-W9N5LR/1KsrEw2CfpAs7N2uGdJYYQOvbpKU/79E8JFhdjrXt0MFuX6nQ3bUebGBvykZVWgNvitzwabdcK+YfNw==}
 
   oxc-parser@0.127.0:
     resolution: {integrity: sha512-bkgD4qHlN7WxLdX8bLXdaU54TtQtAIg/ZBAfm0aje/mo3MRDo3P0hZSgr4U7O3xfX+fQmR5AP04JS/TGcZLcFA==}
@@ -6835,6 +6841,8 @@ snapshots:
       is-inside-container: 1.0.0
       powershell-utils: 0.2.1
       wsl-utils: 1.0.1
+
+  orejime@3.1.0: {}
 
   oxc-parser@0.127.0:
     dependencies:

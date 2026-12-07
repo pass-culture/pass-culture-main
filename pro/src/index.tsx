@@ -1,5 +1,7 @@
 import './styles/index.scss'
 
+import orejimeStylesUrl from 'orejime/dist/orejime-standard.css?url'
+import orejimeScriptUrl from 'orejime/dist/orejime-standard-fr.js?url'
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 
@@ -60,21 +62,18 @@ if (!isAdageIframe) {
       '.js?sv='
     )
   }
-  // We do the same thing for orejime scripts
-  ;((d, v, prefix) => {
-    const head = d.getElementsByTagName('head')[0]
-    const script = d.createElement('script')
-    script.src = `${prefix}${v}/dist/orejime-standard-fr.js`
-    script.addEventListener('load', () => {
-      globalThis.dispatchEvent(new Event('orejime-script-loaded'))
-    })
-    head.appendChild(script)
-    const link = d.createElement('link')
-    link.rel = 'stylesheet'
-    link.href = `${prefix}${v}/dist/orejime-standard.css`
-    link.crossOrigin = 'anonymous'
-    head.appendChild(link)
-  })(globalThis.document, '3.1.0', 'https://cdn.jsdelivr.net/npm/orejime@')
+  // We do the same thing for orejime scripts, served from our own origin
+  const head = document.getElementsByTagName('head')[0]
+  const script = document.createElement('script')
+  script.src = orejimeScriptUrl
+  script.addEventListener('load', () => {
+    globalThis.dispatchEvent(new Event('orejime-script-loaded'))
+  })
+  head.appendChild(script)
+  const link = document.createElement('link')
+  link.rel = 'stylesheet'
+  link.href = orejimeStylesUrl
+  head.appendChild(link)
 }
 
 // Start app
