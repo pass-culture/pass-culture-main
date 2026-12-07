@@ -1,6 +1,5 @@
 import datetime
 import decimal
-import enum
 import logging
 import typing
 
@@ -28,13 +27,6 @@ logger = logging.getLogger(__name__)
 
 FEATURE_NAME = "cinema_etl"
 ACTION_SYNC = "sync"
-
-
-class ShowFeatures(enum.StrEnum):
-    VF = "VF"
-    VO = "VO"
-    THREE_D = "3D"
-    ICE = "ICE"
 
 
 class ShowStockData(typing.TypedDict):

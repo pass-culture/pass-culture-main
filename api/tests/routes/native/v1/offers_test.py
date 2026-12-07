@@ -13,7 +13,7 @@ from pcapi.core.bookings.factories import BookingFactory
 from pcapi.core.categories import subcategories
 from pcapi.core.external.batch import testing as notifications_testing
 from pcapi.core.offers.constants import VideoFeatures
-from pcapi.core.providers.etls.cinema_etl_template import ShowFeatures
+from pcapi.core.providers.etls.constants import ShowFeatures
 from pcapi.core.testing import assert_no_duplicated_queries
 from pcapi.core.testing import assert_num_queries
 from pcapi.core.users import factories as users_factories

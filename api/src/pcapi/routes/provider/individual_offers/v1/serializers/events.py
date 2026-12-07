@@ -9,10 +9,12 @@ from pydantic.v1.utils import GetterDict
 
 from pcapi.core.categories import subcategories
 from pcapi.core.finance import utils as finance_utils
+from pcapi.core.offers import constants as offers_constants
 from pcapi.core.offers import models as offers_models
-from pcapi.core.providers.etls.cinema_etl_template import ShowFeatures
+from pcapi.core.providers.etls.constants import ShowFeatures
 from pcapi.core.videos import api as videos_api
 from pcapi.core.videos import exceptions as videos_exceptions
+from pcapi.models import feature
 from pcapi.routes import serialization
 from pcapi.routes.provider.documentation_constants import descriptions
 from pcapi.routes.provider.documentation_constants.fields import fields
@@ -368,6 +370,20 @@ class GetEventCategoriesResponse(pydantic_v2.RootModel):
 
 
 def _validate_features(value: list[ShowFeatures]) -> list[ShowFeatures]:
+    if feature.FeatureToggle.WIP_ENABLE_NEW_SHOW_FEATURES_VALUES.is_active():
+        feature_names = {f.name for f in value}
+        allowed_language_values_string = ", ".join([f'"{lang.name}"' for lang in offers_constants.LanguageFeatures])
+        if len(feature_names & set(offers_constants.LanguageFeatures.__members__)) == 0:
+            raise PydanticError(f"You must indicate if cinema session is in one of {allowed_language_values_string}")
+        if len(feature_names & set(offers_constants.LanguageFeatures.__members__)) > 1:
+            raise PydanticError(f"The cinema session cannot be more than one of {allowed_language_values_string}")
+        if len(feature_names & set(offers_constants.VideoFeatures.__members__)) > 1:
+            raise PydanticError("The cinema session cannot have more than one video feature")
+        if len(feature_names & set(offers_constants.SpecialEventFeatures.__members__)) > 1:
+            raise PydanticError("The cinema session cannot have more than one special event feature")
+        return list(set(value))  # to remove duplicates
+
+    # Legacy behaviour
     if ShowFeatures.VF not in value and ShowFeatures.VO not in value:
         raise PydanticError("You must indicate if cinema session is in `VF` or in `VO`")
 

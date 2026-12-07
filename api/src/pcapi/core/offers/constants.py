@@ -252,6 +252,7 @@ class VideoFeatures(BaseFeatures):
     SPHERA = "SPHERA"
     HFR = "HFR"
     ICE = "ICE"
+    ICE_3D = "ICE_3D"
     ONYX = "ONYX"
     SEVENTY_MM = "70MM"
     OMNIMAX = "OMNIMAX"
@@ -276,6 +277,7 @@ class VideoFeatures(BaseFeatures):
             self.SPHERA: "Sphera",
             self.HFR: "HFR",
             self.ICE: "ICE",
+            self.ICE_3D: "ICE, 3D",
             self.ONYX: "Onyx",
             self.SEVENTY_MM: "70mm",
             self.OMNIMAX: "Omnimax",
