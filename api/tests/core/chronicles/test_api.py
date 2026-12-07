@@ -119,7 +119,7 @@ class ImportBookClubChroniclesTest:
         api_results = self._get_api_result()
 
         with patch("pcapi.core.chronicles.api.typeform.get_responses", return_value=api_results) as typeform_mock:
-            api.import_book_club_chronicles()
+            api.import_club_chronicles(constants.BOOK_CLUB_FORM_ID)
 
             typeform_mock.assert_called_once_with(
                 form_id=constants.BookClub.FORM_ID.value,
@@ -135,7 +135,7 @@ class ImportBookClubChroniclesTest:
         api_results = self._get_api_result()
 
         with patch("pcapi.core.chronicles.api.typeform.get_responses", return_value=api_results) as typeform_mock:
-            api.import_book_club_chronicles()
+            api.import_club_chronicles(constants.BOOK_CLUB_FORM_ID)
 
             typeform_mock.assert_called_once_with(
                 form_id=constants.BookClub.FORM_ID.value,
@@ -864,7 +864,7 @@ class ImportCineClubChroniclesTest:
         api_results = self._get_api_result()
 
         with patch("pcapi.core.chronicles.api.typeform.get_responses", return_value=api_results) as typeform_mock:
-            api.import_cine_club_chronicles()
+            api.import_club_chronicles(constants.CINE_CLUB_FORM_ID)
 
             typeform_mock.assert_called_once_with(
                 form_id=constants.CineClub.FORM_ID.value,
@@ -880,7 +880,7 @@ class ImportCineClubChroniclesTest:
         api_results = self._get_api_result()
 
         with patch("pcapi.core.chronicles.api.typeform.get_responses", return_value=api_results) as typeform_mock:
-            api.import_cine_club_chronicles()
+            api.import_club_chronicles(constants.CINE_CLUB_FORM_ID)
 
             typeform_mock.assert_called_once_with(
                 form_id=constants.CineClub.FORM_ID.value,
@@ -945,7 +945,7 @@ class ImportMusicClubChroniclesTest:
         api_results = self._get_api_result()
 
         with patch("pcapi.core.chronicles.api.typeform.get_responses", return_value=api_results) as typeform_mock:
-            api.import_music_club_chronicles()
+            api.import_club_chronicles(constants.MUSIC_CLUB_FORM_ID)
 
             typeform_mock.assert_called_once_with(
                 form_id="Yby7LqxM",
@@ -969,7 +969,7 @@ class ImportMusicClubChroniclesTest:
         api_results = self._get_api_result()
 
         with patch("pcapi.core.chronicles.api.typeform.get_responses", return_value=api_results) as typeform_mock:
-            api.import_music_club_chronicles()
+            api.import_club_chronicles(constants.MUSIC_CLUB_FORM_ID)
 
             typeform_mock.assert_called_once_with(
                 form_id="Yby7LqxM",
