@@ -10,6 +10,7 @@ import flask
 import pytz
 import sqlalchemy as sa
 from PIL import Image
+from PIL import ImageOps
 from PIL import UnidentifiedImageError
 from dateutil.relativedelta import relativedelta
 from pydantic.v1 import HttpUrl
@@ -382,10 +383,16 @@ def check_image(
     if image.format.lower() not in accepted_types:
         raise exceptions.UnacceptedFileType(accepted_types, image.format)
 
-    if min_width is not None and image.width < min_width or min_height is not None and image.height < min_height:
+    oriented_image = ImageOps.exif_transpose(image)
+
+    if (min_width is not None and oriented_image.width < min_width) or (
+        min_height is not None and oriented_image.height < min_height
+    ):
         raise exceptions.ImageTooSmall(min_width, min_height)
 
-    if max_width is not None and image.width > max_width or max_height is not None and image.height > max_height:
+    if (max_width is not None and oriented_image.width > max_width) or (
+        max_height is not None and oriented_image.height > max_height
+    ):
         raise exceptions.ImageTooLarge(max_width, max_height)
 
 

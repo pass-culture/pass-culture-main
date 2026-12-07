@@ -2,10 +2,12 @@ import datetime
 import pathlib
 import types
 from decimal import Decimal
+from io import BytesIO
 from unittest import mock
 from zoneinfo import ZoneInfo
 
 import pytest
+from PIL import Image
 
 import pcapi.core.providers.factories as providers_factories
 from pcapi.core.artist import exceptions as artist_exceptions
@@ -497,6 +499,21 @@ class CheckImageTest:
             accepted_types=("jpeg", "jpg"),
             min_width=400,
             min_height=400,
+        )
+
+    def test_ok_with_exif_orientation(self):
+        image = Image.new("RGB", (800, 533), "red")
+        exif = Image.Exif()
+        # rotate image to 90 degrees
+        exif[0x0112] = 6
+        image_as_bytes_buffer = BytesIO()
+        image.save(image_as_bytes_buffer, "JPEG", exif=exif)
+
+        validation.check_image(
+            image_as_bytes_buffer.getvalue(),
+            accepted_types=("jpeg", "jpg"),
+            min_width=400,
+            min_height=600,
         )
 
     def test_ok_converted_mpo(self):
