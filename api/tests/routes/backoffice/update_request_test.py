@@ -1331,11 +1331,20 @@ class AskForCorrectionTest(PostEndpointHelper):
     endpoint_kwargs = {"ds_application_id": 1}
     needed_permission = perm_models.Permissions.MANAGE_ACCOUNT_UPDATE_REQUEST
 
-    @pytest.mark.parametrize("correction_reason", ("unreadable-photo", "missing-file", "refused-file"))
+    @pytest.mark.parametrize(
+        "correction_reason, date_last_user_message",
+        [
+            ("unreadable-photo", None),
+            ("missing-file", None),
+            ("refused-file", datetime.datetime(2025, 1, 29, 14)),
+        ],
+    )
     @patch("pcapi.connectors.dms.api.DMSGraphQLClient.send_user_message")
-    def test_ask_for_correction(self, mock_send_user_message, legit_user, authenticated_client, correction_reason):
+    def test_ask_for_correction(
+        self, mock_send_user_message, legit_user, authenticated_client, correction_reason, date_last_user_message
+    ):
         update_request = users_factories.UserAccountUpdateRequestFactory(
-            dsApplicationId=2126838, dateLastUserMessage=None
+            dsApplicationId=2126838, dateLastUserMessage=date_last_user_message
         )
 
         mock_send_user_message.return_value = {
