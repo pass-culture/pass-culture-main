@@ -1807,3 +1807,39 @@ class CheckCanUpdateOfferTest:
 
         check_url_is_coherent_with_subcategory.assert_called_once_with(self.SUBCATEGORY, None)
         check_url_and_offererAddress_are_not_both_set.assert_called_once_with(None, new_offerer_address)
+
+    def should_not_allow_publication_if_another_published_offer_has_same_ean(self):
+        venue = offerers_factories.VenueFactory()
+        offer = self.build_offer(ean="9782070100002", venue=venue)
+        offers_factories.OfferFactory(
+            ean="9782070100002",
+            venue=venue,
+            isActive=True,
+            publicationDatetime=date_utils.get_naive_utc_now() - datetime.timedelta(days=1),
+        )
+        with pytest.raises(exceptions.OfferException) as error:
+            validation.check_can_update_offer(
+                offer,
+                {"publicationDatetime": date_utils.get_naive_utc_now()},
+                mandatory_extra_data_fields=set(),
+            )
+
+        assert error.value.errors == {
+            "ean": ["Une offre avec cet EAN existe déjà. Vous pouvez la retrouver dans l'onglet Offres."]
+        }
+
+    def should_allow_publication_if_another_offer_with_same_ean_is_not_published(self):
+        venue = offerers_factories.VenueFactory()
+        offer = self.build_offer(ean="9782070100002", venue=venue)
+        offers_factories.OfferFactory(
+            ean="9782070100002",
+            venue=venue,
+            isActive=False,
+            publicationDatetime=None,
+        )
+
+        validation.check_can_update_offer(
+            offer,
+            {"publicationDatetime": date_utils.get_naive_utc_now()},
+            mandatory_extra_data_fields=set(),
+        )

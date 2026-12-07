@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { mutate } from 'swr'
 
 import { api } from '@/apiClient/api'
+import { isErrorAPIError } from '@/apiClient/helpers'
 import type {
   GetIndividualOfferResponseModelV2,
   GetVenueResponseModel,
@@ -94,7 +95,18 @@ export function OfferPublicationEdition({
       )
 
       setIsDialogOpen(false)
-    } catch {
+    } catch (error) {
+      if (isErrorAPIError(error)) {
+        for (const field in error.body) {
+          if (field === 'ean') {
+            snackBar.error(
+              'Publication impossible : une offre active avec cet EAN existe déjà. Vous pouvez la retrouver dans la page offres'
+            )
+            return
+          }
+        }
+      }
+
       snackBar.error(
         'Une erreur est survenue lors de la modification de l’offre'
       )
