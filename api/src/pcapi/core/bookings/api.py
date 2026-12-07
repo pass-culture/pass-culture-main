@@ -1723,3 +1723,38 @@ def move_booking(booking: models.Booking, destination_venue_id: int) -> None:
 
     update_external_pro(source_booking_email)
     update_external_pro(destination_venue.bookingEmail)
+
+
+def _get_booking_extra_data(booking: models.Booking) -> dict[str, str | int]:
+    return {
+        "token": booking.token,
+        "booking_id": booking.id,
+        "stock_id": booking.stockId,
+        "offer_id": booking.stock.offerId,
+    }
+
+
+def log_validation_error(target_logger: logging.Logger, booking: models.Booking, exception: Exception) -> None:
+    booking_extra_data = _get_booking_extra_data(booking)
+    booking_extra_data["feature"] = constants.FEATURE_NAME
+    booking_extra_data["action"] = constants.ACTION_USED
+    booking_extra_data["expection"] = exception.__class__.__name__
+    target_logger.warning("Booking validation failed", extra=booking_extra_data)
+
+
+def log_booking_to_validate_not_found_error(target_logger: logging.Logger, token: str) -> None:
+    target_logger.warning(
+        "Booking not found",
+        extra={
+            "feature": constants.FEATURE_NAME,
+            "action": constants.ACTION_USED,
+            "token": token,
+        },
+    )
+
+
+def log_validation_success(target_logger: logging.Logger, booking: models.Booking) -> None:
+    booking_extra_data = _get_booking_extra_data(booking)
+    booking_extra_data["feature"] = constants.FEATURE_NAME
+    booking_extra_data["action"] = constants.ACTION_USED
+    target_logger.info("Booking successfully validated", extra=booking_extra_data)

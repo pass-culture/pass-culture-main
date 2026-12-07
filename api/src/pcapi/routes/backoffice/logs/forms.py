@@ -27,6 +27,7 @@ class LogSearchType(enum.StrEnum):
     BOOKING = "Création de réservation"
     CANCEL_BOOKING = "Annulation de réservation"
     USER_LOGIN = "Connexion d'un utilisateur"
+    BOOKING_VALIDATION = "Validation d'une contre-marque"
 
 
 operator_no_require_value = ["NOT_EXIST"]
