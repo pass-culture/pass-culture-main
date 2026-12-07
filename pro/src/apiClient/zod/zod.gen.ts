@@ -952,6 +952,8 @@ export const zFeatureResponseModel = z.object({
 export const zFieldEnum = z.enum([
     'PICKUP_30_DAYS',
     'TITLE_BIEN',
+    'VALIDATION_POLICY_BOOK',
+    'VALIDATION_POLICY_BIEN',
     'DESCRIPTION_ABONNEMENT',
     'DESCRIPTION_CARTE',
     'DIGITAL_COMPULSORY',

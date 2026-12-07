@@ -341,34 +341,33 @@ class FormatFields(typing.TypedDict):
 
 FIELDS_BIEN: typing.Final[dict[FormatEnum, FormatFields]] = {
     FormatEnum.CD: {
-        "capabilities": COMMON_CAPABILITIES + BIEN_CAPABILITIES + [FieldEnum.GENRE_MUSIC, FieldEnum.PERFORMER],
+        "capabilities": COMMON_CAPABILITIES
+        + BIEN_CAPABILITIES
+        + [FieldEnum.GENRE_MUSIC, FieldEnum.PERFORMER, FieldEnum.VALIDATION_POLICY_BIEN],
         "mandatory_fields": COMMON_MANDATORY_FIELDS + BIEN_MANDATORY_FIELDS + [FieldEnum.GENRE_MUSIC],
     },
     FormatEnum.VINYLE: {
         "capabilities": COMMON_CAPABILITIES
         + BIEN_CAPABILITIES
-        + [
-            FieldEnum.GENRE_MUSIC,
-            FieldEnum.PERFORMER,
-        ],
+        + [FieldEnum.GENRE_MUSIC, FieldEnum.PERFORMER, FieldEnum.VALIDATION_POLICY_BIEN],
         "mandatory_fields": COMMON_MANDATORY_FIELDS + BIEN_MANDATORY_FIELDS + [FieldEnum.GENRE_MUSIC],
     },
     FormatEnum.DVD_BLU_RAY: {
-        "capabilities": COMMON_CAPABILITIES + BIEN_CAPABILITIES,
+        "capabilities": COMMON_CAPABILITIES + BIEN_CAPABILITIES + [FieldEnum.VALIDATION_POLICY_BIEN],
         "mandatory_fields": COMMON_MANDATORY_FIELDS + BIEN_MANDATORY_FIELDS,
     },
     FormatEnum.INSTRUMENT_DE_MUSIQUE: {
-        "capabilities": COMMON_CAPABILITIES + BIEN_CAPABILITIES,
+        "capabilities": COMMON_CAPABILITIES + BIEN_CAPABILITIES + [FieldEnum.VALIDATION_POLICY_BIEN],
         "mandatory_fields": COMMON_MANDATORY_FIELDS + BIEN_MANDATORY_FIELDS,
     },
     FormatEnum.LIVRE_PAPIER: {
         "capabilities": COMMON_CAPABILITIES
         + BIEN_CAPABILITIES
-        + [FieldEnum.AUTHOR, FieldEnum.ACCESSIBILITY_ATTRIBUTE_LARGE_PRINT],
+        + [FieldEnum.AUTHOR, FieldEnum.ACCESSIBILITY_ATTRIBUTE_LARGE_PRINT, FieldEnum.VALIDATION_POLICY_BOOK],
         "mandatory_fields": COMMON_MANDATORY_FIELDS + BIEN_MANDATORY_FIELDS,
     },
     FormatEnum.MATERIEL_ARTS_CREATIFS: {
-        "capabilities": COMMON_CAPABILITIES + BIEN_CAPABILITIES,
+        "capabilities": COMMON_CAPABILITIES + BIEN_CAPABILITIES + [FieldEnum.VALIDATION_POLICY_BIEN],
         "mandatory_fields": COMMON_MANDATORY_FIELDS + BIEN_MANDATORY_FIELDS,
     },
 }
