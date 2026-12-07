@@ -3660,15 +3660,37 @@ class ListUserOffererToValidateTest(GetEndpointHelper):
         assert {row["Email Compte pro"] for row in rows} == {"a@example.com"}
 
 
+class GetValidateOffererAttachmentFormTest(GetEndpointHelper):
+    endpoint = "backoffice.validation.get_validate_user_offerer_form"
+    endpoint_kwargs = {"user_offerer_id": 1}
+    needed_permission = perm_models.Permissions.VALIDATE_OFFERER
+
+    # session + UserOfferer
+    expected_num_queries = 2
+
+    def test_get_validate_offerer_attachment_form(self, legit_user, authenticated_client):
+        user_offerer = offerers_factories.NewUserOffererFactory()
+
+        url = url_for(self.endpoint, user_offerer_id=user_offerer.id)
+        with assert_num_queries(self.expected_num_queries):
+            response = authenticated_client.get(url)
+            assert response.status_code == 200
+
+        assert f"Compte pro : {user_offerer.user.email}" in html_parser.content_as_text(response.data)
+
+
 class ValidateOffererAttachmentTest(PostEndpointHelper):
     endpoint = "backoffice.validation.validate_user_offerer"
     endpoint_kwargs = {"user_offerer_id": 1}
     needed_permission = perm_models.Permissions.VALIDATE_OFFERER
 
-    def test_validate_offerer_attachment(self, legit_user, authenticated_client):
+    @pytest.mark.parametrize("comment", ["", "test"])
+    def test_validate_offerer_attachment(self, legit_user, authenticated_client, comment):
         user_offerer = offerers_factories.NewUserOffererFactory()
 
-        response = self.post_to_endpoint(authenticated_client, user_offerer_id=user_offerer.id)
+        response = self.post_to_endpoint(
+            authenticated_client, user_offerer_id=user_offerer.id, form={"comment": comment}
+        )
 
         assert response.status_code == 303
 
@@ -3684,6 +3706,7 @@ class ValidateOffererAttachmentTest(PostEndpointHelper):
         assert action.userId == user_offerer.user.id
         assert action.offererId == user_offerer.offerer.id
         assert action.venueId is None
+        assert action.comment == (comment or None)
 
         assert len(mails_testing.outbox) == 1
         assert mails_testing.outbox[0]["To"] == user_offerer.user.email
@@ -4248,6 +4271,21 @@ class BatchOffererRejectTest(PostEndpointHelper):
 
         for venue in venues:
             assert venue.validationStatus == offerers_models.VenueValidationStatus.REJECTED
+
+
+class GetOffererAttachmentValidateFormTest(GetEndpointHelper):
+    endpoint = "backoffice.validation.get_batch_validate_user_offerer_form"
+    endpoint_kwargs = {"user_offerer_id": 1}
+    needed_permission = perm_models.Permissions.VALIDATE_OFFERER
+
+    def test_get_batch_validate_user_offerer_form(self, legit_user, authenticated_client):
+        user_offerer = offerers_factories.NewUserOffererFactory()
+
+        url = url_for(self.endpoint, user_offerer_id=user_offerer.id)
+        with assert_num_queries(1):  # session
+            response = authenticated_client.get(url)
+            # Rendering is not checked, but at least the fetched frame does not crash
+            assert response.status_code == 200
 
 
 class BatchOffererAttachmentValidateTest(PostEndpointHelper):
