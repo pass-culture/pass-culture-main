@@ -994,7 +994,6 @@ def get_managed_venues(offerer_id: int) -> response_utils.BackofficeResponse:
                 offerers_models.Venue.activity,
                 offerers_models.Venue.id,
                 offerers_models.Venue.isOpenToPublic,
-                offerers_models.Venue.isPermanent,
                 offerers_models.Venue.isReimbursementSuspended,
                 offerers_models.Venue.isSoftDeleted,
                 offerers_models.Venue.state,

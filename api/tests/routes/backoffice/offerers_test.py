@@ -1621,7 +1621,6 @@ class GetOffererVenuesTest(GetEndpointHelper):
             name="Deuxième",
             publicName="Second",
             managingOfferer=offerer,
-            isPermanent=True,
             isOpenToPublic=True,
             isReimbursementSuspended=True,
         )
@@ -1662,7 +1661,6 @@ class GetOffererVenuesTest(GetEndpointHelper):
         assert rows[0]["ID"] == str(venue_2.id)
         assert rows[0]["SIRET"] == venue_2.siret
         assert rows[0]["État"] == "Fermé"
-        assert rows[0]["Permanent"] == ""
         assert rows[0]["Ouvert au public"] == ""
         assert rows[0]["Nom"] == venue_2.publicName
         assert rows[0]["Activité principale"] == "Pratique ou enseignement artistique"
@@ -1676,7 +1674,6 @@ class GetOffererVenuesTest(GetEndpointHelper):
         assert rows[1]["ID"] == str(venue_1.id)
         assert rows[1]["SIRET"] == venue_1.siret
         assert rows[1]["État"] == ""
-        assert rows[1]["Permanent"] == "Partenaire culturel permanent"
         assert rows[1]["Ouvert au public"] == "Partenaire culturel ouvert au public"
         assert rows[1]["Nom"] == venue_1.publicName
         assert rows[1]["Activité principale"] == "Pratique ou enseignement artistique"
@@ -1706,7 +1703,6 @@ class GetOffererVenuesTest(GetEndpointHelper):
 
         assert rows[0]["ID"] == str(venue.id)
         assert rows[0]["RIDET"] == venue.ridet
-        assert rows[0]["Permanent"] == "Partenaire culturel permanent"
         assert rows[0]["Nom"] == venue.publicName
         assert rows[0]["Activité principale"] == "Musée"
         assert not rows[0].get("Activité principale du partenaire")
@@ -5589,7 +5585,6 @@ class CreateVenueTest(PostEndpointHelper):
         assert new_venue.bookingEmail == form_data["booking_email"]
         assert set(new_venue.collectiveDomains) == set(domains[:2])
         assert new_venue.isOpenToPublic is boolean_switch_value
-        assert new_venue.isPermanent is True
         assert new_venue.offererAddress.address == venue.offererAddress.address
         assert new_venue.offererAddress != venue.offererAddress
 
