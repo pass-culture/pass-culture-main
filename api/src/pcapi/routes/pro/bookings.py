@@ -385,16 +385,28 @@ def patch_booking_use_by_token(token: str) -> None:
     ),
 )
 def patch_booking_keep_by_token(token: str) -> None:
-    booking = _get_booking_by_token_or_404(token)
+    try:
+        booking = _get_booking_by_token_or_404(token)
+    except Exception:
+        bookings_api.log_booking_to_validate_not_found_error(logger, token)
+        raise
     check_user_can_validate_bookings_v2(current_user, booking.offererId)
     rest_utils.check_venue_is_opened(booking.venue)
     try:
         bookings_api.mark_as_unused(booking)
-    except bookings_exceptions.BookingIsAlreadyCancelled:
+        bookings_api.log_used_cancellation_success(logger, booking)
+    except bookings_exceptions.BookingIsAlreadyCancelled as e:
+        bookings_api.log_used_cancellation_error(logger, booking, e)
         raise api_errors.ResourceGoneError({"booking": ["Cette réservation a été annulée"]})
-    except bookings_exceptions.BookingIsNotUsed:
+    except bookings_exceptions.BookingIsNotUsed as e:
+        bookings_api.log_used_cancellation_error(logger, booking, e)
         raise api_errors.ResourceGoneError({"booking": ["Cette réservation n'a pas encore été validée"]})
-    except bookings_exceptions.BookingHasActivationCode:
+    except bookings_exceptions.BookingHasActivationCode as e:
+        bookings_api.log_used_cancellation_error(logger, booking, e)
         raise api_errors.ForbiddenError({"booking": ["Cette réservation ne peut pas être marquée comme inutilisée"]})
-    except bookings_exceptions.BookingIsAlreadyRefunded:
+    except bookings_exceptions.BookingIsAlreadyRefunded as e:
+        bookings_api.log_used_cancellation_error(logger, booking, e)
         raise api_errors.ResourceGoneError({"payment": ["Le remboursement est en cours de traitement"]})
+    except Exception as e:
+        bookings_api.log_used_cancellation_error(logger, booking, e)
+        raise

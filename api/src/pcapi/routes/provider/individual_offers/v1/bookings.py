@@ -303,16 +303,24 @@ def cancel_booking_validation_by_token(token: str) -> None:
 
     try:
         bookings_api.mark_as_unused(booking)
-    except exceptions.BookingIsAlreadyRefunded:
+        bookings_api.log_used_cancellation_success(logger, booking)
+    except exceptions.BookingIsAlreadyRefunded as e:
+        bookings_api.log_used_cancellation_error(logger, booking, e)
         raise api_errors.ForbiddenError({"payment": "This booking has been reimbursed"})
-    except exceptions.BookingIsNotUsed:
+    except exceptions.BookingIsNotUsed as e:
+        bookings_api.log_used_cancellation_error(logger, booking, e)
         raise api_errors.ForbiddenError({"booking": "This booking has not been used"})
-    except exceptions.BookingIsAlreadyCancelled:
+    except exceptions.BookingIsAlreadyCancelled as e:
+        bookings_api.log_used_cancellation_error(logger, booking, e)
         raise api_errors.ResourceGoneError({"booking": "This booking has been cancelled"})
-    except exceptions.BookingHasActivationCode:
+    except exceptions.BookingHasActivationCode as e:
+        bookings_api.log_used_cancellation_error(logger, booking, e)
         raise api_errors.ForbiddenError(
             {"booking": "This booking has validation codes, and cannot be marked as unused"}
         )
+    except Exception as e:
+        bookings_api.log_used_cancellation_error(logger, booking, e)
+        raise
 
 
 @blueprints.provider_blueprint.route("/public/bookings/v1/cancel/token/<token>", methods=["PATCH"])

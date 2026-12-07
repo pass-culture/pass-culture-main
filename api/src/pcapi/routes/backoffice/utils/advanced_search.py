@@ -185,6 +185,18 @@ GCP_LOGS_SEARCH_TYPES: dict[str, typing.Iterable[FilterLog]] = {
             value=bookings_constants.ACTION_USED,
         ),
     ),
+    "CANCEL_BOOKING_VALIDATION": (
+        FilterLog(
+            field="jsonPayload.technical_origin.feature",
+            operator="=",
+            value=bookings_constants.FEATURE_NAME,
+        ),
+        FilterLog(
+            field="jsonPayload.technical_origin.action",
+            operator="=",
+            value=bookings_constants.ACTION_UNUSED,
+        ),
+    ),
 }
 
 
