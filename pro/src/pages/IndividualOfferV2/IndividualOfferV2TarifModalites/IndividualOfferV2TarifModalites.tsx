@@ -36,6 +36,7 @@ import { toNumberOrNull } from '@/commons/utils/toNumberOrNull'
 import { ActionsBarSticky } from '@/components/ActionsBarSticky/ActionsBarSticky'
 import { FormLayout } from '@/components/FormLayout/FormLayout'
 import { MandatoryInfo } from '@/components/FormLayout/FormLayoutMandatoryInfo'
+import { Banner, BannerVariants } from '@/design-system/Banner/Banner'
 import { Button } from '@/design-system/Button/Button'
 import {
   ButtonColor,
@@ -304,6 +305,20 @@ const IndividualOfferV2TarifModalites = () => {
                     )}
                   />
                 </FormLayout.Row>
+              </HasCapability>
+              <HasCapability name={FieldEnum.VALIDATION_POLICY_BIEN}>
+                <Banner
+                  variant={BannerVariants.WARNING}
+                  title="Validation obligatoire"
+                  description="Sans validation de la contremarque, la réservation sera annulée et remise en vente après 30 jours. Vous ne serez pas remboursé."
+                />
+              </HasCapability>
+              <HasCapability name={FieldEnum.VALIDATION_POLICY_BOOK}>
+                <Banner
+                  variant={BannerVariants.WARNING}
+                  title="Validation obligatoire"
+                  description="Sans validation de la contremarque, la réservation sera annulée et remise en vente après 10 jours. Vous ne serez pas remboursé."
+                />
               </HasCapability>
             </FormLayout.Section>
             <HasCapability name={FieldEnum.NO_CREDIT_LINK}>
