@@ -408,7 +408,7 @@ class OfferResponse(HttpBodyModel):
             artists=artists,
             booking_allowed_datetime=offer.bookingAllowedDatetime,
             chronicles=[ChroniclePreview.build(c) for c in published_chronicles[:MAX_PREVIEW_CHRONICLES]],
-            chronicles_count=product.chroniclesCount if product and product.chroniclesCount else offer.chroniclesCount,
+            chronicles_count=len(published_chronicles),
             # TODO: Will be deleted in PR #24783 after native code deletion
             pro_advices_count=product.proAdvicesCount if product else (1 if offer.hasProAdvice else 0),
             description=offer.description,

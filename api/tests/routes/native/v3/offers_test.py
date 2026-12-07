@@ -896,25 +896,61 @@ class OffersV3Test:
         assert response.json["chroniclesCount"] == 0
 
     def test_get_offer_with_product_with_chronicles(self, client):
-        product = offers_factories.ProductFactory(chroniclesCount=1)
+        product = offers_factories.ProductFactory(chroniclesCount=0)
         offer = offers_factories.OfferFactory(product=product)
-
-        offer_id = offer.id
-        response = client.get(f"/native/v3/offer/{offer_id}")
-
-        assert response.status_code == 200
-        assert response.json["chroniclesCount"] == 1
-
-    def test_get_offer_with_chronicles_with_product_with_chronicles(self, client):
-        product = offers_factories.ProductFactory(chroniclesCount=2)
-        offer = offers_factories.OfferFactory(product=product)
-        chronicles_factories.ChronicleFactory(offers=[offer], isSocialMediaDiffusible=True)
+        chronicles_factories.ChronicleFactory.create_batch(
+            2, products=[product], isActive=True, isSocialMediaDiffusible=True
+        )
 
         offer_id = offer.id
         response = client.get(f"/native/v3/offer/{offer_id}")
 
         assert response.status_code == 200
         assert response.json["chroniclesCount"] == 2
+        assert len(response.json["chronicles"]) == 2
+
+    def test_get_offer_with_product_with_outdated_chronicles_count(self, client):
+        product = offers_factories.ProductFactory(chroniclesCount=1)
+        offer = offers_factories.OfferFactory(product=product)
+        chronicles_factories.ChronicleFactory.create_batch(
+            3, products=[product], isActive=True, isSocialMediaDiffusible=True
+        )
+
+        offer_id = offer.id
+        response = client.get(f"/native/v3/offer/{offer_id}")
+
+        assert response.status_code == 200
+        assert response.json["chroniclesCount"] == 3
+
+    def test_get_offer_with_product_with_published_and_unpublished_chronicles(self, client):
+        product = offers_factories.ProductFactory(chroniclesCount=3)
+        offer = offers_factories.OfferFactory(product=product)
+        chronicles_factories.ChronicleFactory.create_batch(
+            2, products=[product], isActive=True, isSocialMediaDiffusible=True
+        )
+        chronicles_factories.ChronicleFactory(products=[product], isActive=True, isSocialMediaDiffusible=False)
+
+        offer_id = offer.id
+        response = client.get(f"/native/v3/offer/{offer_id}")
+
+        assert response.status_code == 200
+        assert response.json["chroniclesCount"] == 2
+        assert len(response.json["chronicles"]) == 2
+
+    def test_get_offer_with_chronicles_with_product_with_chronicles(self, client):
+        product = offers_factories.ProductFactory()
+        offer = offers_factories.OfferFactory(product=product)
+        chronicles_factories.ChronicleFactory.create_batch(
+            2, products=[product], isActive=True, isSocialMediaDiffusible=True
+        )
+        chronicles_factories.ChronicleFactory(offers=[offer], isActive=True, isSocialMediaDiffusible=True)
+
+        offer_id = offer.id
+        response = client.get(f"/native/v3/offer/{offer_id}")
+
+        assert response.status_code == 200
+        assert response.json["chroniclesCount"] == 2
+        assert len(response.json["chronicles"]) == 2
 
     def test_get_offer_with_unpublished_chronicles(self, client):
         offer = offers_factories.OfferFactory()
