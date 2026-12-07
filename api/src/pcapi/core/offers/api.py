@@ -59,6 +59,7 @@ from pcapi.core.finance import models as finance_models
 from pcapi.core.nature_format_domain import nature_format_domain as nfd
 from pcapi.core.offerers import api as offerers_api
 from pcapi.core.offerers import schemas as offerers_schemas
+from pcapi.core.offers import constants as offers_constants
 from pcapi.core.offers import models as offers_models
 from pcapi.core.providers.allocine import get_allocine_products_provider
 from pcapi.core.providers.constants import GTL_IDS_BY_MUSIC_GENRE_CODE
@@ -96,6 +97,19 @@ logger = logging.getLogger(__name__)
 AnyOffer = educational_models.CollectiveOffer | educational_models.CollectiveOfferTemplate | models.Offer
 type OfferIds = tuple[int, ...]
 type VenueIds = tuple[int, ...]
+Features = (
+    offers_constants.LanguageFeatures
+    | offers_constants.VideoFeatures
+    | offers_constants.AccessibilityFeatures
+    | offers_constants.SpecialEventFeatures
+)
+Feature = typing.TypeVar(
+    "Feature",
+    offers_constants.LanguageFeatures,
+    offers_constants.VideoFeatures,
+    offers_constants.AccessibilityFeatures,
+    offers_constants.SpecialEventFeatures,
+)
 
 
 OFFER_LIKE_MODELS = {
@@ -693,6 +707,47 @@ def _notify_beneficiaries_upon_stock_edit(stock: models.Stock, bookings: list[bo
         transactional_mails.send_batch_booking_postponement_email_to_users(bookings)
 
 
+def _filter_features_per_type(features: list[Features], feature_type: type[Feature]) -> list[Feature]:
+    return [f for f in features if isinstance(f, feature_type)]
+
+
+def _filter_single_feature_per_type(features: list[Features], feature_type: type[Feature]) -> Feature | None:
+    results = _filter_features_per_type(features, feature_type)
+    if not results:
+        return None
+    elif len(results) == 1:
+        return results[0]
+    raise exceptions.InvalidScreeningFeatures(f"At most one {feature_type.__name__} is allowed, got {results}")
+
+
+def _get_legacy_features(features: list[Features]) -> list[str]:
+    feature_values = {f.value for f in features}
+    if offers_constants.VideoFeatures.ICE_3D.value in feature_values:
+        feature_values |= {offers_constants.VideoFeatures.ICE, offers_constants.VideoFeatures.THREE_D.value}
+    return [value for value in offers_constants.LEGACY_SCREENING_FEATURES if value in feature_values]
+
+
+def _build_screening_values(features: list[Features]) -> dict[str, typing.Any]:
+    language = _filter_single_feature_per_type(features, offers_constants.LanguageFeatures)
+    if language is None:
+        raise exceptions.InvalidScreeningFeatures("A LanguageFeature is required")
+    return {
+        "language": language,
+        "videoFormat": _filter_single_feature_per_type(features, offers_constants.VideoFeatures),
+        "accessibility": _filter_features_per_type(features, offers_constants.AccessibilityFeatures),
+        "specialEventType": _filter_single_feature_per_type(features, offers_constants.SpecialEventFeatures),
+    }
+
+
+def upsert_screening(stock: models.Stock, screening_values: dict[str, typing.Any]) -> None:
+    # TODO(xordoquy): clean the screening creation after the screening table is filled with existing data
+    if not stock.screening:
+        db.session.add(models.Screening(stock=stock, **screening_values))
+        return
+    for attribute, value in screening_values.items():
+        setattr(stock.screening, attribute, value)
+
+
 def create_stock(
     offer: models.Offer,
     *,
@@ -803,11 +858,17 @@ def edit_stock(
     price_category: models.PriceCategory | None | T_UNCHANGED = UNCHANGED,
     id_at_provider: str | None | T_UNCHANGED = UNCHANGED,
     price_error_key: str = "price",
+    features: list[Features] | T_UNCHANGED = UNCHANGED,
 ) -> tuple[models.Stock | None, bool]:
     """If anything has changed, return the stock and whether the
     "beginning datetime" has changed. Otherwise, return `(None, False)`.
     """
     modifications: dict[str, typing.Any] = {}
+
+    if features is not UNCHANGED:
+        # TODO(xordoquy): stock.features is legacy and will be removed some day
+        stock.features = _get_legacy_features(features)
+        upsert_screening(stock, _build_screening_values(features))
 
     if beginning_datetime is not UNCHANGED or booking_limit_datetime is not UNCHANGED:
         changed_beginning = beginning_datetime if beginning_datetime is not UNCHANGED else stock.beginningDatetime

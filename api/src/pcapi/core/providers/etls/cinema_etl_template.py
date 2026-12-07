@@ -11,6 +11,7 @@ from pcapi.core import search
 from pcapi.core.categories import subcategories
 from pcapi.core.offerers import api as offerers_api
 from pcapi.core.offers import api as offers_api
+from pcapi.core.offers import constants as offers_constants
 from pcapi.core.offers import exceptions as offers_exceptions
 from pcapi.core.offers import models as offers_models
 from pcapi.core.offers import repository as offers_repository
@@ -22,8 +23,29 @@ from pcapi.models import db
 from pcapi.utils.date import get_naive_utc_now
 from pcapi.utils.transaction_manager import atomic
 
+from . import constants
+
 
 logger = logging.getLogger(__name__)
+
+
+def dispatch_features_to_inner_enums(features: list[constants.ShowFeatures]) -> list[offers_api.Features]:
+    feature_names = {f.name for f in features}
+    if {constants.ShowFeatures.ICE.name, constants.ShowFeatures.THREE_D.name} <= feature_names:
+        feature_names -= {constants.ShowFeatures.ICE.name, constants.ShowFeatures.THREE_D.name}
+        feature_names.add(offers_constants.VideoFeatures.ICE_3D.name)
+
+    results: list[offers_api.Features] = []
+    for feature_name in feature_names:
+        if feature_name in offers_constants.LanguageFeatures.__members__:
+            results.append(offers_constants.LanguageFeatures[feature_name])
+        if feature_name in offers_constants.VideoFeatures.__members__:
+            results.append(offers_constants.VideoFeatures[feature_name])
+        if feature_name in offers_constants.SpecialEventFeatures.__members__:
+            results.append(offers_constants.SpecialEventFeatures[feature_name])
+        if feature_name in offers_constants.AccessibilityFeatures.__members__:
+            results.append(offers_constants.AccessibilityFeatures[feature_name])
+    return results
 
 
 class ShowStockData(typing.TypedDict):

@@ -12,6 +12,7 @@ from pcapi.core.offers import api as offers_api
 from pcapi.core.offers import models as offers_models
 from pcapi.core.offers import schemas as offers_schemas
 from pcapi.core.providers import models as providers_models
+from pcapi.core.providers.etls import cinema_etl_template
 from pcapi.models import db
 from pcapi.models.offer_mixin import OfferValidationType
 from pcapi.routes.provider.individual_offers.v1.serializers import events as events_serializers
@@ -396,7 +397,6 @@ def _update_offer(data: _OfferUpdate, *, provider: providers_models.Provider) ->
 
     # Update existing stock
     for stock, stock_data in data["stocks_to_update"]:
-        stock.features = [feature.value for feature in stock_data.features]
         offers_api.edit_stock(
             stock,
             price_category=price_category_by_id_at_provider[stock_data.price_category_id_at_provider],
@@ -404,6 +404,7 @@ def _update_offer(data: _OfferUpdate, *, provider: providers_models.Provider) ->
             beginning_datetime=stock_data.beginning_datetime,
             booking_limit_datetime=stock_data.beginning_datetime,
             editing_provider=provider,
+            features=cinema_etl_template.dispatch_features_to_inner_enums(stock_data.features),
         )
         db.session.flush()
 
