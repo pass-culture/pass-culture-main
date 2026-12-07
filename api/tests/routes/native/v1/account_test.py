@@ -1400,6 +1400,92 @@ class UserProfileUpdateTest:
         }
         assert caplog.records[0].technical_message_id == "subscription_update"
 
+    def test_subscribe_to_all_themes(self, client):
+        user = users_factories.UserFactory(email=self.identifier)
+        all_themes = [theme.value for theme in users_models.SubscribedTheme]
+
+        client.with_token(user)
+        response = client.patch(
+            "/native/v1/profile",
+            json={"subscriptions": {"marketingPush": True, "marketingEmail": True, "subscribedThemes": all_themes}},
+        )
+
+        assert response.status_code == 200
+        assert user.get_notification_subscriptions().subscribed_themes == all_themes
+
+    def test_duplicate_themes_are_removed(self, client):
+        user = users_factories.UserFactory(email=self.identifier)
+
+        client.with_token(user)
+        response = client.patch(
+            "/native/v1/profile",
+            json={
+                "subscriptions": {
+                    "marketingPush": True,
+                    "marketingEmail": True,
+                    "subscribedThemes": ["cinema", "musique", "cinema"],
+                }
+            },
+        )
+
+        assert response.status_code == 200
+        assert user.get_notification_subscriptions().subscribed_themes == ["cinema", "musique"]
+
+    @pytest.mark.parametrize(
+        "subscribed_themes",
+        [
+            ["unknown_theme"],
+            ["cinema", "unknown_theme"],
+            ["cinema"] * (len(users_models.SubscribedTheme) + 1),
+        ],
+    )
+    def test_invalid_subscribed_themes_are_rejected(self, client, subscribed_themes):
+        user = users_factories.UserFactory(
+            email=self.identifier,
+            notificationSubscriptions={
+                "marketing_push": True,
+                "marketing_email": True,
+                "subscribed_themes": ["cinema"],
+            },
+        )
+
+        client.with_token(user)
+        response = client.patch(
+            "/native/v1/profile",
+            json={
+                "subscriptions": {
+                    "marketingPush": False,
+                    "marketingEmail": False,
+                    "subscribedThemes": subscribed_themes,
+                }
+            },
+        )
+
+        assert response.status_code == 400
+        assert "subscriptions.subscribedThemes" in str(response.json)
+        db.session.refresh(user)
+        assert user.notificationSubscriptions == {
+            "marketing_push": True,
+            "marketing_email": True,
+            "subscribed_themes": ["cinema"],
+        }
+
+    def test_get_profile_with_invalid_themes_already_stored(self, client):
+        user = users_factories.UserFactory(
+            email=self.identifier,
+            notificationSubscriptions={
+                "marketing_push": True,
+                "marketing_email": True,
+                "subscribed_themes": ["unknown_theme"],
+            },
+        )
+
+        client.with_token(user)
+        response = client.get("/native/v1/me")
+
+        assert response.status_code == 200
+        assert response.json["subscriptions"]["subscribedThemes"] == ["unknown_theme"]
+
     def test_address_update(self, client):
         user = users_factories.UserFactory(email=self.identifier)
 
