@@ -33,46 +33,16 @@ def anonymize_unlinked_chronicles() -> None:
     ).update({"email": constants.ANONYMIZED_EMAIL}, synchronize_session=False)
 
 
-def import_book_club_chronicles() -> None:
-    form_id = constants.BOOK_CLUB_FORM_ID
-    get_last_chronicle_date = partial(_get_last_chronicle_date, models.ChronicleClubType.BOOK_CLUB)
+def import_club_chronicles(form_id: str) -> None:
+    club_data = constants.CLUB_FORM_IDS_TO_CLASS[form_id]
+    get_last_chronicle_date = partial(_get_last_chronicle_date, club_data.club_type)
     for form in typeform.get_responses_generator(get_last_chronicle_date, form_id):
-        save_book_club_chronicle(form)
-
-
-def import_cine_club_chronicles() -> None:
-    form_id = constants.CINE_CLUB_FORM_ID
-    get_last_chronicle_date = partial(_get_last_chronicle_date, models.ChronicleClubType.CINE_CLUB)
-    for form in typeform.get_responses_generator(get_last_chronicle_date, form_id):
-        save_cine_club_chronicle(form)
-
-
-def import_album_club_chronicles() -> None:
-    form_id = constants.ALBUM_CLUB_FORM_ID
-    get_last_chronicle_date = partial(_get_last_chronicle_date, models.ChronicleClubType.ALBUM_CLUB)
-    for form in typeform.get_responses_generator(get_last_chronicle_date, form_id):
-        save_album_club_chronicle(form)
-
-
-def import_concert_club_chronicles() -> None:
-    form_id = constants.CONCERT_CLUB_FORM_ID
-    get_last_chronicle_date = partial(_get_last_chronicle_date, models.ChronicleClubType.CONCERT_CLUB)
-    for form in typeform.get_responses_generator(get_last_chronicle_date, form_id):
-        save_concert_club_chronicle(form)
-
-
-def import_scene_club_chronicles() -> None:
-    form_id = constants.SCENE_CLUB_FORM_ID
-    get_last_chronicle_date = partial(_get_last_chronicle_date, models.ChronicleClubType.SCENE_CLUB)
-    for form in typeform.get_responses_generator(get_last_chronicle_date, form_id):
-        save_scene_club_chronicle(form)
-
-
-def import_music_club_chronicles() -> None:
-    form_id = constants.MUSIC_CLUB_FORM_ID
-    get_last_chronicle_date = partial(_get_last_chronicle_date, models.ChronicleClubType.MUSIC_CLUB)
-    for form in typeform.get_responses_generator(get_last_chronicle_date, form_id):
-        save_music_club_chronicle(form)
+        save_chronicle(
+            form=form,
+            club_constants=club_data.club_enum,
+            club_type=club_data.club_type,
+            product_identifier_type=club_data.product_identifier_type,
+        )
 
 
 def _get_last_chronicle_date(club_type: models.ChronicleClubType) -> datetime | None:
@@ -151,12 +121,7 @@ def _extract_allocine_id(answer: typeform.TypeformAnswer) -> str | None:
 @atomic()
 def save_chronicle(
     form: typeform.TypeformResponse,
-    club_constants: type[constants.BookClub]
-    | type[constants.CineClub]
-    | type[constants.AlbumClub]
-    | type[constants.ConcertClub]
-    | type[constants.SceneClub]
-    | type[constants.MusicClub],
+    club_constants: constants.ClubEnums,
     club_type: models.ChronicleClubType,
     product_identifier_type: models.ChronicleProductIdentifierType,
 ) -> None:
@@ -365,60 +330,6 @@ def get_products(
             )
         case _:
             return []
-
-
-def save_book_club_chronicle(form: typeform.TypeformResponse) -> None:
-    save_chronicle(
-        form=form,
-        club_constants=constants.BookClub,
-        club_type=models.ChronicleClubType.BOOK_CLUB,
-        product_identifier_type=models.ChronicleProductIdentifierType.EAN,
-    )
-
-
-def save_cine_club_chronicle(form: typeform.TypeformResponse) -> None:
-    save_chronicle(
-        form=form,
-        club_constants=constants.CineClub,
-        club_type=models.ChronicleClubType.CINE_CLUB,
-        product_identifier_type=models.ChronicleProductIdentifierType.ALLOCINE_ID,
-    )
-
-
-def save_album_club_chronicle(form: typeform.TypeformResponse) -> None:
-    save_chronicle(
-        form=form,
-        club_constants=constants.AlbumClub,
-        club_type=models.ChronicleClubType.ALBUM_CLUB,
-        product_identifier_type=models.ChronicleProductIdentifierType.EAN,
-    )
-
-
-def save_concert_club_chronicle(form: typeform.TypeformResponse) -> None:
-    save_chronicle(
-        form=form,
-        club_constants=constants.ConcertClub,
-        club_type=models.ChronicleClubType.CONCERT_CLUB,
-        product_identifier_type=models.ChronicleProductIdentifierType.OFFER_ID,
-    )
-
-
-def save_scene_club_chronicle(form: typeform.TypeformResponse) -> None:
-    save_chronicle(
-        form=form,
-        club_constants=constants.SceneClub,
-        club_type=models.ChronicleClubType.SCENE_CLUB,
-        product_identifier_type=models.ChronicleProductIdentifierType.OFFER_ID,
-    )
-
-
-def save_music_club_chronicle(form: typeform.TypeformResponse) -> None:
-    save_chronicle(
-        form=form,
-        club_constants=constants.MusicClub,
-        club_type=models.ChronicleClubType.MUSIC_CLUB,
-        product_identifier_type=models.ChronicleProductIdentifierType.OFFER_ID,
-    )
 
 
 def get_offer_published_chronicles(offer: offers_models.Offer) -> list[models.Chronicle]:

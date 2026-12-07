@@ -1,4 +1,7 @@
+from dataclasses import dataclass
 from enum import Enum
+
+from . import models
 
 
 ANONYMIZED_EMAIL = "anonymized_email@anonymized.passculture"
@@ -88,3 +91,33 @@ class MusicClub(Enum):
     SOCIAL_MEDIA_QUESTION_ID = "VqZgZbldLKVF"
     SOCIAL_MEDIA_ANSWER_ID = "rBnyy0DTmNP8"
     OTHER_CHOICE_ID = "other"
+
+
+ClubEnums = type[BookClub] | type[CineClub] | type[AlbumClub] | type[ConcertClub] | type[SceneClub] | type[MusicClub]
+
+
+@dataclass(frozen=True)
+class ClubData:
+    club_enum: ClubEnums
+    club_type: models.ChronicleClubType
+    product_identifier_type: models.ChronicleProductIdentifierType
+
+
+BOOK_CLASS = ClubData(BookClub, models.ChronicleClubType.BOOK_CLUB, models.ChronicleProductIdentifierType.EAN)
+CINE_CLASS = ClubData(CineClub, models.ChronicleClubType.CINE_CLUB, models.ChronicleProductIdentifierType.ALLOCINE_ID)
+ALBUM_CLASS = ClubData(AlbumClub, models.ChronicleClubType.ALBUM_CLUB, models.ChronicleProductIdentifierType.EAN)
+CONCERT_CLASS = ClubData(
+    ConcertClub, models.ChronicleClubType.CONCERT_CLUB, models.ChronicleProductIdentifierType.OFFER_ID
+)
+SCENE_CLASS = ClubData(SceneClub, models.ChronicleClubType.SCENE_CLUB, models.ChronicleProductIdentifierType.OFFER_ID)
+MUSIC_CLASS = ClubData(MusicClub, models.ChronicleClubType.MUSIC_CLUB, models.ChronicleProductIdentifierType.OFFER_ID)
+
+
+CLUB_FORM_IDS_TO_CLASS = {
+    BOOK_CLUB_FORM_ID: BOOK_CLASS,
+    CINE_CLUB_FORM_ID: CINE_CLASS,
+    ALBUM_CLUB_FORM_ID: ALBUM_CLASS,
+    CONCERT_CLUB_FORM_ID: CONCERT_CLASS,
+    SCENE_CLUB_FORM_ID: SCENE_CLASS,
+    MUSIC_CLUB_FORM_ID: MUSIC_CLASS,
+}
