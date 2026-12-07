@@ -21,18 +21,10 @@
           </button>
           <ul class="dropdown-menu">
             <li class="dropdown-item p-0">
-              {% set target_url = url_for('backoffice.validation.validate_user_offerer', offerer_id=offerer.id, user_offerer_id=user_offerer.id) %}
-              <form action="{{ target_url }}"
-                    name="{{ target_url | action_to_name }}"
-                    hx-target="#user-offerer-row-{{ user_offerer.id }}"
-                    hx-post="{{ target_url }}"
-                    hx-swap="outerHTML"
-                    hx-trigger="submit"
-                    method="post">
-                <button type="submit"
-                        class="btn btn-sm d-block w-100 text-start px-3">Valider</button>
-                {{ csrf_token }}
-              </form>
+              <a class="btn btn-sm d-block w-100 text-start px-3"
+                 data-use-dynamic-modal="true"
+                 data-bs-toggle="modal"
+                 data-bs-target="#validate-modal-{{ user_offerer.id }}">Valider</a>
             </li>
             <li class="dropdown-item p-0">
               <a class="btn btn-sm d-block w-100 text-start px-3"

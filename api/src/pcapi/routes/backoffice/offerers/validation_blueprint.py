@@ -701,13 +701,43 @@ def _load_user_offerer(user_offerer_id: int) -> offerers_models.UserOfferer:
     return user_offerer
 
 
+@validation_blueprint.route("/user-offerer/<int:user_offerer_id>/validate", methods=["GET"])
+@access_control.permission_required(perm_models.Permissions.VALIDATE_OFFERER)
+def get_validate_user_offerer_form(user_offerer_id: int) -> response_utils.BackofficeResponse:
+    user_offerer = _load_user_offerer(user_offerer_id)
+
+    form = offerer_forms.OptionalCommentForm()
+
+    kwargs = {
+        "form": form,
+        "dst": url_for("backoffice.validation.validate_user_offerer", user_offerer_id=user_offerer.id),
+        "div_id": f"validate-modal-{user_offerer.id}",  # must be consistent with parameter passed to build_lazy_modal
+        "title": f"Valider le rattachement à {user_offerer.offerer.name.upper()}",
+        "information": Markup("Compte pro : <strong>{email}</strong>").format(email=user_offerer.user.email),
+        "button_text": "Valider le rattachement",
+        "ajax_submit": request_utils.is_request_from_htmx(),
+    }
+    if kwargs["ajax_submit"]:
+        kwargs["target_id"] = f"#user-offerer-row-{user_offerer_id}"
+
+    return render_template("components/dynamic/modal_form.html", **kwargs)
+
+
 @validation_blueprint.route("/user-offerer/<int:user_offerer_id>/validate", methods=["POST"])
 @access_control.permission_required(perm_models.Permissions.VALIDATE_OFFERER)
 def validate_user_offerer(user_offerer_id: int) -> response_utils.BackofficeResponse:
     user_offerer = _load_user_offerer(user_offerer_id)
 
+    form = offerer_forms.OptionalCommentForm()
+    if not form.validate():
+        mark_transaction_as_invalid()
+        flash(response_utils.build_form_error_msg(form), "warning")
+        if request_utils.is_request_from_htmx():
+            return _display_users_offerers([user_offerer.id])
+        return _redirect_after_user_offerer_validation_action(user_offerer.offerer.id)
+
     try:
-        offerers_api.validate_offerer_attachment(user_offerer, current_user)
+        offerers_api.validate_offerer_attachment(user_offerer, current_user, comment=form.comment.data)
     except offerers_exceptions.UserOffererAlreadyValidatedException:
         mark_transaction_as_invalid()
         flash(
@@ -729,6 +759,21 @@ def validate_user_offerer(user_offerer_id: int) -> response_utils.BackofficeResp
     if request_utils.is_request_from_htmx():
         return _display_users_offerers([user_offerer_id])
     return _redirect_after_user_offerer_validation_action(user_offerer.offerer.id)
+
+
+@validation_blueprint.route("/user-offerer/batch-validate", methods=["GET"])
+@access_control.permission_required(perm_models.Permissions.VALIDATE_OFFERER)
+def get_batch_validate_user_offerer_form() -> response_utils.BackofficeResponse:
+    form = offerer_forms.BatchOptionalCommentForm(request.args)
+    return render_template(
+        "components/dynamic/modal_form.html",
+        target_id="#validate-user-offerer-table",
+        form=form,
+        dst=url_for("backoffice.validation.batch_validate_user_offerer"),
+        div_id="batch-validate-modal",
+        title="Valider le rattachement",
+        button_text="Valider le rattachement",
+    )
 
 
 @validation_blueprint.route("/user-offerer/batch-reject", methods=["GET"])

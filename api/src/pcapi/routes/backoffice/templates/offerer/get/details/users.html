@@ -38,13 +38,9 @@
               <ul class="dropdown-menu">
                 {% if row.id and can_validate_offerer %}
                   <li class="dropdown-item p-0">
-                    <form action="{{ url_for('backoffice.validation.validate_user_offerer',user_offerer_id=user_offerer.id) }}"
-                          name="{{ url_for('backoffice.validation.validate_user_offerer',user_offerer_id=user_offerer.id) | action_to_name }}"
-                          method="post">
-                      {{ csrf_token }}
-                      <button type="submit"
-                              class="btn btn-sm d-block w-100 text-start px-3">Valider</button>
-                    </form>
+                    <a class="btn btn-sm d-block w-100 text-start px-3"
+                       data-bs-toggle="modal"
+                       data-bs-target="#validate-modal-{{ user_offerer.id }}">Valider</a>
                   </li>
                   <li class="dropdown-item p-0">
                     <a class="btn btn-sm d-block w-100 text-start px-3"
@@ -127,6 +123,8 @@
   {% set user_offerer = row.UserOfferer %}
   {% if user_offerer %}
     {% if can_validate_offerer %}
+      {{ build_lazy_modal(url_for("backoffice.validation.get_validate_user_offerer_form", user_offerer_id=user_offerer.id) ,
+        "validate-modal-" + user_offerer.id|string) }}
       {{ build_lazy_modal(url_for("backoffice.validation.get_reject_user_offerer_form", user_offerer_id=user_offerer.id) ,
         "reject-modal-" + user_offerer.id|string) }}
       {{ build_lazy_modal(url_for("backoffice.validation.get_user_offerer_pending_form", user_offerer_id=user_offerer.id) ,
