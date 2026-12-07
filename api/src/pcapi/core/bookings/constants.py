@@ -36,5 +36,9 @@ BOOKING_CONFIRMATION_ERROR_CLAUSES = {
 FEATURE_NAME = "bookings"
 
 # list of action available for this feature (for logging purposes)
+# pro / provider action
 ACTION_USED = "used"
 ACTION_UNUSED = "unused"
+# beneficiary action
+ACTION_BOOK = "book"
+ACTION_CANCEL = "cancel"

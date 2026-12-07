@@ -564,8 +564,8 @@ def cancel_booking_for_finance_incident(booking: models.Booking) -> None:
         "reason": models.BookingCancellationReasons.FINANCE_INCIDENT.name,
         "booking_token": booking.token,
         "beneficiary_user_id": booking.user.id,
-        "feature": "bookings",
-        "action": "cancel",
+        "feature": constants.FEATURE_NAME,
+        "action": constants.ACTION_CANCEL,
     }
     try:
         _execute_cancel_booking(
@@ -631,8 +631,8 @@ def _cancel_booking(
         "reason": reason.name,
         "booking_token": booking.token,
         "beneficiary_user_id": booking.user.id,
-        "feature": "bookings",
-        "action": "cancel",
+        "feature": constants.FEATURE_NAME,
+        "action": constants.ACTION_CANCEL,
     }
     try:
         if not _execute_cancel_booking(
@@ -736,8 +736,8 @@ def _execute_cancel_booking(
                     "booking_id": booking.id,
                     "stock_dnBookedQuantity": stock.dnBookedQuantity,
                     "booking_quantity": booking.quantity,
-                    "feature": "bookings",
-                    "action": "cancel",
+                    "feature": constants.FEATURE_NAME,
+                    "action": constants.ACTION_CANCEL,
                 },
             )
             try:

@@ -5,6 +5,7 @@ from flask_login import current_user
 
 import pcapi.core.bookings.api as bookings_api
 import pcapi.core.bookings.exceptions as bookings_exceptions
+from pcapi.core.bookings import constants as bookings_constants
 from pcapi.core.bookings.metrics import booking_requests_counter
 from pcapi.core.bookings.metrics import cancel_booking_requests_counter
 from pcapi.core.bookings.models import Booking
@@ -87,8 +88,8 @@ def book_offer(body: BookOfferRequest) -> BookOfferResponse:
                 "user_id": current_user.id,
                 "booking_quantity": booking.quantity,
                 "booking_id": booking.id,
-                "feature": "bookings",
-                "action": "book",
+                "feature": bookings_constants.FEATURE_NAME,
+                "action": bookings_constants.ACTION_BOOK,
             },
             technical_message_id="native.bookings.book",
         )
@@ -113,8 +114,8 @@ def book_offer(body: BookOfferRequest) -> BookOfferResponse:
                 "user_id": current_user.id,
                 "exception_class": e.__class__.__name__,
                 "exception_message": str(e),
-                "feature": "bookings",
-                "action": "book",
+                "feature": bookings_constants.FEATURE_NAME,
+                "action": bookings_constants.ACTION_BOOK,
             },
             technical_message_id="native.bookings.book",
         )
@@ -178,8 +179,8 @@ def cancel_booking(booking_id: int) -> None:
         "venue_id": booking.stock.offer.venueId,
         "provider_id": booking.stock.offer.lastProviderId,
         "user_id": current_user.id,
-        "feature": "bookings",
-        "action": "cancel",
+        "feature": bookings_constants.FEATURE_NAME,
+        "action": bookings_constants.ACTION_CANCEL,
     }
 
     counter_labels = {

@@ -4,6 +4,7 @@ import sqlalchemy.orm as sa_orm
 
 from pcapi.core.achievements import models as achievements_models
 from pcapi.core.bookings import api as bookings_api
+from pcapi.core.bookings import constants as bookings_constants
 from pcapi.core.bookings import exceptions
 from pcapi.core.bookings import models as booking_models
 from pcapi.core.bookings import validation as bookings_validation
@@ -353,8 +354,8 @@ def cancel_booking_by_token(token: str) -> None:
     """
     log_extra_data = {
         "booking_token": token,
-        "feature": "bookings",
-        "action": "cancel",
+        "feature": bookings_constants.FEATURE_NAME,
+        "action": bookings_constants.ACTION_CANCEL,
     }
     booking = _get_booking_by_token(token)
     if booking is None:
