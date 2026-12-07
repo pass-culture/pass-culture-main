@@ -5439,6 +5439,34 @@
                 "title": "NotificationSubscriptions",
                 "type": "object"
             },
+            "NotificationSubscriptionsRequest": {
+                "additionalProperties": false,
+                "properties": {
+                    "marketingEmail": {
+                        "title": "Marketingemail",
+                        "type": "boolean"
+                    },
+                    "marketingPush": {
+                        "title": "Marketingpush",
+                        "type": "boolean"
+                    },
+                    "subscribedThemes": {
+                        "default": [],
+                        "items": {
+                            "$ref": "#/components/schemas/SubscribedTheme"
+                        },
+                        "maxItems": 6,
+                        "title": "Subscribedthemes",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "marketingEmail",
+                    "marketingPush"
+                ],
+                "title": "NotificationSubscriptionsRequest",
+                "type": "object"
+            },
             "OAuthSigninRequest": {
                 "additionalProperties": false,
                 "properties": {
@@ -10290,6 +10318,18 @@
                 "title": "SubcategoryResponseModelv2",
                 "type": "object"
             },
+            "SubscribedTheme": {
+                "enum": [
+                    "cinema",
+                    "lecture",
+                    "musique",
+                    "spectacles",
+                    "activites_creatives",
+                    "visites"
+                ],
+                "title": "SubscribedTheme",
+                "type": "string"
+            },
             "SubscriptionMessageV2": {
                 "additionalProperties": false,
                 "properties": {
@@ -10956,7 +10996,7 @@
                     "subscriptions": {
                         "anyOf": [
                             {
-                                "$ref": "#/components/schemas/NotificationSubscriptions"
+                                "$ref": "#/components/schemas/NotificationSubscriptionsRequest"
                             },
                             {
                                 "type": "null"
