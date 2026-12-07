@@ -1,9 +1,9 @@
 # 🌈 Suivi des corrections d’accessibilité
 
-| Conformité | 22/07/2026 | 21/09/2026 | 25/09/2026 |
+| Conformité | 22/07/2026 | 21/09/2026 | 25/11/2026 |
 | ---------- | ---------- | ---------- | ---------- |
-| RGAA 4.1   | 67.65%     | 82.86%     |            |
-| RAWeb 1.1  | 64.79%     | 80.82%     |            |
+| RGAA 4.1   | 67.65%     | 82.86%     | 100%       |
+| RAWeb 1.1  | 64.79%     | 80.82%     | 98.65%     |
 
 <br>
 
@@ -14,21 +14,21 @@
 🟢 : accessible  
 🟠 : partiellement accessible
 
-- **P01** : Tuto de bienvenue 🟠
+- **P01** : Tuto de bienvenue 🟢
 - **P02** : Inscription et validation 🟢
-- **P03** : Connexion 🟠
-- **P04** : Inscription structure 🟠
-- **P05** : Création offre réservable 🟠
-- **P06** : Création offre individuelle 🟠
-- **P07** : Informations bancaires 🟠
-- **P08** : Page d'accueil 🟠
-- **P09** : Les offres 🟠
-- **P10** : Les réservations 🟠
-- **P11** : Contenus téléchargeables 🟠
-- **P12** : Accessibilité 🟠
-- **P13** : Les offres réservables (collectif) 🟠
+- **P03** : Connexion 🟢
+- **P04** : Inscription structure 🟢
+- **P05** : Création offre réservable 🟢
+- **P06** : Création offre individuelle 🟢
+- **P07** : Informations bancaires 🟢
+- **P08** : Page d'accueil 🟢
+- **P09** : Les offres 🟢
+- **P10** : Les réservations 🟢
+- **P11** : Contenus téléchargeables 🟢
+- **P12** : Accessibilité 🟢
+- **P13** : Les offres réservables (collectif) 🟢
 - **P14** : Page d'erreur 🟢
-- **P15** : Plan du site 🟠
+- **P15** : Plan du site 🟢
 
 <br>
 

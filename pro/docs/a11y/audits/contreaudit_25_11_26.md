@@ -1,6 +1,6 @@
 <details>
 
-<summary> ⏳ Critère 1.3 - RAWeb - Pour chaque image porteuse d’information ayant une alternative textuelle, cette alternative est-elle pertinente (hors cas particuliers) ?</summary>
+<summary> 🟢🟢 Critère 1.3 - RAWeb - Pour chaque image porteuse d’information ayant une alternative textuelle, cette alternative est-elle pertinente (hors cas particuliers) ?</summary>
 
 **RAWeb** : [Critère 1.3](https://accessibilite.public.lu/fr/raweb1.1/criteres.html#crit-11-6)
 **Ticket** : [PC-43950](https://passculture.atlassian.net/browse/PC-43950)  
@@ -19,13 +19,16 @@ Nouvelle NC : à l'étape "Aperçu" l'image est une image légendée et doit don
 - Modification de l'éditeur d'image & de la balise canvas (ajout du role image). On garde la partie "et de zoom" du canvas car le zoom est désormais possible avec le clavier sur le canvas (cf correction critère 13.10), comme précisé dans les instructions annoncées au lecteur d'écran. Vu par mail également, cet ne constitue pas une non-conformité de toutes façons.
 - Ajout d'une alternative textuelle "placeholder" pour les images n'en ayant pas encore (image de l'étape Apercu).
 
+**Retours audit** 🔥  
+Critère corrigé.
+
 </details>
 
 <br>
 
 <details>
 
-<summary> ⏳ Critère 5.1 - Chaque tableau de données complexe a-t-il un résumé ?</summary>
+<summary> 🟢🟢 Critère 5.1 - Chaque tableau de données complexe a-t-il un résumé ?</summary>
 
 **RAWeb/RGAA** : [Critère 5.1](https://accessibilite.public.lu/fr/raweb1.1/criteres.html#crit-5-1)
 **Ticket** : [PC-43891](https://passculture.atlassian.net/browse/PC-43891)  
@@ -45,7 +48,7 @@ Les tableaux présentent des informations complexes sans résumé permettant de 
 - Ne pas rendre l’élément `<caption>` en mode mobile/tablette, où le tableau est transformé.
 
 **Retours audit** 🔥  
-TBD
+Critère corrigé.
 
 </details>
 
@@ -53,7 +56,7 @@ TBD
 
 <details>
 
-<summary> ⏳ Critère 7.1 - RGAA - Chaque script est-il, si nécessaire, compatible avec les technologies d'assistance ?</summary>
+<summary> 🟢🟢 Critère 7.1 - RGAA - Chaque script est-il, si nécessaire, compatible avec les technologies d'assistance ?</summary>
 
 **RAWeb/RGAA** : [Critère 7.1](https://accessibilite.public.lu/fr/raweb1.1/criteres.html#crit-7-1)
 
@@ -75,7 +78,7 @@ TBD
 - Repositionner le focus de manière logique après la validation du formulaire.
 
 **Retours audit** 🔥  
-Texte
+Critère corrigé.
 
 #### 2
 
@@ -99,7 +102,7 @@ P04 → Inscription structure
 - Permettre une navigation cohérente dans le parcours via des contrôles adaptés (boutons ou liens d’étapes) afin de pouvoir revenir aux étapes précédentes de manière accessible avec les boutons Précédent et Suivant.
 
 **Retours audit** 🔥  
-Texte
+Critère corrigé.
 
 #### 3
 
@@ -122,7 +125,7 @@ Implémenter le composant en respectant le motif de conception ARIA Disclosure :
 - associer le bouton au contenu contrôlé à l'aide de l'attribut aria-controls.
 
 **Retours audit** 🔥  
-Texte
+Critère corrigé.
 
 #### 4
 
@@ -144,7 +147,7 @@ Texte
 - RadioButtonGroup (choix du profil d’inscription par exemple, mais contrôler les autres occurences) : transmettre l'état aria-invalid aux input
 
 **Retours audit** 🔥  
-Texte
+Critère corrigé.
 
 #### 5 
 
@@ -171,7 +174,7 @@ Le bouton « Profil » :
 - Veiller à ce que les rôles et attributs ARIA utilisés correspondent au comportement réel du composant.
 
 **Retours audit** 🔥  
-Texte
+Critère corrigé.
 
 #### 6
 
@@ -189,7 +192,7 @@ Lors du changement d'étape, la page entière est rechargée, ce qui provoque un
 Placement du focus sur le bouton d'étape active après le changement de page.
 
 **Retours audit** 🔥  
-Texte
+Critère corrigé.
 
 #### 7
 
@@ -214,7 +217,7 @@ Le composant « Domaine(s) d’activité »
 - Veiller à ce que les attributs ARIA utilisés correspondent à la structure et au comportement effectifs du composant, conformément aux spécifications WAI-ARIA.
 
 **Retours audit** 🔥  
-Texte
+Critère corrigé.
 
 #### 8
 
@@ -247,7 +250,7 @@ Par exemple :
 - Vérification que les valeurs sélectionnées du filtre “Statut” restent communiquées via les champs de sélection.
 
 **Retours audit** 🔥  
-Texte
+Critère corrigé.
 
 #### 9
 
@@ -274,7 +277,7 @@ P06 → Création offre individuelle (7 étapes et confirmation)
 - BaseDatePicker et BaseTimePicker : communiquer la valeur au VoiceOver
 
 **Retours audit** 🔥  
-Texte
+Critère corrigé.
 
 #### 10
 
@@ -294,7 +297,7 @@ Les utilisateurs ne pouvant pas exploiter la représentation graphique ne dispos
 - Masquage du graph pour les lecteurs d'écran et ajout d'un texte invitant à passer à la vue
 
 **Retours audit** 🔥  
-TBD
+Critère corrigé.
 
 #### 11
 
@@ -312,7 +315,7 @@ A la modification d'une image, placement du focus sur le bouton "Modifier" (él�
 A la suppression d'une image, placement du focus sur l'input d'ajout d'image (élément interactif suivant & ordre logique)
 
 **Retours audit** 🔥  
-TBD
+Critère corrigé.
 
 #### 12
 
@@ -332,7 +335,7 @@ Lors du changement d'étape, la page entière est rechargée, ce qui provoque un
 - Après le changement d'étape, déplacer explicitement le focus vers l'élément actif d'étape en utilisant tabindex="-1".
 
 **Retours audit** 🔥  
-TBD
+Critère corrigé.
 
 </details>
 
@@ -340,7 +343,7 @@ TBD
 
 <details>
 
-<summary> ⏳ Critère 7.5 - Dans chaque page web, les messages de statut sont-ils correctement restitués par les technologies d'assistance ?</summary>
+<summary> 🟢🟢 Critère 7.5 - Dans chaque page web, les messages de statut sont-ils correctement restitués par les technologies d'assistance ?</summary>
 
 **RAWeb/RGAA** : [Critère 7.5](https://accessibilite.public.lu/fr/raweb1.1/criteres.html#crit-7-5)
 **Ticket** : [PC-43948](https://passculture.atlassian.net/browse/PC-43948)  
@@ -355,7 +358,7 @@ TBD
 - Placement du focus sur le bouton "Modifier" sous la vidéo suite à l'ajout d'une vidéo (le bouton étant l'élément interactif suivant et la suite logique du parcours).
 
 **Retours audit** 🔥  
-Texte
+Critère corrigé.
 
 </details>
 
@@ -363,7 +366,7 @@ Texte
 
 <details>
 
-<summary> ⏳ Critère 8.9 - Dans chaque page web, les balises ne doivent pas être utilisées uniquement à des fins de présentation.</summary>
+<summary> 🟢🟢 Critère 8.9 - Dans chaque page web, les balises ne doivent pas être utilisées uniquement à des fins de présentation.</summary>
 
 **RAWeb/RGAA** : [Critère 8.9](https://accessibilite.public.lu/fr/raweb1.1/criteres.html#crit-8-9)
 **Ticket** : [PC-43892](https://passculture.atlassian.net/browse/PC-43892)  
@@ -380,7 +383,7 @@ Des éléments `<div>` et `<span>` sont utilisés pour baliser des textes dans l
 - P06 : remplacement des `<div>` et `<span>` entourant les textes de l’aperçu par des éléments `<p>` : titre, description, options et détails du lieu.
 
 **Retours audit** 🔥  
-Texte
+Critère corrigé.
 
 </details>
 
@@ -388,7 +391,7 @@ Texte
 
 <details>
 
-<summary> ⏳ Critère 9.2 - RAWeb - Dans chaque page web, la structure du document est-elle cohérente ?</summary>
+<summary> 🟢🟢 Critère 9.2 - RAWeb - Dans chaque page web, la structure du document est-elle cohérente ?</summary>
 
 **RAWeb/RGAA** : [Critère 9.2](https://accessibilite.public.lu/fr/raweb1.1/criteres.html#crit-9-2)
 **Ticket** : [PC-42856](https://passculture.atlassian.net/browse/PC-42856)  
@@ -401,7 +404,7 @@ Le lien portant le logo « Pass Culture Pro, l'espace des acteurs culturels » e
 Le changement de l'ancien layout vers le nouveau `<FullLayout>` corrige de-facto ce problème, qui était lié à l'ancien `<SignUpLayout>`, le logo étant correctement positionné dans le `<header>` du nouveau layout
 
 **Retours audit** 🔥  
-TBD
+Critère corrigé.
 
 </details>
 
@@ -409,7 +412,7 @@ TBD
 
 <details>
 
-<summary> ⏳ Critère 9.4 - Dans chaque page web, chaque citation est-elle correctement indiquée ?</summary>
+<summary> 🟢🟢 Critère 9.4 - Dans chaque page web, chaque citation est-elle correctement indiquée ?</summary>
 
 **RAWeb/RGAA** : [Critère 9.4](https://accessibilite.public.lu/fr/raweb1.1/criteres.html#crit-9-4)
 **Ticket** : [PC-43883](https://passculture.atlassian.net/browse/PC-43883)  
@@ -424,7 +427,7 @@ Au moins une citation n'est pas correctement identifiée.
 - Implémenter le passage de texte "la personne handicapée a droit à la compensation des conséquences de son handicap, quels que soient l’origine et la nature de sa déficience, son âge ou son mode de vie." dans un élément `<blockquote>`.
 
 **Retours audit** 🔥  
-Texte
+Critère corrigé.
 
 </details>
 
@@ -432,7 +435,7 @@ Texte
 
 <details>
 
-<summary> ⏳ Critère 10.4 - RAWeb - Dans chaque page web, le texte reste-t-il lisible lorsque la taille des caractères est augmentée jusqu’à 200 %, au moins (hors cas particuliers) ?</summary>
+<summary> 🟢🟢 Critère 10.4 - RAWeb - Dans chaque page web, le texte reste-t-il lisible lorsque la taille des caractères est augmentée jusqu’à 200 %, au moins (hors cas particuliers) ?</summary>
 
 **RAWeb/RGAA** : [Critère 10.4](https://accessibilite.public.lu/fr/raweb1.1/criteres.html#crit-10-4)
 **Ticket** : [PC-42858](https://passculture.atlassian.net/browse/PC-42858)  
@@ -445,7 +448,7 @@ Le contenu de l'en-tête de la page n'est plus affiché à 200 % de zoom, le `<h
 Le changement de l'ancien layout vers le nouveau `<FullLayout>` corrige de-facto ce problème, qui était lié à l'ancien `<SignUpLayout>`. Le `<header>` reste bien visible à 200% de zoom dans le nouveau layout.
 
 **Retours audit** 🔥  
-TBD
+Critère corrigé.
 
 </details>
 
@@ -453,7 +456,7 @@ TBD
 
 <details>
 
-<summary> ⏳ Critère 10.9 - Dans chaque page web, l'information ne doit pas être donnée uniquement par la forme, taille ou position.</summary>
+<summary> 🟢🟢 Critère 10.9 - Dans chaque page web, l'information ne doit pas être donnée uniquement par la forme, taille ou position.</summary>
 
 **RAWeb/RGAA** : [Critère 10.9](https://accessibilite.public.lu/fr/raweb1.1/criteres.html#crit-10-9)
 **Ticket** : [PC-43893](https://passculture.atlassian.net/browse/PC-43893)  
@@ -466,7 +469,7 @@ L'indication « étape en cours », positionnée hors écran, est placée en deh
 Vu par mail, NC remontée par erreur car déjà corrigée au dernier contre-audit. Critère considéré comme conforme.
 
 **Retours audit** 🔥  
-Texte
+Critère corrigé.
 
 </details>
 
@@ -474,7 +477,7 @@ Texte
 
 <details>
 
-<summary> ⏳ Critère 11.6 - Dans chaque formulaire, chaque regroupement de champs de même nature a-t-il une légende ?</summary>
+<summary> 🟢🟢 Critère 11.6 - Dans chaque formulaire, chaque regroupement de champs de même nature a-t-il une légende ?</summary>
 
 **RAWeb/RGAA** : [Critère 11.6](https://accessibilite.public.lu/fr/raweb1.1/criteres.html#crit-11-6)
 **Ticket** : [PC-43894](https://passculture.atlassian.net/browse/PC-43894)  
@@ -494,7 +497,7 @@ Le regroupement des champs « Date de début » et « Date de fin » dans les fi
 - Le nom accessible étant fourni par la `<legend>` du `<fieldset>`, aucun attribut `aria-label` ou `aria-labelledby` supplémentaire n'est nécessaire.
 
 **Retours audit** 🔥  
-TBD
+Critère corrigé.
 
 </details>
 
@@ -502,7 +505,7 @@ TBD
 
 <details>
 
-<summary> ⏳ Critère 12.8 - Dans chaque page web, l'ordre de tabulation est-il cohérent ?</summary>
+<summary> 🟢🟢 Critère 12.8 - Dans chaque page web, l'ordre de tabulation est-il cohérent ?</summary>
 
 **RAWeb/RGAA** : [Critère 12.8](https://accessibilite.public.lu/fr/raweb1.1/criteres.html#crit-12-8)
 **Ticket** : [PC-43895](https://passculture.atlassian.net/browse/PC-43895)  
@@ -521,7 +524,7 @@ Vérifier et corriger l’ordre de tabulation afin qu’il soit cohérent et per
 Lorsque des erreurs sont détectées après l’activation de « Enregistrer et continuer », repositionner le focus sur le premier champ en erreur.
 
 **Retours audit** 🔥  
-Texte
+Critère corrigé.
 
 </details>
 
@@ -529,7 +532,7 @@ Texte
 
 <details>
 
-<summary> ⏳ Critère 13.10 - Dans chaque page web, les fonctionnalités utilisables ou disponibles au moyen d'un geste complexe peuvent-elles être également disponibles au moyen d'un geste simple ?</summary>
+<summary> 🟢🟢 Critère 13.10 - Dans chaque page web, les fonctionnalités utilisables ou disponibles au moyen d'un geste complexe peuvent-elles être également disponibles au moyen d'un geste simple ?</summary>
 
 **RAWeb/RGAA** : [Critère 13.10](https://accessibilite.public.lu/fr/raweb1.1/criteres.html#crit-13-10)
 **Ticket** : [PC-42865](https://passculture.atlassian.net/browse/PC-42865)  
@@ -547,7 +550,7 @@ L’éditeur d’image est implémenté via un élément <canvas> permettant le 
 - La position, ainsi que le niveau de zoom, sont restitués à chaque déplacement de l'image, ainsi que sur le composant en message de statut.
 
 **Retours audit** 🔥  
-Texte
+Critère corrigé.
 
 </details>
 
@@ -555,7 +558,7 @@ Texte
 
 <details>
 
-<summary> ⏳ Critère 15.1 - RAWeb - Chaque outil d’édition permet-il de définir les informations d’accessibilité nécessaires pour créer un contenu conforme aux règles d’accessibilité numérique ?</summary>
+<summary> 🔴🟢 Critère 15.1 - RAWeb - Chaque outil d’édition permet-il de définir les informations d’accessibilité nécessaires pour créer un contenu conforme aux règles d’accessibilité numérique ?</summary>
 
 **RAWeb** : [Critère 15.1](https://accessibilite.public.lu/fr/raweb1.1/criteres.html#topic-15)
 **Ticket** : [PC-42868](https://passculture.atlassian.net/browse/PC-42866)  
@@ -593,7 +596,9 @@ VIDÉO :
 - Ajout de la possibilité d'ajouter une transcription à l'upload d'une vidéo.
 
 **Retours audit** 🔥  
-TBD
+
+- Un champ texte de 150 caractères a été ajouté pour permettre au contributeur de résumer le contenu de la vidéo. Cette information peut être suffisante pour certaines vidéos, mais ne permet pas de restituer l'intégralité de leur contenu. La possibilité de fournir une transcription textuelle complète de la vidéo reste donc nécessaire.
+- Aucune aide à la saisie ne rappelle au contributeur la nécessité de vérifier la présence et la qualité des sous-titres des vidéos publiées sur YouTube.
 
 </details>
 
@@ -601,7 +606,7 @@ TBD
 
 <details>
 
-<summary> ⏳ Critère 15.3 - RAWeb - Conformité des contenus générés par les outils d'édition</summary>
+<summary> 🟢🟢 Critère 15.3 - RAWeb - Conformité des contenus générés par les outils d'édition</summary>
 
 **RAWeb** : [Critère 15.3](https://accessibilite.public.lu/fr/raweb1.1/criteres.html#topic-15)
 **Ticket** : [PC-42868](https://passculture.atlassian.net/browse/PC-42913)  
@@ -618,7 +623,7 @@ P06 : Création offre individuelle
 - Ajout de la restitution textuelle de la vidéo sous l'aperçu.
 
 **Retours audit** 🔥  
-TBD
+Critère corrigé.
 
 </details>
 
