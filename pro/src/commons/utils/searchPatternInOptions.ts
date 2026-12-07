@@ -2,7 +2,10 @@ import type { SelectOption } from '@/commons/custom_types/form'
 
 import { normalizeStrForSearch } from './normalizeStrForSearch'
 
-type SelectOptionNormalized = SelectOption & { normalizedLabel?: string }
+export type SelectOptionNormalized = SelectOption & {
+  /** Precomputed `normalizeStrForSearch(label)`, avoids normalizing it on every search */
+  normalizedLabel?: string
+}
 
 export const searchPatternInOptions = (
   options: SelectOptionNormalized[],
