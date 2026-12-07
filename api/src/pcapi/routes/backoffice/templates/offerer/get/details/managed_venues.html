@@ -24,7 +24,6 @@
         {%+ endif +%}
       </th>
       <th scope="col">État</th>
-      <th scope="col">Permanent</th>
       <th scope="col">Ouvert au public</th>
       <th scope="col">Activité principale</th>
       <th scope="col">Présence web</th>
@@ -45,11 +44,6 @@
         <td class="text-break">{{ build_connect_as_link(connect_as[venue.id], venue.publicName or venue.name, "link-primary") }}</td>
         <td>{{ links.build_siret_to_external_link(venue) }}</td>
         <td>{{ venue.state | format_venue_state_badge }}</td>
-        <td>
-          {% if venue.isPermanent %}
-            <span class="visually-hidden">Partenaire culturel permanent</span><i class="bi bi-check-circle-fill"></i>
-          {% endif %}
-        </td>
         <td>
           {% if venue.isOpenToPublic %}
             <span class="visually-hidden">Partenaire culturel ouvert au public</span><i class="bi bi-check-circle-fill"></i>

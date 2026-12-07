@@ -93,7 +93,6 @@ def _get_venues_base_query() -> sa_orm.Query:
             offerers_models.Venue.name,
             offerers_models.Venue.publicName,
             offerers_models.Venue.dateCreated,
-            offerers_models.Venue.isPermanent,
         ),
         sa_orm.joinedload(offerers_models.Venue.managingOfferer).load_only(offerers_models.Offerer.name),
         sa_orm.joinedload(offerers_models.Venue.criteria).load_only(criteria_models.Criterion.name),

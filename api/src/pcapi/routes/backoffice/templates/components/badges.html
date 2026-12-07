@@ -1,10 +1,6 @@
 {% macro build_venue_badges(venue, has_fraudulent_booking) %}
   {% call badges_container() %}
-    {% if venue.isPermanent %}
-      {{ "Partenaire culturel permanent" | format_badge("primary") }}
-    {% else %}
-      {{ "Partenaire culturel" | format_badge("primary") }}
-    {% endif %}
+    {{ "Partenaire culturel" | format_badge("primary") }}
     {% if venue.managingOfferer.isClosed %}{{ "Entité juridique fermée" | format_badge("danger") }}{% endif %}
     {% if venue.is_closed %}{{ "Partenaire culturel fermé" | format_badge("danger") }}{% endif %}
     {% if not venue.managingOfferer.isActive %}{{ "Suspendu" | format_badge("danger") }}{% endif %}

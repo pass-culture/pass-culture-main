@@ -87,7 +87,6 @@ def venues_fixture(criteria) -> list[offerers_models.Venue]:
             criteria=criteria[:2],
             offererAddress__address__postalCode="82000",
             offererAddress__address__departmentCode="82",
-            isPermanent=True,
         ),
         offerers_factories.VenueFactory(
             id=43,
@@ -96,7 +95,6 @@ def venues_fixture(criteria) -> list[offerers_models.Venue]:
             criteria=criteria[2:],
             offererAddress__address__postalCode="45000",
             offererAddress__address__departmentCode="45",
-            isPermanent=False,
         ),
     ]
 
@@ -129,7 +127,6 @@ class ListVenuesTest(GetEndpointHelper):
         assert rows[0]["Nom"] == venues[0].name
         assert rows[0]["Nom d'usage"] == venues[0].publicName
         assert rows[0]["Entité juridique"] == venues[0].managingOfferer.name
-        assert rows[0]["Permanent"] == "Partenaire culturel permanent"
         assert rows[0]["Label"] == venues[0].venueLabel.label
         assert sorted(rows[0]["Tags"].split()) == ["Criterion_art", "Criterion_cinema"]
         assert rows[0]["Date de création"] == venues[0].dateCreated.strftime("%d/%m/%Y")

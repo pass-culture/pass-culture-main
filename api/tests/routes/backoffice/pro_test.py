@@ -92,11 +92,6 @@ def assert_venue_equals(result_card_text: str, expected_venue: offerers_models.V
     assert f"Email : {expected_venue.bookingEmail} " in result_card_text
     if expected_venue.contact:
         assert f"Tél : {expected_venue.contact.phone_number} " in result_card_text
-    if expected_venue.isPermanent:
-        assert "Partenaire culturel permanent " in result_card_text
-    else:
-        assert "Partenaire culturel " in result_card_text
-        assert "Partenaire culturel permanent " not in result_card_text
     if not expected_venue.managingOfferer.isActive:
         assert " Suspendu " in result_card_text
 
@@ -534,7 +529,6 @@ class SearchVenueTest:
                 offererAddress__address__departmentCode=regions_utils.get_department_code_from_city_code(
                     postal_codes[i % len(postal_codes)]
                 ),
-                isPermanent=bool(i % 2 == 0),
                 contact=None,
                 managingOfferer__validationStatus=validation_statuses[i % len(validation_statuses)],
                 managingOfferer__isActive=bool(i % 3),
