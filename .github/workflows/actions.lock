@@ -10,8 +10,6 @@ workflows:
         - 'actions/create-github-app-token@v3.3.0'
     '.github/workflows/cd_deploy_production.yml':
         - 'actions/checkout@v7.0.1'
-        - 'google-github-actions/auth@v3.0.0'
-        - 'pass-culture/common-workflows@setup-passdirector/v1.0.0'
     '.github/workflows/cd_deploy_staging.yml': []
     '.github/workflows/cd_deploy_testing.yml':
         - 'actions/checkout@v7.0.1'
