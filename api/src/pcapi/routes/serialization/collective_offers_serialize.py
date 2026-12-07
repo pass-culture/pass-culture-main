@@ -663,9 +663,7 @@ class PatchCollectiveOfferEducationalInstitution(HttpBodyModel):
 
 
 class AttachImageFormModel(HttpBodyModel):
-    # thumb comes from request.files, it is inserted in the model when validated by spectree
-    # but it is not present in the model received by the route itself
-    thumb: BaseFile | None = None
+    thumb: BaseFile
     credit: str
     alternative_text: str = pydantic.Field(max_length=constants.MAX_COLLECTIVE_IMAGE_ALTERNATIVE_TEXT_LENGTH)
     cropping_rect_x: float

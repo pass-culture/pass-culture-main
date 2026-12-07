@@ -136,7 +136,7 @@ export const zAttachImageFormModel = z.object({
     croppingRectWidth: z.number(),
     croppingRectX: z.number(),
     croppingRectY: z.number(),
-    thumb: z.string().nullish().default(null)
+    thumb: z.string()
 });
 
 /**

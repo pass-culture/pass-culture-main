@@ -1,13 +1,12 @@
 import logging
 import typing
-from collections import defaultdict
 from functools import wraps
 
 import flask
 import pydantic.v1
 import spectree
 from pydantic import RootModel
-from werkzeug.datastructures import MultiDict
+from spectree.utils import get_multidict_items
 from werkzeug.exceptions import BadRequest
 from werkzeug.exceptions import UnsupportedMediaType
 
@@ -59,14 +58,18 @@ def _make_string_response(
     return response
 
 
-def _transform_query_args_to_dict(query_params: MultiDict, use_as_list: list[str]) -> dict:
-    result = defaultdict(list)
-    for key, value in query_params.items(multi=True):
-        if key in use_as_list:
-            result[key].append(value)
-        else:
-            result[key] = value
-    return dict(result)
+def _fill_form() -> dict:
+    """
+    Inspired by spectree.plugins.werkzeug_utils -> fill_form
+    This allow to merge the content of request.form and request.files in a single dict
+    """
+    req_data = get_multidict_items(flask.request.form)
+
+    if flask.request.files:
+        files_data = get_multidict_items(flask.request.files)  # type: ignore [arg-type]
+        req_data.update(files_data)
+
+    return req_data
 
 
 # When using this decorator, you should pass the following arguments when necessary:
@@ -93,7 +96,6 @@ def spectree_serialize(
     response_headers: dict[str, str] | None = None,
     resp: SpectreeResponse | None = None,
     deprecated: bool = False,
-    query_params_as_list: list[str] | None = None,
 ) -> typing.Callable[[typing.Any], typing.Any]:
     """A decorator that serialize/deserialize and validate input/output
 
@@ -112,7 +114,6 @@ def spectree_serialize(
         raw_response: transmit the route response without touching it. Defaults to False.
         response_headers: a dict of headers to be added to the response. defaults to {}.
         resp: a Spectree.Response explicitly listing the possible responses.
-        query_params_as_list: a list of query parameters that will be cast to a list. Defaults to None.
 
     Returns:
         typing.Callable[[Any], typing.Any]: [description]
@@ -153,12 +154,12 @@ def spectree_serialize(
             tags=tags,
         )
         def sync_validate(*args: typing.Any, **kwargs: typing.Any) -> flask.Response:
-            query_params = flask.request.args
-            form = flask.request.form
             if body_in_kwargs:
                 try:
                     body_params = flask.request.get_json()
                 except UnsupportedMediaType:
+                    # TODO (jcicurel-pass, 2026-12-07): check whether the warning logs do happen in prod
+                    logger.warning("Unexpected error in spectree_serialize", exc_info=True)
                     return flask.make_response(
                         'Please send a "Content-Type: application/json" HTTP header',
                         400,
@@ -167,7 +168,9 @@ def spectree_serialize(
                     # Since pydantic validator is applied before this method and use a silent json parser,
                     # the only case we should end here is with an PATCH/POST with no validator for body params
                     # or a GET request with a invalid body.
+                    logger.warning("Unexpected error in spectree_serialize", exc_info=True)
                     raise
+
                 try:
                     kwargs["body"] = body_in_kwargs(**(body_params or {}))
                 except (pydantic.v1.ValidationError, pydantic.ValidationError):
@@ -175,30 +178,33 @@ def spectree_serialize(
                     # not send the correct HTTP header. Otherwise, the
                     # validation error would have been caught by the
                     # `before` handler in `api.validate()` decorator.
+                    logger.warning("Unexpected error in spectree_serialize", exc_info=True)
                     return flask.make_response(
                         'Please send a "Content-Type: application/json" HTTP header',
                         400,
                     )
 
             if query_in_kwargs:
-                content: dict | MultiDict
-                if query_params_as_list:
-                    content = _transform_query_args_to_dict(query_params, query_params_as_list)
-                else:
-                    content = query_params
+                # warning: the model argument in get_multidict_items allows to check, for each multidict key, if the key corresponds to a list field
+                # it does not work well in some cases so we still need to use ArgsAsListBeforeValidator in the pydantic models
+                # when all pydantic models are migrated to v2 and spectree is bumped to v3, check whether we can remove ArgsAsListBeforeValidator
+                content = get_multidict_items(flask.request.args, model=query_in_kwargs)
                 kwargs["query"] = query_in_kwargs(**content)
 
             if form_in_kwargs:
                 try:
-                    kwargs["form"] = form_in_kwargs(**form)
+                    kwargs["form"] = form_in_kwargs(**_fill_form())
                 except (pydantic.v1.ValidationError, pydantic.ValidationError):
+                    logger.warning("Unexpected error in spectree_serialize", exc_info=True)
                     return flask.make_response(
                         'Please send a "Content-Type: application/x-www-form-urlencoded" HTTP header', 400
                     )
 
             result = route(*args, **kwargs)
+
             if raw_response:
                 return result
+
             if json_format:
                 return make_json_response(
                     content=result,

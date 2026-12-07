@@ -79,11 +79,17 @@ export const useCollectiveOfferImageUpload = (
       }
 
       try {
+        const thumb = await prepareImageForUpload(imageToUpload.imageFile, {
+          cropWidth: imageToUpload.cropParams?.width,
+          minSizes: MIN_COLLECTIVE_IMAGE_DIMENSIONS,
+        })
+
+        if (!thumb) {
+          throw new Error('Failed to prepare image for upload')
+        }
+
         const params = {
-          thumb: await prepareImageForUpload(imageToUpload.imageFile, {
-            cropWidth: imageToUpload.cropParams?.width,
-            minSizes: MIN_COLLECTIVE_IMAGE_DIMENSIONS,
-          }),
+          thumb,
           credit: imageToUpload.credit ?? '',
           alternativeText: imageToUpload.alternativeText ?? '',
           croppingRectHeight: imageToUpload.cropParams?.height ?? 0,

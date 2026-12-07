@@ -200,7 +200,7 @@ export type AttachImageFormModel = {
     /**
      * Thumb
      */
-    thumb?: Blob | File | null;
+    thumb: Blob | File;
 };
 
 /**
