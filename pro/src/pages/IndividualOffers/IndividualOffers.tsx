@@ -6,15 +6,7 @@ export const IndividualOffers = () => {
   return (
     <>
       <h1 className={styles['title']}>Offres individuelles</h1>
-      <IndividualOffersContainer
-        categories={categoriesOptions}
-        currentPageNumber={currentPageNumber}
-        initialSearchFilters={apiFilters}
-        isLoading={offersQuery.isLoading}
-        offers={offersQuery.data}
-        redirectWithSelectedFilters={redirectWithSelectedFilters}
-        venueAddresses={venueAddresses}
-      />
+      <IndividualOffersContainer />
     </>
   )
 }

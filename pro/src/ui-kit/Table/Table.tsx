@@ -1,5 +1,7 @@
 import classNames from 'classnames'
 import { TABLET_MEDIA_QUERY, useMediaQuery } from 'commons/hooks/useMediaQuery'
+import { Button } from 'design-system/Button/Button'
+import { ButtonVariant, IconPositionEnum } from 'design-system/Button/types'
 import React, { type ReactNode, useMemo, useState } from 'react'
 
 import { SortingMode, useColumnSorting } from '@/commons/hooks/useColumnSorting'
@@ -8,6 +10,7 @@ import {
   Pagination,
   type PaginationProps,
 } from '@/design-system/Pagination/Pagination'
+import fullDownIcon from '@/icons/full-down.svg'
 import { Skeleton } from '@/ui-kit/Skeleton/Skeleton'
 import { Tooltip } from '@/ui-kit/Tooltip/Tooltip'
 
@@ -69,6 +72,7 @@ interface TableProps<T extends { id: string | number }> {
   selectable?: boolean
   className?: string
   isLoading: boolean
+  isMoreLoading?: boolean
   isSticky?: boolean
   variant: TableVariant
   selectedNumber?: string
@@ -80,6 +84,7 @@ interface TableProps<T extends { id: string | number }> {
   noResult: NoResultProps
   noData: EmptyStateProps
   pagination?: PaginationProps
+  loadMore?: () => void
   children?: ReactNode
 }
 
@@ -116,6 +121,7 @@ export function Table<
   selectedIds: controlledSelectedIds,
   className,
   isLoading,
+  isMoreLoading = false,
   isSticky,
   variant,
   noResult,
@@ -125,6 +131,7 @@ export function Table<
   getFullRow,
   isRowSelectable,
   pagination,
+  loadMore,
   children,
 }: Readonly<TableProps<T>>) {
   const fullScope = allData ?? data
@@ -435,6 +442,20 @@ export function Table<
               onPageClick={pagination.onPageClick}
             />
           </div>
+        )}
+        {loadMore && (
+          <nav className={styles['load-more-wrapper']}>
+            <Button
+              label="Voir plus"
+              isLoading={isMoreLoading}
+              variant={ButtonVariant.SECONDARY}
+              iconPosition={IconPositionEnum.RIGHT}
+              icon={fullDownIcon}
+              onClick={() => {
+                loadMore()
+              }}
+            />
+          </nav>
         )}
       </div>
       <TableNoData noData={noData} />

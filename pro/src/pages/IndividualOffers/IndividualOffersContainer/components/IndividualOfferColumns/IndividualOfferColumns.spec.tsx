@@ -1,0 +1,131 @@
+import { screen } from '@testing-library/react'
+
+import type {
+  EventOfferResponseModel,
+  ThingOfferResponseModel,
+} from '@/apiClient/v1'
+import { OfferStatus } from '@/apiClient/v1'
+import { makeGetVenueResponseModel } from '@/commons/utils/factories/venueFactories'
+import { renderWithProviders } from '@/commons/utils/renderWithProviders'
+import { Table, TableVariant } from '@/ui-kit/Table/Table'
+
+import { getIndividualOfferColumns } from './IndividualOfferColumns'
+
+vi.mock('@/app/App/analytics/firebase', () => ({
+  useAnalytics: () => ({ logEvent: vi.fn() }),
+}))
+
+const thingOffer = (
+  overrides: Partial<ThingOfferResponseModel> = {}
+): ThingOfferResponseModel => ({
+  id: 123,
+  name: 'Thing offer',
+  isHeadlineOffer: false,
+  remainingQuantity: 12,
+  bookingsCount: 4,
+  thumbUrl: null,
+  ...overrides,
+})
+
+const eventOffer = (
+  overrides: Partial<EventOfferResponseModel> = {}
+): EventOfferResponseModel => ({
+  id: 456,
+  name: 'Event offer',
+  isHeadlineOffer: false,
+  remainingQuantity: 'unlimited',
+  bookingsCount: 2,
+  thumbUrl: null,
+  firstBeginningDate: null,
+  lastBeginningDate: null,
+  location: null,
+  ...overrides,
+})
+
+const renderOffer = (
+  offer: ThingOfferResponseModel | EventOfferResponseModel,
+  isThing: boolean,
+  offerStatus: OfferStatus = OfferStatus.ACTIVE
+) => {
+  const columns = getIndividualOfferColumns({
+    isThing,
+    offerStatus,
+    isReadOnly: true,
+  })
+
+  return renderWithProviders(
+    <Table
+      columns={columns}
+      data={[offer]}
+      isLoading={false}
+      variant={TableVariant.COLLAPSE}
+      noResult={{ message: '', onFilterReset: vi.fn() }}
+      noData={{ hasNoData: false, message: { icon: '', title: '' } }}
+    />,
+    {
+      storeOverrides: {
+        user: {
+          selectedPartnerVenue: makeGetVenueResponseModel({ id: 1 }),
+        },
+      },
+    }
+  )
+}
+
+describe('getIndividualOfferColumns', () => {
+  it('shows thing columns, formatted values, and an edition link', () => {
+    const offer = thingOffer({ remainingQuantity: 12345 })
+
+    renderOffer(offer, true)
+
+    expect(screen.getByRole('link', { name: 'Thing offer' })).toHaveAttribute(
+      'href',
+      '/offre/individuelle/123/visibilite'
+    )
+    expect(screen.getByRole('cell', { name: /12/ }).textContent).toBe('12 345')
+    expect(screen.getByText('4')).toBeInTheDocument()
+    expect(
+      getIndividualOfferColumns({
+        isThing: true,
+        offerStatus: OfferStatus.ACTIVE,
+        isReadOnly: true,
+      }).map(({ id }) => id)
+    ).toEqual(['name', 'stocks', 'bookingsCount'])
+  })
+
+  it('shows event location and unlimited stock', () => {
+    renderOffer(eventOffer(), false)
+
+    expect(screen.getByText('-')).toBeInTheDocument()
+    expect(screen.getByText('Illimité')).toBeInTheDocument()
+    expect(
+      getIndividualOfferColumns({
+        isThing: false,
+        offerStatus: OfferStatus.ACTIVE,
+        isReadOnly: true,
+      }).map(({ id }) => id)
+    ).toContain('address')
+  })
+
+  it('links draft offers to creation and omits actions in read-only mode', () => {
+    renderOffer(thingOffer(), true, OfferStatus.DRAFT)
+
+    expect(screen.getByRole('link', { name: 'Thing offer' })).toHaveAttribute(
+      'href',
+      '/offre/individuelle/123/creation/description'
+    )
+    expect(
+      getIndividualOfferColumns({
+        isThing: true,
+        offerStatus: OfferStatus.DRAFT,
+      }).map(({ id }) => id)
+    ).toContain('actions')
+    expect(
+      getIndividualOfferColumns({
+        isThing: true,
+        offerStatus: OfferStatus.DRAFT,
+        isReadOnly: true,
+      }).map(({ id }) => id)
+    ).not.toContain('actions')
+  })
+})
