@@ -720,6 +720,7 @@ def create_stock(
     price_category: models.PriceCategory | None = None,
     id_at_provider: str | None = None,
     price_error_key: str = "price",
+    features: list[Features] | None = None,
 ) -> models.Stock:
     if booking_limit_datetime:
         validation.check_booking_limit_datetime(None, beginning_datetime, booking_limit_datetime)
@@ -777,6 +778,27 @@ def create_stock(
     # offers can be created without stock in API, so we fill the lastValidationPrice at the first stock creation
     if offer.lastValidationPrice is None and offer.validation == offer_mixin.OfferValidationStatus.APPROVED:
         offer.lastValidationPrice = price
+
+    if features:
+        # TODO(xordoquy): stock.features is legacy and will be removed some day
+        created_stock.features = list(
+            {f.name for f in features if f.name in offers_constants.LEGACY_SCREENING_FEATURES}
+        )
+
+        language = _filter_single_feature_per_type(features, offers_constants.LanguageFeatures)
+        video_format = _filter_single_feature_per_type(features, offers_constants.VideoFeatures)
+        accessibility = _filter_features_per_type(features, offers_constants.AccessibilityFeatures)
+        special_event_type = _filter_single_feature_per_type(features, offers_constants.SpecialEventFeatures)
+
+        screening = models.Screening(
+            stock=created_stock,
+            language=language,
+            videoFormat=video_format,
+            accessibility=accessibility,
+            specialEventType=special_event_type,
+        )
+        db.session.add(screening)
+
     db.session.add(offer)
     db.session.add_all(created_activation_codes)
     db.session.add(created_stock)

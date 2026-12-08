@@ -466,8 +466,8 @@ def _create_stock(
         booking_limit_datetime=stock_data.beginning_datetime,
         creating_provider=provider,
         id_at_provider=stock_data.id_at_provider,
+        features=_dispatch_features_to_inner_enums(stock_data.features),
     )
-    stock.features = [feature.value for feature in stock_data.features]
     db.session.flush()
 
     return stock
