@@ -3941,12 +3941,13 @@ class GenerateInvoiceTest:
         assert cashflow.status == models.CashflowStatus.PENDING_ACCEPTANCE
         for pricing in pricings:
             assert pricing.status == models.PricingStatus.INVOICED
-            assert pricing.logs[0].statusBefore == models.PricingStatus.VALIDATED
-            assert pricing.logs[0].statusAfter == models.PricingStatus.PROCESSED
-            assert pricing.logs[0].reason == models.PricingLogReason.GENERATE_CASHFLOW
-            assert pricing.logs[1].statusBefore == models.PricingStatus.PROCESSED
-            assert pricing.logs[1].statusAfter == models.PricingStatus.INVOICED
-            assert pricing.logs[1].reason == models.PricingLogReason.GENERATE_INVOICE
+            pricing_logs = sorted(pricing.logs, key=lambda log: log.id)
+            assert pricing_logs[0].statusBefore == models.PricingStatus.VALIDATED
+            assert pricing_logs[0].statusAfter == models.PricingStatus.PROCESSED
+            assert pricing_logs[0].reason == models.PricingLogReason.GENERATE_CASHFLOW
+            assert pricing_logs[1].statusBefore == models.PricingStatus.PROCESSED
+            assert pricing_logs[1].statusAfter == models.PricingStatus.INVOICED
+            assert pricing_logs[1].reason == models.PricingLogReason.GENERATE_INVOICE
 
         assert indiv_booking1.status == bookings_models.BookingStatus.PENDING_REIMBURSEMENT
         assert indiv_booking1.reimbursementDate is None  # not updated
