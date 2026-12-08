@@ -836,6 +836,7 @@ class PaginatedOfferIds[CursorT: (ThingOffersCursor, EventOffersCursor)]:
     offer_ids: list[int]
     next_cursor: CursorT | None
     total: int
+    headline_offer_id: int | None = None
 
 
 STOCK_BASED_STATUSES = frozenset(
@@ -877,6 +878,20 @@ def get_paginated_thing_offer_ids(
 
     total = _get_capped_total(filters)
 
+    headline_offer = get_current_headline_offer(venue_id)
+    headline_offer_id = headline_offer.offerId if headline_offer else None
+
+    headline_row: sa.Row[typing.Any] | None = None
+
+    if headline_offer_id is not None:
+        # the headline offer is at the top of the first page if it matches the filter
+        if cursor is None:
+            headline_row = db.session.execute(
+                sa.select(models.Offer.id, models.Offer.name).where(*filters, models.Offer.id == headline_offer_id)
+            ).one_or_none()
+
+        filters.append(models.Offer.id != headline_offer_id)
+
     sort_name = sa.func.lower(sa.func.immutable_unaccent(models.Offer.name))
 
     if cursor is not None:
@@ -899,19 +914,22 @@ def get_paginated_thing_offer_ids(
     else:
         order_by = (sort_name.asc(), models.Offer.id.desc())
 
-    rows = db.session.execute(
+    page_rows = db.session.execute(
         sa.select(models.Offer.id, models.Offer.name).where(*filters).order_by(*order_by).limit(per_page + 1)
     ).all()
 
     next_cursor = None
-    if len(rows) > per_page:
-        rows = rows[:per_page]
-        next_cursor = ThingOffersCursor(name=rows[-1].name, id=rows[-1].id)
+    if len(page_rows) > per_page:
+        page_rows = page_rows[:per_page]
+        next_cursor = ThingOffersCursor(name=page_rows[-1].name, id=page_rows[-1].id)
+
+    rows = [headline_row, *page_rows] if headline_row else page_rows
 
     return PaginatedOfferIds(
         offer_ids=[row.id for row in rows],
         next_cursor=next_cursor,
         total=total,
+        headline_offer_id=headline_offer_id,
     )
 
 
@@ -1028,6 +1046,22 @@ def get_paginated_event_offer_ids(
     )
     first_beginning_datetime = first_beginning_datetime_query.c.first_beginning_datetime
 
+    headline_offer = get_current_headline_offer(venue_id)
+    headline_offer_id = headline_offer.offerId if headline_offer else None
+
+    headline_row: sa.Row[typing.Any] | None = None
+
+    if headline_offer_id is not None:
+        # the headline offer is at the top of the first page if it matches the filter
+        if cursor is None:
+            headline_row = db.session.execute(
+                sa.select(models.Offer.id, first_beginning_datetime)
+                .join(first_beginning_datetime_query, sa.true())
+                .where(*filters, models.Offer.id == headline_offer_id)
+            ).one_or_none()
+
+        filters.append(models.Offer.id != headline_offer_id)
+
     if cursor is not None:
         if cursor.first_beginning_datetime is None:
             # offers without a dated stock come last ordered by id
@@ -1057,7 +1091,7 @@ def get_paginated_event_offer_ids(
     else:
         order_by = (first_beginning_datetime.asc().nulls_last(), models.Offer.id.desc())
 
-    rows = db.session.execute(
+    page_rows = db.session.execute(
         sa.select(models.Offer.id, first_beginning_datetime)
         .join(first_beginning_datetime_query, sa.true())
         .where(*filters)
@@ -1066,14 +1100,19 @@ def get_paginated_event_offer_ids(
     ).all()
 
     next_cursor = None
-    if len(rows) > per_page:
-        rows = rows[:per_page]
-        next_cursor = EventOffersCursor(first_beginning_datetime=rows[-1].first_beginning_datetime, id=rows[-1].id)
+    if len(page_rows) > per_page:
+        page_rows = page_rows[:per_page]
+        next_cursor = EventOffersCursor(
+            first_beginning_datetime=page_rows[-1].first_beginning_datetime, id=page_rows[-1].id
+        )
+
+    rows = [headline_row, *page_rows] if headline_row else page_rows
 
     return PaginatedOfferIds(
         offer_ids=[row.id for row in rows],
         next_cursor=next_cursor,
         total=total,
+        headline_offer_id=headline_offer_id,
     )
 
 

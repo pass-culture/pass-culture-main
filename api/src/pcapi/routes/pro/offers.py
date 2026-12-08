@@ -103,10 +103,7 @@ def list_event_offers(
     )
     offers = offers_repository.get_event_offers_by_ids(paginated_offer_ids.offer_ids)
 
-    headline_offer = offers_repository.get_current_headline_offer(query.venue_id)
-    headline_offer_id = headline_offer.offerId if headline_offer else None
-
-    return offers_serialize.ListEventOffersResponseModel.build(offers, paginated_offer_ids, headline_offer_id)
+    return offers_serialize.ListEventOffersResponseModel.build(offers, paginated_offer_ids)
 
 
 @pro_blueprint.route("/thing-offers", methods=["GET"])
@@ -137,10 +134,7 @@ def list_thing_offers(
     )
     offers = offers_repository.get_thing_offers_by_ids(paginated_offer_ids.offer_ids)
 
-    headline_offer = offers_repository.get_current_headline_offer(query.venue_id)
-    headline_offer_id = headline_offer.offerId if headline_offer else None
-
-    return offers_serialize.ListThingOffersResponseModel.build(offers, paginated_offer_ids, headline_offer_id)
+    return offers_serialize.ListThingOffersResponseModel.build(offers, paginated_offer_ids)
 
 
 @pro_blueprint.route("/offers/counts", methods=["GET"])

@@ -514,9 +514,9 @@ class ListThingOffersResponseModel(HttpBodyModel):
         cls,
         offers: list[offers_models.Offer],
         paginated_offer_ids: offers_repository.PaginatedOfferIds[offers_repository.ThingOffersCursor],
-        headline_offer_id: int | None,
     ) -> typing.Self:
         next_cursor = paginated_offer_ids.next_cursor
+        headline_offer_id = paginated_offer_ids.headline_offer_id
         return cls(
             offers=[ThingOfferResponseModel.build(offer, headline_offer_id) for offer in offers],
             nextCursor=encode_offers_cursor(next_cursor) if next_cursor else None,
@@ -536,9 +536,9 @@ class ListEventOffersResponseModel(HttpBodyModel):
         cls,
         offers: list[offers_models.Offer],
         paginated_offer_ids: offers_repository.PaginatedOfferIds[offers_repository.EventOffersCursor],
-        headline_offer_id: int | None,
     ) -> typing.Self:
         next_cursor = paginated_offer_ids.next_cursor
+        headline_offer_id = paginated_offer_ids.headline_offer_id
         return cls(
             offers=[EventOfferResponseModel.build(offer, headline_offer_id) for offer in offers],
             nextCursor=encode_offers_cursor(next_cursor) if next_cursor else None,
