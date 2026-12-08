@@ -34,7 +34,11 @@ import { useFormNavigationGuard } from '@/commons/hooks/useFormNavigationGuard/u
 import { useSnackBar } from '@/commons/hooks/useSnackBar'
 import { ensureSelectedPartnerVenue } from '@/commons/store/user/selectors'
 import { isActionAllowedOnCollectiveOffer } from '@/commons/utils/isActionAllowedOnCollectiveOffer'
-import { searchPatternInOptions } from '@/commons/utils/searchPatternInOptions'
+import { normalizeStrForSearch } from '@/commons/utils/normalizeStrForSearch'
+import {
+  type SelectOptionNormalized,
+  searchPatternInOptions,
+} from '@/commons/utils/searchPatternInOptions'
 import { withVenueHelpers } from '@/commons/utils/withVenueHelpers'
 import { ActionsBarSticky } from '@/components/ActionsBarSticky/ActionsBarSticky'
 import { BannerPublicApi } from '@/components/BannerPublicApi/BannerPublicApi'
@@ -64,9 +68,15 @@ export interface CollectiveOfferInstitutionProps {
   offer: GetCollectiveOfferResponseModel
   requestId?: string | null
 }
-interface InstitutionOption extends SelectOption {
+interface InstitutionOption extends SelectOptionNormalized {
   institutionId: string
 }
+
+const MAX_DISPLAYED_INSTITUTIONS = 50
+
+// Defined at module level to keep a stable reference (lets SelectAutocomplete memoize the filtering)
+const searchInInstitutions = (options: SelectOption[], pattern: string) =>
+  searchPatternInOptions(options, pattern, MAX_DISPLAYED_INSTITUTIONS)
 
 interface TeacherOption extends SelectOption {
   surname: string | null
@@ -111,6 +121,7 @@ export const CollectiveOfferInstitutionScreen = ({
           })
           return {
             label,
+            normalizedLabel: normalizeStrForSearch(label),
             value: String(id),
             institutionId,
           }
@@ -406,9 +417,7 @@ export const CollectiveOfferInstitutionScreen = ({
                         setValue('teacherName', '')
                       }}
                       disabled={!canEditInstitution}
-                      searchInOptions={(options, pattern) =>
-                        searchPatternInOptions(options, pattern, 300)
-                      }
+                      searchInOptions={searchInInstitutions}
                       value={selectedInstitution?.value ?? ''}
                       error={errors.educationalInstitution?.message}
                       required
