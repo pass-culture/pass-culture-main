@@ -253,7 +253,6 @@ def validate_booking_by_token(token: str) -> None:
 
     try:
         bookings_api.mark_as_used(booking, booking_models.BookingValidationAuthorType.OFFERER)
-        bookings_logging.log_validation_success(logger, booking)
     except exceptions.BookingIsAlreadyRefunded as e:
         bookings_logging.log_validation_error(logger, booking, e)
         raise api_errors.ForbiddenError({"payment": "This booking has already been reimbursed"})
@@ -266,6 +265,7 @@ def validate_booking_by_token(token: str) -> None:
     except exceptions.BookingIsNotConfirmed as exc:
         bookings_logging.log_validation_error(logger, booking, exc)
         raise api_errors.ForbiddenError({"booking": str(exc)})
+    bookings_logging.log_validation_success(logger, booking)
 
 
 @blueprints.provider_blueprint.route("/public/bookings/v1/keep/token/<token>", methods=["PATCH"])
@@ -304,7 +304,6 @@ def cancel_booking_validation_by_token(token: str) -> None:
 
     try:
         bookings_api.mark_as_unused(booking)
-        bookings_logging.log_used_cancellation_success(logger, booking)
     except exceptions.BookingIsAlreadyRefunded as e:
         bookings_logging.log_used_cancellation_error(logger, booking, e)
         raise api_errors.ForbiddenError({"payment": "This booking has been reimbursed"})
@@ -322,6 +321,7 @@ def cancel_booking_validation_by_token(token: str) -> None:
     except Exception as e:
         bookings_logging.log_used_cancellation_error(logger, booking, e)
         raise
+    bookings_logging.log_used_cancellation_success(logger, booking)
 
 
 @blueprints.provider_blueprint.route("/public/bookings/v1/cancel/token/<token>", methods=["PATCH"])
