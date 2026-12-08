@@ -1,4 +1,3 @@
-import enum
 import hashlib
 import logging
 import secrets
@@ -16,6 +15,7 @@ from pcapi.core.users import repository as users_repository
 from pcapi.core.users.sessions import create_user_jwt_tokens
 from pcapi.core.users.sessions import disconnect_native_user_sessions
 from pcapi.core.users.sessions import disconnect_user_session
+from pcapi.routes.native.v2.serialization.common_models import DeviceInfoV2
 from pcapi.routes.native.v3.serialization import authentication
 from pcapi.utils.redis import get_redis_client
 
@@ -24,10 +24,6 @@ logger = logging.getLogger(__name__)
 
 
 USER_BAN_REDIS_KEY = "native:user:authentication_forbidden:%s"
-
-
-class SecondFactor(enum.StrEnum):
-    OTP_MAIL = "OTP_MAIL"
 
 
 class MultifactorAuthenticationViolation(Exception):
@@ -76,13 +72,13 @@ class MfaAuthSession(pydantic.BaseModel):
     user_id: int
     hashed_salt: str
     expiration: int
-    available_second_factors: list[SecondFactor]
+    available_second_factors: list[authentication.SecondFactor]
     current_step: OtpMailStep | None
-    device_info: authentication.DeviceInfoV3
+    device_info: DeviceInfoV2
 
 
-def _get_available_mfas(user: users_models.User) -> list[SecondFactor]:
-    return [SecondFactor.OTP_MAIL]
+def _get_available_mfas(user: users_models.User) -> list[authentication.SecondFactor]:
+    return [authentication.SecondFactor.OTP_MAIL]
 
 
 def _check_user_can_authenticate(user: users_models.User) -> None:
@@ -160,9 +156,7 @@ def save_auth_session(session: MfaAuthSession) -> str:
     )
 
 
-def create_auth_session(
-    user: users_models.User, device_info: authentication.DeviceInfoV3
-) -> tuple[MfaAuthSession, str]:
+def create_auth_session(user: users_models.User, device_info: DeviceInfoV2) -> tuple[MfaAuthSession, str]:
     session = MfaAuthSession(
         user_id=user.id,
         hashed_salt=get_hashed_password_salt(user),
@@ -184,7 +178,7 @@ def get_hashed_password_salt(user: users_models.User) -> str:
     return hashlib.sha256(f"{user.id}{salt.decode()}".encode()).hexdigest()
 
 
-def load_auth_session(token: str, second_factor: SecondFactor) -> MfaAuthSession:
+def load_auth_session(token: str, second_factor: authentication.SecondFactor) -> MfaAuthSession:
     data = token_utils.load_token(token_type=token_utils.TokenType.NATIVE_AUTH_SESSION, token=token)
     if not data:
         raise users_exceptions.InvalidToken()
@@ -263,7 +257,7 @@ def get_session_user(session: MfaAuthSession) -> users_models.User:
     return user
 
 
-def conclude_authentication(user: users_models.User, device_info: authentication.DeviceInfoV3) -> tuple[str, str]:
+def conclude_authentication(user: users_models.User, device_info: DeviceInfoV2) -> tuple[str, str]:
     _check_user_can_authenticate(user)
 
     logger.info(

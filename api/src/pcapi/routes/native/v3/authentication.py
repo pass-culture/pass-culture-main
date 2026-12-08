@@ -15,10 +15,10 @@ from pcapi.utils.transaction_manager import atomic
 from .. import blueprint
 
 
-def _get_available_mfa(factor: mfa_api.SecondFactor, token: str) -> authentication.AvailableMfaV3:
+def _get_available_mfa(factor: authentication.SecondFactor, token: str) -> authentication.AvailableMfaV3:
     match factor:
-        case mfa_api.SecondFactor.OTP_MAIL:
-            return authentication.AvailableMfaV3(type=factor.value, mfa_token=token)
+        case authentication.SecondFactor.OTP_MAIL:
+            return authentication.AvailableMfaV3(type=factor, mfa_token=token)
     raise ValueError(f"unknown second factor {factor}")
 
 
@@ -91,7 +91,7 @@ def signin(body: authentication.SigninRequestV3) -> authentication.SigninRespons
 )
 def otp_challenge(body: authentication.OtpChallengeRequestV3) -> flask.Response:
     try:
-        session = mfa_api.load_auth_session(body.mfa_token, mfa_api.SecondFactor.OTP_MAIL)
+        session = mfa_api.load_auth_session(body.mfa_token, authentication.SecondFactor.OTP_MAIL)
     except users_exceptions.InvalidToken as exc:
         raise ApiErrors({"token": ["Token invalide"]}, status_code=401) from exc
     except mfa_api.MultifactorAuthenticationBanned as exc:
@@ -133,7 +133,7 @@ def otp_challenge(body: authentication.OtpChallengeRequestV3) -> flask.Response:
 )
 def submit_otp_response(body: authentication.OtpRequestV3) -> flask.Response:
     try:
-        session = mfa_api.load_auth_session(body.mfa_token, mfa_api.SecondFactor.OTP_MAIL)
+        session = mfa_api.load_auth_session(body.mfa_token, authentication.SecondFactor.OTP_MAIL)
         step = mfa_api.get_otp_mail_step(session)
         is_valid_response = mfa_api.is_otp_mail_response_valid(session.user_id, step, body.response)
     except users_exceptions.InvalidToken as exc:
