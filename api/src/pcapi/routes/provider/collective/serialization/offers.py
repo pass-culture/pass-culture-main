@@ -17,9 +17,9 @@ from pcapi.core.educational.models import CollectiveOffer
 from pcapi.core.educational.models import CollectiveOfferDisplayedStatus
 from pcapi.core.educational.models import StudentLevels
 from pcapi.core.offerers.utils import is_venue_address
+from pcapi.routes.provider.collective.serialization.national_programs import NationalProgramModel
 from pcapi.routes.provider.documentation_constants.fields import fields
 from pcapi.routes.serialization import BaseModel
-from pcapi.routes.serialization.national_programs import NationalProgramModel
 from pcapi.serialization.utils import phone_number_validator
 from pcapi.serialization.utils import to_camel
 from pcapi.utils import date as date_utils
