@@ -98,6 +98,6 @@ describe('IndividualOffersContainer', () => {
     ).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: 'Créer une offre' })
-    ).toHaveAttribute('href', '/offre/creation')
+    ).toHaveAttribute('href', '/offre/individuelle/creation/description')
   })
 })

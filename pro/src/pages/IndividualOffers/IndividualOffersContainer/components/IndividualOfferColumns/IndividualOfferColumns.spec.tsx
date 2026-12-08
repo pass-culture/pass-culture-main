@@ -1,4 +1,6 @@
 import { screen } from '@testing-library/react'
+import { FORMAT_DD_MM_YYYY } from 'commons/utils/date'
+import { format } from 'date-fns'
 
 import type {
   EventOfferResponseModel,
@@ -36,7 +38,7 @@ const eventOffer = (
   remainingQuantity: 'unlimited',
   bookingsCount: 2,
   thumbUrl: null,
-  firstBeginningDate: null,
+  firstBeginningDate: '2026-11-27',
   lastBeginningDate: null,
   location: null,
   ...overrides,
@@ -93,7 +95,7 @@ describe('getIndividualOfferColumns', () => {
     ).toEqual(['name', 'stocks', 'bookingsCount'])
   })
 
-  it('shows event location and unlimited stock', () => {
+  it('shows event location, date and unlimited stock', () => {
     renderOffer(eventOffer(), false)
 
     expect(screen.getByText('-')).toBeInTheDocument()
@@ -105,6 +107,16 @@ describe('getIndividualOfferColumns', () => {
         isReadOnly: true,
       }).map(({ id }) => id)
     ).toContain('address')
+    expect(
+      screen.getByText(format(new Date('2026-11-27'), FORMAT_DD_MM_YYYY))
+    ).toBeInTheDocument()
+  })
+
+  it('shows event dates', () => {
+    renderOffer({ ...eventOffer(), lastBeginningDate: '2027-11-27' }, false)
+
+    const expectedDateStr = 'Du 27/11/2026 au 27/11/2027'
+    expect(screen.getByText(expectedDateStr)).toBeInTheDocument()
   })
 
   it('links draft offers to creation and omits actions in read-only mode', () => {

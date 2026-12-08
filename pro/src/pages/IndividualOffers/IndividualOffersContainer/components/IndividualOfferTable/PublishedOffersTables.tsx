@@ -60,6 +60,7 @@ export const PublishedOffersTables = ({
   return (
     <>
       <IndividualOfferTable
+        key={`${selectedPartnerVenue.id}-${OfferStatus.SOLD_OUT}-${isThing}`}
         isThing={isThing}
         offerStatus={OfferStatus.SOLD_OUT}
         label="Offres épuisées"
@@ -76,6 +77,7 @@ export const PublishedOffersTables = ({
       />
 
       <IndividualOfferTable
+        key={`${selectedPartnerVenue.id}-${OfferStatus.ACTIVE}-${isThing}`}
         isThing={isThing}
         offerStatus={OfferStatus.ACTIVE}
         label="Offres actives"

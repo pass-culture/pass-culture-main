@@ -73,6 +73,7 @@ export const ArchivedOffersTables = ({
   return (
     <>
       <IndividualOfferTable
+        key={`${selectedPartnerVenue.id}-${OfferStatus.EXPIRED}-${isThing}`}
         isThing={isThing}
         offerStatus={OfferStatus.EXPIRED}
         label="Offres expirées"
@@ -89,6 +90,7 @@ export const ArchivedOffersTables = ({
       />
 
       <IndividualOfferTable
+        key={`${selectedPartnerVenue.id}-${OfferStatus.INACTIVE}-${isThing}`}
         isThing={isThing}
         offerStatus={OfferStatus.INACTIVE}
         label="Offres désactivées"
@@ -105,6 +107,7 @@ export const ArchivedOffersTables = ({
       />
 
       <IndividualOfferTable
+        key={`${selectedPartnerVenue.id}-${OfferStatus.REJECTED}-${isThing}`}
         isThing={isThing}
         offerStatus={OfferStatus.REJECTED}
         label="Offres non conformes"
