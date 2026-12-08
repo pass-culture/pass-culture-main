@@ -246,8 +246,8 @@ importers:
         specifier: 7.0.9
         version: 7.0.9(@standard-schema/spec@1.1.0)(ajv@8.20.0)(react-hook-form@7.91.0(@types/react@19.3.3)(react@19.3.1))(yup@1.7.1)(zod@4.6.7)
       '@pass-culture/design-system':
-        specifier: 0.13.0
-        version: 0.13.0
+        specifier: 0.14.0
+        version: 0.14.0
       '@radix-ui/react-dropdown-menu':
         specifier: 2.2.1
         version: 2.2.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1684,8 +1684,8 @@ packages:
     resolution: {integrity: sha512-7FNeNl8NCE7aINx7WXiKQrPYZWC/hvrTsmk6zmxbI7LTXE7hVek/n8AfVgpe2y82zl3w0HvCHN0bVKMBoJcC0w==}
     engines: {node: '>= 10.0.0'}
 
-  '@pass-culture/design-system@0.13.0':
-    resolution: {integrity: sha512-5YGTcVwRWX2A0sy4N7BvDLro7pp0KbvHKS2TXGNAcPSQYP/OYL/931p6mVVjY8Rxh+9X+djliSqwAZiCS+tj2w==}
+  '@pass-culture/design-system@0.14.0':
+    resolution: {integrity: sha512-Lc2GpZzudNuQ2SNt0XgjbuT8pZZdjDkOJzxOXMYBIhvVRomtqCcJE23UZvlSNxc5qeTsm/PBGGgIeXOySYo/nw==}
 
   '@playwright/test@1.65.1':
     resolution: {integrity: sha512-y+NCIRm2LvY4slUVWvGh1nujJ8RF/hEisIsq2mtUPgdQC4L701bq5hZGMhrpeXjACvwvO9tj5dJqhvM6TP9lbw==}
@@ -5214,7 +5214,7 @@ snapshots:
       '@parcel/watcher-win32-x64': 2.6.0
     optional: true
 
-  '@pass-culture/design-system@0.13.0': {}
+  '@pass-culture/design-system@0.14.0': {}
 
   '@playwright/test@1.65.1':
     dependencies:

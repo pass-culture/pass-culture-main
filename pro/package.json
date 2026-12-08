@@ -45,7 +45,7 @@
     "@firebase/app": "0.16.7",
     "@firebase/remote-config": "0.10.0",
     "@hookform/resolvers": "7.0.9",
-    "@pass-culture/design-system": "0.13.0",
+    "@pass-culture/design-system": "0.14.0",
     "@radix-ui/react-dropdown-menu": "2.2.1",
     "@reduxjs/toolkit": "2.15.0",
     "@sentry/browser": "11.18.0",
