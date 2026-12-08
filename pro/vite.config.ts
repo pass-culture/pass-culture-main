@@ -2,12 +2,32 @@ import { fileURLToPath, URL } from 'node:url'
 import { fontPreloads } from '@pass-culture/design-system/lib/global/font-preloads'
 import react from '@vitejs/plugin-react'
 import { visualizer } from 'rollup-plugin-visualizer'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import { createHtmlPlugin } from 'vite-plugin-html'
 import { configDefaults, coverageConfigDefaults } from 'vitest/config'
 import type { VerboseReporter } from 'vitest/reporters'
 
+const getOrigin = (url?: string) => {
+  try {
+    return url ? new URL(url).origin : undefined
+  } catch {
+    return undefined
+  }
+}
+
+const getApiOrigin = (mode: string, url?: string) => {
+  const origin = getOrigin(url)
+  // Unit tests do not load an env file nor render index.html
+  if (!origin && mode !== 'test') {
+    throw new Error(`VITE_API_URL is missing or invalid for mode "${mode}"`)
+  }
+  return origin
+}
+
 export default defineConfig(({ mode }) => {
+  const srcDir = fileURLToPath(new URL('./src', import.meta.url))
+  const env = loadEnv(mode, srcDir, 'VITE_')
+
   return {
     root: './src',
     build: {
@@ -26,7 +46,14 @@ export default defineConfig(({ mode }) => {
       react(),
       createHtmlPlugin({
         minify: true,
-        inject: { data: { mode } },
+        inject: {
+          data: {
+            mode,
+            // Origins whose connections are opened early by `<link rel="preconnect">` in index.html
+            apiOrigin: getApiOrigin(mode, env.VITE_API_URL),
+            sentryOrigin: getOrigin(env.VITE_SENTRY_SERVER_URL),
+          },
+        },
       }),
       visualizer({ filename: 'bundleStats.html' }),
       htmlPlugin(),
