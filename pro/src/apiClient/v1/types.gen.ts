@@ -6987,6 +6987,34 @@ export type UpdateOfferVideoBodyModel = {
 };
 
 /**
+ * UploadEligibiliyDocumentsPayload
+ */
+export type UploadEligibiliyDocumentsPayload = {
+    /**
+     * Documenttypes
+     */
+    documentTypes: Array<EligibilityDocument>;
+    /**
+     * Files
+     */
+    files: Array<Blob | File>;
+    /**
+     * Venueid
+     */
+    venueId: number;
+};
+
+/**
+ * UploadEligibiliyDocumentsResponse
+ */
+export type UploadEligibiliyDocumentsResponse = {
+    /**
+     * Id
+     */
+    id: number;
+};
+
+/**
  * UpsertPriceCategoryModel
  */
 export type UpsertPriceCategoryModel = {
@@ -10908,6 +10936,35 @@ export type postStructureSummariseSignupResponses = {
 };
 
 export type postStructureSummariseSignupResponse = postStructureSummariseSignupResponses[keyof postStructureSummariseSignupResponses];
+
+export type postStructureUploadFilesData = {
+    body: UploadEligibiliyDocumentsPayload;
+    path?: never;
+    query?: never;
+    url: '/structure/upload-files';
+};
+
+export type postStructureUploadFilesErrors = {
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Unprocessable Content
+     */
+    422: ValidationError;
+};
+
+export type postStructureUploadFilesError = postStructureUploadFilesErrors[keyof postStructureUploadFilesErrors];
+
+export type postStructureUploadFilesResponses = {
+    /**
+     * Created
+     */
+    201: UploadEligibiliyDocumentsResponse;
+};
+
+export type postStructureUploadFilesResponse = postStructureUploadFilesResponses[keyof postStructureUploadFilesResponses];
 
 export type getThingOffersData = {
     body?: never;

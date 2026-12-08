@@ -11,6 +11,7 @@ from werkzeug.exceptions import BadRequest
 from werkzeug.exceptions import UnsupportedMediaType
 
 from pcapi.models.api_errors import ApiErrors
+from pcapi.models.api_errors import resource_not_found_error
 from pcapi.models.feature import FeatureToggle
 from pcapi.routes.apis import api as default_api
 from pcapi.routes.serialization import BaseModel
@@ -236,7 +237,7 @@ def feature_flag_required(feature_flag: FeatureToggle) -> typing.Callable:
         @wraps(route_function)
         def wrapper(*args: typing.Any, **kwds: typing.Any) -> flask.Response:
             if not feature_flag.is_active():
-                flask.abort(404)
+                raise resource_not_found_error()
 
             return route_function(*args, **kwds)
 
