@@ -360,10 +360,11 @@ def patch_booking_use_by_token(token: str) -> None:
     rest_utils.check_venue_is_opened(booking.venue)
     try:
         bookings_api.mark_as_used(booking, bookings_models.BookingValidationAuthorType.OFFERER)
-        bookings_logging.log_validation_success(logger, booking)
     except Exception as e:
         bookings_logging.log_validation_error(logger, booking, e)
         raise e
+
+    bookings_logging.log_validation_success(logger, booking)
 
 
 @pro_blueprint.route("/bookings/keep/token/<token>", methods=["PATCH"])
@@ -395,7 +396,6 @@ def patch_booking_keep_by_token(token: str) -> None:
     rest_utils.check_venue_is_opened(booking.venue)
     try:
         bookings_api.mark_as_unused(booking)
-        bookings_logging.log_used_cancellation_success(logger, booking)
     except bookings_exceptions.BookingIsAlreadyCancelled as e:
         bookings_logging.log_used_cancellation_error(logger, booking, e)
         raise api_errors.ResourceGoneError({"booking": ["Cette réservation a été annulée"]})
@@ -411,3 +411,4 @@ def patch_booking_keep_by_token(token: str) -> None:
     except Exception as e:
         bookings_logging.log_used_cancellation_error(logger, booking, e)
         raise
+    bookings_logging.log_used_cancellation_success(logger, booking)
