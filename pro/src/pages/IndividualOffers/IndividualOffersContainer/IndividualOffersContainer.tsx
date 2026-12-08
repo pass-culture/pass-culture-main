@@ -107,6 +107,7 @@ export const IndividualOffersContainer = (): JSX.Element => {
             size={ButtonSize.SMALL}
             icon={selectedStatus === 'published' ? fullCheckIcon : undefined}
             onClick={() => setSelectedStatus('published')}
+            aria-pressed={selectedStatus === 'published'}
           />
           <Button
             label="En attente"
@@ -123,6 +124,7 @@ export const IndividualOffersContainer = (): JSX.Element => {
             size={ButtonSize.SMALL}
             icon={selectedStatus === 'pending' ? fullCheckIcon : undefined}
             onClick={() => setSelectedStatus('pending')}
+            aria-pressed={selectedStatus === 'pending'}
           />
           <Button
             label="Archivées"
@@ -139,6 +141,7 @@ export const IndividualOffersContainer = (): JSX.Element => {
             size={ButtonSize.SMALL}
             icon={selectedStatus === 'archived' ? fullCheckIcon : undefined}
             onClick={() => setSelectedStatus('archived')}
+            aria-pressed={selectedStatus === 'archived'}
           />
         </div>
         <div className={styles['offers-table-header-actions']}>
