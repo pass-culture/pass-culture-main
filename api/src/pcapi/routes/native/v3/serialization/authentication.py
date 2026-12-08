@@ -1,23 +1,24 @@
+import enum
+
 from pcapi.core.users.models import AccountState
+from pcapi.routes.native.v2.serialization.common_models import DeviceInfoV2
 from pcapi.routes.serialization import HttpBodyModel
 from pcapi.routes.serialization import HttpQueryParamsModel
 
 
+class SecondFactor(enum.StrEnum):
+    OTP_MAIL = "OTP_MAIL"
+
+
 class AvailableMfaV3(HttpBodyModel):
-    type: str
+    type: SecondFactor
     mfa_token: str
-
-
-class DeviceInfoV3(HttpBodyModel):
-    device_id: str
-    os: str | None = None
-    source: str | None = None
 
 
 class SigninRequestV3(HttpQueryParamsModel):
     identifier: str
     password: str
-    device_info: DeviceInfoV3
+    device_info: DeviceInfoV2
     captcha_token: str | None = None
 
 

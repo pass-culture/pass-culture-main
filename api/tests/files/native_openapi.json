@@ -580,8 +580,7 @@
                         "type": "string"
                     },
                     "type": {
-                        "title": "Type",
-                        "type": "string"
+                        "$ref": "#/components/schemas/SecondFactor"
                     }
                 },
                 "required": [
@@ -3593,44 +3592,6 @@
                     "deviceId"
                 ],
                 "title": "DeviceInfoV2",
-                "type": "object"
-            },
-            "DeviceInfoV3": {
-                "additionalProperties": false,
-                "properties": {
-                    "deviceId": {
-                        "title": "Deviceid",
-                        "type": "string"
-                    },
-                    "os": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "default": null,
-                        "title": "Os"
-                    },
-                    "source": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "default": null,
-                        "title": "Source"
-                    }
-                },
-                "required": [
-                    "deviceId"
-                ],
-                "title": "DeviceInfoV3",
                 "type": "object"
             },
             "DisabilityBonificationStatus": {
@@ -9531,6 +9492,13 @@
                 "title": "SearchGroupResponseModelv2",
                 "type": "object"
             },
+            "SecondFactor": {
+                "enum": [
+                    "OTP_MAIL"
+                ],
+                "title": "SecondFactor",
+                "type": "string"
+            },
             "SettingsResponse": {
                 "additionalProperties": false,
                 "properties": {
@@ -9759,7 +9727,7 @@
                         "title": "Captchatoken"
                     },
                     "deviceInfo": {
-                        "$ref": "#/components/schemas/DeviceInfoV3"
+                        "$ref": "#/components/schemas/DeviceInfoV2"
                     },
                     "identifier": {
                         "title": "Identifier",
