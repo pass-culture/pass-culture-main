@@ -49,6 +49,28 @@ describe('SelectAutocomplete', () => {
     expect(screen.getByRole('combobox')).toBeInTheDocument()
   })
 
+  it('should clear search text on blur when requested', async () => {
+    const onBlur = vi.fn()
+    render(
+      <SelectAutocomplete
+        {...props}
+        value=""
+        clearSearchOnBlur
+        onBlur={onBlur}
+      />
+    )
+
+    const input = screen.getByRole('combobox')
+    await userEvent.type(input, 'unknown')
+    await userEvent.tab()
+
+    expect(input).toHaveValue('')
+    expect(onBlur).toHaveBeenCalledWith({
+      type: 'blur',
+      target: { name: 'departement', value: '' },
+    })
+  })
+
   it('should toggle the options panel', async () => {
     render(<SelectAutocomplete {...props} />)
     await userEvent.type(screen.getByRole('combobox'), ' ')

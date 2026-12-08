@@ -62,6 +62,8 @@ export type SelectAutocompleteProps = {
   searchInOptions?(options: SelectOption[], pattern: string): SelectOption[]
   /** Called when the dropdown opens */
   shouldResetOnOpen?: boolean
+  /** Clear the search text when the input loses focus */
+  clearSearchOnBlur?: boolean
   /** Value of the creatable option */
   creatableOption?: string
 }
@@ -91,6 +93,7 @@ export const SelectAutocomplete = forwardRef(
       searchInOptions = defaultSearchInOptions,
       creatableOption,
       shouldResetOnOpen = false,
+      clearSearchOnBlur = false,
     }: SelectAutocompleteProps,
     ref: ForwardedRef<HTMLInputElement>
   ): JSX.Element => {
@@ -309,7 +312,7 @@ export const SelectAutocomplete = forwardRef(
                 openDropdown()
               }}
               onBlur={(e) => {
-                setSearchField(e.target.value)
+                setSearchField(clearSearchOnBlur ? '' : e.target.value)
                 setHoveredOptionIndex(null)
 
                 const value =

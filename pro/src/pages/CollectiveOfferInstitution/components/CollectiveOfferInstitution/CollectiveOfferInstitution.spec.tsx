@@ -26,10 +26,7 @@ import {
   renderWithProviders,
 } from '@/commons/utils/renderWithProviders'
 
-import {
-  INSTITUTION_GENERIC_ERROR_MESSAGE,
-  REDACTOR_GENERIC_ERROR_MESSAGE,
-} from '../../commons/constants'
+import { INSTITUTION_GENERIC_ERROR_MESSAGE } from '../../commons/constants'
 import {
   type CollectiveOfferInstitutionProps,
   CollectiveOfferInstitutionScreen,
@@ -198,6 +195,22 @@ describe('CollectiveOfferInstitution', () => {
     )
   })
 
+  it('should display the teacher visibility banner when an institution is selected', async () => {
+    renderInstitutionStep({
+      ...props,
+      initialValues: {
+        ...props.initialValues,
+        educationalInstitution: '12',
+      },
+    })
+
+    expect(
+      await screen.findByText(
+        "Ce champ est facultatif : sans enseignant renseigné, toutes les personnes de l'établissement scolaire peuvent voir et préréserver cette offre."
+      )
+    ).toBeInTheDocument()
+  })
+
   it('should submit the form with right data', async () => {
     const resultingOffer = getCollectiveOfferFactory()
     vi.spyOn(
@@ -321,6 +334,118 @@ describe('CollectiveOfferInstitution', () => {
     )
   })
 
+  it.each(['Red', 'KHTEUR REDA'])(
+    'should clear an unselected teacher search on blur: %s',
+    async (search) => {
+      vi.spyOn(api, 'getAutocompleteEducationalRedactorsForUai')
+        .mockResolvedValueOnce([])
+        .mockResolvedValue([
+          {
+            email: 'compte.test@education.gouv.fr',
+            name: 'REDA',
+            surname: 'KHTEUR',
+          },
+        ])
+      renderInstitutionStep({
+        ...props,
+        initialValues: { ...props.initialValues, educationalInstitution: '12' },
+      })
+
+      const teacherInput = screen.getByLabelText(
+        /Prénom et nom de l’enseignant/
+      )
+      await waitFor(() => expect(teacherInput).toBeEnabled())
+      await userEvent.type(teacherInput, search)
+      await userEvent.tab()
+
+      expect(teacherInput).toHaveValue('')
+    }
+  )
+
+  it.each(['keyboard', 'mouse'])(
+    'should retain a teacher selected with the %s on blur',
+    async (selectionMethod) => {
+      vi.spyOn(api, 'getAutocompleteEducationalRedactorsForUai')
+        .mockResolvedValueOnce([])
+        .mockResolvedValue([
+          {
+            email: 'compte.test@education.gouv.fr',
+            name: 'REDA',
+            surname: 'KHTEUR',
+          },
+        ])
+      renderInstitutionStep({
+        ...props,
+        initialValues: { ...props.initialValues, educationalInstitution: '12' },
+      })
+
+      const teacherInput = screen.getByLabelText(
+        /Prénom et nom de l’enseignant/
+      )
+      await waitFor(() => expect(teacherInput).toBeEnabled())
+      await userEvent.type(teacherInput, 'Red')
+      if (selectionMethod === 'keyboard') {
+        await userEvent.keyboard('{ArrowDown}{Enter}')
+      } else {
+        await userEvent.click(
+          screen.getByRole('option', { name: 'KHTEUR REDA' })
+        )
+      }
+      await userEvent.tab()
+
+      expect(teacherInput).toHaveValue('KHTEUR REDA')
+    }
+  )
+
+  it('should submit without a teacher after clearing a request redactor search', async () => {
+    vi.spyOn(api, 'getCollectiveOfferRequest').mockResolvedValueOnce({
+      ...defaultGetCollectiveOfferRequest,
+      redactor: {
+        email: 'compte.test@education.gouv.fr',
+        firstName: 'Reda',
+        lastName: 'Khteur',
+      },
+      institution: {
+        city: 'Gif-sur-Yvette',
+        institutionId: 'ABCDEF11',
+        institutionType: 'Collège',
+        name: 'Institution 1',
+        postalCode: '91190',
+      },
+    })
+    vi.spyOn(api, 'getAutocompleteEducationalRedactorsForUai')
+      .mockResolvedValueOnce([])
+      .mockResolvedValue([
+        {
+          email: 'autre@education.gouv.fr',
+          name: 'REDA',
+          surname: 'AUTRE',
+        },
+      ])
+    vi.spyOn(
+      api,
+      'patchCollectiveOffersEducationalInstitution'
+    ).mockResolvedValue(getCollectiveOfferFactory())
+
+    renderInstitutionStep({ ...props, requestId: '1' })
+
+    const teacherInput = screen.getByLabelText(/Prénom et nom de l’enseignant/)
+    await waitFor(() => expect(teacherInput).toHaveValue('Reda Khteur'))
+    await waitFor(() => expect(teacherInput).toBeEnabled())
+    await userEvent.click(teacherInput)
+    await userEvent.type(teacherInput, 'Red')
+    await userEvent.click(
+      screen.getByRole('button', { name: /Enregistrer et continuer/ })
+    )
+
+    expect(
+      api.patchCollectiveOffersEducationalInstitution
+    ).toHaveBeenCalledWith({
+      path: { offer_id: 1 },
+      body: { educationalInstitutionId: 12, teacherEmail: null },
+    })
+  })
+
   it('should clear teacher suggestion when clearing teacher input', async () => {
     renderInstitutionStep(props)
 
@@ -431,6 +556,10 @@ describe('CollectiveOfferInstitution', () => {
       vi.spyOn(api, 'getCollectiveOfferRequest').mockResolvedValueOnce(
         collectiveRequest
       )
+      vi.spyOn(
+        api,
+        'patchCollectiveOffersEducationalInstitution'
+      ).mockResolvedValueOnce(getCollectiveOfferFactory())
 
       vi.spyOn(api, 'getAutocompleteEducationalRedactorsForUai')
         .mockResolvedValueOnce([]) // redactors preloading
@@ -466,6 +595,19 @@ describe('CollectiveOfferInstitution', () => {
       await waitFor(() => {
         expect(teacherInput).toHaveValue('Reda Khteur')
       })
+
+      await userEvent.click(
+        screen.getByRole('button', { name: /Enregistrer et continuer/ })
+      )
+      expect(
+        api.patchCollectiveOffersEducationalInstitution
+      ).toHaveBeenCalledWith({
+        path: { offer_id: 1 },
+        body: {
+          educationalInstitutionId: 43,
+          teacherEmail: 'compte.test@education.gouv.fr',
+        },
+      })
     })
 
     it('should display default institution error message when institution input is not empty but institution is null', async () => {
@@ -490,31 +632,6 @@ describe('CollectiveOfferInstitution', () => {
 
       expect(
         await screen.findByText(INSTITUTION_GENERIC_ERROR_MESSAGE)
-      ).toBeInTheDocument()
-    })
-
-    it('should display teacher generic error message when teacher input is not empty but teacherEmail is null', async () => {
-      vi.spyOn(api, 'patchCollectiveOffersEducationalInstitution')
-      renderInstitutionStep({
-        ...props,
-        mode: Mode.EDITION,
-        initialValues: {
-          educationalInstitution: '24',
-        },
-      })
-
-      const teacherInput = await screen.findByLabelText(
-        /Prénom et nom de l’enseignant/
-      )
-
-      await userEvent.type(teacherInput, 'Invalid Teacher')
-
-      await userEvent.click(
-        screen.getByRole('button', { name: /Enregistrer et continuer/ })
-      )
-
-      expect(
-        await screen.findByText(REDACTOR_GENERIC_ERROR_MESSAGE)
       ).toBeInTheDocument()
     })
 
@@ -550,39 +667,6 @@ describe('CollectiveOfferInstitution', () => {
 
       expect(screen.getByText(INSTITUTION_GENERIC_ERROR_MESSAGE)).toBeVisible()
     })
-
-    it('should display teacher specific error message when receiving an api error with form keys', async () => {
-      vi.spyOn(
-        api,
-        'patchCollectiveOffersEducationalInstitution'
-      ).mockRejectedValueOnce({
-        message: '',
-        name: 'ApiError',
-        body: {
-          teacherEmail: [REDACTOR_GENERIC_ERROR_MESSAGE],
-        },
-      })
-      renderInstitutionStep({
-        ...props,
-        mode: Mode.EDITION,
-        initialValues: {
-          educationalInstitution: '24',
-        },
-      })
-      // Change the institution so the form becomes dirty and the API is called.
-      const institutionInput = await screen.findByLabelText(
-        /Nom de l’établissement scolaire ou code UAI/
-      )
-      await userEvent.type(institutionInput, 'Collège Institution 1')
-      await userEvent.keyboard('{ArrowDown}{Enter}')
-
-      await userEvent.click(
-        screen.getByRole('button', { name: /Enregistrer et continuer/ })
-      )
-      expect(api.patchCollectiveOffersEducationalInstitution).toHaveBeenCalled()
-
-      expect(screen.getByText(REDACTOR_GENERIC_ERROR_MESSAGE)).toBeVisible()
-    })
   })
 
   it('should have a cancel button instead of the previous step button when editing the offer', () => {
@@ -612,7 +696,7 @@ describe('CollectiveOfferInstitution', () => {
     vi.spyOn(
       api,
       'getAutocompleteEducationalRedactorsForUai'
-    ).mockResolvedValueOnce([
+    ).mockResolvedValue([
       {
         email: 'compte.test@education.gouv.fr',
         name: 'REDA',
