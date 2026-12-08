@@ -30,7 +30,7 @@ def otp_challenge(body: authentication.OtpChallengeRequestV3) -> flask.Response:
     Copy of POST /native/v3/otp/challenge, that sends the OTP in the HTTP response instead of by mail.
     """
     try:
-        session = mfa_api.load_auth_session(body.mfa_token, mfa_api.SecondFactor.OTP_MAIL)
+        session = mfa_api.load_auth_session(body.mfa_token, authentication.SecondFactor.OTP_MAIL)
     except users_exceptions.InvalidToken as exc:
         raise ApiErrors({"token": ["Token invalide"]}, status_code=401) from exc
     except mfa_api.MultifactorAuthenticationBanned as exc:
@@ -66,10 +66,10 @@ def otp_challenge(body: authentication.OtpChallengeRequestV3) -> flask.Response:
     )
 
 
-def _get_available_mfa(factor: mfa_api.SecondFactor, token: str) -> authentication.AvailableMfaV3:
+def _get_available_mfa(factor: authentication.SecondFactor, token: str) -> authentication.AvailableMfaV3:
     match factor:
-        case mfa_api.SecondFactor.OTP_MAIL:
-            return authentication.AvailableMfaV3(type=factor.value, mfa_token=token)
+        case authentication.SecondFactor.OTP_MAIL:
+            return authentication.AvailableMfaV3(type=factor, mfa_token=token)
     raise ValueError(f"unknown second factor {factor}")
 
 
