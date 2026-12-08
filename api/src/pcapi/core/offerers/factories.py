@@ -536,5 +536,5 @@ class VenueEligibilityDocumentFileFactory(BaseFactory[models.VenueEligibilityDoc
     dateCreated = factory.SelfAttribute("document.dateProvided")
     dateDeleted = None
     metaData = models.VenueEligibilityDocumentFileMetadata(
-        name="my_portfolio.pdf", content_type="application/pdf", size=1000
+        name="my_portfolio.pdf", mimetype="application/pdf", size=1000
     )
