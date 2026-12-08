@@ -2,7 +2,7 @@ import classNames from 'classnames'
 import { TABLET_MEDIA_QUERY, useMediaQuery } from 'commons/hooks/useMediaQuery'
 import { Button } from 'design-system/Button/Button'
 import { ButtonVariant, IconPositionEnum } from 'design-system/Button/types'
-import React, { type ReactNode, useMemo, useState } from 'react'
+import React, { type ReactNode, useMemo, useRef, useState } from 'react'
 
 import { SortingMode, useColumnSorting } from '@/commons/hooks/useColumnSorting'
 import { Checkbox } from '@/design-system/Checkbox/Checkbox'
@@ -142,6 +142,8 @@ export function Table<
   const [uncontrolledSelectedIds, setUncontrolledSelectedIds] = useState<
     Set<string | number>
   >(new Set())
+
+  const loadMoreFocusElement = useRef<HTMLSpanElement | null>(null)
 
   const isControlled = controlledSelectedIds !== undefined
   const selectedIds = isControlled
@@ -336,7 +338,7 @@ export function Table<
               hasNoResult={!noData.hasNoData && !sortedData.length}
             />
 
-            {sortedData.map((row) => {
+            {sortedData.map((row, index) => {
               const isSelected = selectedIds.has(row.id)
               const tableFullRow = getFullRow?.(row)
               const rowDateTime = getRowSelectionDateTime?.(row)
@@ -381,7 +383,7 @@ export function Table<
                       </td>
                     )}
 
-                    {columns.map((col) => {
+                    {columns.map((col, colIndex) => {
                       if (col.bodyHidden || col.headerForFullRowOnly) {
                         return null
                       }
@@ -402,6 +404,16 @@ export function Table<
                           headers={isTabletOrSmaller ? undefined : col.id}
                         >
                           {value}
+                          {/* This span is used to be focused after a load more action.*/}
+                          {index === sortedData.length - 1 &&
+                            colIndex === columns.length - 1 && (
+                              <span
+                                data-testid="load-more-focus"
+                                tabIndex={-1}
+                                ref={loadMoreFocusElement}
+                              ></span>
+                            )}
+                          <span></span>
                         </td>
                       )
                     })}
@@ -453,6 +465,7 @@ export function Table<
               icon={fullDownIcon}
               onClick={() => {
                 loadMore()
+                loadMoreFocusElement.current?.focus({ focusVisible: true })
               }}
             />
           </nav>
