@@ -73,6 +73,17 @@ test.describe('Create individual offers with nature and format (WIP_NFD)', () =>
     )
     await expect(page.getByText(OFFER_TITLE).first()).toBeVisible()
     await expect(page.getByText(OFFER_DESCRIPTION).first()).toBeVisible()
+    const preview = page
+      .getByRole('heading', { name: 'Aperçu indicatif dans l’app' })
+      .locator('..')
+    await expect(
+      preview.getByText('Instrument et matériel de musique')
+    ).toBeVisible()
+    await expect(preview.getByText(OFFER_TITLE, { exact: true })).toBeVisible()
+    await expect(
+      preview.getByText(OFFER_DESCRIPTION, { exact: true })
+    ).toBeVisible()
+    await expect(preview.getByText('Pas d’image')).toBeVisible()
     await expect(
       page.getByRole('heading', { name: 'Tarifs et modalités' })
     ).toBeVisible()
@@ -136,6 +147,12 @@ test.describe('Create individual offers with nature and format (WIP_NFD)', () =>
     await expectSummaryPage(page)
     await expect(
       page.getByText(`${OFFER_TITLE} modifiée`).first()
+    ).toBeVisible()
+    const preview = page
+      .getByRole('heading', { name: 'Aperçu indicatif dans l’app' })
+      .locator('..')
+    await expect(
+      preview.getByText(`${OFFER_TITLE} modifiée`, { exact: true })
     ).toBeVisible()
   })
 })

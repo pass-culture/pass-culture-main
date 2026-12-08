@@ -1,0 +1,111 @@
+@use "styles/mixins/_rem.scss" as rem;
+@use "styles/mixins/_fonts.scss" as fonts;
+@use "styles/mixins/_a11y.scss" as a11y;
+
+.visually-hidden {
+  @include a11y.visually-hidden;
+}
+
+.offer-preview-container {
+  border: rem.torem(1px) solid var(--color-border-subtle);
+  border-radius: var(--size-border-radius-m);
+  height: fit-content;
+  width: 100%;
+  max-width: rem.torem(360px);
+}
+
+.offer-img-container {
+  background-color: var(--color-background-subtle);
+  margin-bottom: var(--size-spacing-xs);
+  border-radius: var(--size-border-radius-m) var(--size-border-radius-m) 0 0;
+  height: rem.torem(160px);
+
+  .offer-img {
+    border-radius: var(--size-border-radius-s);
+    margin-top: var(--size-spacing-m);
+    height: 60%;
+    width: 60%;
+    object-fit: cover;
+    box-shadow: var(--shadow-overlay);
+  }
+
+  .offer-figure {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
+.offer-img-container-placeholder {
+  background-color: var(--color-background-subtle);
+  margin-bottom: var(--size-spacing-xs);
+  border-radius: var(--size-border-radius-m) var(--size-border-radius-m) 0 0;
+  height: rem.torem(160px);
+  padding-top: var(--size-spacing-l);
+  display: flex;
+  justify-content: center;
+}
+
+.offer-figure-placeholder {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--size-spacing-s);
+  width: rem.torem(135px);
+  height: rem.torem(216px);
+  background-color: var(--color-background-subtle);
+  box-shadow: var(--shadow-overlay);
+  border-radius: var(--size-border-radius-m);
+}
+
+.image-credit-text {
+  @include fonts.body-accent-xs;
+
+  color: var(--color-text-disabled);
+  text-align: right;
+  margin-right: var(--size-spacing-s);
+}
+
+.offer-data-container {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--size-border-radius-m);
+  gap: var(--size-spacing-l);
+  margin: rem.torem(100px) var(--size-spacing-xl) var(--size-spacing-l)
+    var(--size-spacing-xl);
+
+  .offer-title {
+    @include fonts.title4;
+
+    overflow-wrap: anywhere;
+  }
+
+  .offer-related {
+    display: flex;
+    flex-direction: column;
+    gap: var(--size-spacing-l);
+  }
+
+  .offer-description {
+    display: flex;
+    flex-direction: column;
+    gap: var(--size-spacing-xs);
+    overflow-wrap: anywhere;
+  }
+
+  .offer-tags {
+    display: flex;
+    flex-direction: row;
+    gap: var(--size-spacing-s);
+  }
+
+  .offer-price {
+    @include fonts.title4;
+  }
+}
+
+.offer-data-container hr.separator {
+  border-top-color: var(--separator-color-subtle);
+}

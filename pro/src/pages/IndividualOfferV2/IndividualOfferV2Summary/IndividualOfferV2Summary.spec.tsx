@@ -3,6 +3,7 @@ import { userEvent } from '@testing-library/user-event'
 
 import { api } from '@/apiClient/api'
 import {
+  FieldEnum,
   FormatEnum,
   type GetIndividualOfferResponseModelV2,
   NatureEnum,
@@ -95,8 +96,8 @@ describe('<IndividualOfferV2Summary />', () => {
 
     expect(await screen.findByText('Bien')).toBeInTheDocument()
     expect(
-      screen.getByText('Instrument et matériel de musique')
-    ).toBeInTheDocument()
+      screen.getAllByText('Instrument et matériel de musique')
+    ).toHaveLength(2)
     expect(screen.queryByText('INSTRUMENT_DE_MUSIQUE')).not.toBeInTheDocument()
     expect(api.getNatureFormatDomain).toHaveBeenCalledOnce()
   })
@@ -131,6 +132,38 @@ describe('<IndividualOfferV2Summary />', () => {
 
     expect(await screen.findByText('Bien')).toBeInTheDocument()
     expect(screen.queryByText('Concert')).not.toBeInTheDocument()
+  })
+
+  it('hides the non-interactive preview label from screen readers', () => {
+    vi.spyOn(api, 'getNatureFormatDomain').mockImplementation(
+      () => new Promise(() => {})
+    )
+    vi.spyOn(api, 'getMusicTypes').mockImplementation(
+      () => new Promise(() => {})
+    )
+    renderSummary(
+      getIndividualOfferFactory({
+        description: 'Description longue '.repeat(20),
+      })
+    )
+
+    const label = screen.getByText('Afficher plus...')
+    expect(label).toBeVisible()
+    expect(label).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it('displays the music genre resolved from the offer in the preview', async () => {
+    vi.spyOn(api, 'getMusicTypes').mockResolvedValue([
+      { gtl_id: '01000000', label: 'Jazz', canBeEvent: true },
+    ])
+    renderSummary(
+      getIndividualOfferFactory({
+        capabilities: [FieldEnum.GENRE_MUSIC],
+        extraData: { gtl_id: '01010000' },
+      })
+    )
+
+    expect(await screen.findByText('Jazz')).toBeVisible()
   })
 
   it('keeps navigation to the previous step', async () => {

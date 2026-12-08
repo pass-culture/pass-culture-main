@@ -1,13 +1,12 @@
 import { screen } from '@testing-library/react'
 import { axe } from 'vitest-axe'
 
-import { api } from '@/apiClient/api'
 import {
   FieldEnum,
   type GetIndividualOfferResponseModelV2,
+  type GetOfferStockResponseModel,
 } from '@/apiClient/v1'
 import * as useIsCaledonian from '@/commons/hooks/useIsCaledonian'
-import * as useSnackBar from '@/commons/hooks/useSnackBar'
 import {
   getIndividualOfferFactory,
   getOfferStockFactory,
@@ -45,11 +44,20 @@ const renderSection = (
   offer: GetIndividualOfferResponseModelV2,
   {
     capabilities = ALL_CAPABILITIES,
+    stocks,
     url = '/offre/individuelle/v2/12/creation/recapitulatif',
-  }: { capabilities?: FieldEnum[]; url?: string } = {}
+  }: {
+    capabilities?: FieldEnum[]
+    stocks?: GetOfferStockResponseModel
+    url?: string
+  } = {}
 ) =>
   renderWithProviders(
-    <PriceAndConditionsSection offer={offer} capabilities={capabilities} />,
+    <PriceAndConditionsSection
+      offer={offer}
+      capabilities={capabilities}
+      stocks={stocks}
+    />,
     { initialRouterEntries: [url] }
   )
 
@@ -57,26 +65,6 @@ const getValue = (title: string) =>
   screen.getByText(`${title} :`).nextElementSibling
 
 describe('<PriceAndConditionsSection />', () => {
-  const snackBarError = vi.fn()
-
-  beforeEach(() => {
-    vi.spyOn(useSnackBar, 'useSnackBar').mockReturnValue({
-      success: vi.fn(),
-      error: snackBarError,
-    })
-    vi.spyOn(api, 'getStocks').mockResolvedValue({
-      stocks: [
-        getOfferStockFactory({
-          quantity: 1500,
-          bookingLimitDatetime: '2030-01-01T00:00:00Z',
-        }),
-      ],
-      totalStockCount: 1,
-      editedStockCount: 0,
-    })
-    vi.spyOn(api, 'getStocksStats').mockResolvedValue({})
-  })
-
   it('should have no accessibility violations', async () => {
     const { container } = renderSection(makeOffer())
 
@@ -85,10 +73,16 @@ describe('<PriceAndConditionsSection />', () => {
   })
 
   it('displays prices, stocks and practical information of a thing offer', async () => {
-    renderSection(makeOffer())
+    renderSection(makeOffer(), {
+      stocks: getOfferStockFactory({
+        price: 20,
+        quantity: 1500,
+        bookingLimitDatetime: '2030-01-01T00:00:00Z',
+      }),
+    })
 
     expect(await screen.findByText('Tarifs et stocks')).toBeInTheDocument()
-    expect(getValue('Prix')).toHaveTextContent('20,00 € - Tarif unique')
+    expect(getValue('Prix')).toHaveTextContent('20,00 €')
     expect(getValue('Stock')).toHaveTextContent('1 500')
     expect(getValue('Date limite de réservation')).toHaveTextContent('Oui')
     expect(getValue('Informations complémentaires')).toHaveTextContent(
@@ -100,30 +94,25 @@ describe('<PriceAndConditionsSection />', () => {
     expect(
       getValue('Email auquel envoyer les notifications')
     ).toHaveTextContent('resa@example.com')
-    expect(api.getStocks).toHaveBeenCalledWith({ path: { offer_id: 12 } })
-    expect(api.getStocksStats).not.toHaveBeenCalled()
   })
 
   it('displays the price in F CFP for caledonian venues', async () => {
     vi.spyOn(useIsCaledonian, 'useIsCaledonian').mockReturnValue(true)
-    renderSection(makeOffer())
+    renderSection(makeOffer(), {
+      stocks: getOfferStockFactory({ price: 20 }),
+    })
 
     await screen.findByText('Tarifs et stocks')
     expect(getValue('Prix')).toHaveTextContent(/2 385 F/)
   })
 
   it('displays defaults when the stock has no quantity nor booking limit', async () => {
-    vi.spyOn(api, 'getStocks').mockResolvedValue({
-      stocks: [
-        getOfferStockFactory({
-          quantity: undefined,
-          bookingLimitDatetime: undefined,
-        }),
-      ],
-      totalStockCount: 1,
-      editedStockCount: 0,
+    renderSection(makeOffer(), {
+      stocks: getOfferStockFactory({
+        quantity: undefined,
+        bookingLimitDatetime: undefined,
+      }),
     })
-    renderSection(makeOffer())
 
     await screen.findByText('Tarifs et stocks')
     expect(getValue('Stock')).toHaveTextContent('Illimité')
@@ -204,24 +193,6 @@ describe('<PriceAndConditionsSection />', () => {
     expect(
       screen.queryByText('Modalités d’accessibilité')
     ).not.toBeInTheDocument()
-  })
-
-  it('fetches stock stats instead of stocks for an event offer', async () => {
-    renderSection(makeOffer({ isEvent: true }))
-
-    await screen.findByText('Tarifs et stocks')
-    expect(api.getStocksStats).toHaveBeenCalledWith({ path: { offer_id: 12 } })
-    expect(api.getStocks).not.toHaveBeenCalled()
-  })
-
-  it('notifies an error when stocks cannot be fetched', async () => {
-    vi.spyOn(api, 'getStocks').mockRejectedValue(new Error('API error'))
-    renderSection(makeOffer())
-
-    await screen.findByText('Tarifs et stocks')
-    expect(snackBarError).toHaveBeenCalledWith(
-      'Une erreur est survenue lors de la récupération des informations de votre stock'
-    )
   })
 
   it.each([
