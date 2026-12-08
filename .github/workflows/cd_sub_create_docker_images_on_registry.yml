@@ -31,7 +31,7 @@ jobs:
       fail-fast: false
       matrix:
         image: [pcapi, pcapi-console]
-    uses: ./.github/workflows/docker_build_image.yml
+    uses: $/.github/workflows/docker_build_image.yml
     with:
       image: ${{ matrix.image }}
       base_ref: ${{ inputs.base_ref }}
@@ -39,7 +39,7 @@ jobs:
 
   push-images:
     name: Push Docker images
-    uses: ./.github/workflows/docker_push_image.yml
+    uses: $/.github/workflows/docker_push_image.yml
     needs: build-images
     strategy:
       fail-fast: true

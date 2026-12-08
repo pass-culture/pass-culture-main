@@ -47,7 +47,7 @@ jobs:
     name: "Send DB changes notification"
     needs: check-significant-changes
     if: needs.check-significant-changes.outputs.changes != ''
-    uses: ./.github/workflows/slack_post_message_workflow.yml
+    uses: $/.github/workflows/slack_post_message_workflow.yml
     with:
       channel: ${{vars.SLACK_DB_CHANGES_CHANNEL_ID}}
       message: "Cette <${{ github.event.pull_request.html_url }}|PR> contient:\\n ${{ needs.check-significant-changes.outputs.changes }}"

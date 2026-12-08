@@ -84,7 +84,7 @@ jobs:
   notify-workflow-start:
     needs: compute-major-version-variables
     name: Notify major release creation has started
-    uses: ./.github/workflows/slack_post_message_workflow.yml
+    uses: $/.github/workflows/slack_post_message_workflow.yml
     with:
       channel: ${{vars.SLACK_ALERTES_DEPLOIEMENT_CHANNEL_ID}}
       message: ":github-pending: Création ${{ needs.compute-major-version-variables.outputs.message-base }}"
@@ -96,7 +96,7 @@ jobs:
   create-release:
     name: Create major release
     needs: compute-major-version-variables
-    uses: ./.github/workflows/cd_sub_create_release.yml
+    uses: $/.github/workflows/cd_sub_create_release.yml
     with:
       tag-number: ${{ needs.compute-major-version-variables.outputs.release-number }}.0.0
       ref: ${{ needs.compute-major-version-variables.outputs.sha }}
@@ -153,7 +153,7 @@ jobs:
       - compute-major-version-variables
       - edit-maintenance-branches
     if: always() && !failure() && !cancelled()
-    uses: ./.github/workflows/slack_update_message_workflow.yml
+    uses: $/.github/workflows/slack_update_message_workflow.yml
     with:
       channel: ${{vars.SLACK_ALERTES_DEPLOIEMENT_CHANNEL_ID}}
       message-ts: ${{ needs.notify-workflow-start.outputs.message-ts }}
@@ -170,7 +170,7 @@ jobs:
       - compute-major-version-variables
       - edit-maintenance-branches
     if: always() && (failure() || cancelled())
-    uses: ./.github/workflows/slack_update_message_workflow.yml
+    uses: $/.github/workflows/slack_update_message_workflow.yml
     with:
       channel: ${{vars.SLACK_ALERTES_DEPLOIEMENT_CHANNEL_ID}}
       message-ts: ${{ needs.notify-workflow-start.outputs.message-ts }}

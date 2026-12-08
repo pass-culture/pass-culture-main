@@ -20,7 +20,7 @@ jobs:
     concurrency:
       group: deploy-pro-testing
       cancel-in-progress: false
-    uses: ./.github/workflows/cd_sub_deploy_front_pro.yml
+    uses: $/.github/workflows/cd_sub_deploy_front_pro.yml
     with:
       ENV: testing
       CHANNEL: test-ci-cd
@@ -38,7 +38,7 @@ jobs:
       cancel-in-progress: false
     needs:
       - deploy-pro-on-firebase-testing
-    uses: ./.github/workflows/dev_on_workflow_configure_live_channel_pro_generic.yml
+    uses: $/.github/workflows/dev_on_workflow_configure_live_channel_pro_generic.yml
     with:
       environment: testing
       app_version: test-ci-cd
