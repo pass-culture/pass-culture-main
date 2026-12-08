@@ -14,6 +14,8 @@ from pcapi.core.offerers import exceptions as offerers_exceptions
 from pcapi.core.offerers import models as offerers_models
 from pcapi.core.offerers import structure_signup_api
 from pcapi.models.api_errors import ApiErrors
+from pcapi.models.api_errors import resource_not_found_error
+from pcapi.models.feature import FeatureToggle
 from pcapi.routes.pro.blueprint import pro_blueprint
 from pcapi.routes.serialization import offerers_serialize
 from pcapi.routes.serialization import public_information_serialize
@@ -214,3 +216,22 @@ def send_signup_simulation_summary(body: sirene_serialize.SignupSimulationSummar
         },
         technical_message_id="structure_signup.sending_summary",
     )
+
+
+@pro_blueprint.route("/structure/upload-files", methods=["POST"])
+@atomic()
+@login_required
+@spectree_serialize(
+    response_model=sirene_serialize.UploadEligibiliyDocumentsResponse,
+    on_success_status=201,
+    api=blueprint.pro_schema,
+)
+def upload_eligibiliy_documents(
+    form: sirene_serialize.UploadEligibiliyDocumentsPayload,
+) -> sirene_serialize.UploadEligibiliyDocumentsResponse:
+    if not FeatureToggle.WIP_ENABLE_SIGNUP_DOCS_UPLOAD.is_active():
+        raise resource_not_found_error()
+
+    structure_signup_api.save_venue_eligibility_documents(venueId=form.venueId, document_results=form.document_results)
+
+    return sirene_serialize.UploadEligibiliyDocumentsResponse(id=1)
