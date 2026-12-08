@@ -1,6 +1,7 @@
 import datetime
 import logging
 import re
+import time
 import typing
 
 from pcapi import settings
@@ -280,44 +281,54 @@ class CegidFinanceBackend(BaseFinanceBackend):
             "VendorRef": {"value": invoice_payload.reference},
         }
 
-        response = self._request("PUT", url, params=params, json=body)
+        response_json = None
+        for i in range(1, 4):  # in case of 409, meaning Cegid is busy, we retry
+            response = self._request("PUT", url, params=params, json=body)
+            if (
+                response.status_code == 500
+                and self._get_exception_type(response) == "PX.Api.ContractBased.OutcomeEntityHasErrorsException"
+            ):
+                # If the invoice is already pushed, we might be in a retry due to a timeout from the first PUT query
+                # We thus get the id necessary for the POST
+                logger.warning(
+                    "Invoice '%s' already pushed",
+                    invoice_payload.reference,
+                    extra={"invoice_id": invoice_payload.invoice_id},
+                )
+                response_json = self.get_invoice(invoice_payload.reference)
 
-        if (
-            response.status_code == 500
-            and self._get_exception_type(response) == "PX.Api.ContractBased.OutcomeEntityHasErrorsException"
-        ):
-            # If the invoice is already pushed, we might be in a retry due to a timeout from the first PUT query
-            # We thus get the id necessary for the POST
-            logger.warning(
-                "Invoice '%s' already pushed",
-                invoice_payload.reference,
-                extra={"invoice_id": invoice_payload.invoice_id},
-            )
-            response_json = self.get_invoice(invoice_payload.reference)
+            elif response.status_code == 409:
+                time.sleep(i * self.time_to_sleep_between_two_sync_requests)
+                continue
 
-        elif response.status_code != 200:
+            elif response.status_code != 200:
+                raise exceptions.FinanceBackendBadRequest(response, "Error in invoice creation payload")
+
+            else:
+                response_json = response.json()
+
+            if response_json.get("Status", {}).get("value") == "Balanced":
+                # Set invoice to Open in Cegid
+                logger.info(
+                    "Set %s invoice to Open",
+                    invoice_payload.reference,
+                    extra={"invoice_id": invoice_payload.invoice_id},
+                )
+                set_open_url = f"{self._base_url}/{self._interface}/Bill/ReleaseBill"
+                set_open_response = self._request("POST", set_open_url, json={"Entity": {"id": response_json["id"]}})
+
+                if set_open_response.status_code // 100 != 2:
+                    raise exceptions.FinanceBackendBadRequest(set_open_response, "Error in setting invoice to Open")
+            else:
+                # Debug: try to understand why it sometimes does not push everything
+                logger.warning(
+                    "Invoice %s is not set to Open",
+                    invoice_payload.reference,
+                    extra={"invoice_id": invoice_payload.invoice_id, "data": response_json},
+                )
+            break
+        if response_json is None:
             raise exceptions.FinanceBackendBadRequest(response, "Error in invoice creation payload")
-
-        else:
-            response_json = response.json()
-
-        if response_json.get("Status", {}).get("value") == "Balanced":
-            # Set invoice to Open in Cegid
-            logger.info(
-                "Set %s invoice to Open", invoice_payload.reference, extra={"invoice_id": invoice_payload.invoice_id}
-            )
-            set_open_url = f"{self._base_url}/{self._interface}/Bill/ReleaseBill"
-            set_open_response = self._request("POST", set_open_url, json={"Entity": {"id": response_json["id"]}})
-
-            if set_open_response.status_code // 100 != 2:
-                raise exceptions.FinanceBackendBadRequest(set_open_response, "Error in setting invoice to Open")
-        else:
-            # Debug: try to understand why it sometimes does not push everything
-            logger.warning(
-                "Invoice %s is not set to Open",
-                invoice_payload.reference,
-                extra={"invoice_id": invoice_payload.invoice_id, "data": response_json},
-            )
 
         return response_json
 
