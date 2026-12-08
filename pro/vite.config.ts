@@ -15,6 +15,15 @@ const getOrigin = (url?: string) => {
   }
 }
 
+const getApiOrigin = (mode: string, url?: string) => {
+  const origin = getOrigin(url)
+  // Unit tests do not load an env file nor render index.html
+  if (!origin && mode !== 'test') {
+    throw new Error(`VITE_API_URL is missing or invalid for mode "${mode}"`)
+  }
+  return origin
+}
+
 export default defineConfig(({ mode }) => {
   const srcDir = fileURLToPath(new URL('./src', import.meta.url))
   const env = loadEnv(mode, srcDir, 'VITE_')
@@ -41,7 +50,7 @@ export default defineConfig(({ mode }) => {
           data: {
             mode,
             // Origins whose connections are opened early by `<link rel="preconnect">` in index.html
-            apiOrigin: getOrigin(env.VITE_API_URL),
+            apiOrigin: getApiOrigin(mode, env.VITE_API_URL),
             sentryOrigin: getOrigin(env.VITE_SENTRY_SERVER_URL),
           },
         },
