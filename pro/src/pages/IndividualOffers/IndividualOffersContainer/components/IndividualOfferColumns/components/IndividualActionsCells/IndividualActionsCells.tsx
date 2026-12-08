@@ -1,3 +1,4 @@
+import { getOfferEnhancementActionsVisibilityForStatus } from 'commons/core/Offers/utils/getOfferEnhancementActionsVisibility'
 import { Button } from 'design-system/Button/Button'
 import {
   ButtonColor,
@@ -99,8 +100,8 @@ export const IndividualActionsCells = ({
     setIsConfirmDialogReplaceHeadlineOfferOpen(false)
   }, [])
 
-  const shouldDisplayHeadlineAction = true
-  // TODO getOfferEnhancementActionsVisibility(offer)
+  const shouldDisplayHeadlineAction =
+    getOfferEnhancementActionsVisibilityForStatus(offer, offerStatus, !isThing)
 
   const apiFilters = computeIndividualApiFilters({
     finalSearchFilters,

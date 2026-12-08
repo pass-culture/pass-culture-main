@@ -23,6 +23,7 @@ const offer = (id: number, name: string): ThingOfferResponseModel => ({
   remainingQuantity: 10,
   bookingsCount: 0,
   thumbUrl: null,
+  productId: 123,
 })
 
 const response = (

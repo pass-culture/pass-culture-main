@@ -947,7 +947,7 @@ def get_thing_offers_by_ids(offer_ids: list[int]) -> list[models.Offer]:
                 ),
                 sa_orm.selectinload(models.Offer.mediations),
                 sa_orm.joinedload(models.Offer.product)
-                .load_only(models.Product.thumbCount)
+                .load_only(models.Product.thumbCount, models.Product.id)
                 .selectinload(models.Product.productMediations),
             )
         )
@@ -988,7 +988,7 @@ def get_event_offers_by_ids(offer_ids: list[int]) -> list[models.Offer]:
                 ),
                 sa_orm.selectinload(models.Offer.mediations),
                 sa_orm.joinedload(models.Offer.product)
-                .load_only(models.Product.thumbCount)
+                .load_only(models.Product.thumbCount, models.Product.id)
                 .selectinload(models.Product.productMediations),
             )
         )

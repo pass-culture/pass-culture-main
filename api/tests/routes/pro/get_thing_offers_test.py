@@ -56,6 +56,7 @@ class Returns200Test:
                     "id": offer.id,
                     "name": "Le Petit Prince",
                     "thumbUrl": None,
+                    "productId": None,
                     "isHeadlineOffer": False,
                     "remainingQuantity": 11,
                     "bookingsCount": 6,

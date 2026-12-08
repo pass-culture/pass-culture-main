@@ -26,6 +26,7 @@ const thingOffer = (
   remainingQuantity: 12,
   bookingsCount: 4,
   thumbUrl: null,
+  productId: 123,
   ...overrides,
 })
 
@@ -41,6 +42,7 @@ const eventOffer = (
   firstBeginningDate: '2026-11-27',
   lastBeginningDate: null,
   location: null,
+  productId: 123,
   ...overrides,
 })
 
