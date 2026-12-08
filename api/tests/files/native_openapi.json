@@ -2851,7 +2851,8 @@
                     "ALBUM",
                     "CONCERT",
                     "SCENE",
-                    "MUSIC"
+                    "MUSIC",
+                    "ART"
                 ],
                 "title": "ChronicleClubType",
                 "type": "string"
