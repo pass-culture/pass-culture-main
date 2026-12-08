@@ -89,6 +89,7 @@ KNOWN_PUBLIC_ENDPOINTS = [
     "test_bookings_blueprint.spectree_get_booking_test_endpoint",  # → response.status_code = 204
     "test_bookings_blueprint.spectree_post_booking_test_endpoint",  # → response.status_code = 204
     "test_extended_spec_tree_blueprint.spectree_inactive_ff_test_endpoint",  # → response.status_code = 404
+    "test_extended_spec_tree_blueprint.spectree_inactive_ff_show_in_openapi_test_endpoint",  # → response.status_code = 404
     "test_extended_spec_tree_blueprint.spectree_active_ff_test_endpoint",  # → response.status_code = 204
     "test_blueprint.spectree_get_test_ff_inactive_endpoint",  # → response.status_code = 404
     "test_blueprint.spectree_get_test_ff_active_endpoint",  # → response.status_code = 204

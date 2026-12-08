@@ -95,6 +95,17 @@ def spectree_inactive_ff_test_endpoint():
     pass
 
 
+# Fake endpoint with inactive ff - show in openapi
+@test_extended_spec_tree_blueprint.route("/inactive_ff_show_in_openapi", methods=["POST"])
+@feature_flag_required(feature_flag=_inactive_ff_mock, show_in_openapi=True)
+@spectree_serialize(
+    on_success_status=204,
+    api=api_schema,
+)
+def spectree_inactive_ff_show_in_openapi_test_endpoint():
+    pass
+
+
 # Register fake endpoints
 api_schema.register(test_extended_spec_tree_blueprint)
 
@@ -109,6 +120,7 @@ class ExtendedSpecTreeTest:
         spec = api_schema._generate_spec()
         assert spec["paths"]["/test-extended-spec-tree/active_ff"]["post"]
         assert not spec["paths"]["/test-extended-spec-tree/inactive_ff"].get("post", None)
+        assert spec["paths"]["/test-extended-spec-tree/inactive_ff_show_in_openapi"]["post"]
 
     def test_should_order_tags(self):
         spec = api_schema._generate_spec()
