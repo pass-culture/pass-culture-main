@@ -83,6 +83,20 @@ class NotificationSubscriptions(HttpBodyModel):
     subscribed_themes: list[str] = []
 
 
+class NotificationSubscriptionsRequest(HttpBodyModel):
+    marketing_email: bool
+    marketing_push: bool
+    subscribed_themes: list[users_models.SubscribedTheme] = pydantic_v2.Field(
+        max_length=len(users_models.SubscribedTheme),
+        default=[],
+    )
+
+    @pydantic_v2.field_validator("subscribed_themes", mode="after")
+    @classmethod
+    def remove_duplicate_themes(cls, themes: list[users_models.SubscribedTheme]) -> list[users_models.SubscribedTheme]:
+        return list(dict.fromkeys(themes))
+
+
 class Credit(HttpBodyModel):
     initial: int
     remaining: int
@@ -287,7 +301,7 @@ class UserProfilePatchRequest(HttpQueryParamsModel):
     city: str | None = None
     postal_code: str | None = None
     phone_number: str | None = None
-    subscriptions: NotificationSubscriptions | None = None
+    subscriptions: NotificationSubscriptionsRequest | None = None
     origin: str | None = None
 
 

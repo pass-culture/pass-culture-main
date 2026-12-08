@@ -92,6 +92,15 @@ class EligibilityType(enum.Enum):
     AGE18 = "age-18"
 
 
+class SubscribedTheme(enum.Enum):
+    CINEMA = "cinema"
+    LECTURE = "lecture"
+    MUSIQUE = "musique"
+    SPECTACLES = "spectacles"
+    ACTIVITES_CREATIVES = "activites_creatives"
+    VISITES = "visites"
+
+
 @dataclass
 class NotificationSubscriptions:
     marketing_push: bool = True

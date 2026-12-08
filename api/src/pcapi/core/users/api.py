@@ -932,10 +932,14 @@ def create_account_creation_token(sso_user: SSOUser | users_schemas.SSOUser) -> 
 
 
 def update_notification_subscription(
-    user: models.User, subscriptions: "account_serialization_v1.NotificationSubscriptions | None", origin: str | None
+    user: models.User,
+    subscriptions: "account_serialization_v1.NotificationSubscriptionsRequest | None",
+    origin: str | None,
 ) -> None:
     if subscriptions is None:
         return
+
+    subscribed_themes = [theme.value for theme in subscriptions.subscribed_themes]
 
     old_subscriptions = user.get_notification_subscriptions()
     history_api.ObjectUpdateSnapshot(user, user).trace_update(
@@ -946,7 +950,7 @@ def update_notification_subscription(
     user.notificationSubscriptions = {
         "marketing_push": subscriptions.marketing_push,
         "marketing_email": subscriptions.marketing_email,
-        "subscribed_themes": subscriptions.subscribed_themes,
+        "subscribed_themes": subscribed_themes,
     }
     db.session.flush()
 
@@ -957,12 +961,12 @@ def update_notification_subscription(
             "newlySubscribedTo": {
                 "email": subscriptions.marketing_email and not old_subscriptions.marketing_email,
                 "push": subscriptions.marketing_push and not old_subscriptions.marketing_push,
-                "themes": set(subscriptions.subscribed_themes) - set(old_subscriptions.subscribed_themes),
+                "themes": set(subscribed_themes) - set(old_subscriptions.subscribed_themes),
             },
             "newlyUnsubscribedFrom": {
                 "email": not subscriptions.marketing_email and old_subscriptions.marketing_email,
                 "push": not subscriptions.marketing_push and old_subscriptions.marketing_push,
-                "themes": set(old_subscriptions.subscribed_themes) - set(subscriptions.subscribed_themes),
+                "themes": set(old_subscriptions.subscribed_themes) - set(subscribed_themes),
             },
             "subscriptions": user.notificationSubscriptions,
             "origin": origin,
