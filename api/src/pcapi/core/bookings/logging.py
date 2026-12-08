@@ -19,7 +19,8 @@ def log_validation_error(target_logger: logging.Logger, booking: models.Booking,
     booking_extra_data = _get_booking_extra_data(booking)
     booking_extra_data["feature"] = FEATURE_NAME
     booking_extra_data["action"] = ACTION_USED
-    booking_extra_data["expection"] = exception.__class__.__name__
+    booking_extra_data["expection_class"] = type(exception).__name__
+    booking_extra_data["expection_message"] = str(exception)
     target_logger.warning("Booking validation failed", extra=booking_extra_data)
 
 
@@ -34,7 +35,8 @@ def log_used_cancellation_error(target_logger: logging.Logger, booking: models.B
     booking_extra_data = _get_booking_extra_data(booking)
     booking_extra_data["feature"] = FEATURE_NAME
     booking_extra_data["action"] = ACTION_UNUSED
-    booking_extra_data["expection"] = exception.__class__.__name__
+    booking_extra_data["expection_class"] = type(exception).__name__
+    booking_extra_data["expection_message"] = str(exception)
     target_logger.warning("Booking validation cancellation failed", extra=booking_extra_data)
 
 
