@@ -8,12 +8,12 @@ permissions: write-all
 jobs:
   compute-changes:
     name: Compute changes
-    uses: ./.github/workflows/ci_sub_compute_changes.yml
+    uses: $/.github/workflows/ci_sub_compute_changes.yml
 
   test-changes:
     name: Test changes
     needs: compute-changes
-    uses: ./.github/workflows/ci_sub_test_changes.yml
+    uses: $/.github/workflows/ci_sub_test_changes.yml
     with:
       api-changed: ${{ needs.compute-changes.outputs.api-changed == 'true' }}
       api-documentation-changed: ${{ needs.compute-changes.outputs.api-documentation-changed == 'true' }}
@@ -28,7 +28,7 @@ jobs:
       fail-fast: false
       matrix:
         failed-test: ${{ fromJson(needs.test-changes.outputs.failed-tests-matrix) }}
-    uses: ./.github/workflows/slack_post_message_workflow.yml
+    uses: $/.github/workflows/slack_post_message_workflow.yml
     with:
       message: ":github-failure: Les tests <https://github.com/${{github.repository}}/actions/runs/${{github.run_id}}|${{matrix.failed-test}}> ont échoué sur `master`"
     secrets:
@@ -40,19 +40,19 @@ jobs:
     name: "Deploy Storybook"
     needs: [compute-changes, test-changes]
     if: ${{ always() && needs.compute-changes.outputs.pro-changed == 'true' }}
-    uses: ./.github/workflows/ci_sub_deploy_storybook.yml
+    uses: $/.github/workflows/ci_sub_deploy_storybook.yml
 
   deploy-maintenance-site:
     name: "Deploy maintenance site"
     needs: [compute-changes, test-changes]
     if: ${{ always() && needs.compute-changes.outputs.maintenance-site-changed == 'true' }}
-    uses: ./.github/workflows/cd_sub_deploy_maintenance_site.yml
+    uses: $/.github/workflows/cd_sub_deploy_maintenance_site.yml
 
   ping-data-team-on-slack:
     name: "Ping data team on slack"
     needs: [compute-changes, test-changes]
     if: ${{ always() && needs.compute-changes.outputs.alembic-changed == 'true' }}
-    uses: ./.github/workflows/ci_sub_ping_data_team.yml
+    uses: $/.github/workflows/ci_sub_ping_data_team.yml
     secrets:
       PASSCULTURE_GITHUB_ACTION_APP_ID: ${{ secrets.PASSCULTURE_GITHUB_ACTION_APP_ID }}
       PASSCULTURE_GITHUB_ACTION_APP_PRIVATE_KEY: ${{ secrets.PASSCULTURE_GITHUB_ACTION_APP_PRIVATE_KEY }}

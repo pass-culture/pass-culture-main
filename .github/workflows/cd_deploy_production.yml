@@ -23,7 +23,7 @@ jobs:
   ask-for-review-on-slack:
     name: Ask for deployment review on Slack
     needs: check-ref-is-a-version-tag
-    uses: ./.github/workflows/slack_post_message_workflow.yml
+    uses: $/.github/workflows/slack_post_message_workflow.yml
     with:
       channel: ${{ vars.SLACK_ALERTES_DEPLOIEMENT_CHANNEL_ID }}
       message: ":github-pending: Un <https://github.com/${{github.repository}}/actions/runs/${{github.run_id}}|déploiement> de `${{ github.ref_name }}` a été demandé sur `production`"
@@ -56,7 +56,7 @@ jobs:
   notify-deployment-confirmed:
     name: Update message with deployment confirmation
     needs: [ask-for-review-on-slack, version]
-    uses: ./.github/workflows/slack_update_message_workflow.yml
+    uses: $/.github/workflows/slack_update_message_workflow.yml
     with:
       channel: ${{ vars.SLACK_ALERTES_DEPLOIEMENT_CHANNEL_ID }}
       message-ts: ${{ needs.ask-for-review-on-slack.outputs.message-ts }}
@@ -69,7 +69,7 @@ jobs:
   deploy:
     name: Deploy
     needs: version
-    uses: ./.github/workflows/cd_sub_deploy_app.yml
+    uses: $/.github/workflows/cd_sub_deploy_app.yml
     strategy:
       fail-fast: false
       matrix:
@@ -121,7 +121,7 @@ jobs:
     name: Notify deployment has succeeded
     needs: [version, deploy]
     if: always() && !failure() && !cancelled()
-    uses: ./.github/workflows/slack_post_message_workflow.yml
+    uses: $/.github/workflows/slack_post_message_workflow.yml
     with:
       channel: ${{vars.SLACK_ALERTES_DEPLOIEMENT_CHANNEL_ID}}
       message: ":github-success: La version `v${{ needs.version.outputs.APP_VERSION }}` a été <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|déployée> sur `production`"
@@ -134,7 +134,7 @@ jobs:
     name: Notify deployment has failed
     needs: [version, deploy]
     if: always() && (failure() || cancelled())
-    uses: ./.github/workflows/slack_post_message_workflow.yml
+    uses: $/.github/workflows/slack_post_message_workflow.yml
     with:
       channel: ${{vars.SLACK_ALERTES_DEPLOIEMENT_CHANNEL_ID}}
       message: ":github-failure:Le <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|déploiement> de la version `v${{ needs.version.outputs.APP_VERSION }}` a échoué sur `production`"

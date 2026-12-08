@@ -79,7 +79,7 @@ jobs:
     name: Deploy preview environment for PRO
     needs:
       - deploy-preview-env-init
-    uses: ./.github/workflows/cd_sub_deploy_front_pro_preview.yml
+    uses: $/.github/workflows/cd_sub_deploy_front_pro_preview.yml
     with:
       cache_bucket_name: passculture-infra-prod-github-runner-cache
       backend_url: ${{ needs.deploy-preview-env-init.outputs.backend_url_for_pro }}
@@ -94,7 +94,7 @@ jobs:
     needs:
       - deploy-preview-env-init
     if: inputs.front-only == false
-    uses: ./.github/workflows/docker_build_image.yml
+    uses: $/.github/workflows/docker_build_image.yml
     with:
       image: pcapi
       tag: ${{ needs.deploy-preview-env-init.outputs.commit_sha }}
@@ -106,7 +106,7 @@ jobs:
       - deploy-preview-env-init
       - build-pcapi
     if: inputs.front-only == false
-    uses: ./.github/workflows/docker_push_image.yml
+    uses: $/.github/workflows/docker_push_image.yml
     with:
       image: pcapi
       tag: ${{ needs.deploy-preview-env-init.outputs.commit_sha }}

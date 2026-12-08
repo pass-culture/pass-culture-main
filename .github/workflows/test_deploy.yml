@@ -12,7 +12,7 @@ permissions:
 jobs:
   deploy-to-ops:
     name: "Deploy to ops"
-    uses: ./.github/workflows/cd_sub_deploy_app.yml
+    uses: $/.github/workflows/cd_sub_deploy_app.yml
     with:
       environment: opsv2
       environment_short_name: opsv2

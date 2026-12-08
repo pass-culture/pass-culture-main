@@ -140,7 +140,7 @@ jobs:
 
   deploy-api-doc-on-firebase:
     name: "Deploy api doc on firebase"
-    uses: ./.github/workflows/cd_sub_deploy_api_doc.yml
+    uses: $/.github/workflows/cd_sub_deploy_api_doc.yml
     if: ${{ inputs.deploy_api && (inputs.environment != 'opsv2' && inputs.environment != 'ops' && inputs.environment != 'integration') }}
     permissions:
       id-token: write
@@ -159,7 +159,7 @@ jobs:
       always() &&
       inputs.environment == 'testing' &&
       inputs.deploy_pro == true
-    uses: ./.github/workflows/cd_sub_deploy_front_pro.yml
+    uses: $/.github/workflows/cd_sub_deploy_front_pro.yml
     with:
       ENV: testing
       CHANNEL: "live"
@@ -181,7 +181,7 @@ jobs:
       (needs.deploy-api.result == 'success' || needs.deploy-api.result == 'skipped') &&
       ( inputs.environment != 'testing' ) &&
       inputs.deploy_pro == true
-    uses: ./.github/workflows/dev_on_workflow_configure_live_channel_pro_generic.yml
+    uses: $/.github/workflows/dev_on_workflow_configure_live_channel_pro_generic.yml
     with:
       environment: ${{ inputs.environment }}
       app_version: ${{ inputs.app_version }}

@@ -42,12 +42,12 @@ jobs:
   check-github-actions-lockfile:
     name: Check that the GHA lockfile is up-to-date
     if: ${{ inputs.github-changed }}
-    uses: ./.github/workflows/ci_sub_check_gha_lockfile.yml
+    uses: $/.github/workflows/ci_sub_check_gha_lockfile.yml
 
   build-backend-image:
     name: Build backend image
     if: ${{ inputs.github-changed || inputs.api-changed || inputs.pro-changed }}
-    uses: ./.github/workflows/docker_build_image.yml
+    uses: $/.github/workflows/docker_build_image.yml
     with:
       image: pcapi-tests
       tag: ${{ github.sha }}
@@ -55,7 +55,7 @@ jobs:
   check-api-client-update:
     name: Front API Client
     needs: build-backend-image
-    uses: ./.github/workflows/ci_sub_test_api_client_update.yml
+    uses: $/.github/workflows/ci_sub_test_api_client_update.yml
     with:
       tag: ${{ github.sha }}
       image: pcapi-tests
@@ -64,24 +64,24 @@ jobs:
     name: Backend
     needs: build-backend-image
     if: ${{ inputs.github-changed || inputs.api-changed  }}
-    uses: ./.github/workflows/ci_sub_test_backend.yml
+    uses: $/.github/workflows/ci_sub_test_backend.yml
     with:
       tag: ${{ github.sha }}
 
   test-api-documentation:
     name: Public API documentation
     if: ${{ inputs.github-changed || inputs.api-documentation-changed  }}
-    uses: ./.github/workflows/ci_sub_test_api_documentation.yml
+    uses: $/.github/workflows/ci_sub_test_api_documentation.yml
 
   test-pro:
     name: Front Pro
     if: ${{inputs.pro-changed || inputs.github-changed}}
-    uses: ./.github/workflows/ci_sub_test_front_pro.yml
+    uses: $/.github/workflows/ci_sub_test_front_pro.yml
 
   test-e2e:
     name: E2E
     needs: build-backend-image
-    uses: ./.github/workflows/ci_sub_test_e2e.yml
+    uses: $/.github/workflows/ci_sub_test_e2e.yml
     if: ${{ always() && !cancelled() && (inputs.api-changed || inputs.pro-changed || inputs.github-changed) }}
     with:
       ENV: "development"
