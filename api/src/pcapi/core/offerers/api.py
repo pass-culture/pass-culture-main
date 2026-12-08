@@ -261,6 +261,10 @@ def update_venue(
     if modifications.get("activity", None):
         venue.venueTypeCode = offerers_utils.get_venue_type_code_from_activity(venue.activity)
 
+    if modifications.get("siret", None):
+        closure_request_tag = criteria_api.get_closure_request_tag()
+        criteria_api.unlink_criterion_from_venue(closure_request_tag, venue)
+
     if "volunteeringUrl" in modifications:
         if modifications["volunteeringUrl"]:
             on_commit(
