@@ -198,6 +198,14 @@ class UpdateVenueTest:
         db.session.refresh(venue)
         assert not venue.criteria
 
+        action = db.session.query(history_models.ActionHistory).one()
+        assert action.extraData == {
+            "modified_info": {
+                "siret": {"new_info": "43921973437029", "old_info": "43921973494053"},
+                "criteria": {"new_info": None, "old_info": ["Fermeture demandée au partenaire culturel"]},
+            }
+        }
+
 
 class CreateVenueTest:
     def base_data(self, offerer):

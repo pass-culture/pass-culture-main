@@ -50,10 +50,8 @@ def link_criterion_to_venue(criterion: criteria_models.Criterion, venue: offerer
 
 
 def unlink_criterion_from_venue(criterion: criteria_models.Criterion, venue: offerers_models.Venue) -> None:
-    db.session.query(criteria_models.VenueCriterion).filter(
-        criteria_models.VenueCriterion.criterionId == criterion.id,
-        criteria_models.VenueCriterion.venueId == venue.id,
-    ).delete()
+    if criterion in venue.criteria:
+        venue.criteria.remove(criterion)
 
 
 def get_siret_shift_pending_tag() -> criteria_models.Criterion:
