@@ -5,8 +5,6 @@ from pcapi.core.offerers import models as offerers_models
 from pcapi.models import db
 from pcapi.models.api_errors import ApiErrors
 
-from . import models
-
 
 if typing.TYPE_CHECKING:
     from pcapi.routes.serialization import venue_serialize
@@ -24,7 +22,7 @@ def check_accessibility_compliance(venue: "venue_serialize.PostVenueBodyModel") 
         raise ApiErrors(errors={"global": ["L'accessibilité de la structure doit être définie."]})
 
 
-def check_venue_edition(modifications: dict[str, typing.Any], venue: models.Venue) -> None:
+def check_venue_edition(modifications: dict[str, typing.Any], venue: offerers_models.Venue) -> None:
     managing_offerer_id = modifications.get("managingOffererId")
     siret = modifications.get("siret")
 
@@ -48,7 +46,7 @@ def check_venue_edition(modifications: dict[str, typing.Any], venue: models.Venu
     if "siret" in modifications and not siret and "comment" not in modifications:
         raise ApiErrors(errors={"siret": ["Vous ne pouvez pas supprimer le SIRET d'une structure"]})
     if siret:
-        venue_with_same_siret = db.session.query(models.Venue).filter_by(siret=siret).one_or_none()
+        venue_with_same_siret = db.session.query(offerers_models.Venue).filter_by(siret=siret).one_or_none()
         if venue_with_same_siret:
             raise ApiErrors(errors={"siret": ["Une structure avec le même SIRET existe déjà"]})
         if not siret.startswith(venue.managingOfferer.siren):
@@ -69,7 +67,7 @@ def check_venue_edition(modifications: dict[str, typing.Any], venue: models.Venu
         raise ApiErrors(errors={"global": ["L'accessibilité de la structure doit être définie."]})
 
 
-def check_venue_can_be_linked_to_pricing_point(venue: models.Venue, pricing_point_id: int) -> None:
+def check_venue_can_be_linked_to_pricing_point(venue: offerers_models.Venue, pricing_point_id: int) -> None:
     if venue.siret and venue.id != pricing_point_id:
         raise ApiErrors(
             errors={
@@ -79,7 +77,7 @@ def check_venue_can_be_linked_to_pricing_point(venue: models.Venue, pricing_poin
             }
         )
 
-    pricing_point = db.session.query(models.Venue).filter_by(id=pricing_point_id).one_or_none()
+    pricing_point = db.session.query(offerers_models.Venue).filter_by(id=pricing_point_id).one_or_none()
     if not pricing_point:
         raise ApiErrors(errors={"pricingPointId": ["Ce lieu n'existe pas."]})
     if not pricing_point.siret:
