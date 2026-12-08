@@ -57,7 +57,7 @@ export const IndividualOffersContainer = (): JSX.Element => {
         <Button
           as="router-link"
           label="Créer une offre"
-          to="/offre/creation"
+          to="/offre/individuelle/creation/description"
           icon={fullMoreIcon}
         />
       </div>

@@ -60,6 +60,7 @@ export const PendingOffersTables = ({
   return (
     <>
       <IndividualOfferTable
+        key={`${selectedPartnerVenue.id}-${OfferStatus.SCHEDULED}-${isThing}`}
         isThing={isThing}
         offerStatus={OfferStatus.SCHEDULED}
         label="Offres programmées"
@@ -76,6 +77,7 @@ export const PendingOffersTables = ({
       />
 
       <IndividualOfferTable
+        key={`${selectedPartnerVenue.id}-${OfferStatus.DRAFT}-${isThing}`}
         isThing={isThing}
         offerStatus={OfferStatus.DRAFT}
         label="Offres brouillons"
@@ -92,6 +94,7 @@ export const PendingOffersTables = ({
       />
 
       <IndividualOfferTable
+        key={`${selectedPartnerVenue.id}-${OfferStatus.PENDING}-${isThing}`}
         isThing={isThing}
         offerStatus={OfferStatus.PENDING}
         label="Offres en instruction"

@@ -1,4 +1,6 @@
+import { FORMAT_DD_MM_YYYY } from 'commons/utils/date'
 import { hasProperty } from 'commons/utils/types'
+import { format } from 'date-fns'
 import { IndividualActionsCells } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferColumns/components/IndividualActionsCells/IndividualActionsCells'
 
 import {
@@ -51,11 +53,41 @@ export function getIndividualOfferColumns({
     !isThing
       ? {
           id: 'address',
-          label: 'Localisation',
+          label: 'Adresse',
           render: (offer: EventOfferResponseModel | ThingOfferResponseModel) =>
             hasProperty(offer, 'location') && offer.location
               ? computeAddressDisplayName(offer.location)
               : '-',
+        }
+      : null,
+    !isThing
+      ? {
+          id: 'dates',
+          label: 'Dates',
+          render: (
+            offer: EventOfferResponseModel | ThingOfferResponseModel
+          ) => {
+            if (
+              hasProperty(offer, 'firstBeginningDate') &&
+              offer.firstBeginningDate
+            ) {
+              const fromDate = new Date(offer.firstBeginningDate)
+              if (
+                hasProperty(offer, 'lastBeginningDate') &&
+                offer.lastBeginningDate
+              ) {
+                const toDate = offer.lastBeginningDate
+                return `Du ${format(fromDate, FORMAT_DD_MM_YYYY)} au ${format(
+                  toDate,
+                  FORMAT_DD_MM_YYYY
+                )}`
+              } else {
+                return format(fromDate, FORMAT_DD_MM_YYYY)
+              }
+            } else {
+              return '-'
+            }
+          },
         }
       : null,
     {
@@ -71,13 +103,17 @@ export function getIndividualOfferColumns({
         return new Intl.NumberFormat('fr-FR').format(totalRemainingStock)
       },
     },
-    {
-      id: 'bookingsCount',
-      label: 'Réservations',
-      render: (offer: ThingOfferResponseModel | EventOfferResponseModel) => (
-        <div>{offer.bookingsCount || '-'}</div>
-      ),
-    },
+    offerStatus !== OfferStatus.INACTIVE &&
+    offerStatus !== OfferStatus.DRAFT &&
+    offerStatus !== OfferStatus.PENDING
+      ? {
+          id: 'bookingsCount',
+          label: 'Réservations',
+          render: (
+            offer: ThingOfferResponseModel | EventOfferResponseModel
+          ) => <div>{offer.bookingsCount || '-'}</div>,
+        }
+      : null,
   ].filter((col) => col !== null)
 
   if (!isReadOnly) {
