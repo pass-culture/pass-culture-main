@@ -44,16 +44,13 @@ import { ActionsBarSticky } from '@/components/ActionsBarSticky/ActionsBarSticky
 import { BannerPublicApi } from '@/components/BannerPublicApi/BannerPublicApi'
 import { FormLayout } from '@/components/FormLayout/FormLayout'
 import { OfferEducationalActions } from '@/components/OfferEducationalActions/OfferEducationalActions'
+import { Banner, BannerVariants } from '@/design-system/Banner/Banner'
 import { Button } from '@/design-system/Button/Button'
 import { ButtonColor, ButtonVariant } from '@/design-system/Button/types'
 import { SelectAutocomplete } from '@/ui-kit/form/SelectAutoComplete/SelectAutocomplete'
 import { Spinner } from '@/ui-kit/Spinner/Spinner'
 
-import {
-  GET_REDACTOR_NOT_FOUND_ERROR_MESSAGE,
-  INSTITUTION_GENERIC_ERROR_MESSAGE,
-  REDACTOR_GENERIC_ERROR_MESSAGE,
-} from '../../commons/constants'
+import { INSTITUTION_GENERIC_ERROR_MESSAGE } from '../../commons/constants'
 import {
   type InstitutionFormValues,
   validationSchema,
@@ -148,12 +145,6 @@ export const CollectiveOfferInstitutionScreen = ({
       })
       return false
     }
-    if (watch('teacherEmail') && !body.teacherEmail) {
-      form.setError('teacherEmail', {
-        message: REDACTOR_GENERIC_ERROR_MESSAGE,
-      })
-      return false
-    }
     return true
   }
 
@@ -162,11 +153,9 @@ export const CollectiveOfferInstitutionScreen = ({
       return true
     }
 
-    const selectedTeacher: TeacherOption | null = requestId
-      ? teachersOptions[0]
-      : (teachersOptions.find(
-          (teacher) => teacher.value === watch('teacherEmail')
-        ) ?? null)
+    const selectedTeacher = teachersOptions.find(
+      (teacher) => teacher.value === values.teacherEmail
+    )
     const teacherEmail = selectedTeacher ? selectedTeacher.email : null
 
     const isValid = manualFormValidation({
@@ -342,29 +331,23 @@ export const CollectiveOfferInstitutionScreen = ({
       return
     }
 
-    try {
-      const payload = await api.getAutocompleteEducationalRedactorsForUai({
-        query: {
-          uai: selectedInstitution.institutionId,
-          candidate: searchTeacherValue,
-        },
-      })
-      setTeachersOptions(
-        payload.map(
-          ({ name, surname, email }: EducationalRedactor): TeacherOption => ({
-            label: `${surname} ${name}`.trim(),
-            value: email,
-            surname,
-            name,
-            email,
-          })
-        )
+    const payload = await api.getAutocompleteEducationalRedactorsForUai({
+      query: {
+        uai: selectedInstitution.institutionId,
+        candidate: searchTeacherValue,
+      },
+    })
+    setTeachersOptions(
+      payload.map(
+        ({ name, surname, email }: EducationalRedactor): TeacherOption => ({
+          label: `${surname} ${name}`.trim(),
+          value: email,
+          surname,
+          name,
+          email,
+        })
       )
-    } catch {
-      form.setError('teacherEmail', {
-        message: GET_REDACTOR_NOT_FOUND_ERROR_MESSAGE,
-      })
-    }
+    )
   }, 400)
 
   const requestIdQueryParam = requestId ? `?requete=${requestId}` : ''
@@ -386,11 +369,11 @@ export const CollectiveOfferInstitutionScreen = ({
               {isCollectiveOffer(offer) && offer.isPublicApi && (
                 <BannerPublicApi className={styles['banner-space']} />
               )}
-              <FormLayout.Section title="Renseignez l'établissement scolaire et l'enseignant">
-                <p className={styles['description-text']}>
-                  L’établissement et l’enseignant renseignés sont les seuls à
-                  pouvoir visualiser et préréserver votre offre sur ADAGE.
-                </p>
+              <FormLayout.Section
+                title="Renseignez l'établissement scolaire et l'enseignant"
+                description="Votre offre sera visible uniquement par l'établissement
+                choisi. Vous pouvez également préciser l'enseignant."
+              >
                 <FormLayout.Row className={styles['row-layout']} mdSpaceAfter>
                   {isLoadingInstitutions ? (
                     <Spinner />
@@ -425,19 +408,23 @@ export const CollectiveOfferInstitutionScreen = ({
                     />
                   )}
                 </FormLayout.Row>
-                <FormLayout.Row className={styles['row-layout']}>
+                <FormLayout.Row className={styles['row-layout']} mdSpaceAfter>
                   <SelectAutocomplete
                     name="teacherEmail"
                     options={teachersOptions}
-                    label="Prénom et nom de l’enseignant (au moins 3 caractères)"
+                    label="Prénom et nom de l’enseignant"
                     required={false}
-                    description="Ex: Camille Dupont"
+                    description="Saisissez au moins 3 lettres du nom pour activer la recherche. Seuls les enseignants déclarés comme rédacteurs de projet dans cet établissement sur ADAGE se trouvent dans cette liste."
                     shouldResetOnOpen={true}
+                    clearSearchOnBlur={
+                      !selectedTeacher && !watch('teacherName')
+                    }
                     onSearch={(searchText) => {
-                      setValue('teacherEmail', searchText, {
+                      setValue('teacherEmail', '', {
                         shouldDirty: true,
                         shouldValidate: true,
                       })
+                      setValue('teacherName', '', { shouldDirty: true })
                       void onSearchTeacher(searchText)
                     }}
                     disabled={
@@ -455,6 +442,14 @@ export const CollectiveOfferInstitutionScreen = ({
                     error={errors.teacherEmail?.message}
                   />
                 </FormLayout.Row>
+                {Boolean(watch('educationalInstitution')) && (
+                  <FormLayout.Row className={styles['row-layout']}>
+                    <Banner
+                      variant={BannerVariants.DEFAULT}
+                      title="Ce champ est facultatif : sans enseignant renseigné, toutes les personnes de l'établissement scolaire peuvent voir et préréserver cette offre."
+                    />
+                  </FormLayout.Row>
+                )}
               </FormLayout.Section>
               <ActionsBarSticky isEmbedded>
                 <ActionsBarSticky.Left>
