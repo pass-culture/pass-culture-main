@@ -284,7 +284,11 @@ class CegidFinanceBackend(BaseFinanceBackend):
         response_json = None
         for i in range(1, 4):  # in case of 409, meaning Cegid is busy, we retry
             response = self._request("PUT", url, params=params, json=body)
-            if (
+            if response.status_code == 409:
+                time.sleep(i * self.time_to_sleep_between_two_sync_requests)
+                continue
+
+            elif (
                 response.status_code == 500
                 and self._get_exception_type(response) == "PX.Api.ContractBased.OutcomeEntityHasErrorsException"
             ):
@@ -296,10 +300,6 @@ class CegidFinanceBackend(BaseFinanceBackend):
                     extra={"invoice_id": invoice_payload.invoice_id},
                 )
                 response_json = self.get_invoice(invoice_payload.reference)
-
-            elif response.status_code == 409:
-                time.sleep(i * self.time_to_sleep_between_two_sync_requests)
-                continue
 
             elif response.status_code != 200:
                 raise exceptions.FinanceBackendBadRequest(response, "Error in invoice creation payload")
@@ -327,6 +327,7 @@ class CegidFinanceBackend(BaseFinanceBackend):
                     extra={"invoice_id": invoice_payload.invoice_id, "data": response_json},
                 )
             break
+
         if response_json is None:
             raise exceptions.FinanceBackendBadRequest(response, "Error in invoice creation payload")
 
