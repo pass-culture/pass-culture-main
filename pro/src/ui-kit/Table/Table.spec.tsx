@@ -494,4 +494,34 @@ describe('<Table />', () => {
     await userEvent.click(screen.getByRole('button', { name: /page 2/i }))
     expect(onPageClick).toHaveBeenCalledWith(2)
   })
+
+  describe('load more', () => {
+    it('Should not display load more', () => {
+      renderTable()
+
+      expect(
+        screen.queryByRole('button', { name: 'Voir plus' })
+      ).not.toBeInTheDocument()
+    })
+
+    it('Should display load more button and call the load more function on click', async () => {
+      const mockLoadMore = vi.fn()
+      renderTable({
+        loadMore: mockLoadMore,
+      })
+
+      await userEvent.click(screen.getByRole('button', { name: 'Voir plus' }))
+      expect(mockLoadMore).toHaveBeenCalled()
+      expect(screen.getByTestId('load-more-focus')).toHaveFocus()
+    })
+
+    it('Should display load more button as disabled when loading', () => {
+      renderTable({
+        loadMore: vi.fn(),
+        isMoreLoading: true,
+      })
+
+      expect(screen.getByRole('button', { name: /Voir plus/ })).toBeDisabled()
+    })
+  })
 })
