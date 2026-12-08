@@ -52,7 +52,7 @@ export const IndividualOfferTable = ({
   }
 
   return (
-    <Accordion label={label}>
+    <Accordion label={label} headingLevel={2}>
       <Table
         title="Offres individuelles"
         a11ySummary="Chaque ligne correspond à une offre individuelle. Les colonnes présentent son nom, sa localisation, ses stocks, sa publication et ses réservations."
