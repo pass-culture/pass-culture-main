@@ -12,7 +12,7 @@ permissions:
 jobs:
   deploy-api-doc-on-firebase:
     name: "Deploy api doc on firebase"
-    uses: ./.github/workflows/cd_sub_deploy_api_doc.yml
+    uses: $/.github/workflows/cd_sub_deploy_api_doc.yml
     permissions:
       id-token: write
       contents: read

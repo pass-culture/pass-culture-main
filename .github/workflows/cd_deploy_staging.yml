@@ -11,7 +11,7 @@ permissions: write-all
 jobs:
   notify-workflow-start:
     name: Notify staging deployment has started
-    uses: ./.github/workflows/slack_post_message_workflow.yml
+    uses: $/.github/workflows/slack_post_message_workflow.yml
     with:
       channel: ${{vars.SLACK_ALERTES_DEPLOIEMENT_CHANNEL_ID}}
       message: ":github-pending: La <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|MES> de la version `${{ github.ref_name }}` est lancée"
@@ -35,7 +35,7 @@ jobs:
     name: Deploy to staging new infra
     needs: get-release-number
     if: always() && !failure() && !cancelled()
-    uses: ./.github/workflows/cd_sub_deploy_app.yml
+    uses: $/.github/workflows/cd_sub_deploy_app.yml
     with:
       environment: staging
       environment_short_name: stg
@@ -60,7 +60,7 @@ jobs:
       - notify-workflow-start
       - deploy
     if: always() && !failure() && !cancelled()
-    uses: ./.github/workflows/slack_update_message_workflow.yml
+    uses: $/.github/workflows/slack_update_message_workflow.yml
     with:
       channel: ${{vars.SLACK_ALERTES_DEPLOIEMENT_CHANNEL_ID}}
       message-ts: ${{ needs.notify-workflow-start.outputs.message-ts }}
@@ -76,7 +76,7 @@ jobs:
       - notify-workflow-start
       - deploy
     if: always() && (failure() || cancelled())
-    uses: ./.github/workflows/slack_update_message_workflow.yml
+    uses: $/.github/workflows/slack_update_message_workflow.yml
     with:
       channel: ${{vars.SLACK_ALERTES_DEPLOIEMENT_CHANNEL_ID}}
       message-ts: ${{ needs.notify-workflow-start.outputs.message-ts }}
