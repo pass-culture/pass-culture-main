@@ -29,6 +29,8 @@
     margin-top: var(--size-spacing-xl);
     display: flex;
     justify-content: space-between;
+    gap: var(--size-spacing-2xl);
+    flex-wrap: wrap;
 
     &-actions {
       display: flex;
