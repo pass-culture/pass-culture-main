@@ -6,7 +6,7 @@ import useSWR from 'swr'
 
 import { api } from 'apiClient/api'
 import { OfferStatus, type OffersCountsResponseModel } from 'apiClient/v1'
-import archivedImage from '../../assets/EmptyDigitalWindow.svg'
+import archivedImage from '../../assets/EmptyDigitalWindow.png'
 import { IndividualOfferTable } from './IndividualOfferTable'
 
 type PublishedIndividualOffersContainerProps = {
