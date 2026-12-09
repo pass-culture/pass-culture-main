@@ -853,6 +853,7 @@ def _cancel_bookings_from_stock(
     reason: models.BookingCancellationReasons,
     one_side_cancellation: bool = False,
     author_id: int | None = None,
+    cancel_even_if_used: bool = False,
 ) -> list[models.Booking]:
     """
     Cancel multiple bookings and update the users' credit information on Batch.
@@ -869,14 +870,14 @@ def _cancel_bookings_from_stock(
         ):
             continue
 
-        cancel_even_if_used = stock.offer.isEvent
-        if booking.status == models.BookingStatus.USED and not cancel_even_if_used:
+        force_cancel_used = cancel_even_if_used and stock.offer.isEvent
+        if booking.status == models.BookingStatus.USED and not force_cancel_used:
             continue
 
         if _cancel_booking(
             booking,
             reason,
-            cancel_even_if_used=cancel_even_if_used,
+            cancel_even_if_used=force_cancel_used,
             one_side_cancellation=one_side_cancellation,
             author_id=author_id,
         ):
@@ -929,7 +930,9 @@ def cancel_bookings_from_rejected_offer(offer: offers_models.Offer) -> list[mode
     cancelled_bookings = []
     for stock in offer.stocks:
         cancelled_bookings.extend(
-            _cancel_bookings_from_stock(stock, models.BookingCancellationReasons.FRAUD_INAPPROPRIATE)
+            _cancel_bookings_from_stock(
+                stock, models.BookingCancellationReasons.FRAUD_INAPPROPRIATE, cancel_even_if_used=True
+            )
         )
     logger.info(
         "Cancelled bookings for rejected offer",

@@ -128,6 +128,24 @@ class BookOfferConcurrencyTest:
         api._cancel_booking(booking, BookingCancellationReasons.BENEFICIARY)
         assert booking.stock.dnBookedQuantity == dnBookedQuantity
 
+    @pytest.mark.usefixtures("db_session")
+    def test_event_stock_cancellation_refreshes_booking_before_cancelling(self):
+        booking = bookings_factories.BookingFactory(stock__offer=offers_factories.EventOfferFactory())
+        booked_quantity = booking.stock.dnBookedQuantity
+        with atomic():
+            db.session.query(Booking).filter(Booking.id == booking.id).update(
+                {Booking.status: BookingStatus.USED},
+                synchronize_session=False,
+            )
+
+            assert booking.status is BookingStatus.CONFIRMED
+            with pytest.raises(exceptions.BookingIsAlreadyUsed):
+                api._execute_cancel_booking(booking, BookingCancellationReasons.OFFERER, raise_if_error=True)
+
+        db.session.refresh(booking)
+        assert booking.status is BookingStatus.USED
+        assert booking.stock.dnBookedQuantity == booked_quantity
+
     @pytest.mark.usefixtures("clean_database")
     def test_cancel_all_bookings_from_stock(self, app):
         stock = offers_factories.StockFactory(dnBookedQuantity=1)
@@ -1532,7 +1550,7 @@ class CancelByOffererTest:
         public_api_provider = providers_factories.PublicApiProviderFactory()
         event_offer = offers_factories.EventOfferFactory(lastProvider=public_api_provider)
         stock = offers_factories.StockFactory(dnBookedQuantity=1, offer=event_offer)
-        booking = bookings_factories.BookingFactory(stock=stock, status=models.BookingStatus.USED)
+        booking = bookings_factories.BookingFactory(stock=stock)
         bookings_factories.ExternalBookingFactory(bookingId=booking.id)
 
         api.cancel_bookings_from_stock_by_offerer(stock)
@@ -1541,6 +1559,16 @@ class CancelByOffererTest:
         assert len(push_testing.requests) >= 1
 
         mock_cancel_event_ticket.assert_not_called()
+
+    def test_cancel_bookings_from_rejected_event_keeps_existing_behavior(self):
+        stock = offers_factories.EventStockFactory()
+        booking = bookings_factories.UsedBookingFactory(stock=stock)
+
+        cancelled = api.cancel_bookings_from_rejected_offer(stock.offer)
+
+        assert cancelled == [booking]
+        assert booking.status is BookingStatus.CANCELLED
+        assert booking.cancellationReason is BookingCancellationReasons.FRAUD_INAPPROPRIATE
 
     def test_send_email_when_cancelled_by_offerer(self):
         booking = bookings_factories.BookingFactory(stock__offer__bookingEmail="test@sent")
