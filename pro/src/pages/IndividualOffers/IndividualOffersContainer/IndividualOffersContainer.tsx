@@ -23,7 +23,7 @@ import fullUpIcon from '@/icons/full-up.svg'
 import strokeFilterIcon from '@/icons/stroke-filter.svg'
 
 import { api } from 'apiClient/api'
-import emptyImageSrc from './assets/EmptyTablet.svg'
+import emptyImageSrc from './assets/EmptyTablet.png'
 import styles from './IndividualOffersContainer.module.scss'
 
 type SortTypes = 'title_desc' | 'title_asc'
