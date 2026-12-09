@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
@@ -510,9 +510,13 @@ describe('<Table />', () => {
         loadMore: mockLoadMore,
       })
 
+      const lastRow = screen.getAllByTestId('table-row').pop()
+
       await userEvent.click(screen.getByRole('button', { name: 'Voir plus' }))
       expect(mockLoadMore).toHaveBeenCalled()
-      expect(screen.getByTestId('load-more-focus')).toHaveFocus()
+      await waitFor(() => {
+        expect(lastRow).toHaveFocus()
+      })
     })
 
     it('Should display load more button as disabled when loading', () => {
