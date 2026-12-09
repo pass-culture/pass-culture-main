@@ -83,6 +83,40 @@ describe('OfferExposureTimeline', () => {
     )
   })
 
+  it('should announce ongoing events as current and the others as passed, from the most recent', async () => {
+    vi.spyOn(api, 'getOfferExposure').mockResolvedValueOnce(
+      getOfferExposureFactory({
+        events: [
+          {
+            type: ExposureEventType.HEADLINE,
+            name: null,
+            startDate: '2026-02-14T00:00:00Z',
+            endDate: '2026-12-04T00:00:00Z',
+            viewsOnPeriod: 30,
+          },
+          defaultExposureEvents[1],
+        ],
+      })
+    )
+
+    renderOfferExposureTimeline('2025-12-03T00:00:00Z')
+
+    expect(
+      await screen.findByRole('heading', { name: 'Vos dernières actions' })
+    ).toBeInTheDocument()
+
+    const steps = screen.getAllByRole('listitem')
+    expect(steps[0]).toHaveTextContent(
+      'Étape 3 sur 3, en cours, 14/02 : Mise à la une de votre offre'
+    )
+    expect(steps[1]).toHaveTextContent(
+      'Étape 2 sur 3, passée, 02/02 - 26/02 : Lien de votre offre'
+    )
+    expect(steps[2]).toHaveTextContent(
+      'Étape 1 sur 3, passée, 03/12 : Création de votre offre'
+    )
+  })
+
   it('should display dates in the offer department timezone', async () => {
     vi.spyOn(api, 'getOfferExposure').mockResolvedValueOnce(
       getOfferExposureFactory({ events: defaultExposureEvents })

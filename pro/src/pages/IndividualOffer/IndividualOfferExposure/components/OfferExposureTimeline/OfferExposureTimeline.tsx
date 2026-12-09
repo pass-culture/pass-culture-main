@@ -1,4 +1,3 @@
-import cn from 'classnames'
 import type { JSX } from 'react'
 import useSWR from 'swr'
 
@@ -11,9 +10,9 @@ import { GET_OFFER_EXPOSURE_QUERY_KEY } from '@/commons/config/swrQueryKeys'
 import { FORMAT_DD_MM } from '@/commons/utils/date'
 import { pluralizeFr } from '@/commons/utils/pluralize'
 import { formatLocalTimeDateString } from '@/commons/utils/timezone'
+import { Timeline, type TimelineStep } from '@/design-system/Timeline/Timeline'
 import fullIncrease from '@/icons/full-increase.svg'
 import { SvgIcon } from '@/ui-kit/SvgIcon/SvgIcon'
-import { Timeline, TimelineStepType } from '@/ui-kit/Timeline/Timeline'
 
 import { isOngoing } from '../../commons/utils'
 import styles from './OfferExposureTimeline.module.scss'
@@ -53,11 +52,6 @@ const getEventDates = (
   return startLabel
 }
 
-// An ongoing enhancement is shown as "waiting", a finished one as "disabled".
-const getStepType = (event: ExposureEventResponseModel): TimelineStepType => {
-  return isOngoing(event) ? TimelineStepType.WAITING : TimelineStepType.DISABLED
-}
-
 export const OfferExposureTimeline = ({
   offerId,
   creationDate,
@@ -74,22 +68,18 @@ export const OfferExposureTimeline = ({
     return null
   }
 
-  const steps = events.map((event) => {
-    const type = getStepType(event)
+  // An ongoing enhancement is the current step, a finished one is passed.
+  const steps: TimelineStep[] = events.map((event) => {
+    const isFinished = !isOngoing(event)
 
     return {
-      type,
+      time: isFinished ? 'passed' : 'current',
       content: (
-        <div
-          className={cn(styles['event'], {
-            [styles['event-waiting']]: type === TimelineStepType.WAITING,
-            [styles['event-disabled']]: type === TimelineStepType.DISABLED,
-          })}
-        >
+        <>
           <p className={styles['event-title']}>
             {getEventDates(event, departmentCode)} : {getEventTitle(event)}
           </p>
-          {type === TimelineStepType.DISABLED && !!event.viewsOnPeriod && (
+          {isFinished && !!event.viewsOnPeriod && (
             <p className={styles['event-views']}>
               <SvgIcon
                 src={fullIncrease}
@@ -106,7 +96,7 @@ export const OfferExposureTimeline = ({
               sur cette période
             </p>
           )}
-        </div>
+        </>
       ),
     }
   })
@@ -114,18 +104,16 @@ export const OfferExposureTimeline = ({
   // When there are fewer than 3 steps, we close the timeline with the offer creation step
   if (events.length < 3) {
     steps.push({
-      type: TimelineStepType.WAITING,
+      time: 'passed',
       content: (
-        <div className={cn(styles['event'], [styles['event-waiting']])}>
-          <p className={styles['event-title']}>
-            {formatLocalTimeDateString(
-              creationDate,
-              departmentCode,
-              FORMAT_DD_MM
-            )}{' '}
-            : Création de votre offre
-          </p>
-        </div>
+        <p className={styles['event-title']}>
+          {formatLocalTimeDateString(
+            creationDate,
+            departmentCode,
+            FORMAT_DD_MM
+          )}{' '}
+          : Création de votre offre
+        </p>
       ),
     })
   }
@@ -133,7 +121,8 @@ export const OfferExposureTimeline = ({
   return (
     <section className={styles['timeline']}>
       <h2 className={styles['title']}>Vos dernières actions</h2>
-      <Timeline steps={steps} />
+      {/* Events are listed from the most recent to the oldest */}
+      <Timeline steps={steps} reversed />
     </section>
   )
 }
