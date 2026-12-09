@@ -10,6 +10,8 @@ logger = logging.getLogger(__name__)
 blueprint = Blueprint(__name__, __name__)
 
 
+# interruptible
+# warning: some mails may be sent multiple times if the job is interrupted and restarted
 @blueprint.cli.command("send_email_highlight_communication")
 @cron_decorators.log_cron
 def send_email_highlight_communication() -> None:
