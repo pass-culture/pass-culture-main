@@ -8,7 +8,7 @@ class AdageClient:
     def __init__(self) -> None:
         self.base_url = settings.ADAGE_API_URL
 
-    def notify_prebooking(self, data: schemas.EducationalBookingResponse) -> None:
+    def notify_prebooking(self, data: schemas.EducationalBookingResponseV2) -> None:
         raise NotImplementedError()
 
     def notify_offer_or_stock_edition(self, data: schemas.EducationalBookingEdition) -> None:
@@ -17,7 +17,7 @@ class AdageClient:
     def get_adage_offerer(self, siren: str) -> list[schemas.AdageCulturalPartner]:
         raise NotImplementedError()
 
-    def notify_booking_cancellation_by_offerer(self, data: schemas.EducationalBookingResponse) -> None:
+    def notify_booking_cancellation_by_offerer(self, data: schemas.EducationalBookingResponseV2) -> None:
         raise NotImplementedError()
 
     def get_cultural_partners(self, since_date: datetime.datetime) -> list[schemas.AdageCulturalPartner]:

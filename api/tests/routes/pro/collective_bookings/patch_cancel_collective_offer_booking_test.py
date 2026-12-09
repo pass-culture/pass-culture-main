@@ -3,8 +3,8 @@ import pytest
 from pcapi.core import token as token_utils
 from pcapi.core.educational import factories
 from pcapi.core.educational import models
+from pcapi.core.educational import schemas
 from pcapi.core.educational import testing
-from pcapi.core.educational.serialization.collective_booking import serialize_collective_booking
 from pcapi.core.offerers import factories as offerers_factories
 from pcapi.core.offerers import models as offerers_models
 from pcapi.core.token.serialization import ConnectAsInternalModel
@@ -33,7 +33,7 @@ class Returns204Test:
         assert response.status_code == 204
         assert collective_booking.status == models.CollectiveBookingStatus.CANCELLED
 
-        expected_payload = serialize_collective_booking(collective_booking)
+        expected_payload = schemas.EducationalBookingResponseV2.build(collective_booking)
         assert len(testing.adage_requests) == 1
         assert testing.adage_requests[0]["sent_data"] == expected_payload
         assert testing.adage_requests[0]["url"] == "https://adage_base_url/v1/prereservation-annule"
@@ -55,7 +55,7 @@ class Returns204Test:
         assert collective_booking.status == models.CollectiveBookingStatus.CANCELLED
         assert collective_booking.cancellationUser == user
 
-        expected_payload = serialize_collective_booking(collective_booking)
+        expected_payload = schemas.EducationalBookingResponseV2.build(collective_booking)
         assert len(testing.adage_requests) == 1
         assert testing.adage_requests[0]["sent_data"] == expected_payload
         assert testing.adage_requests[0]["url"] == "https://adage_base_url/v1/prereservation-annule"

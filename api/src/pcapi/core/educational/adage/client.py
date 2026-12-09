@@ -21,7 +21,7 @@ def _get_backend() -> Client:
     return BACKEND_BY_KEY[settings.ADAGE_BACKEND]()
 
 
-def notify_prebooking(data: schemas.EducationalBookingResponse) -> None:
+def notify_prebooking(data: schemas.EducationalBookingResponseV2) -> None:
     _get_backend().notify_prebooking(data=data)
 
 
@@ -34,7 +34,7 @@ def get_adage_offerer(siren: str) -> list[schemas.AdageCulturalPartner]:
     return result
 
 
-def notify_booking_cancellation_by_offerer(data: schemas.EducationalBookingResponse) -> None:
+def notify_booking_cancellation_by_offerer(data: schemas.EducationalBookingResponseV2) -> None:
     _get_backend().notify_booking_cancellation_by_offerer(data=data)
 
 

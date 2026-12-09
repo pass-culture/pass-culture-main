@@ -8,7 +8,7 @@ from pcapi.core.educational.adage.backends.base import AdageClient
 
 
 class AdageSpyClient(AdageClient):
-    def notify_prebooking(self, data: schemas.EducationalBookingResponse) -> None:
+    def notify_prebooking(self, data: schemas.EducationalBookingResponseV2) -> None:
         testing.adage_requests.append({"url": f"{self.base_url}/v1/prereservation", "sent_data": data})
 
     def notify_offer_or_stock_edition(self, data: schemas.EducationalBookingResponse) -> None:
@@ -17,7 +17,7 @@ class AdageSpyClient(AdageClient):
     def get_adage_offerer(self, siren: str) -> list[schemas.AdageCulturalPartner]:
         raise RuntimeError("Do not use the spy for this method, mock the get request instead")
 
-    def notify_booking_cancellation_by_offerer(self, data: schemas.EducationalBookingResponse) -> None:
+    def notify_booking_cancellation_by_offerer(self, data: schemas.EducationalBookingResponseV2) -> None:
         testing.adage_requests.append({"url": f"{self.base_url}/v1/prereservation-annule", "sent_data": data})
 
     def get_cultural_partners(self, since_date: datetime.datetime) -> list[schemas.AdageCulturalPartner]:

@@ -79,12 +79,12 @@ def book_collective_offer(
 
     transactional_mails.send_eac_new_collective_prebooking_email_to_pro(new_booking)
 
-    on_commit(partial(_notify_prebooking, data=collective_booking_serialize.serialize_collective_booking(new_booking)))
+    on_commit(partial(_notify_prebooking, data=schemas.EducationalBookingResponseV2.build(new_booking)))
 
     return new_booking
 
 
-def _notify_prebooking(data: schemas.EducationalBookingResponse) -> None:
+def _notify_prebooking(data: schemas.EducationalBookingResponseV2) -> None:
     try:
         adage_client.notify_prebooking(data=data)
     except exceptions.AdageException as adage_error:
@@ -229,7 +229,7 @@ def cancel_collective_offer_booking(offer_id: int, author_id: int, user_connect_
     on_commit(
         partial(
             notify_redactor_that_booking_has_been_cancelled,
-            collective_booking_serialize.serialize_collective_booking(cancelled_booking),
+            schemas.EducationalBookingResponseV2.build(cancelled_booking),
         ),
     )
     notify_pro_that_booking_has_been_cancelled(cancelled_booking)
@@ -408,7 +408,7 @@ def update_collective_bookings_for_new_institution(
     return moved_booking_ids, not_moved_booking_ids
 
 
-def notify_redactor_that_booking_has_been_cancelled(booking: schemas.EducationalBookingResponse) -> None:
+def notify_redactor_that_booking_has_been_cancelled(booking: schemas.EducationalBookingResponseV2) -> None:
     try:
         adage_client.notify_booking_cancellation_by_offerer(data=booking)
     except exceptions.AdageException as adage_error:
