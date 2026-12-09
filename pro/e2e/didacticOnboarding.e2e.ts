@@ -252,7 +252,9 @@ test.describe('Didactic Onboarding feature', () => {
       page.getByText('Enregistrer et continuer').click(),
     ])
     await expect(
-      page.getByRole('heading', { name: 'Informations pratiques' })
+      page.getByRole('heading', {
+        name: 'Informations communiquées après la réservation',
+      })
     ).toBeVisible()
     await Promise.all([
       page.waitForResponse(isPatchOffersResponse),

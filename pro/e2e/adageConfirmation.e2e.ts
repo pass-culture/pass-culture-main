@@ -92,6 +92,12 @@ test.describe('Adage confirmation', () => {
       }
     )
     expect(bookResponse.status()).toBe(200)
+    await expect(
+      page.getByRole('main').getByRole('heading', {
+        name: 'Offres réservables',
+        level: 1,
+      })
+    ).toBeVisible()
     await checkAccessibility(page)
     const bookingData = await bookResponse.json()
     const bookingId = bookingData.bookingId

@@ -20,6 +20,7 @@ import {
 } from '@/commons/store/user/selectors'
 import { withVenueHelpers } from '@/commons/utils/withVenueHelpers'
 import { FormLayout } from '@/components/FormLayout/FormLayout'
+import { MandatoryInfo } from '@/components/FormLayout/FormLayoutMandatoryInfo'
 import { Banner, BannerVariants } from '@/design-system/Banner/Banner'
 import { Checkbox } from '@/design-system/Checkbox/Checkbox'
 import { TextInput } from '@/design-system/TextInput/TextInput'
@@ -76,12 +77,41 @@ export function IndividualOfferPracticalInfosForm({
         <SynchronizedBanner providerName={offer?.lastProvider?.name} />
       )}
       <FormLayout fullWidthActions>
-        <FormLayout.Section title="Informations pratiques">
-          {subCategory?.canBeWithdrawable ? (
+        <MandatoryInfo />
+        {subCategory?.canBeWithdrawable && (
+          <FormLayout.Section title="Indiquez le mode de retrait des billets">
             <IndividualOfferPracticalInfosFormWithdrawal
               isFormDisabled={isOfferDisabledOrSynchronized}
             />
-          ) : null}
+          </FormLayout.Section>
+        )}
+        <FormLayout.Section title="Informations communiquées après la réservation">
+          <FormLayout.Row
+            mdSpaceAfter={subCategory?.canBeWithdrawable || !offer?.isEvent}
+          >
+            <TextArea
+              {...form.register('withdrawalDetails')}
+              label="Informations complémentaires"
+              maxLength={500}
+              disabled={
+                isOfferDisabledOrSynchronized &&
+                !isOfferAllocineSynchronized(offer)
+              }
+            />
+          </FormLayout.Row>
+          {subCategory?.canBeWithdrawable && (
+            <FormLayout.Row mdSpaceAfter>
+              <TextInput
+                {...form.register('bookingContact')}
+                label="Email permettant aux bénéficiaires de vous contacter"
+                maxCharactersCount={90}
+                disabled={isOfferDisabledOrSynchronized}
+                description="Format : email@exemple.com"
+                error={form.formState.errors.bookingContact?.message}
+                required
+              />
+            </FormLayout.Row>
+          )}
           {!offer?.isEvent && (
             <FormLayout.Row mdSpaceAfter>
               <Banner
@@ -91,21 +121,7 @@ export function IndividualOfferPracticalInfosForm({
               />
             </FormLayout.Row>
           )}
-          <FormLayout.Row mdSpaceAfter>
-            <TextArea
-              {...form.register('withdrawalDetails')}
-              label="Informations complémentaires"
-              maxLength={500}
-              disabled={
-                isOfferDisabledOrSynchronized &&
-                !isOfferAllocineSynchronized(offer)
-              }
-              description="Ces informations seront communiquées aux jeunes après leur réservation."
-            />
-          </FormLayout.Row>
-        </FormLayout.Section>
-        {isPhysicalAndOffline && (
-          <FormLayout.Section>
+          {isPhysicalAndOffline && (
             <FormLayout.Row mdSpaceAfter>
               <Banner
                 title="Livraison interdite"
@@ -123,8 +139,8 @@ export function IndividualOfferPracticalInfosForm({
                 description="La livraison d’articles n’est pas autorisée. Consultez nos CGU pour plus d'informations."
               />
             </FormLayout.Row>
-          </FormLayout.Section>
-        )}
+          )}
+        </FormLayout.Section>
         <FormLayout.Section
           title="Lien de réservation externe en l’absence de crédit"
           description="S’ils ne disposent pas ou plus de crédit, les utilisateurs de

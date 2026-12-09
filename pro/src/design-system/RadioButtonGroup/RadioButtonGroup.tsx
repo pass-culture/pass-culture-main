@@ -51,6 +51,7 @@ export type RadioButtonGroupProps = RadioButtonGroupLayoutProps & {
   /** Event handler for blur */
   onBlur?: (event: React.FocusEvent<HTMLInputElement>) => void
   describedBy?: string
+  hideLabel?: boolean
 }
 
 export const RadioButtonGroup = ({
@@ -68,6 +69,7 @@ export const RadioButtonGroup = ({
   onChange,
   onBlur,
   describedBy,
+  hideLabel,
 }: RadioButtonGroupProps): JSX.Element => {
   const formLayoutDescribedBy = useFormLayoutSideComponentDescribedBy()
   const errorId = useId()
@@ -101,7 +103,13 @@ export const RadioButtonGroup = ({
         [styles['label-as-text']]: isStringLabel,
       })}
     >
-      <legend className={styles['radio-button-group-legend']}>{label}</legend>
+      <legend
+        className={cn(styles['radio-button-group-legend'], {
+          [styles['visually-hidden']]: hideLabel,
+        })}
+      >
+        {label}
+      </legend>
       <div className={styles['radio-button-group-header']}>
         {description && (
           <p

@@ -202,7 +202,7 @@ test.describe('Create individual offers new flow', () => {
 
     await page.getByLabel('Retrait sur place (guichet, comptoir...)').click()
     await page
-      .getByLabel(/Email de contact communiqué aux bénéficiaires/)
+      .getByLabel(/Email permettant aux bénéficiaires de vous contacter/)
       .fill('passculture@example.com')
 
     await checkAccessibility()
@@ -304,9 +304,20 @@ test.describe('Create individual offers new flow', () => {
       page.getByText('Publier l’offre').click(),
     ])
 
+    const bankAccountDialog = page.getByRole('dialog', {
+      name: 'Félicitations, vous avez créé votre offre !',
+    })
+    const offersListLink = page.getByRole('link', {
+      name: 'Accéder à la liste des offres',
+    })
+    await expect(bankAccountDialog.or(offersListLink)).toBeVisible()
+    if (await bankAccountDialog.isVisible()) {
+      await bankAccountDialog.getByRole('button', { name: 'Plus tard' }).click()
+    }
+
     await Promise.all([
       page.waitForResponse(isGetOffersResponse),
-      page.getByText('Accéder à la liste des offres').click(),
+      offersListLink.click(),
     ])
     await expect(
       page.getByRole('cell', { name: offerTitle }).first()

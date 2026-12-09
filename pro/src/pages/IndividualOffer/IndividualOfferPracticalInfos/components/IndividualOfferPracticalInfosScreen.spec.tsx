@@ -46,7 +46,7 @@ vi.mock('react-router', async () => {
 Element.prototype.scrollIntoView = vi.fn()
 
 const LABELS = {
-  heading: 'Informations pratiques',
+  heading: 'Informations communiquées après la réservation',
   saveButton: 'Enregistrer et continuer',
 }
 
@@ -120,6 +120,12 @@ describe('IndividualOfferPracticalInfosScreen', () => {
     await waitFor(() => {
       screen.getByRole('heading', { name: LABELS.heading })
     })
+
+    expect(
+      screen.getByRole('heading', {
+        name: 'Indiquez le mode de retrait des billets',
+      })
+    ).toBeInTheDocument()
 
     await userEvent.click(
       screen.getByRole('radio', {
