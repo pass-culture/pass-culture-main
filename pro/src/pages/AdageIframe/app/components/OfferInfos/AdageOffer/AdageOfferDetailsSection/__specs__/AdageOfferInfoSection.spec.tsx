@@ -114,7 +114,7 @@ describe('AdageOfferInfoSection', () => {
 
     expect(screen.getByRole('heading', { name: 'Prix' })).toBeVisible()
 
-    expect(screen.getByText('1 400 € pour 10 participants')).toBeVisible()
+    expect(screen.getByText(/1 400 € pour 10 participants/)).toBeVisible()
   })
 
   it('should display the right address when location type is address', () => {
