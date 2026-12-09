@@ -41,7 +41,7 @@ BASE_ADAGE_PARTNER: dict[str, str | int | float | None] = {
 
 
 class AdageLoggerClient(AdageClient):
-    def notify_prebooking(self, data: schemas.EducationalBookingResponse) -> None:
+    def notify_prebooking(self, data: schemas.EducationalBookingResponseV2) -> None:
         logger.info("Adage has been notified at %s, with payload: %s", f"{self.base_url}/v1/prereservation", data)
 
     def notify_offer_or_stock_edition(self, data: schemas.EducationalBookingEdition) -> None:
@@ -55,7 +55,7 @@ class AdageLoggerClient(AdageClient):
 
         raise exceptions.CulturalPartnerNotFoundException("Requested siren is not a known cultural partner for Adage")
 
-    def notify_booking_cancellation_by_offerer(self, data: schemas.EducationalBookingResponse) -> None:
+    def notify_booking_cancellation_by_offerer(self, data: schemas.EducationalBookingResponseV2) -> None:
         logger.info(
             "Adage has been notified at %s, with payload: %s", f"{self.base_url}/v1/prereservation-annule", data
         )

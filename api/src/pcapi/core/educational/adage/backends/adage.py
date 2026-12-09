@@ -122,9 +122,9 @@ class AdageHttpClient(AdageClient):
 
         return api_response
 
-    def notify_prebooking(self, data: schemas.EducationalBookingResponse) -> None:
+    def notify_prebooking(self, data: schemas.EducationalBookingResponseV2) -> None:
         url = "/v1/prereservation"
-        api_response = self._make_post_request(url=f"{self.base_url}{url}", data=data.json())
+        api_response = self._make_post_request(url=f"{self.base_url}{url}", data=data.model_dump_json())
         self._handle_notify_response(api_response, url)
 
     def notify_offer_or_stock_edition(self, data: schemas.EducationalBookingEdition) -> None:
@@ -144,9 +144,9 @@ class AdageHttpClient(AdageClient):
 
         return TypeAdapter(list[schemas.AdageCulturalPartner]).validate_python(api_response.json())
 
-    def notify_booking_cancellation_by_offerer(self, data: schemas.EducationalBookingResponse) -> None:
+    def notify_booking_cancellation_by_offerer(self, data: schemas.EducationalBookingResponseV2) -> None:
         url = "/v1/prereservation-annule"
-        api_response = self._make_post_request(url=f"{self.base_url}{url}", data=data.json())
+        api_response = self._make_post_request(url=f"{self.base_url}{url}", data=data.model_dump_json())
         self._handle_notify_response(api_response, url)
 
     def get_cultural_partners(self, since_date: datetime.datetime) -> list[schemas.AdageCulturalPartner]:
