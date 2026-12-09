@@ -670,6 +670,27 @@ export const zCollectiveOfferTemplatesHomeResponseModel = z.object({
 });
 
 /**
+ * DeactivateOffersBodyModel
+ */
+export const zDeactivateOffersBodyModel = z.object({
+    allOffers: z.boolean().optional().default(false),
+    creationMode: zCreationMode.nullish().default(null),
+    excludedOfferIds: z.array(z.int()).optional().default([]),
+    isDigital: z.boolean().nullish().default(null),
+    isEvent: z.boolean(),
+    nameOrEan: z.string().nullish().default(null),
+    offerIds: z.array(z.int()).optional().default([]),
+    periodBeginningDate: z.iso.date().nullish().default(null),
+    periodEndingDate: z.iso.date().nullish().default(null),
+    status: z.enum([
+        'ACTIVE',
+        'SOLD_OUT',
+        'SCHEDULED'
+    ]),
+    venueId: z.int()
+});
+
+/**
  * DeleteOfferRequestBody
  */
 export const zDeleteOfferRequestBody = z.object({
@@ -2068,6 +2089,30 @@ export const zGetOffererMemberResponseModel = z.object({
  */
 export const zGetOffererMembersResponseModel = z.object({
     members: z.array(zGetOffererMemberResponseModel)
+});
+
+/**
+ * OffersBulkActionBodyModel
+ */
+export const zOffersBulkActionBodyModel = z.object({
+    allOffers: z.boolean().optional().default(false),
+    creationMode: zCreationMode.nullish().default(null),
+    excludedOfferIds: z.array(z.int()).optional().default([]),
+    isDigital: z.boolean().nullish().default(null),
+    isEvent: z.boolean(),
+    nameOrEan: z.string().nullish().default(null),
+    offerIds: z.array(z.int()).optional().default([]),
+    periodBeginningDate: z.iso.date().nullish().default(null),
+    periodEndingDate: z.iso.date().nullish().default(null),
+    venueId: z.int()
+});
+
+/**
+ * OffersBulkActionResponseModel
+ */
+export const zOffersBulkActionResponseModel = z.object({
+    count: z.int().nullable(),
+    isAsync: z.boolean()
 });
 
 /**
@@ -4399,6 +4444,27 @@ export const zPatchOffersActiveStatusBody = zPatchOfferActiveStatusBodyModel;
 export const zPatchOffersActiveStatusResponse = z.void();
 
 export const zPatchAllOffersActiveStatusBody = zPatchAllOffersActiveStatusBodyModel;
+
+export const zBulkDeactivateOffersBody = zDeactivateOffersBodyModel;
+
+/**
+ * OK
+ */
+export const zBulkDeactivateOffersResponse = zOffersBulkActionResponseModel;
+
+export const zBulkDeleteDraftOffersBody = zOffersBulkActionBodyModel;
+
+/**
+ * OK
+ */
+export const zBulkDeleteDraftOffersResponse = zOffersBulkActionResponseModel;
+
+export const zBulkPublishOffersBody = zOffersBulkActionBodyModel;
+
+/**
+ * OK
+ */
+export const zBulkPublishOffersResponse = zOffersBulkActionResponseModel;
 
 /**
  * OK
