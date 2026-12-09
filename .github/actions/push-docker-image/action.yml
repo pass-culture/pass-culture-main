@@ -119,24 +119,31 @@ runs:
       env:
         TAG: ${{ inputs.tag }}
         TAG_LATEST: ${{ inputs.tag_latest }}
+        STEPS_COMPUTE_IMAGE_NAME_OUTPUTS_SOURCE_IMAGE_NAME: ${{ steps.compute_image_name.outputs.source_image_name }}
+        STEPS_COMPUTE_IMAGE_NAME_OUTPUTS_TARGET_IMAGE_NAME: ${{ steps.compute_image_name.outputs.target_image_name }}
       run: |
-        docker image tag ${{ steps.compute_image_name.outputs.source_image_name }} "${{ steps.compute_image_name.outputs.target_image_name }}:$TAG"
+        docker image tag ${STEPS_COMPUTE_IMAGE_NAME_OUTPUTS_SOURCE_IMAGE_NAME} "${STEPS_COMPUTE_IMAGE_NAME_OUTPUTS_TARGET_IMAGE_NAME}:$TAG"
 
         if [ $TAG_LATEST == 'true' ]; then
-          docker image tag ${{ steps.compute_image_name.outputs.source_image_name }} "${{ steps.compute_image_name.outputs.target_image_name }}:latest"
+          docker image tag ${STEPS_COMPUTE_IMAGE_NAME_OUTPUTS_SOURCE_IMAGE_NAME} "${STEPS_COMPUTE_IMAGE_NAME_OUTPUTS_TARGET_IMAGE_NAME}:latest"
         fi
 
-        docker image push --all-tags ${{ steps.compute_image_name.outputs.target_image_name }}
+        docker image push --all-tags ${STEPS_COMPUTE_IMAGE_NAME_OUTPUTS_TARGET_IMAGE_NAME}
 
     - name: Get the image digest
       id: get_digest
-      run: echo "digest=$(docker inspect --format='{{index .RepoDigests 0}}' ${{ steps.compute_image_name.outputs.source_image_name }})" | tee -a "$GITHUB_OUTPUT"
+      run: echo "digest=$(docker inspect --format='{{index .RepoDigests 0}}' ${STEPS_COMPUTE_IMAGE_NAME_OUTPUTS_SOURCE_IMAGE_NAME})" | tee -a "$GITHUB_OUTPUT"
       shell: bash
+      env:
+        STEPS_COMPUTE_IMAGE_NAME_OUTPUTS_SOURCE_IMAGE_NAME: ${{ steps.compute_image_name.outputs.source_image_name }}
 
     - name: Create cosign signing config (required for cosign v3+)
       shell: bash
       run: cosign signing-config create -d --with-default-services=false --out=kms-only-config.json
 
     - name: Sign image with a kms key
-      run: cosign sign --signing-config kms-only-config.json --key gcpkms://${{ steps.secrets.outputs.cosign_kms_key }} ${{ steps.get_digest.outputs.digest }}
+      run: cosign sign --signing-config kms-only-config.json --key gcpkms://${STEPS_SECRETS_OUTPUTS_COSIGN_KMS_KEY} ${STEPS_GET_DIGEST_OUTPUTS_DIGEST}
       shell: bash
+      env:
+        STEPS_SECRETS_OUTPUTS_COSIGN_KMS_KEY: ${{ steps.secrets.outputs.cosign_kms_key }}
+        STEPS_GET_DIGEST_OUTPUTS_DIGEST: ${{ steps.get_digest.outputs.digest }}
