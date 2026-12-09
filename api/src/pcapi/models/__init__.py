@@ -19,6 +19,7 @@ def install_models() -> None:
 
     import pcapi.core.achievements.models
     import pcapi.core.artist.models
+    import pcapi.core.auth.models
     import pcapi.core.bookings.models
     import pcapi.core.criteria.models
     import pcapi.core.cultural_outreach.models
