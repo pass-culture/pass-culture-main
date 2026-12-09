@@ -1,9 +1,11 @@
 import pytest
 
+import pcapi.core.bookings.models as booking_models
 import pcapi.core.offerers.factories as offerers_factories
 import pcapi.core.offers.factories as offers_factories
 import pcapi.core.offers.models as offer_models
 import pcapi.core.users.factories as users_factories
+import pcapi.core.users.models as users_models
 from pcapi.core import token as token_utils
 from pcapi.core.bookings import factories as booking_factory
 from pcapi.core.offerers import models as offerers_models
@@ -14,6 +16,33 @@ from pcapi.models.api_errors import OBJECT_NOT_FOUND_ERROR_MESSAGE
 
 @pytest.mark.usefixtures("db_session")
 class Returns200Test:
+    def test_delete_event_stock_does_not_refund_used_booking(self, client):
+        beneficiary = users_factories.BeneficiaryGrant18Factory(
+            roles=[users_models.UserRole.BENEFICIARY, users_models.UserRole.PRO]
+        )
+        stock = offers_factories.EventStockFactory(price=20)
+        offerers_factories.UserOffererFactory(user=beneficiary, offerer=stock.offer.venue.managingOfferer)
+        used_booking = booking_factory.UsedBookingFactory(stock=stock, user=beneficiary, quantity=2)
+        confirmed_booking = booking_factory.BookingFactory(stock=stock)
+        date_used = used_booking.dateUsed
+        balance_before = beneficiary.wallet_balance
+        assert balance_before == beneficiary.deposit.amount - 40
+
+        response = client.with_session_auth(beneficiary.email).post(
+            f"/offers/{stock.offerId}/stocks/delete", json={"ids_to_delete": [stock.id]}
+        )
+
+        assert response.status_code == 200
+        db.session.expire_all()
+        assert stock.isSoftDeleted
+        assert stock.dnBookedQuantity == 2
+        assert used_booking.status is booking_models.BookingStatus.USED
+        assert used_booking.dateUsed == date_used
+        assert used_booking.cancellationDate is None
+        assert used_booking.cancellationReason is None
+        assert beneficiary.wallet_balance == balance_before
+        assert confirmed_booking.status is booking_models.BookingStatus.CANCELLED
+
     def test_delete_multiple_stocks_by_offer_id(self, client):
         # Given
         offer = offers_factories.OfferFactory()

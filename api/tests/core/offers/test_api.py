@@ -1002,17 +1002,16 @@ class DeleteStockTest:
         assert booking2.status == bookings_models.BookingStatus.CANCELLED  # unchanged
         assert booking2.cancellationReason == bookings_models.BookingCancellationReasons.BENEFICIARY
         booking3 = db.session.get(bookings_models.Booking, booking_id_3)
-        assert booking3.status == bookings_models.BookingStatus.CANCELLED  # cancel used booking for event offer
-        assert booking3.cancellationReason == bookings_models.BookingCancellationReasons.OFFERER
+        assert booking3.status == bookings_models.BookingStatus.USED
+        assert booking3.cancellationReason is None
         booking4 = db.session.get(bookings_models.Booking, booking_id_4)
         assert booking4.status == bookings_models.BookingStatus.USED  # unchanged
         assert booking4.cancellationDate is None
         assert booking4.pricings[0].status == finance_models.PricingStatus.PROCESSED  # unchanged
 
-        assert len(mails_testing.outbox) == 3
+        assert len(mails_testing.outbox) == 2
         assert {email_data["To"] for email_data in mails_testing.outbox} == {
             booking1.email,
-            booking3.email,
             offerer_email,
         }
 
@@ -1022,7 +1021,6 @@ class DeleteStockTest:
             "group_id": "Cancel_booking",
             "user_ids": {
                 booking1.userId,
-                booking3.userId,
             },
             "message": {
                 "body": f"""Ta réservation "{stock.offer.name}" a été annulée par l'offreur.""",
