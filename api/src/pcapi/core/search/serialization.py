@@ -227,9 +227,7 @@ class AlgoliaSerializationMixin:
             (headline_offer for headline_offer in offer.headlineOffers if headline_offer.isActive), None
         )
 
-        chronicles_count = (
-            offer.product.chroniclesCount if offer.product and offer.product.chroniclesCount else offer.chroniclesCount
-        )
+        chronicles_count = offer.chroniclesCount
         likes_count = offer.product.likesCount if offer.product and offer.product.likesCount else offer.likesCount
         # If you update this dictionary, please check whether you need to
         # also update `core.offerers.api.VENUE_ALGOLIA_INDEXED_FIELDS`.
