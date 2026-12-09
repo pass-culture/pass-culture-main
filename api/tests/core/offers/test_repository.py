@@ -2092,6 +2092,57 @@ class GetOffersCountsTest:
 
 
 @pytest.mark.usefixtures("db_session")
+class GetOffersSelectionFiltersTest:
+    def test_ignores_selected_offers_of_another_status_or_venue(self):
+        venue = offerers_factories.VenueFactory()
+        selected_offer = factories.ThingOfferFactory(venue=venue, publicationDatetime=None)
+        active_offer = factories.ThingOfferFactory(venue=venue)
+        other_venue_offer = factories.ThingOfferFactory(publicationDatetime=None)
+        factories.ThingOfferFactory(venue=venue, publicationDatetime=None)
+
+        filters = repository.get_offers_selection_filters(
+            venue_id=venue.id,
+            status=offer_mixin.OfferStatus.INACTIVE,
+            is_event=False,
+            offer_ids=[selected_offer.id, active_offer.id, other_venue_offer.id],
+        )
+
+        assert db.session.scalars(sqla.select(models.Offer.id).where(*filters)).all() == [selected_offer.id]
+
+    def test_selects_every_offer_of_the_list_but_the_excluded_ones(self):
+        venue = offerers_factories.VenueFactory()
+        offer = factories.ThingOfferFactory(venue=venue, publicationDatetime=None)
+        excluded_offer = factories.ThingOfferFactory(venue=venue, publicationDatetime=None)
+        factories.ThingOfferFactory(venue=venue)
+        factories.EventOfferFactory(venue=venue, publicationDatetime=None)
+
+        filters = repository.get_offers_selection_filters(
+            venue_id=venue.id,
+            status=offer_mixin.OfferStatus.INACTIVE,
+            is_event=False,
+            offer_ids=None,
+            excluded_offer_ids=[excluded_offer.id],
+        )
+
+        assert db.session.scalars(sqla.select(models.Offer.id).where(*filters)).all() == [offer.id]
+
+    def test_applies_the_filters_of_the_list(self):
+        venue = offerers_factories.VenueFactory()
+        hamlet = factories.EventOfferFactory(venue=venue, name="Hamlet", publicationDatetime=None)
+        factories.EventOfferFactory(venue=venue, name="Phèdre", publicationDatetime=None)
+
+        filters = repository.get_offers_selection_filters(
+            venue_id=venue.id,
+            status=offer_mixin.OfferStatus.INACTIVE,
+            is_event=True,
+            offer_ids=None,
+            name_keywords_or_ean="hamlet",
+        )
+
+        assert db.session.scalars(sqla.select(models.Offer.id).where(*filters)).all() == [hamlet.id]
+
+
+@pytest.mark.usefixtures("db_session")
 class ExcludeOffersFromInactiveVenueProviderTest:
     def test_exclude_offers_from_inactive_venue_provider(self):
         stock_api_provider = providers_factories.AllocineProviderFactory(

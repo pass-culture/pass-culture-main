@@ -876,7 +876,7 @@ def get_paginated_thing_offer_ids(
         if len(candidate_ids) <= offers_constants.OFFERS_CANDIDATES_MAX:
             filters.append(models.Offer.id.in_(candidate_ids))
 
-    total = _get_capped_total(filters)
+    total = get_capped_total(filters)
 
     headline_offer = get_current_headline_offer(venue_id)
     headline_offer_id = headline_offer.offerId if headline_offer else None
@@ -1031,7 +1031,7 @@ def get_paginated_event_offer_ids(
             )
         )
 
-    total = _get_capped_total(filters)
+    total = get_capped_total(filters)
 
     first_beginning_datetime_query = (
         sa.select(sa.func.min(models.Stock.beginningDatetime).label("first_beginning_datetime"))
@@ -1116,6 +1116,46 @@ def get_paginated_event_offer_ids(
     )
 
 
+def get_offers_selection_filters(
+    *,
+    venue_id: int,
+    status: offer_mixin.OfferStatus,
+    is_event: bool,
+    offer_ids: list[int] | None,
+    excluded_offer_ids: list[int] | None = None,
+    name_keywords_or_ean: str | None = None,
+    creation_mode: str | None = None,
+    is_digital: bool | None = None,
+    period_beginning_date: datetime.date | None = None,
+    period_ending_date: datetime.date | None = None,
+) -> list[sa.ColumnElement[bool]]:
+    filters = _get_offers_filters(
+        venue_id=venue_id,
+        subcategory_ids=subcategories.EVENT_SUBCATEGORIES if is_event else subcategories.THING_SUBCATEGORIES,
+        is_digital=is_digital,
+        status=status,
+        name_keywords_or_ean=name_keywords_or_ean,
+        creation_mode=creation_mode,
+    )
+
+    if period_beginning_date is not None or period_ending_date is not None:
+        filters.append(
+            _get_event_offers_period_filter(
+                venue_id=venue_id,
+                period_beginning_date=period_beginning_date,
+                period_ending_date=period_ending_date,
+            )
+        )
+
+    # None selects every offer of the list
+    if offer_ids is not None:
+        filters.append(models.Offer.id.in_(offer_ids))
+    if excluded_offer_ids:
+        filters.append(models.Offer.id.not_in(excluded_offer_ids))
+
+    return filters
+
+
 def _get_offers_filters(
     *,
     venue_id: int,
@@ -1196,7 +1236,7 @@ def _get_status_candidate_ids(venue_id: int, status: offer_mixin.OfferStatus) ->
     return list(candidate_ids)
 
 
-def _get_capped_total(filters: list[sa.ColumnElement[bool]]) -> int:
+def get_capped_total(filters: list[sa.ColumnElement[bool]]) -> int:
     offer_ids = sa.select(models.Offer.id).where(*filters).limit(offers_constants.OFFERS_LIST_TOTAL_MAX + 1).subquery()
     return db.session.execute(sa.select(sa.func.count()).select_from(offer_ids)).scalar_one()
 
