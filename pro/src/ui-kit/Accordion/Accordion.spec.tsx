@@ -6,7 +6,7 @@ import { Accordion } from './Accordion'
 describe('Accordion', () => {
   it('is expanded by default and links its button to the panel', () => {
     render(
-      <Accordion label="Offers" headingLevel={2}>
+      <Accordion label="Offers" titleTag="h2">
         <p>Offer details</p>
       </Accordion>
     )
@@ -24,7 +24,7 @@ describe('Accordion', () => {
     const user = userEvent.setup()
 
     render(
-      <Accordion label="Offers" initialState={false} headingLevel={2}>
+      <Accordion label="Offers" initialState={false} titleTag="h2">
         <p>Offer details</p>
       </Accordion>
     )

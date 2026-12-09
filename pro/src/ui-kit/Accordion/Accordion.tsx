@@ -8,14 +8,14 @@ import fullUpIcon from '@/icons/full-up.svg'
 type AccordionProps = {
   label: string
   initialState?: boolean
-  headingLevel: number
+  titleTag: 'h2' | 'h3' | 'h4'
   children: ReactNode
 }
 
 export const Accordion = ({
   label,
   initialState = true,
-  headingLevel,
+  titleTag: TitleTag = 'h2',
   children,
 }: Readonly<AccordionProps>): JSX.Element => {
   const [isOpen, setIsOpen] = useState(initialState)
@@ -23,8 +23,7 @@ export const Accordion = ({
 
   return (
     <>
-      {/** biome-ignore lint/a11y/useSemanticElements: We want to dynamically set the heading level */}
-      <div role="heading" aria-level={headingLevel}>
+      <TitleTag>
         <Button
           label={label}
           color={ButtonColor.NEUTRAL}
@@ -34,7 +33,7 @@ export const Accordion = ({
           icon={isOpen ? fullUpIcon : fullDownIcon}
           onClick={() => setIsOpen((current) => !current)}
         />
-      </div>
+      </TitleTag>
 
       <section id={panelId}>{isOpen && children}</section>
     </>
