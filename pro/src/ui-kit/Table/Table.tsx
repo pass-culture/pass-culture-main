@@ -143,7 +143,7 @@ export function Table<
     Set<string | number>
   >(new Set())
 
-  const loadMoreFocusElement = useRef<HTMLSpanElement | null>(null)
+  const loadMoreFocusElement = useRef<HTMLTableRowElement | null>(null)
 
   const isControlled = controlledSelectedIds !== undefined
   const selectedIds = isControlled
@@ -359,6 +359,14 @@ export function Table<
                     className={classNames({
                       [styles['table-row']]: !tableFullRow?.content,
                     })}
+                    // The last element is not focusable when load more button is hiding it
+                    inert={loadMore && index === sortedData.length - 1}
+                    tabIndex={-1}
+                    ref={
+                      loadMore && index === sortedData.length - 1
+                        ? loadMoreFocusElement
+                        : undefined
+                    }
                   >
                     {selectable && (
                       <td
@@ -383,7 +391,7 @@ export function Table<
                       </td>
                     )}
 
-                    {columns.map((col, colIndex) => {
+                    {columns.map((col) => {
                       if (col.bodyHidden || col.headerForFullRowOnly) {
                         return null
                       }
@@ -404,16 +412,6 @@ export function Table<
                           headers={isTabletOrSmaller ? undefined : col.id}
                         >
                           {value}
-                          {/* This span is used to be focused after a load more action.*/}
-                          {index === sortedData.length - 1 &&
-                            colIndex === columns.length - 1 && (
-                              <span
-                                data-testid="load-more-focus"
-                                tabIndex={-1}
-                                ref={loadMoreFocusElement}
-                              ></span>
-                            )}
-                          <span></span>
                         </td>
                       )
                     })}
@@ -465,7 +463,10 @@ export function Table<
               icon={fullDownIcon}
               onClick={() => {
                 loadMore()
-                loadMoreFocusElement.current?.focus({ focusVisible: true })
+                const previousLastElement = loadMoreFocusElement.current
+                requestAnimationFrame(() => {
+                  previousLastElement?.focus({ focusVisible: true })
+                })
               }}
             />
           </nav>
