@@ -4,7 +4,7 @@ experimental = true
 
 [tools]
 pipx = "latest"
-python = "3.13.18"
+python = "3.15.2"
 "github:argoproj/argo-workflows" = "v4.0.5"
 "pipx:pass-culture/passdirector" = { version = "v0.7.0", python = "3.14.7" }
 
