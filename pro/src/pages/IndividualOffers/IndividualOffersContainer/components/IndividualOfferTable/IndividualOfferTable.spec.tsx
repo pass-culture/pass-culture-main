@@ -1,40 +1,20 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import {
+  listThingOffersResponseModel,
+  thingOfferResponseModel,
+} from 'commons/utils/factories/individualApiFactories'
 import { PendingOffersTables } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferTable/PendingOffersTables'
 import { PublishedOffersTables } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferTable/PublishedOffersTables'
 import { axe } from 'vitest-axe'
 
 import { api } from '@/apiClient/api'
-import {
-  type ListThingOffersResponseModel,
-  OfferStatus,
-  type ThingOfferResponseModel,
-} from '@/apiClient/v1'
+import { type ListThingOffersResponseModel, OfferStatus } from '@/apiClient/v1'
 import { makeGetVenueResponseModel } from '@/commons/utils/factories/venueFactories'
 import { renderWithProviders } from '@/commons/utils/renderWithProviders'
 
 import { ArchivedOffersTables } from './ArchivedOffersTables'
 import { IndividualOfferTable } from './IndividualOfferTable'
-
-const offer = (id: number, name: string): ThingOfferResponseModel => ({
-  id,
-  name,
-  isHeadlineOffer: false,
-  remainingQuantity: 10,
-  bookingsCount: 0,
-  thumbUrl: null,
-  productId: 123,
-})
-
-const response = (
-  offers: ThingOfferResponseModel[],
-  nextCursor: string | null = null
-): ListThingOffersResponseModel => ({
-  offers,
-  nextCursor,
-  total: offers.length,
-  totalIsCapped: false,
-})
 
 const renderTable = (
   doApiCall: (cursor: string | null) => Promise<ListThingOffersResponseModel>,
@@ -60,7 +40,12 @@ describe('IndividualOfferTable', () => {
   it('should render without accessibility violations', async () => {
     const doApiCall = vi
       .fn<(cursor: string | null) => Promise<ListThingOffersResponseModel>>()
-      .mockResolvedValueOnce(response([offer(1, 'First offer')], 'next-page'))
+      .mockResolvedValueOnce(
+        listThingOffersResponseModel({
+          offers: [thingOfferResponseModel({ id: 1, name: 'First offer' })],
+          nextCursor: 'next-page',
+        })
+      )
 
     const { container } = renderTable(doApiCall, OfferStatus.ACTIVE)
 
@@ -75,8 +60,18 @@ describe('IndividualOfferTable', () => {
   it('appends cursor results and stops when the response has no next cursor', async () => {
     const doApiCall = vi
       .fn<(cursor: string | null) => Promise<ListThingOffersResponseModel>>()
-      .mockResolvedValueOnce(response([offer(1, 'First offer')], 'next-page'))
-      .mockResolvedValueOnce(response([offer(2, 'Second offer')]))
+      .mockResolvedValueOnce(
+        listThingOffersResponseModel({
+          offers: [thingOfferResponseModel({ id: 1, name: 'First offer' })],
+          nextCursor: 'next-page',
+        })
+      )
+      .mockResolvedValueOnce(
+        listThingOffersResponseModel({
+          offers: [thingOfferResponseModel({ id: 2, name: 'Second offer' })],
+          nextCursor: null,
+        })
+      )
     const user = userEvent.setup()
 
     renderTable(doApiCall, OfferStatus.ACTIVE)
@@ -98,7 +93,13 @@ describe('IndividualOfferTable', () => {
   })
 
   it('does not render a table when there are no offers', async () => {
-    const doApiCall = vi.fn().mockResolvedValue(response([]))
+    const doApiCall = vi.fn().mockResolvedValueOnce(
+      listThingOffersResponseModel({
+        offers: [],
+        nextCursor: undefined,
+        total: 0,
+      })
+    )
 
     renderTable(doApiCall, OfferStatus.ACTIVE)
 

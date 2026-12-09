@@ -1,5 +1,9 @@
 import { screen } from '@testing-library/react'
 import { FORMAT_DD_MM_YYYY } from 'commons/utils/date'
+import {
+  eventOfferResponseModel,
+  thingOfferResponseModel,
+} from 'commons/utils/factories/individualApiFactories'
 import { format } from 'date-fns'
 
 import type {
@@ -16,35 +20,6 @@ import { getIndividualOfferColumns } from './IndividualOfferColumns'
 vi.mock('@/app/App/analytics/firebase', () => ({
   useAnalytics: () => ({ logEvent: vi.fn() }),
 }))
-
-const thingOffer = (
-  overrides: Partial<ThingOfferResponseModel> = {}
-): ThingOfferResponseModel => ({
-  id: 123,
-  name: 'Thing offer',
-  isHeadlineOffer: false,
-  remainingQuantity: 12,
-  bookingsCount: 4,
-  thumbUrl: null,
-  productId: 123,
-  ...overrides,
-})
-
-const eventOffer = (
-  overrides: Partial<EventOfferResponseModel> = {}
-): EventOfferResponseModel => ({
-  id: 456,
-  name: 'Event offer',
-  isHeadlineOffer: false,
-  remainingQuantity: 'unlimited',
-  bookingsCount: 2,
-  thumbUrl: null,
-  firstBeginningDate: '2026-11-27',
-  lastBeginningDate: null,
-  location: null,
-  productId: 123,
-  ...overrides,
-})
 
 const renderOffer = (
   offer: ThingOfferResponseModel | EventOfferResponseModel,
@@ -78,7 +53,7 @@ const renderOffer = (
 
 describe('getIndividualOfferColumns', () => {
   it('shows thing columns, formatted values, and an edition link', () => {
-    const offer = thingOffer({ remainingQuantity: 12345 })
+    const offer = thingOfferResponseModel({ remainingQuantity: 12345 })
 
     renderOffer(offer, true)
 
@@ -98,7 +73,7 @@ describe('getIndividualOfferColumns', () => {
   })
 
   it('shows event location, date and unlimited stock', () => {
-    renderOffer(eventOffer(), false)
+    renderOffer(eventOfferResponseModel(), false)
 
     expect(screen.getByText('-')).toBeInTheDocument()
     expect(screen.getByText('Illimité')).toBeInTheDocument()
@@ -115,14 +90,17 @@ describe('getIndividualOfferColumns', () => {
   })
 
   it('shows event dates', () => {
-    renderOffer({ ...eventOffer(), lastBeginningDate: '2027-11-27' }, false)
+    renderOffer(
+      { ...eventOfferResponseModel(), lastBeginningDate: '2027-11-27' },
+      false
+    )
 
     const expectedDateStr = 'Du 27/11/2026 au 27/11/2027'
     expect(screen.getByText(expectedDateStr)).toBeInTheDocument()
   })
 
   it('links draft offers to creation and omits actions in read-only mode', () => {
-    renderOffer(thingOffer(), true, OfferStatus.DRAFT)
+    renderOffer(thingOfferResponseModel(), true, OfferStatus.DRAFT)
 
     expect(screen.getByRole('link', { name: 'Thing offer' })).toHaveAttribute(
       'href',
