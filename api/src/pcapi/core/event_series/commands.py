@@ -13,6 +13,7 @@ blueprint = Blueprint(__name__, __name__)
 logger = logging.getLogger(__name__)
 
 
+# interruptible
 @blueprint.cli.command("update_event_series_from_delta")
 @click.option("--batch-size", type=int, default=100, help="Batch size for updates.")
 @cron_decorators.cron_require_feature(FeatureToggle.SYNCHRONIZE_EVENT_SERIES_FROM_BIGQUERY_TABLES)
