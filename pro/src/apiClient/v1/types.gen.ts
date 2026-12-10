@@ -1282,6 +1282,53 @@ export type DatesModel = {
 };
 
 /**
+ * DeactivateOffersBodyModel
+ */
+export type DeactivateOffersBodyModel = {
+    /**
+     * Alloffers
+     */
+    allOffers?: boolean;
+    creationMode?: CreationMode | null;
+    /**
+     * Excludedofferids
+     */
+    excludedOfferIds?: Array<number>;
+    /**
+     * Isdigital
+     */
+    isDigital?: boolean | null;
+    /**
+     * Isevent
+     */
+    isEvent: boolean;
+    /**
+     * Nameorean
+     */
+    nameOrEan?: string | null;
+    /**
+     * Offerids
+     */
+    offerIds?: Array<number>;
+    /**
+     * Periodbeginningdate
+     */
+    periodBeginningDate?: string | null;
+    /**
+     * Periodendingdate
+     */
+    periodEndingDate?: string | null;
+    /**
+     * Status
+     */
+    status: 'ACTIVE' | 'SOLD_OUT' | 'SCHEDULED';
+    /**
+     * Venueid
+     */
+    venueId: number;
+};
+
+/**
  * DeleteOfferRequestBody
  */
 export type DeleteOfferRequestBody = {
@@ -5092,6 +5139,63 @@ export enum OffererMemberStatus {
     VALIDATED = 'validated',
     PENDING = 'pending'
 }
+
+/**
+ * OffersBulkActionBodyModel
+ */
+export type OffersBulkActionBodyModel = {
+    /**
+     * Alloffers
+     */
+    allOffers?: boolean;
+    creationMode?: CreationMode | null;
+    /**
+     * Excludedofferids
+     */
+    excludedOfferIds?: Array<number>;
+    /**
+     * Isdigital
+     */
+    isDigital?: boolean | null;
+    /**
+     * Isevent
+     */
+    isEvent: boolean;
+    /**
+     * Nameorean
+     */
+    nameOrEan?: string | null;
+    /**
+     * Offerids
+     */
+    offerIds?: Array<number>;
+    /**
+     * Periodbeginningdate
+     */
+    periodBeginningDate?: string | null;
+    /**
+     * Periodendingdate
+     */
+    periodEndingDate?: string | null;
+    /**
+     * Venueid
+     */
+    venueId: number;
+};
+
+/**
+ * OffersBulkActionResponseModel
+ */
+export type OffersBulkActionResponseModel = {
+    /**
+     * Count
+     */
+    count: number | null;
+    /**
+     * Isasync
+     */
+    isAsync: boolean;
+};
 
 /**
  * OffersCountResponseModel
@@ -10019,6 +10123,117 @@ export type patchOffersAllActiveStatusResponses = {
      */
     202: unknown;
 };
+
+export type patchOffersBulkDeactivateData = {
+    body: DeactivateOffersBodyModel;
+    path?: never;
+    query?: never;
+    url: '/offers/bulk-deactivate';
+};
+
+export type patchOffersBulkDeactivateErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Unprocessable Content
+     */
+    422: ValidationError;
+};
+
+export type patchOffersBulkDeactivateError = patchOffersBulkDeactivateErrors[keyof patchOffersBulkDeactivateErrors];
+
+export type patchOffersBulkDeactivateResponses = {
+    /**
+     * OK
+     */
+    200: OffersBulkActionResponseModel;
+};
+
+export type patchOffersBulkDeactivateResponse = patchOffersBulkDeactivateResponses[keyof patchOffersBulkDeactivateResponses];
+
+export type postOffersBulkDeleteDraftsData = {
+    body: OffersBulkActionBodyModel;
+    path?: never;
+    query?: never;
+    url: '/offers/bulk-delete-drafts';
+};
+
+export type postOffersBulkDeleteDraftsErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Unprocessable Content
+     */
+    422: ValidationError;
+};
+
+export type postOffersBulkDeleteDraftsError = postOffersBulkDeleteDraftsErrors[keyof postOffersBulkDeleteDraftsErrors];
+
+export type postOffersBulkDeleteDraftsResponses = {
+    /**
+     * OK
+     */
+    200: OffersBulkActionResponseModel;
+};
+
+export type postOffersBulkDeleteDraftsResponse = postOffersBulkDeleteDraftsResponses[keyof postOffersBulkDeleteDraftsResponses];
+
+export type patchOffersBulkPublishData = {
+    body: OffersBulkActionBodyModel;
+    path?: never;
+    query?: never;
+    url: '/offers/bulk-publish';
+};
+
+export type patchOffersBulkPublishErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Unprocessable Content
+     */
+    422: ValidationError;
+};
+
+export type patchOffersBulkPublishError = patchOffersBulkPublishErrors[keyof patchOffersBulkPublishErrors];
+
+export type patchOffersBulkPublishResponses = {
+    /**
+     * OK
+     */
+    200: OffersBulkActionResponseModel;
+};
+
+export type patchOffersBulkPublishResponse = patchOffersBulkPublishResponses[keyof patchOffersBulkPublishResponses];
 
 export type getOffersCategoriesData = {
     body?: never;

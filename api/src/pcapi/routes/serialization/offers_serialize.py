@@ -420,6 +420,41 @@ class ListEventOffersQueryModel(HttpQueryParamsModel):
     period_ending_date: datetime.date | None = None
 
 
+class OffersBulkActionBodyModel(HttpBodyModel):
+    venue_id: int
+    is_event: bool
+    all_offers: bool = False
+    offer_ids: list[int] = []
+    excluded_offer_ids: list[int] = []
+    name_or_ean: str | None = None
+    creation_mode: offers_constants.CreationMode | None = None
+    is_digital: bool | None = None
+    period_beginning_date: datetime.date | None = None
+    period_ending_date: datetime.date | None = None
+
+    @pydantic_v2.model_validator(mode="after")
+    def check_selection(self) -> typing.Self:
+        if self.all_offers and self.offer_ids:
+            raise ValueError("offerIds ne peut pas être utilisé avec allOffers")
+        if not self.all_offers and not self.offer_ids:
+            raise ValueError("offerIds est obligatoire sans allOffers")
+        if not self.all_offers and self.excluded_offer_ids:
+            raise ValueError("excludedOfferIds ne peut être utilisé qu'avec allOffers")
+        if not self.is_event and (self.period_beginning_date or self.period_ending_date):
+            raise ValueError("La période ne s'applique qu'aux événements")
+        return self
+
+
+class DeactivateOffersBodyModel(OffersBulkActionBodyModel):
+    status: typing.Literal[OfferStatus.ACTIVE, OfferStatus.SOLD_OUT, OfferStatus.SCHEDULED]
+
+
+class OffersBulkActionResponseModel(HttpBodyModel):
+    isAsync: bool
+    # None when the action is processed asynchronously
+    count: int | None
+
+
 class ThingOfferResponseModel(HttpBodyModel):
     id: int
     name: str
