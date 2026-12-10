@@ -80,6 +80,7 @@ import strokeCollaboratorIcon from '@/icons/stroke-collaborator.svg'
 import strokeConnectIcon from '@/icons/stroke-connect.svg'
 import strokeDateIcon from '@/icons/stroke-date.svg'
 import strokeDeskIcon from '@/icons/stroke-desk.svg'
+import strokeDeviceIcon from '@/icons/stroke-device.svg'
 import strokeDoubleCheckIcon from '@/icons/stroke-double-check.svg'
 import strokeDownIcon from '@/icons/stroke-down.svg'
 import strokeDraftIcon from '@/icons/stroke-draft.svg'
@@ -282,6 +283,7 @@ export const strokeIcons: IconListItem[] = [
   { src: strokePictureIcon },
   { src: strokeNoImageIcon },
   { src: strokeVideoIcon },
+  { src: strokeDeviceIcon },
 ]
 
 export const otherIcons: IconListItem[] = [

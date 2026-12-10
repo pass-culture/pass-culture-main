@@ -37,7 +37,7 @@ export function serializeArtist(
   }
 }
 
-const getMusicData = (
+export const getMusicData = (
   offer: GetIndividualOfferResponseModelV2,
   musicTypes?: GetMusicTypesResponse,
   gtl_id?: string

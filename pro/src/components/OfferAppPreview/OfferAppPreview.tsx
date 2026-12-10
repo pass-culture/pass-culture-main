@@ -60,7 +60,7 @@ export const OfferAppPreview = ({
             <Markdown
               markdownText={offer.description}
               maxLength={200}
-              croppedTextEnding={'<b> Afficher plus...</b>'}
+              croppedTextEnding={'<b aria-hidden="true"> Afficher plus...</b>'}
             />
           </div>
         )}

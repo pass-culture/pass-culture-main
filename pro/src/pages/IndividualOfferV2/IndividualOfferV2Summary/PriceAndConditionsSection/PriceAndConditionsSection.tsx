@@ -1,26 +1,21 @@
 import { useLocation } from 'react-router'
-import useSWR from 'swr'
 
-import { api } from '@/apiClient/api'
-import type { GetIndividualOfferResponseModelV2 } from '@/apiClient/v1'
+import type {
+  GetIndividualOfferResponseModelV2,
+  GetOfferStockResponseModel,
+} from '@/apiClient/v1'
 import { FieldEnum } from '@/apiClient/v1'
-import {
-  GET_STOCKS_EVENT_STATS_QUERY_KEY,
-  GET_STOCKS_QUERY_KEY,
-} from '@/commons/config/swrQueryKeys'
 import { INDIVIDUAL_OFFER_WIZARD_STEP_IDS } from '@/commons/core/Offers/constants'
 import { getIndividualOfferUrl } from '@/commons/core/Offers/utils/getIndividualOfferUrl'
 import { computeAddressDisplayName } from '@/commons/format/venuesService'
 import { useIsCaledonian } from '@/commons/hooks/useIsCaledonian'
 import { useOfferWizardMode } from '@/commons/hooks/useOfferWizardMode'
-import { useSnackBar } from '@/commons/hooks/useSnackBar'
 import {
   convertEuroToPacificFranc,
   formatPacificFranc,
 } from '@/commons/utils/convertEuroToPacificFranc'
 import { formatPrice } from '@/commons/utils/formatPrice'
 import { AccessibilitySummarySection } from '@/components/AccessibilitySummarySection/AccessibilitySummarySection'
-import { Spinner } from '@/ui-kit/Spinner/Spinner'
 import {
   type Description,
   SummaryDescriptionList,
@@ -33,9 +28,14 @@ const EMPTY_TEXT = '-'
 interface Props {
   offer: GetIndividualOfferResponseModelV2
   capabilities: FieldEnum[]
+  stocks?: GetOfferStockResponseModel
 }
 
-export const PriceAndConditionsSection = ({ offer, capabilities }: Props) => {
+export const PriceAndConditionsSection = ({
+  offer,
+  capabilities,
+  stocks,
+}: Props) => {
   const mode = useOfferWizardMode()
   const { pathname } = useLocation()
   const isOnboarding = pathname.includes('onboarding')
@@ -53,6 +53,11 @@ export const PriceAndConditionsSection = ({ offer, capabilities }: Props) => {
     return offer.mandatoryFields?.includes(field) ? '' : ' - '
   }
 
+  const computePriceValues = (stocks: GetOfferStockResponseModel) =>
+    isCaledonian
+      ? formatPacificFranc(convertEuroToPacificFranc(stocks.price))
+      : formatPrice(stocks.price)
+
   function buildDescriptions(sectionCapabilities: string[]): Description[] {
     const hasAndNeedsCapability = (name: FieldEnum) =>
       capabilities.includes(name) && sectionCapabilities.includes(name)
@@ -61,19 +66,9 @@ export const PriceAndConditionsSection = ({ offer, capabilities }: Props) => {
       hasAndNeedsCapability(FieldEnum.PRICE) && {
         title: 'Prix',
         isBlock: true,
-        text:
-          !offer.priceCategories || offer.priceCategories.length === 0
-            ? defaultValue(FieldEnum.PRICE)
-            : offer.priceCategories.map((priceCategory) => (
-                <p key={priceCategory.id}>
-                  {isCaledonian
-                    ? formatPacificFranc(
-                        convertEuroToPacificFranc(priceCategory.price)
-                      )
-                    : formatPrice(priceCategory.price)}{' '}
-                  - {priceCategory.label}
-                </p>
-              )),
+        text: !stocks
+          ? defaultValue(FieldEnum.PRICE)
+          : computePriceValues(stocks),
       },
       hasAndNeedsCapability(FieldEnum.STOCK) && {
         title: 'Stock',
@@ -101,32 +96,6 @@ export const PriceAndConditionsSection = ({ offer, capabilities }: Props) => {
         text: offer.bookingEmail || defaultValue(FieldEnum.EMAIL_NOTIFICATION),
       },
     ].filter(Boolean) as Description[]
-  }
-
-  const snackBar = useSnackBar()
-  const error =
-    'Une erreur est survenue lors de la récupération des informations de votre stock'
-
-  const getStockThingQuery = useSWR(
-    !offer.isEvent ? [GET_STOCKS_QUERY_KEY, offer.id] : null,
-    () => api.getStocks({ path: { offer_id: offer.id } }),
-    {
-      onError: () => snackBar.error(error),
-    }
-  )
-
-  const getStocksEventStatsQuery = useSWR(
-    offer.isEvent ? [GET_STOCKS_EVENT_STATS_QUERY_KEY, offer.id] : null,
-    () => api.getStocksStats({ path: { offer_id: offer.id } }),
-    {
-      onError: () => snackBar.error(error),
-    }
-  )
-
-  const stocks = getStockThingQuery.data?.stocks[0]
-
-  if (getStockThingQuery.isLoading || getStocksEventStatsQuery.isLoading) {
-    return <Spinner />
   }
 
   const tarifsStocksDescriptions: Description[] = buildDescriptions([
