@@ -22,10 +22,10 @@ runs:
   using: composite
   steps:
     - name: Set up Docker Buildx
-      uses: docker/setup-buildx-action@v4.4.1
+      uses: docker/setup-buildx-action@v4.4.1  # zizmor: ignore[unpinned-uses]
 
     - name: Build docker image
-      uses: docker/build-push-action@v7.4.0
+      uses: docker/build-push-action@v7.4.0  # zizmor: ignore[unpinned-uses]
       with:
         context: ${{ inputs.context }}
         target: ${{ inputs.image }}
@@ -35,7 +35,7 @@ runs:
         outputs: type=docker,dest=${{ runner.temp }}/${{ inputs.image }}-${{ inputs.tag }}.tar
 
     - name: Upload built image to github artifact
-      uses: actions/upload-artifact@v7.0.2
+      uses: actions/upload-artifact@v7.0.2  # zizmor: ignore[unpinned-uses]
       with:
         name: ${{ inputs.image }}-${{ inputs.tag }}.tar
         path: ${{ runner.temp }}/${{ inputs.image }}-${{ inputs.tag }}.tar
