@@ -14,6 +14,7 @@ import {
   venueAddressFactory,
 } from 'commons/utils/factories/venueFactories'
 import { renderWithProviders } from 'commons/utils/renderWithProviders'
+import { OldIndividualOffers } from 'pages/IndividualOffers/old/OldIndividualOffers'
 import { Route, Routes } from 'react-router'
 import { beforeEach, expect } from 'vitest'
 import { axe } from 'vitest-axe'
@@ -26,7 +27,6 @@ import {
   OfferStatus,
 } from 'apiClient/v1'
 import type { IndividualOffersFilters } from '../common/types'
-import { OldIndividualOffers } from './OldIndividualOffers'
 
 const makeQuery = (
   overrides: Partial<ListOffersQueryModel> = {}

@@ -36,6 +36,15 @@ export const partnerRouteGroup: CustomRouteGroup = {
       handle: {
         title: 'Offres individuelles',
       },
+      disabledWithFeatureName: 'WIP_INDIVIDUAL_OFFERS_LIST_V2',
+    },
+    {
+      path: 'offres',
+      lazy: () => import('pages/IndividualOffers/IndividualOffers'),
+      handle: {
+        title: 'Offres individuelles',
+      },
+      featureName: 'WIP_INDIVIDUAL_OFFERS_LIST_V2',
     },
     {
       path: 'reservations',

@@ -1710,6 +1710,7 @@ export const zEventOfferResponseModel = z.object({
     lastBeginningDate: z.iso.date().nullable(),
     location: zLocationResponseModelV2.nullable(),
     name: z.string(),
+    productId: z.int().nullable(),
     remainingQuantity: z.union([
         z.int(),
         z.literal('unlimited')
@@ -2972,6 +2973,7 @@ export const zThingOfferResponseModel = z.object({
     id: z.int(),
     isHeadlineOffer: z.boolean(),
     name: z.string(),
+    productId: z.int().nullable(),
     remainingQuantity: z.union([
         z.int(),
         z.literal('unlimited')

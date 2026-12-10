@@ -424,6 +424,7 @@ class ThingOfferResponseModel(HttpBodyModel):
     id: int
     name: str
     thumbUrl: str | None
+    productId: int | None
     remainingQuantity: int | typing.Literal["unlimited"]
     bookingsCount: int
     isHeadlineOffer: bool
@@ -434,6 +435,7 @@ class ThingOfferResponseModel(HttpBodyModel):
             id=offer.id,
             name=offer.name,
             thumbUrl=offer.thumbUrl,
+            productId=offer.productId,
             remainingQuantity=_get_offer_remaining_quantity(offer),
             bookingsCount=sum(stock.dnBookedQuantity for stock in offer.stocks),
             isHeadlineOffer=offer.id == headline_offer_id,
@@ -444,6 +446,7 @@ class EventOfferResponseModel(HttpBodyModel):
     id: int
     name: str
     thumbUrl: str | None
+    productId: int | None
     location: address_serialize.LocationResponseModelV2 | None
     firstBeginningDate: datetime.date | None
     lastBeginningDate: datetime.date | None
@@ -468,6 +471,7 @@ class EventOfferResponseModel(HttpBodyModel):
             id=offer.id,
             name=offer.name,
             thumbUrl=offer.thumbUrl,
+            productId=offer.productId,
             location=location,
             firstBeginningDate=first_beginning_date,
             lastBeginningDate=last_beginning_date,

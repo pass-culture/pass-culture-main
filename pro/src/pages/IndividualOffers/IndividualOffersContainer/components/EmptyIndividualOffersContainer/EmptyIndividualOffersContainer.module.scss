@@ -1,0 +1,15 @@
+@use "styles/mixins/_fonts.scss" as fonts;
+
+.empty-individual-offers-container {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  margin-top: 120px;
+  gap: 16px;
+}
+
+.empty-individual-offers-text {
+  @include fonts.title4;
+}

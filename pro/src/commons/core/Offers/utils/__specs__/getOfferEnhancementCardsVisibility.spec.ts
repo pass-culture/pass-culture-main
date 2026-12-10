@@ -73,4 +73,11 @@ describe('getOfferEnhancementActionsVisibility', () => {
     expect(result.shouldDisplayHeadlineAction).toBe(true)
     expect(result.shouldDisplayHighlightAction).toBe(false)
   })
+
+  it('should handle no offer', () => {
+    const result = getOfferEnhancementActionsVisibility(null)
+
+    expect(result.shouldDisplayHeadlineAction).toBe(false)
+    expect(result.shouldDisplayHighlightAction).toBe(false)
+  })
 })

@@ -1,0 +1,97 @@
+import { GET_THING_OFFER_QUERY_KEY } from 'commons/config/swrQueryKeys'
+import { useAppSelector } from 'commons/hooks/useAppSelector'
+import { ensureSelectedPartnerVenue } from 'commons/store/user/selectors'
+import { EmptyIndividualOffersContainer } from 'pages/IndividualOffers/IndividualOffersContainer/components/EmptyIndividualOffersContainer/EmptyIndividualOffersContainer'
+import useSWR from 'swr'
+
+import { api } from 'apiClient/api'
+import { OfferStatus, type OffersCountsResponseModel } from 'apiClient/v1'
+import publishedImage from '../../assets/EmptyTablet.png'
+import { IndividualOfferTable } from './IndividualOfferTable'
+
+type PublishedIndividualOffersContainerProps = {
+  isThing: boolean
+  counts: OffersCountsResponseModel
+}
+
+export const PublishedOffersTables = ({
+  isThing,
+  counts,
+}: PublishedIndividualOffersContainerProps): JSX.Element => {
+  const selectedPartnerVenue = useAppSelector(ensureSelectedPartnerVenue)
+
+  const apiCall = isThing ? api.listThingOffers : api.listEventOffers
+  const { data: initialSoldoutdOffers } = useSWR(
+    [GET_THING_OFFER_QUERY_KEY, isThing, OfferStatus.SOLD_OUT, null],
+    () =>
+      apiCall({
+        query: {
+          venueId: selectedPartnerVenue.id,
+          status: OfferStatus.SOLD_OUT,
+          limit: 3,
+        },
+      })
+  )
+  const { data: initialActiveOffers } = useSWR(
+    [GET_THING_OFFER_QUERY_KEY, isThing, OfferStatus.ACTIVE, null],
+    () =>
+      apiCall({
+        query: {
+          venueId: selectedPartnerVenue.id,
+          status: OfferStatus.ACTIVE,
+          limit: 3,
+        },
+      })
+  )
+
+  if (
+    (isThing && counts.things.total === 0) ||
+    (!isThing && counts.events.total === 0) ||
+    (initialSoldoutdOffers?.total === 0 && initialActiveOffers?.total === 0)
+  ) {
+    return (
+      <EmptyIndividualOffersContainer
+        imgSrc={publishedImage}
+        offerStatus={OfferStatus.PUBLISHED}
+      />
+    )
+  }
+
+  return (
+    <>
+      <IndividualOfferTable
+        key={`${selectedPartnerVenue.id}-${OfferStatus.SOLD_OUT}-${isThing}`}
+        isThing={isThing}
+        offerStatus={OfferStatus.SOLD_OUT}
+        label="Offres épuisées"
+        doApiCall={(nextCursor: string | null) => {
+          return apiCall({
+            query: {
+              venueId: selectedPartnerVenue.id,
+              status: OfferStatus.SOLD_OUT,
+              cursor: nextCursor,
+              limit: nextCursor ? 10 : 3,
+            },
+          })
+        }}
+      />
+
+      <IndividualOfferTable
+        key={`${selectedPartnerVenue.id}-${OfferStatus.ACTIVE}-${isThing}`}
+        isThing={isThing}
+        offerStatus={OfferStatus.ACTIVE}
+        label="Offres actives"
+        doApiCall={(nextCursor: string | null) => {
+          return apiCall({
+            query: {
+              venueId: selectedPartnerVenue.id,
+              status: OfferStatus.ACTIVE,
+              cursor: nextCursor,
+              limit: nextCursor ? 10 : 3,
+            },
+          })
+        }}
+      />
+    </>
+  )
+}

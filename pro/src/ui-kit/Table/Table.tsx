@@ -1,6 +1,8 @@
 import classNames from 'classnames'
 import { TABLET_MEDIA_QUERY, useMediaQuery } from 'commons/hooks/useMediaQuery'
-import React, { type ReactNode, useMemo, useState } from 'react'
+import { Button } from 'design-system/Button/Button'
+import { ButtonVariant, IconPositionEnum } from 'design-system/Button/types'
+import React, { type ReactNode, useMemo, useRef, useState } from 'react'
 
 import { SortingMode, useColumnSorting } from '@/commons/hooks/useColumnSorting'
 import { Checkbox } from '@/design-system/Checkbox/Checkbox'
@@ -8,6 +10,7 @@ import {
   Pagination,
   type PaginationProps,
 } from '@/design-system/Pagination/Pagination'
+import fullDownIcon from '@/icons/full-down.svg'
 import { Skeleton } from '@/ui-kit/Skeleton/Skeleton'
 import { Tooltip } from '@/ui-kit/Tooltip/Tooltip'
 
@@ -69,6 +72,7 @@ interface TableProps<T extends { id: string | number }> {
   selectable?: boolean
   className?: string
   isLoading: boolean
+  isMoreLoading?: boolean
   isSticky?: boolean
   variant: TableVariant
   selectedNumber?: string
@@ -80,6 +84,7 @@ interface TableProps<T extends { id: string | number }> {
   noResult: NoResultProps
   noData: EmptyStateProps
   pagination?: PaginationProps
+  loadMore?: () => void
   children?: ReactNode
 }
 
@@ -116,6 +121,7 @@ export function Table<
   selectedIds: controlledSelectedIds,
   className,
   isLoading,
+  isMoreLoading = false,
   isSticky,
   variant,
   noResult,
@@ -125,6 +131,7 @@ export function Table<
   getFullRow,
   isRowSelectable,
   pagination,
+  loadMore,
   children,
 }: Readonly<TableProps<T>>) {
   const fullScope = allData ?? data
@@ -135,6 +142,8 @@ export function Table<
   const [uncontrolledSelectedIds, setUncontrolledSelectedIds] = useState<
     Set<string | number>
   >(new Set())
+
+  const loadMoreFocusElement = useRef<HTMLTableRowElement | null>(null)
 
   const isControlled = controlledSelectedIds !== undefined
   const selectedIds = isControlled
@@ -329,7 +338,7 @@ export function Table<
               hasNoResult={!noData.hasNoData && !sortedData.length}
             />
 
-            {sortedData.map((row) => {
+            {sortedData.map((row, index) => {
               const isSelected = selectedIds.has(row.id)
               const tableFullRow = getFullRow?.(row)
               const rowDateTime = getRowSelectionDateTime?.(row)
@@ -350,6 +359,14 @@ export function Table<
                     className={classNames({
                       [styles['table-row']]: !tableFullRow?.content,
                     })}
+                    // The last element is not focusable when load more button is hiding it
+                    inert={loadMore && index === sortedData.length - 1}
+                    tabIndex={-1}
+                    ref={
+                      loadMore && index === sortedData.length - 1
+                        ? loadMoreFocusElement
+                        : undefined
+                    }
                   >
                     {selectable && (
                       <td
@@ -435,6 +452,24 @@ export function Table<
               onPageClick={pagination.onPageClick}
             />
           </div>
+        )}
+        {loadMore && (
+          <nav className={styles['load-more-wrapper']}>
+            <Button
+              label="Voir plus"
+              isLoading={isMoreLoading}
+              variant={ButtonVariant.SECONDARY}
+              iconPosition={IconPositionEnum.RIGHT}
+              icon={fullDownIcon}
+              onClick={() => {
+                loadMore()
+                const previousLastElement = loadMoreFocusElement.current
+                requestAnimationFrame(() => {
+                  previousLastElement?.focus({ focusVisible: true })
+                })
+              }}
+            />
+          </nav>
         )}
       </div>
       <TableNoData noData={noData} />

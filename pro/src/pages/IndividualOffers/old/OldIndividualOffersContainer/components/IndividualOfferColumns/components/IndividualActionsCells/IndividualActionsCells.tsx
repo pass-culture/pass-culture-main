@@ -27,6 +27,7 @@ import fullThreeDotsIcon from 'icons/full-three-dots.svg'
 import fullTrashIcon from 'icons/full-trash.svg'
 import strokeStarIcon from 'icons/stroke-star.svg'
 import strokeTrashIcon from 'icons/stroke-trash.svg'
+import { HeadlineOfferImageDialogs } from 'pages/IndividualOffers/common/HeadlineOfferImageDialogs'
 import type { IndividualOffersFilters } from 'pages/IndividualOffers/common/types'
 import { computeDeletionErrorMessage } from 'pages/IndividualOffers/utils/computeDeletionErrorMessage'
 import { computeDeletionSuccessMessage } from 'pages/IndividualOffers/utils/computeDeletionSuccessMessage'
@@ -36,7 +37,6 @@ import { useSWRConfig } from 'swr'
 
 import { api } from 'apiClient/api'
 import { type ListOffersOfferResponseModel, OfferStatus } from 'apiClient/v1'
-import { HeadlineOfferImageDialogs } from '../HeadlineOfferImageDialogs'
 import styles from './IndividualActionsCells.module.scss'
 
 interface IndividualActionsCellsProps {

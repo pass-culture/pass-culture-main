@@ -5,6 +5,23 @@
 
 .wrapper {
   width: 100%;
+  position: relative;
+}
+
+.load-more-wrapper {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--color-background-default) 25%,
+    var(--color-background-default) 100%
+  );
+  height: rem.torem(48px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .table {
