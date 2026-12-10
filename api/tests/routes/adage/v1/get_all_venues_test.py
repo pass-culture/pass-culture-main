@@ -4,12 +4,14 @@ from pcapi.core.offerers import factories as offerers_factories
 from pcapi.core.testing import assert_no_duplicated_queries
 from pcapi.models import db
 
+from tests.conftest import TestClient
+
 
 pytestmark = pytest.mark.usefixtures("db_session")
 
 
 class Returns200Test:
-    def test_get_all_venues_serialization(self, client):
+    def test_get_all_venues_serialization(self, client: TestClient):
         venue1 = offerers_factories.CollectiveVenueFactory(
             name="a beautiful name",
             siret=None,
@@ -43,6 +45,7 @@ class Returns200Test:
                     "latitude": float(venue_address.latitude),
                     "longitude": float(venue_address.longitude),
                     "city": venue_address.city,
+                    "inseeCode": venue_address.inseeCode,
                     "siret": venue1.siret,
                     "publicName": venue1.publicName,
                     "description": venue1.description,
@@ -72,7 +75,7 @@ class Returns200Test:
             ]
         }
 
-    def test_get_all_venues_pagination(self, client):
+    def test_get_all_venues_pagination(self, client: TestClient):
         first_venues = offerers_factories.VenueFactory.create_batch(2, isPermanent=True)
         last_venues = offerers_factories.VenueFactory.create_batch(8, isPermanent=True)
 
@@ -94,7 +97,7 @@ class Returns200Test:
 
 
 class Returns400Test:
-    def test_non_positive_page_query(self, client):
+    def test_non_positive_page_query(self, client: TestClient):
         client.with_eac_token()
         response = client.get("/adage/v1/venues?page=0")
         assert response.status_code == 400
@@ -102,7 +105,7 @@ class Returns400Test:
         response = client.get("/adage/v1/venues?page=-1")
         assert response.status_code == 400
 
-    def test_non_positive_per_page_query(self, client):
+    def test_non_positive_per_page_query(self, client: TestClient):
         client.with_eac_token()
         response = client.get("/adage/v1/venues?per_page=0")
         assert response.status_code == 400

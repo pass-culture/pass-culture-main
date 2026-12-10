@@ -5,10 +5,14 @@ from pcapi.core.educational.models import StudentLevels
 from pcapi.core.offerers import factories as offerers_factories
 from pcapi.models import db
 
+from tests.conftest import TestClient
 
-@pytest.mark.usefixtures("db_session")
+
+pytestmark = pytest.mark.usefixtures("db_session")
+
+
 class Returns200Test:
-    def test_get_venues_from_siret(self, client) -> None:
+    def test_get_venues_from_siret(self, client: TestClient):
         venue = offerers_factories.VenueFactory(
             siret="12345678912345",
             audioDisabilityCompliant=None,
@@ -44,6 +48,7 @@ class Returns200Test:
                     "latitude": float(venue_address.latitude),
                     "longitude": float(venue_address.longitude),
                     "city": venue_address.city,
+                    "inseeCode": venue_address.inseeCode,
                     "siret": venue.siret,
                     "publicName": venue.publicName,
                     "description": venue.description,
@@ -73,7 +78,7 @@ class Returns200Test:
             ]
         }
 
-    def test_get_venues_from_siret_with_label(self, client) -> None:
+    def test_get_venues_from_siret_with_label(self, client: TestClient):
         venue = offerers_factories.VenueFactory(
             siret="12345678912345",
             audioDisabilityCompliant=None,
@@ -110,6 +115,7 @@ class Returns200Test:
                     "latitude": float(venue_address.latitude),
                     "longitude": float(venue_address.longitude),
                     "city": venue_address.city,
+                    "inseeCode": venue_address.inseeCode,
                     "siret": venue.siret,
                     "publicName": venue.publicName,
                     "description": venue.description,
@@ -142,7 +148,7 @@ class Returns200Test:
             ]
         }
 
-    def test_get_venues_from_siret_with_collective_data(self, client) -> None:
+    def test_get_venues_from_siret_with_collective_data(self, client: TestClient):
         domain1 = educational_factories.EducationalDomainFactory()
         domain2 = educational_factories.EducationalDomainFactory()
         venue = offerers_factories.VenueFactory(
@@ -184,6 +190,7 @@ class Returns200Test:
                     "latitude": float(venue_address.latitude),
                     "longitude": float(venue_address.longitude),
                     "city": venue_address.city,
+                    "inseeCode": venue_address.inseeCode,
                     "siret": venue.siret,
                     "publicName": venue.publicName,
                     "description": venue.description,
@@ -213,7 +220,7 @@ class Returns200Test:
             ]
         }
 
-    def test_get_relative_venues_from_siret(self, client) -> None:
+    def test_get_relative_venues_from_siret(self, client: TestClient):
         offerer = offerers_factories.OffererFactory()
         venue1 = offerers_factories.VenueFactory(
             siret="12345678912345",
@@ -285,6 +292,7 @@ class Returns200Test:
                     "latitude": float(venue1_address.latitude),
                     "longitude": float(venue1_address.longitude),
                     "city": venue1_address.city,
+                    "inseeCode": venue1_address.inseeCode,
                     "siret": venue1.siret,
                     "publicName": venue1.publicName,
                     "description": venue1.description,
@@ -324,6 +332,7 @@ class Returns200Test:
                     "latitude": float(venue2_address.latitude),
                     "longitude": float(venue2_address.longitude),
                     "city": venue2_address.city,
+                    "inseeCode": venue2_address.inseeCode,
                     "siret": venue2.siret,
                     "publicName": venue2.publicName,
                     "description": venue2.description,
@@ -350,16 +359,15 @@ class Returns200Test:
         }
 
 
-@pytest.mark.usefixtures("db_session")
 class Returns404Test:
-    def test_when_no_venue_is_found(self, client) -> None:
+    def test_when_no_venue_is_found(self, client: TestClient):
         client.with_eac_token()
         response = client.get("/adage/v1/venues/a_fake_siret")
 
         assert response.status_code == 404
         assert response.json == {"code": "VENUES_NOT_FOUND"}
 
-    def test_get_venues_from_siret_soft_deleted(self, client):
+    def test_get_venues_from_siret_soft_deleted(self, client: TestClient):
         soft_deleted_venue = offerers_factories.CollectiveVenueFactory(siret="12345678912345")
         soft_deleted_venue.isSoftDeleted = True
         db.session.add(soft_deleted_venue)

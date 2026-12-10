@@ -41,6 +41,7 @@ class VenueModel(HttpBodyModel):
     latitude: float | None
     longitude: float | None
     city: str | None
+    inseeCode: str | None
     publicName: str
     description: str | None
     collectiveDescription: str | None
@@ -95,6 +96,7 @@ class VenueModel(HttpBodyModel):
             latitude=float(venue.offererAddress.address.latitude),
             longitude=float(venue.offererAddress.address.longitude),
             city=venue.offererAddress.address.city,
+            inseeCode=venue.offererAddress.address.inseeCode,
             publicName=venue.publicName,
             description=venue.description,
             collectiveDescription=venue.collectiveDescription,

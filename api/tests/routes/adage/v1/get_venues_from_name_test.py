@@ -1,9 +1,17 @@
-import pcapi.core.educational.factories as educational_factories
+import pytest
+
+from pcapi.core.educational import factories as educational_factories
 from pcapi.core.offerers import factories as offerers_factories
+from pcapi.models import db
+
+from tests.conftest import TestClient
+
+
+pytestmark = pytest.mark.usefixtures("db_session")
 
 
 class Returns200Test:
-    def test_get_venues_from_name(self, client, db_session) -> None:
+    def test_get_venues_from_name(self, client: TestClient):
         venue1 = offerers_factories.VenueWithoutSiretFactory(
             name="a beautiful name",
             isPermanent=True,
@@ -22,8 +30,8 @@ class Returns200Test:
             name="a beautiful name",
         )
         former_virtual_venue.isSoftDeleted = True
-        db_session.add(former_virtual_venue)
-        db_session.commit()
+        db.session.add(former_virtual_venue)
+        db.session.commit()
 
         client.with_eac_token()
         response = client.get("/adage/v1/venues/name/utiful%20name")
@@ -33,7 +41,7 @@ class Returns200Test:
         assert len(response_venues) == 2
         assert {venue["id"] for venue in response_venues} == {venue1.id, venue2.id}
 
-    def test_get_venues_from_name_case_incensitive(self, client, db_session) -> None:
+    def test_get_venues_from_name_case_incensitive(self, client: TestClient):
         venue = offerers_factories.VenueWithoutSiretFactory(
             name="a beautifUl name",
             isPermanent=True,
@@ -48,8 +56,8 @@ class Returns200Test:
             name="a beautiful name",
         )
         former_virtual_venue.isSoftDeleted = True
-        db_session.add(former_virtual_venue)
-        db_session.commit()
+        db.session.add(former_virtual_venue)
+        db.session.commit()
 
         client.with_eac_token()
         response = client.get("/adage/v1/venues/name/utiful%20Name")
@@ -59,7 +67,7 @@ class Returns200Test:
         assert len(response_venues) == 1
         assert response_venues[0]["id"] == venue.id
 
-    def test_get_venues_from_name_serialization(self, client, db_session) -> None:
+    def test_get_venues_from_name_serialization(self, client: TestClient):
         domain1 = educational_factories.EducationalDomainFactory()
         domain2 = educational_factories.EducationalDomainFactory()
         venue1 = offerers_factories.VenueWithoutSiretFactory(
@@ -91,6 +99,7 @@ class Returns200Test:
                     "latitude": float(venue_address.latitude),
                     "longitude": float(venue_address.longitude),
                     "city": venue_address.city,
+                    "inseeCode": venue_address.inseeCode,
                     "siret": venue1.siret,
                     "publicName": venue1.publicName,
                     "description": venue1.description,
@@ -120,7 +129,7 @@ class Returns200Test:
             ]
         }
 
-    def test_get_venues_from_name_with_diacritic_in_name_in_db(self, client, db_session) -> None:
+    def test_get_venues_from_name_with_diacritic_in_name_in_db(self, client: TestClient):
         venue = offerers_factories.VenueWithoutSiretFactory(
             name="à ñÅmé wïth ç",
             isPermanent=True,
@@ -138,7 +147,7 @@ class Returns200Test:
         assert len(response_venues) == 1
         assert response_venues[0]["id"] == venue.id
 
-    def test_get_venues_from_name_with_diacritic_in_public_name_in_db(self, client, db_session) -> None:
+    def test_get_venues_from_name_with_diacritic_in_public_name_in_db(self, client: TestClient):
         venue = offerers_factories.VenueWithoutSiretFactory(
             name="pouet",
             publicName="à ñÅmé wïth ç",
@@ -157,7 +166,7 @@ class Returns200Test:
         assert len(response_venues) == 1
         assert response_venues[0]["id"] == venue.id
 
-    def test_get_venues_from_name_with_diacritic_in_name_in_request(self, client, db_session) -> None:
+    def test_get_venues_from_name_with_diacritic_in_name_in_request(self, client: TestClient):
         venue = offerers_factories.VenueWithoutSiretFactory(
             name="a name with c",
             isPermanent=True,
@@ -175,7 +184,7 @@ class Returns200Test:
         assert len(response_venues) == 1
         assert response_venues[0]["id"] == venue.id
 
-    def test_get_venues_from_name_with_diacritic_in_name_in_request_and_db(self, client, db_session) -> None:
+    def test_get_venues_from_name_with_diacritic_in_name_in_request_and_db(self, client: TestClient):
         venue = offerers_factories.VenueWithoutSiretFactory(
             name="à ñÅmé wïth ç",
             isPermanent=True,
@@ -193,7 +202,7 @@ class Returns200Test:
         assert len(response_venues) == 1
         assert response_venues[0]["id"] == venue.id
 
-    def test_get_venues_ignore_union_request(self, client, db_session) -> None:
+    def test_get_venues_ignore_union_request(self, client: TestClient):
         venue = offerers_factories.VenueWithoutSiretFactory(
             name="a-composed-name",
             isPermanent=True,
@@ -211,7 +220,7 @@ class Returns200Test:
         assert len(response_venues) == 1
         assert response_venues[0]["id"] == venue.id
 
-    def test_get_venues_ignore_union_db(self, client, db_session) -> None:
+    def test_get_venues_ignore_union_db(self, client: TestClient):
         venue = offerers_factories.VenueWithoutSiretFactory(
             name="a-composed-name",
             isPermanent=True,
@@ -229,15 +238,15 @@ class Returns200Test:
         assert len(response_venues) == 1
         assert response_venues[0]["id"] == venue.id
 
-    def test_get_relative_venues_from_name(self, client, db_session) -> None:
+    def test_get_relative_venues_from_name(self, client: TestClient):
         offerer = offerers_factories.OffererFactory()
         venue1 = offerers_factories.VenueFactory(managingOfferer=offerer, name="azerty", isPermanent=True)
         venue2 = offerers_factories.VenueFactory(managingOfferer=offerer, name="z123", isPermanent=False)
         # same offerer but soft deleted -> should not appear in the result
         venue3 = offerers_factories.VenueFactory(managingOfferer=offerer, name="z124", isPermanent=True)
         venue3.isSoftDeleted = True
-        db_session.add(venue3)
-        db_session.commit()
+        db.session.add(venue3)
+        db.session.commit()
         offerers_factories.VenueFactory(isPermanent=True)
 
         client.with_eac_token()
@@ -256,6 +265,7 @@ class Returns200Test:
                     "latitude": float(venue1_address.latitude),
                     "longitude": float(venue1_address.longitude),
                     "city": venue1_address.city,
+                    "inseeCode": venue1_address.inseeCode,
                     "siret": venue1.siret,
                     "publicName": venue1.publicName,
                     "description": venue1.description,
@@ -286,6 +296,7 @@ class Returns200Test:
                     "latitude": float(venue2_address.latitude),
                     "longitude": float(venue2_address.longitude),
                     "city": venue2_address.city,
+                    "inseeCode": venue2_address.inseeCode,
                     "siret": venue2.siret,
                     "publicName": venue2.publicName,
                     "description": venue2.description,
@@ -318,7 +329,7 @@ class Returns200Test:
 
 
 class Returns404Test:
-    def test_when_no_venue_is_found(self, client, db_session) -> None:
+    def test_when_no_venue_is_found(self, client: TestClient):
         offerers_factories.VenueFactory(name="not the same")
 
         client.with_eac_token()
@@ -327,11 +338,11 @@ class Returns404Test:
         assert response.status_code == 404
         assert response.json == {"code": "VENUES_NOT_FOUND"}
 
-    def test_when_no_venue_is_found_soft_deleted(self, client, db_session) -> None:
+    def test_when_no_venue_is_found_soft_deleted(self, client: TestClient):
         venue = offerers_factories.CollectiveVenueFactory(name="a beautiful name")
         venue.isSoftDeleted = True
-        db_session.add(venue)
-        db_session.commit()
+        db.session.add(venue)
+        db.session.commit()
 
         client.with_eac_token()
         response = client.get("/adage/v1/venues/name/utiful%20name")
