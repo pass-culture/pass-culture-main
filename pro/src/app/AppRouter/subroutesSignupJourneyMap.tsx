@@ -48,6 +48,15 @@ export const routesSignupJourney: CustomRouteGroupChild[] = [
     },
   },
   {
+    lazy: () => import('@/pages/SignupJourney/Documents/Documents'),
+    loader: withUserPermissions(mustBeAuthenticated),
+    path: 'documents',
+    handle: {
+      title: 'Justificatifs - Parcours d’inscription',
+    },
+    featureName: 'WIP_ENABLE_SIGNUP_DOCS_UPLOAD',
+  },
+  {
     lazy: () => import('@/pages/SignupJourney/Validation/Validation'),
     loader: withUserPermissions(mustBeAuthenticated),
     path: 'confirmation',
