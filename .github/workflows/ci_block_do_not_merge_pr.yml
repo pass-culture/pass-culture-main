@@ -10,9 +10,12 @@ on:
       - synchronize
       - reopened
 
+permissions: {}
+
 jobs:
   check-forbidden-pr-label:
     name: check-forbidden-pr-label # same as job id to keep the required status check name unchanged
+    permissions: {}
     if: ${{ contains(github.event.pull_request.labels.*.name, 'do-not-merge') }}
     runs-on: ubuntu-latest
     continue-on-error: true

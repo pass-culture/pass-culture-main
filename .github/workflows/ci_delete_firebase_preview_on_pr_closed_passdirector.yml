@@ -4,6 +4,8 @@ on:
   pull_request: 
     types: closed
 
+permissions: {}
+
 jobs:
   delete-pro-firebase-preview-deployment:
     name: "Delete pro preview deployment"

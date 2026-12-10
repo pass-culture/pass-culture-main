@@ -22,13 +22,13 @@ on:
       PASSCULTURE_GITHUB_ACTION_APP_ID: { required: true }
       PASSCULTURE_GITHUB_ACTION_APP_PRIVATE_KEY: { required: true }
 
-permissions:
-  contents: write
-  id-token: write
+permissions: {}
 
 jobs:
   create-pre-release-on-github:
     name: Create pre-release on GitHub
+    permissions:
+      contents: read
     runs-on: ubuntu-22.04
     steps:
       # we use a GH app token so that another workflow (deploy on staging) can be triggered on push

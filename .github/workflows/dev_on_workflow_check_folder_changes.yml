@@ -17,9 +17,14 @@ on:
         required: false
         default: false
 
+permissions: {}
+
 jobs:
   check-folder-changes:
     name: "Check folder changes"
+    permissions:
+      contents: read
+      pull-requests: read
     runs-on: ubuntu-22.04
     outputs:
       folder_changed: ${{ steps.folder-check-changed-files.outputs.any_modified }}

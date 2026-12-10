@@ -71,6 +71,8 @@ on:
         required: true
         description: "Private key for the Github application used to clone other repos"
 
+permissions: {}
+
 jobs:
   deploy-api:
     name: "Deploy api"
@@ -151,6 +153,9 @@ jobs:
 
   deploy-pro-on-firebase-testing:
     name: "Deploy pro on testing live channel"
+    permissions:
+      contents: read
+      id-token: write
     concurrency:
       group: deploy-pro-${{ inputs.environment }}
       cancel-in-progress: false
@@ -172,6 +177,9 @@ jobs:
 
   publish-pro-to-live-on-firebase:
     name: "Deploy pro"
+    permissions:
+      contents: read
+      id-token: write
     concurrency:
       group: deploy-pro-${{ inputs.environment }}
       cancel-in-progress: false
@@ -189,6 +197,7 @@ jobs:
 
   deploys-outcome:
     name: Check deploys outcome
+    permissions: {}
     needs:
       - deploy-api
       - deploy-api-doc-on-firebase

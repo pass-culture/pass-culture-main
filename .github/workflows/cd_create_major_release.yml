@@ -8,7 +8,7 @@ on:
       timezone: "Europe/Paris"
   workflow_dispatch:
 
-permissions: write-all
+permissions: {}
 
 env:
   REPO_URL: "${{ github.server_url }}/${{ github.repository }}"
@@ -17,6 +17,8 @@ env:
 jobs:
   check-major-release-creation-is-allowed: # TODO (tcoudray-pass, 15/04/2026) Refacto when we get rid of the old workflow
     name: Check major release creation is allowed
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -40,6 +42,8 @@ jobs:
 
   compute-major-version-variables:
     name: Compute major version variables
+    permissions:
+      contents: read
     needs: check-major-release-creation-is-allowed
     runs-on: ubuntu-latest
     outputs:
@@ -84,6 +88,8 @@ jobs:
           echo "message-base=$message_base" >> "$GITHUB_OUTPUT"
 
   notify-workflow-start:
+    permissions:
+      contents: read
     needs: compute-major-version-variables
     name: Notify major release creation has started
     uses: $/.github/workflows/slack_post_message_workflow.yml
@@ -97,6 +103,9 @@ jobs:
 
   create-release:
     name: Create major release
+    permissions:
+      contents: read
+      id-token: write
     needs: compute-major-version-variables
     uses: $/.github/workflows/cd_sub_create_release.yml
     with:
@@ -109,6 +118,7 @@ jobs:
 
   edit-maintenance-branches:
     name: Edit maintenance branches
+    permissions: {}
     needs: [create-release, compute-major-version-variables]
     runs-on: ubuntu-22.04
     steps:
@@ -150,6 +160,8 @@ jobs:
 
   notify-success:
     name: "Send workflow success notification"
+    permissions:
+      contents: read
     needs:
       - notify-workflow-start
       - compute-major-version-variables
@@ -167,6 +179,8 @@ jobs:
 
   notify-failure:
     name: "Send workflow failure notification"
+    permissions:
+      contents: read
     needs:
       - notify-workflow-start
       - compute-major-version-variables

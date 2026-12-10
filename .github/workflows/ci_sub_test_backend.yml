@@ -15,9 +15,13 @@ defaults:
   run:
     working-directory: api
 
+permissions: {}
+
 jobs:
   quality-checks:
     name: "Quality checks"
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -48,6 +52,8 @@ jobs:
 
   ruff-checks:
     name: "Ruff"
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -66,6 +72,8 @@ jobs:
 
   tests-database:
     name: "Test database schema"
+    permissions:
+      contents: read
     env:
       RUN_ENV: tests
       DATABASE_URL_TEST: postgresql://pytest:pytest@postgres:5432/pass_culture
@@ -245,6 +253,8 @@ jobs:
 
   restore-test-durations:
     name: Restore pytest durations
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     outputs:
       # This output will be used to know if we had a cache hit (exact match or not), or no cache hit at all.
@@ -288,6 +298,9 @@ jobs:
           path: /tests/.test_durations
 
   pytest:
+    permissions:
+      contents: read
+      checks: write
     needs: restore-test-durations
     name: "Pytest ${{ matrix.pytest_args.description }} : ${{ matrix.group }}/4"
     env:
@@ -432,6 +445,8 @@ jobs:
 
   cache-test-durations:
     name: Cache test durations
+    permissions:
+      contents: read
     needs: pytest
     if: github.run_attempt == 1 && (success() || failure())
     runs-on: ubuntu-latest

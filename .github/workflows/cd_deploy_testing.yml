@@ -7,11 +7,14 @@ on:
     - cron: "30 7-18 * * 1-5"
       timezone: "Europe/Paris"
 
-permissions: write-all
+permissions: {}
 
 jobs:
   check-docker-images-exist:
     name: Check docker images exist for sha ${{ github.sha }}
+    permissions:
+      contents: read
+      id-token: write
     environment: pcapi-tst
     runs-on: ubuntu-latest
     outputs:
@@ -62,6 +65,9 @@ jobs:
 
   create-docker-images-on-registry:
     name: Build and tag version
+    permissions:
+      contents: read
+      id-token: write
     needs: check-docker-images-exist
     if: needs.check-docker-images-exist.outputs.pcapi-exists == 'false' || needs.check-docker-images-exist.outputs.pcapi-console-exists == 'false'
     uses: $/.github/workflows/cd_sub_create_docker_images_on_registry.yml
@@ -74,6 +80,9 @@ jobs:
 
   deploy:
     name: Deploy to testing
+    permissions:
+      contents: read
+      id-token: write
     needs:
       - check-docker-images-exist
       - create-docker-images-on-registry
@@ -99,6 +108,8 @@ jobs:
 
   notify-failure:
     name: Notify deployment has failed
+    permissions:
+      contents: read
     needs: deploy
     if: always() && (failure() || cancelled())
     uses: $/.github/workflows/slack_post_message_workflow.yml

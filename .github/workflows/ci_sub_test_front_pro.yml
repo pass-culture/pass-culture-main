@@ -7,9 +7,13 @@ defaults:
   run:
     working-directory: pro
 
+permissions: {}
+
 jobs:
   run-quality-checks:
     name: Quality checks
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -54,6 +58,9 @@ jobs:
 
   run-unit-tests:
     name: Unit tests
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -135,6 +142,10 @@ jobs:
 
   merge-reports:
     name: merge-reports # same as job id to keep the required status check name unchanged
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: read
     if: ${{ !cancelled() }}
     needs: run-unit-tests
 

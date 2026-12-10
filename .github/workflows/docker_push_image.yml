@@ -35,13 +35,14 @@ on:
       PASSCULTURE_GITHUB_ACTION_APP_PRIVATE_KEY:
         required: true
 
-permissions:
-  contents: read
-  id-token: write
+permissions: {}
 
 jobs:
   push-images:
     name: Push Docker image
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-22.04
     environment:
       name: ${{ inputs.environment }}

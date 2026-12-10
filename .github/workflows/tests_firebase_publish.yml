@@ -12,11 +12,13 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
   deploy-pro-on-firebase-testing:
     name: Deploy pro on testing a dedicated channel
+    permissions:
+      contents: read
+      id-token: write
     concurrency:
       group: deploy-pro-testing
       cancel-in-progress: false
@@ -33,6 +35,9 @@ jobs:
 
   publish-pro-to-live-on-firebase:
     name: Publish pro
+    permissions:
+      contents: read
+      id-token: write
     concurrency:
       group: deploy-pro-testing
       cancel-in-progress: false

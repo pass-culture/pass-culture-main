@@ -26,7 +26,7 @@ on:
         default: false
         type: boolean
 
-permissions: write-all
+permissions: {}
 
 env:
   PASSDIRECTOR_VERSION: v0.7.2
@@ -34,6 +34,8 @@ env:
 jobs:
   deploy-preview-env-init:
     name: Init
+    permissions:
+      contents: read
     environment:
       name: pcapi-preview
       deployment: false
@@ -77,6 +79,9 @@ jobs:
 
   deploy-pro-on-firebase-preview-env:
     name: Deploy preview environment for PRO
+    permissions:
+      contents: read
+      id-token: write
     needs:
       - deploy-preview-env-init
     uses: $/.github/workflows/cd_sub_deploy_front_pro_preview.yml
@@ -91,6 +96,8 @@ jobs:
 
   build-pcapi:
     name: Build pcapi docker image
+    permissions:
+      contents: read
     needs:
       - deploy-preview-env-init
     if: inputs.front-only == false
@@ -102,6 +109,9 @@ jobs:
 
   push-pcapi:
     name: Push pcapi docker image to artifact registry
+    permissions:
+      contents: read
+      id-token: write
     needs:
       - deploy-preview-env-init
       - build-pcapi
@@ -212,6 +222,8 @@ jobs:
 
   ensure-preview-env-ready:
     name: Ensure preview environment is ready
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     environment:
       name: pcapi-preview

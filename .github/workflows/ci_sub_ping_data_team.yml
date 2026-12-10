@@ -9,9 +9,14 @@ on:
       PASSCULTURE_GITHUB_ACTION_APP_ID: { required: true }
       SLACK_BOT_TOKEN: { required: true }
 
+permissions: {}
+
 jobs:
   pr-info:
     name: Retrieve pull request informations
+    permissions:
+      contents: read
+      pull-requests: read
     runs-on: ubuntu-22.04
     outputs:
       pr_url: ${{ steps.pr.outputs.url }}
@@ -24,6 +29,8 @@ jobs:
         id: "pr"
 
   slack-notification:
+    permissions:
+      contents: read
     needs: pr-info
     uses: $/.github/workflows/slack_post_message_workflow.yml
     with:

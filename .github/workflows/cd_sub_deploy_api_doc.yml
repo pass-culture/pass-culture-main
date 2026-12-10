@@ -23,6 +23,8 @@ on:
 env:
   API_DOC_FOLDER: "api/documentation"
 
+permissions: {}
+
 jobs:
   deploy-api-doc-on-firebase:
     name: "Deploy api doc on firebase"

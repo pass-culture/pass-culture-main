@@ -18,6 +18,8 @@ defaults:
   run:
     working-directory: pro
 
+permissions: {}
+
 jobs:
   publish-to-live-channel:
     name: Publish pro to live channel

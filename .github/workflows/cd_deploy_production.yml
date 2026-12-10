@@ -4,11 +4,12 @@ run-name: "Deploy ${{ github.ref }} to production by @${{ github.actor }}"
 
 on: workflow_dispatch
 
-permissions: write-all
+permissions: {}
 
 jobs:
   check-ref-is-a-version-tag:
     name: Check tag is a version tag
+    permissions: {}
     runs-on: ubuntu-22.04
     steps:
       - name: "Check workflow ref"
@@ -22,6 +23,8 @@ jobs:
 
   ask-for-review-on-slack:
     name: Ask for deployment review on Slack
+    permissions:
+      contents: read
     needs: check-ref-is-a-version-tag
     uses: $/.github/workflows/slack_post_message_workflow.yml
     with:
@@ -34,6 +37,8 @@ jobs:
 
   version:
     name: "Version"
+    permissions:
+      contents: read
     needs: check-ref-is-a-version-tag
     runs-on: ubuntu-22.04
     # `deploy` is an artificial environment with protection rules, which allows a single required review instead of many
@@ -55,6 +60,8 @@ jobs:
 
   notify-deployment-confirmed:
     name: Update message with deployment confirmation
+    permissions:
+      contents: read
     needs: [ask-for-review-on-slack, version]
     uses: $/.github/workflows/slack_update_message_workflow.yml
     with:
@@ -68,6 +75,9 @@ jobs:
 
   deploy:
     name: Deploy
+    permissions:
+      contents: read
+      id-token: write
     needs: version
     uses: $/.github/workflows/cd_sub_deploy_app.yml
     strategy:
@@ -102,6 +112,8 @@ jobs:
 
   publish-github-release:
     name: Publish GitHub release
+    permissions:
+      contents: write
     runs-on: ubuntu-22.04
     needs: deploy
     steps:
@@ -120,6 +132,8 @@ jobs:
 
   notify-success:
     name: Notify deployment has succeeded
+    permissions:
+      contents: read
     needs: [version, deploy]
     if: always() && !failure() && !cancelled()
     uses: $/.github/workflows/slack_post_message_workflow.yml
@@ -133,6 +147,8 @@ jobs:
 
   notify-failure:
     name: Notify deployment has failed
+    permissions:
+      contents: read
     needs: [version, deploy]
     if: always() && (failure() || cancelled())
     uses: $/.github/workflows/slack_post_message_workflow.yml

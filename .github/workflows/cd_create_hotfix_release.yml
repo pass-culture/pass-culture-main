@@ -4,11 +4,12 @@ run-name: "Create a hotfix release from ${{ github.ref }}"
 
 on: workflow_dispatch
 
-permissions: write-all
+permissions: {}
 
 jobs:
   check-github-ref-is-maint-branch:
     name: Check Github ref is a maintenance branch
+    permissions: {}
     runs-on: ubuntu-22.04
     steps:
       - env:
@@ -20,6 +21,8 @@ jobs:
           fi
 
   compute-hotfix-tag-number:
+    permissions:
+      contents: read
     # Compute the next hotfix version
     # Example: given branch maint/v200 and existing tags v200.0.0, v200.0.1 then output == 200.0.2
     name: Compute hotfix tag number
@@ -44,6 +47,9 @@ jobs:
 
   create-release:
     name: Create hotfix release
+    permissions:
+      contents: read
+      id-token: write
     needs: compute-hotfix-tag-number
     uses: $/.github/workflows/cd_sub_create_release.yml
     with:
@@ -56,6 +62,8 @@ jobs:
 
   notify-success:
     name: "Send workflow success notification"
+    permissions:
+      contents: read
     needs: [create-release, compute-hotfix-tag-number]
     if: always() && !failure() && !cancelled()
     uses: $/.github/workflows/slack_post_message_workflow.yml
@@ -69,6 +77,8 @@ jobs:
 
   notify-failure:
     name: "Send workflow failure notification"
+    permissions:
+      contents: read
     needs: [create-release, compute-hotfix-tag-number]
     if: always() && (failure() || cancelled())
     uses: $/.github/workflows/slack_post_message_workflow.yml

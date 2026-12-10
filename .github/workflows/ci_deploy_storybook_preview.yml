@@ -13,11 +13,13 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
   build-and-deploy-storybook:
     name: "Build and deploy Storybook"
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-22.04
     steps:
       - name: "Checkout 🛎️"
