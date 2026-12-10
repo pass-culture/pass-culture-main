@@ -14,7 +14,6 @@ import {
 } from '@/commons/utils/localStorageManager'
 import { unhumanizeSiret } from '@/commons/utils/siren'
 import { SIGNUP_STEP_IDS } from '@/components/SignupStepper/constants'
-import { SignupStepper } from '@/components/SignupStepper/SignupStepper'
 import {
   SiretInputForm,
   type SiretInputFormValues,
@@ -25,6 +24,7 @@ import {
   DEFAULT_ACTIVITY_VALUES,
   DEFAULT_OFFERER_FORM_VALUES,
 } from '../constants'
+import commonStyles from '../SignupJourney.module.scss'
 import {
   type Offerer as OffererType,
   useSignupJourneyContext,
@@ -34,7 +34,6 @@ import {
   saveInitialAddressToStorage,
   saveOffererToStorage,
 } from '../storage'
-import styles from './Offerer.module.scss'
 
 export const Offerer = (): JSX.Element => {
   const { logEvent } = useAnalytics()
@@ -170,16 +169,15 @@ export const Offerer = (): JSX.Element => {
   }
 
   const submitElement = (isSubmitting: boolean) => (
-    <div className={styles['next-actions']}>
+    <div className={commonStyles['next-actions-center']}>
       <Button type="submit" label="Continuer" disabled={isSubmitting} />
     </div>
   )
 
   return (
-    <div className={styles['offerer-container']}>
-      <SignupStepper />
-      <h1 className={styles['title']}>Votre numéro SIRET</h1>
-      <p className={styles['subheading-description']}>
+    <>
+      <h1 className={commonStyles['title']}>Votre numéro SIRET</h1>
+      <p className={commonStyles['subheading-description']}>
         Le SIRET est un identifiant à 14 chiffres attribué à chaque structure.
         Vous le trouverez sur vos documents administratifs (avis de situation
         SIRENE, factures, contrats).
@@ -192,7 +190,7 @@ export const Offerer = (): JSX.Element => {
         checkShouldSubmit={beforeCallCheck}
         handleSiretData={handleSiretData}
       />
-    </div>
+    </>
   )
 }
 

@@ -8,6 +8,7 @@ import { Button } from '@/design-system/Button/Button'
 import { ButtonVariant } from '@/design-system/Button/types'
 
 import { SignupJourneyAction } from '../constants'
+import commonStyles from '../SignupJourney.module.scss'
 import styles from './ConfirmedAttachment.module.scss'
 
 export const ConfirmedAttachment = (): JSX.Element => {
@@ -23,9 +24,9 @@ export const ConfirmedAttachment = (): JSX.Element => {
     void navigate(getUserDefaultPath())
   }
   return (
-    <div className={styles['confirmed-attachment-container']}>
+    <>
       <div>
-        <h1 className={styles['title']}>Votre demande a été envoyée</h1>
+        <h1 className={commonStyles['title']}>Votre demande a été envoyée</h1>
         <p className={styles['subheading-description']}>
           Nos équipes valideront votre rattachement par email. Vous aurez alors
           accès à l'ensemble des fonctionnalités du pass Culture Pro.
@@ -36,7 +37,7 @@ export const ConfirmedAttachment = (): JSX.Element => {
         variant={ButtonVariant.PRIMARY}
         label="Accéder à mon espace"
       />
-    </div>
+    </>
   )
 }
 

@@ -10,7 +10,6 @@ import { AddressManual } from '@/ui-kit/form/AddressManual/AddressManual'
 
 import { useSignupJourneyContext } from '../SignupJourneyContext'
 import type { Address } from '../types'
-import styles from './OffererAuthenticationForm.module.scss'
 
 export interface OffererAuthenticationFormValues extends Address {
   siret: string
@@ -63,10 +62,7 @@ export const OffererAuthenticationForm = (): JSX.Element => {
             error={errors.publicName?.message}
           />
         </FormLayout.Row>
-        <FormLayout.Row
-          mdSpaceAfter
-          className={styles['open-to-public-toggle']}
-        >
+        <FormLayout.Row mdSpaceAfter>
           <OpenToPublicToggle
             error={errors.isOpenToPublic?.message}
             onChange={(e) => {

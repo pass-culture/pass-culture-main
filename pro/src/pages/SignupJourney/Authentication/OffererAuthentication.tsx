@@ -10,7 +10,6 @@ import { removeQuotes } from '@/commons/utils/removeQuotes'
 import { resetReactHookFormAddressFields } from '@/commons/utils/resetAddressFields'
 import { FormLayout } from '@/components/FormLayout/FormLayout'
 import { SIGNUP_STEP_IDS } from '@/components/SignupStepper/constants'
-import { SignupStepper } from '@/components/SignupStepper/SignupStepper'
 import { Banner, BannerVariants } from '@/design-system/Banner/Banner'
 import { Button } from '@/design-system/Button/Button'
 import {
@@ -28,6 +27,7 @@ import {
   DEFAULT_ADDRESS_FORM_VALUES,
   DEFAULT_OFFERER_FORM_VALUES,
 } from '../constants'
+import commonStyles from '../SignupJourney.module.scss'
 import { type Offerer, useSignupJourneyContext } from '../SignupJourneyContext'
 import {
   cleanSignupJourneyStorage,
@@ -166,10 +166,9 @@ export const OffererAuthentication = (): JSX.Element => {
   }
 
   return (
-    <div className={styles['offerer-authentication-container']}>
-      <SignupStepper />
-      <h1 className={styles['title']}>Votre structure</h1>
-      <p className={styles['subheading-description']}>
+    <>
+      <h1 className={commonStyles['title']}>Votre structure</h1>
+      <p className={commonStyles['subheading-description']}>
         Vérifiez les informations récupérées depuis votre SIRET et complétez les
         champs manquants. Les champs suivis d’un * sont obligatoires.
       </p>
@@ -209,7 +208,7 @@ export const OffererAuthentication = (): JSX.Element => {
             <div className={styles['displaying-data']}>
               <div className={styles['displaying-data-header']}>
                 <div className={styles['displaying-data-title-wrapper']}>
-                  <h2 className={styles['subtitle']}>Informations</h2>
+                  <h2 className={commonStyles['subtitle']}>Informations</h2>
                 </div>
                 <Button
                   as="router-link"
@@ -233,7 +232,7 @@ export const OffererAuthentication = (): JSX.Element => {
             </div>
             <OffererAuthenticationForm />
 
-            <div className={styles['next-actions']}>
+            <div className={commonStyles['next-actions-center']}>
               <Button
                 type="submit"
                 label="Continuer"
@@ -250,7 +249,7 @@ export const OffererAuthentication = (): JSX.Element => {
           </form>
         </FormProvider>
       </FormLayout>
-    </div>
+    </>
   )
 }
 

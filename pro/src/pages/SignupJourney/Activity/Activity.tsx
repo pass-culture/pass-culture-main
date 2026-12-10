@@ -8,7 +8,6 @@ import { useAnalytics } from '@/app/App/analytics/firebase'
 import { Events } from '@/commons/core/FirebaseEvents/constants'
 import { FormLayout } from '@/components/FormLayout/FormLayout'
 import { SIGNUP_STEP_IDS } from '@/components/SignupStepper/constants'
-import { SignupStepper } from '@/components/SignupStepper/SignupStepper'
 import { Button } from '@/design-system/Button/Button'
 import { ButtonVariant } from '@/design-system/Button/types'
 
@@ -17,6 +16,7 @@ import {
   DEFAULT_ADDRESS_FORM_VALUES,
   DEFAULT_OFFERER_FORM_VALUES,
 } from '../constants'
+import commonStyles from '../SignupJourney.module.scss'
 import {
   type ActivityContext,
   useSignupJourneyContext,
@@ -29,7 +29,6 @@ import {
   tryRestoreInitialAddressFromStorage,
   tryRestoreOffererFromStorage,
 } from '../storage'
-import styles from './Activity.module.scss'
 import { ActivityForm, type ActivityFormValues } from './ActivityForm'
 import { defaultActivityFormValues } from './constants'
 import { validationSchema } from './validationSchema'
@@ -156,10 +155,9 @@ export const Activity = () => {
   ])
 
   return (
-    <div className={styles['activity-container']}>
-      <SignupStepper />
-      <h1 className={styles['title']}>Votre activité</h1>
-      <p className={styles['subheading-description']}>
+    <>
+      <h1 className={commonStyles['title']}>Votre activité</h1>
+      <p className={commonStyles['subheading-description']}>
         Ces informations déterminent la visibilité de vos offres auprès des
         jeunes et des enseignants. Les champs suivis d’un * sont obligatoires.
       </p>
@@ -172,7 +170,7 @@ export const Activity = () => {
           >
             <ActivityForm />
 
-            <div className={styles['next-actions']}>
+            <div className={commonStyles['next-actions']}>
               <Button
                 type="button"
                 label="Retour"
@@ -203,7 +201,7 @@ export const Activity = () => {
           </form>
         </FormProvider>
       </FormLayout>
-    </div>
+    </>
   )
 }
 
