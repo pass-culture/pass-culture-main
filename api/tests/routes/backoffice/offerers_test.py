@@ -26,6 +26,7 @@ from pcapi.core.history import factories as history_factories
 from pcapi.core.history import models as history_models
 from pcapi.core.mails import testing as mails_testing
 from pcapi.core.mails.transactional import brevo_template_ids
+from pcapi.core.offerers import constants as offerers_constants
 from pcapi.core.offerers import factories as offerers_factories
 from pcapi.core.offerers import models as offerers_models
 from pcapi.core.offers import factories as offers_factories
@@ -2118,7 +2119,7 @@ class ListOfferersToValidateTest(GetEndpointHelper):
         tag = offerers_factories.OffererTagFactory(label="Magic Tag")
         category = (
             db.session.query(offerers_models.OffererTagCategory)
-            .filter(offerers_models.OffererTagCategory.name == "homologation")
+            .filter(offerers_models.OffererTagCategory.name == offerers_constants.HOMOLOGATION_TAG_CATEGORY_NAME)
             .one()
         )
         offerers_factories.OffererTagCategoryMappingFactory(tagId=tag.id, categoryId=category.id)
@@ -2861,9 +2862,7 @@ class ValidateOffererTest(ActivateOffererHelper):
     def test_validate_offerer(self, legit_user, authenticated_client, review_all_offers, confidence_level):
         user_offerer = offerers_factories.UserNotValidatedOffererFactory()
         offerer = user_offerer.offerer
-        venues = offerers_factories.VenueFactory.create_batch(
-            2, managingOfferer=offerer, validationStatus=offerers_models.VenueValidationStatus.PENDING
-        )
+        venues = offerers_factories.PendingVenueFactory.create_batch(2, managingOfferer=offerer)
 
         response = self.post_to_endpoint(
             authenticated_client,
@@ -3021,9 +3020,7 @@ class RejectOffererTest(DeactivateOffererHelper):
         user = users_factories.NonAttachedProFactory()
         offerer = offerers_factories.NewOffererFactory()
         user_offerer = offerers_factories.UserOffererFactory(user=user, offerer=offerer)
-        venue = offerers_factories.VenueFactory(
-            managingOfferer=offerer, validationStatus=offerers_models.VenueValidationStatus.PENDING
-        )
+        venue = offerers_factories.PendingVenueFactory(managingOfferer=offerer)
         form = {"rejection_reason": "ELIGIBILITY"}
 
         response = self.post_to_endpoint(authenticated_client, offerer_id=offerer.id, form=form)
@@ -3170,9 +3167,7 @@ class SetOffererPendingTest(DeactivateOffererHelper):
     def test_set_offerer_pending(self, legit_user, authenticated_client, offerer_tags):
         non_homologation_tag = offerers_factories.OffererTagFactory(name="Tag conservé")
         offerer = offerers_factories.NewOffererFactory(tags=[non_homologation_tag, offerer_tags[0], offerer_tags[1]])
-        venue = offerers_factories.VenueFactory(
-            managingOfferer=offerer, validationStatus=offerers_models.VenueValidationStatus.REJECTED
-        )
+        venue = offerers_factories.RejectedVenueFactory(managingOfferer=offerer)
 
         response = self.post_to_endpoint(
             authenticated_client,
@@ -4096,12 +4091,7 @@ class BatchOffererValidateTest(PostEndpointHelper):
     )
     def test_batch_set_offerer_validate(self, legit_user, authenticated_client, review_all_offers, confidence_level):
         _offerers = offerers_factories.NewOffererFactory.create_batch(3)
-        venues = [
-            offerers_factories.VenueFactory(
-                managingOfferer=offerer, validationStatus=offerers_models.VenueValidationStatus.PENDING
-            )
-            for offerer in _offerers
-        ]
+        venues = [offerers_factories.PendingVenueFactory(managingOfferer=offerer) for offerer in _offerers]
         parameter_ids = ",".join(str(offerer.id) for offerer in _offerers)
 
         response = self.post_to_endpoint(
@@ -4479,7 +4469,9 @@ class ListOffererTagsTest(GetEndpointHelper):
         assert rows[0]["Catégories"] == category.label
 
     def test_list_offerer_tag_categories(self, authenticated_client):
-        offerers_factories.OffererTagCategoryFactory(name="homologation", label="Homologation")
+        offerers_factories.OffererTagCategoryFactory(
+            name=offerers_constants.HOMOLOGATION_TAG_CATEGORY_NAME, label="Homologation"
+        )
         offerers_factories.OffererTagCategoryFactory(name="comptage", label="Comptage partenaires")
 
         with assert_num_queries(self.expected_num_queries):
@@ -4490,7 +4482,7 @@ class ListOffererTagsTest(GetEndpointHelper):
         assert len(rows) == 2
         assert rows[0]["Nom"] == "comptage"
         assert rows[0]["Libellé"] == "Comptage partenaires"
-        assert rows[1]["Nom"] == "homologation"
+        assert rows[1]["Nom"] == offerers_constants.HOMOLOGATION_TAG_CATEGORY_NAME
         assert rows[1]["Libellé"] == "Homologation"
 
 
@@ -4698,7 +4690,7 @@ class CreateOffererTagCategoryTest(PostEndpointHelper):
         assert created_category.label == form_data["label"]
 
     def test_create_with_already_existing_category(self, authenticated_client, offerer_tags):
-        form_data = {"name": "homologation", "label": "Duplicate category"}
+        form_data = {"name": offerers_constants.HOMOLOGATION_TAG_CATEGORY_NAME, "label": "Duplicate category"}
         response = self.post_to_endpoint(authenticated_client, form=form_data)
 
         assert response.status_code == 303

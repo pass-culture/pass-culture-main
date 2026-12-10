@@ -28,7 +28,7 @@ def create_industrial_individual_offerers() -> None:
 
     # offerer with tag but subscription row not yet created
     offerer = offerers_factories.NewOffererFactory.create(name="JOE AUTOENTREPRENEUR", tags=[ae_tag])
-    venue = offerers_factories.VenueFactory.create(name="JOE AUTOENTREPRENEUR", managingOfferer=offerer)
+    venue = offerers_factories.PendingVenueFactory.create(name="JOE AUTOENTREPRENEUR", managingOfferer=offerer)
     offerers_factories.UserOffererFactory.create(
         offerer=offerer,
         user__firstName="Joe",
@@ -51,7 +51,10 @@ def create_industrial_individual_offerers() -> None:
         offerer=offerer,
         comment="Première action",
     )
-    venue = offerers_factories.VenueFactory.create(name="JACK AUTOENTREPRENEUR", managingOfferer=offerer)
+    venue = offerers_factories.PendingVenueFactory.create(
+        name="JACK AUTOENTREPRENEUR",
+        managingOfferer=offerer,
+    )
     offerers_factories.UserOffererFactory.create(
         offerer=offerer,
         user__firstName="Jack",
@@ -75,7 +78,10 @@ def create_industrial_individual_offerers() -> None:
         offerer=offerer,
         comment="Première action",
     )
-    venue = offerers_factories.VenueFactory.create(name="WILLIAM AUTOENTREPRENEUR", managingOfferer=offerer)
+    venue = offerers_factories.VenueFactory.create(
+        name="WILLIAM AUTOENTREPRENEUR",
+        managingOfferer=offerer,
+    )
     offerers_factories.UserOffererFactory.create(
         offerer=offerer,
         user__firstName="William",
@@ -100,7 +106,10 @@ def create_industrial_individual_offerers() -> None:
         offerer=offerer,
         comment="Seconde action",
     )
-    venue = offerers_factories.VenueFactory.create(name="AVERELL AUTOENTREPRENEUR", managingOfferer=offerer)
+    venue = offerers_factories.VenueFactory.create(
+        name="AVERELL AUTOENTREPRENEUR",
+        managingOfferer=offerer,
+    )
     offerers_factories.UserOffererFactory.create(
         offerer=offerer,
         user__firstName="Averell",

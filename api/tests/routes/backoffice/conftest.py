@@ -8,6 +8,7 @@ from pcapi.core.bookings import factories as bookings_factories
 from pcapi.core.bookings import models as bookings_models
 from pcapi.core.educational import factories as educational_factories
 from pcapi.core.finance import factories as finance_factories
+from pcapi.core.offerers import constants as offerers_constants
 from pcapi.core.offerers import factories as offerers_factories
 from pcapi.core.offers import factories as offers_factories
 from pcapi.core.offers import models as offers_models
@@ -708,13 +709,17 @@ def collective_venue_booking_fixture(venue_with_accepted_bank_account, today):
 
 @pytest.fixture(name="adage_tag")
 def adage_tag_fixture():
-    category = offerers_factories.OffererTagCategoryFactory(name="homologation", label="Homologation")
+    category = offerers_factories.OffererTagCategoryFactory(
+        name=offerers_constants.HOMOLOGATION_TAG_CATEGORY_NAME, label="Homologation"
+    )
     return offerers_factories.OffererTagFactory(name="adage", label="ADAGE", categories=[category])
 
 
 @pytest.fixture(name="offerer_tags")
 def offerer_tags_fixture():
-    category = offerers_factories.OffererTagCategoryFactory(name="homologation", label="Homologation")
+    category = offerers_factories.OffererTagCategoryFactory(
+        name=offerers_constants.HOMOLOGATION_TAG_CATEGORY_NAME, label="Homologation"
+    )
     other_category = offerers_factories.OffererTagCategoryFactory(name="comptage", label="Comptage partenaires")
     tags = tuple(
         offerers_factories.OffererTagFactory(label=label, categories=[category])
@@ -729,7 +734,8 @@ def offerers_to_be_validated_fixture(offerer_tags):
     top_tag, collec_tag, public_tag, festival_tag = offerer_tags
 
     no_tag = offerers_factories.NewOffererFactory(name="A", siren="123001000")
-    offerers_factories.VenueFactory(
+    offerers_factories.PendingVenueFactory(
+        publicName="A",
         managingOfferer=no_tag,
         offererAddress__address__postalCode="35000",
         offererAddress__address__departmentCode="35",
@@ -737,7 +743,8 @@ def offerers_to_be_validated_fixture(offerer_tags):
     )
 
     top = offerers_factories.PendingOffererFactory(name="B", siren="123002008")
-    offerers_factories.VenueFactory(
+    offerers_factories.PendingVenueFactory(
+        publicName="B",
         managingOfferer=top,
         offererAddress__address__postalCode="29000",
         offererAddress__address__departmentCode="29",
@@ -745,7 +752,8 @@ def offerers_to_be_validated_fixture(offerer_tags):
     )
 
     collec = offerers_factories.NewOffererFactory(name="C", siren="123003006")
-    offerers_factories.VenueFactory(
+    offerers_factories.PendingVenueFactory(
+        publicName="C",
         managingOfferer=collec,
         offererAddress__address__postalCode="50170",
         offererAddress__address__departmentCode="50",
@@ -753,7 +761,8 @@ def offerers_to_be_validated_fixture(offerer_tags):
     )
 
     public = offerers_factories.PendingOffererFactory(name="D", siren="123004004")
-    offerers_factories.VenueFactory(
+    offerers_factories.PendingVenueFactory(
+        publicName="D",
         managingOfferer=public,
         offererAddress__address__postalCode="29300",
         offererAddress__address__departmentCode="29",
@@ -761,7 +770,8 @@ def offerers_to_be_validated_fixture(offerer_tags):
     )
 
     top_collec = offerers_factories.NewOffererFactory(name="E", siren="123005001")
-    offerers_factories.VenueFactory(
+    offerers_factories.PendingVenueFactory(
+        publicName="E",
         managingOfferer=top_collec,
         offererAddress__address__postalCode="35400",
         offererAddress__address__departmentCode="35",
@@ -769,7 +779,8 @@ def offerers_to_be_validated_fixture(offerer_tags):
     )
 
     top_public = offerers_factories.PendingOffererFactory(name="F", siren="123006009")
-    offerers_factories.VenueFactory(
+    offerers_factories.PendingVenueFactory(
+        publicName="F",
         managingOfferer=top_public,
         offererAddress__address__postalCode="44000",
         offererAddress__address__departmentCode="44",
@@ -795,16 +806,28 @@ def offerers_to_be_validated_fixture(offerer_tags):
     )
 
     # Other statuses
-    offerers_factories.OffererFactory(name="G")
-    offerers_factories.RejectedOffererFactory(name="H")
+    offerers_factories.VenueFactory(publicName="G", managingOfferer__name="G")
+    offerers_factories.RejectedVenueFactory(publicName="H", managingOfferer__name="H")
 
     # DMS ADAGE statuses
-    educational_factories.CollectiveDmsApplicationFactory(venue__managingOfferer=no_tag, state="accepte")
-    educational_factories.CollectiveDmsApplicationFactory(venue__managingOfferer=no_tag, state="refuse")
-    educational_factories.CollectiveDmsApplicationFactory(venue__managingOfferer=top, state="en_instruction")
-    educational_factories.CollectiveDmsApplicationFactory(venue__managingOfferer=collec, state="en_construction")
-    educational_factories.CollectiveDmsApplicationFactory(venue__managingOfferer=public, state="sans_suite")
-    educational_factories.CollectiveDmsApplicationFactory(venue__managingOfferer=top_collec, state="accepte")
+    educational_factories.CollectiveDmsApplicationFactory(
+        venue__publicName="A2", venue__managingOfferer=no_tag, state="accepte"
+    )
+    educational_factories.CollectiveDmsApplicationFactory(
+        venue__publicName="A3", venue__managingOfferer=no_tag, state="refuse"
+    )
+    educational_factories.CollectiveDmsApplicationFactory(
+        venue__publicName="B2", venue__managingOfferer=top, state="en_instruction"
+    )
+    educational_factories.CollectiveDmsApplicationFactory(
+        venue__publicName="C2", venue__managingOfferer=collec, state="en_construction"
+    )
+    educational_factories.CollectiveDmsApplicationFactory(
+        venue__publicName="D2", venue__managingOfferer=public, state="sans_suite"
+    )
+    educational_factories.CollectiveDmsApplicationFactory(
+        venue__publicName="E2", venue__managingOfferer=top_collec, state="accepte"
+    )
 
     return (no_tag, top, collec, public, top_collec, top_public)
 
