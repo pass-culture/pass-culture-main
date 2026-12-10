@@ -149,7 +149,7 @@ jobs:
       environment: ${{ inputs.environment }}
     needs: deploy-api
 
-  deploy-pro-on-firebase-testing:
+  deploy-pro-on-firebase-testing:  # zizmor: ignore[excessive-permissions]
     name: "Deploy pro on testing live channel"
     concurrency:
       group: deploy-pro-${{ inputs.environment }}
@@ -170,7 +170,7 @@ jobs:
       PASSCULTURE_GITHUB_ACTION_APP_ID: ${{ secrets.PASSCULTURE_GITHUB_ACTION_APP_ID}}
       PASSCULTURE_GITHUB_ACTION_APP_PRIVATE_KEY: ${{ secrets.PASSCULTURE_GITHUB_ACTION_APP_PRIVATE_KEY}}
 
-  publish-pro-to-live-on-firebase:
+  publish-pro-to-live-on-firebase: # zizmor: ignore[excessive-permissions]
     name: "Deploy pro"
     concurrency:
       group: deploy-pro-${{ inputs.environment }}

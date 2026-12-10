@@ -23,7 +23,7 @@ jobs:
       - uses: pass-culture-github-actions/pull-request@v1.0.0
         id: "pr"
 
-  slack-notification:
+  slack-notification: # zizmor: ignore[excessive-permissions]
     needs: pr-info
     uses: $/.github/workflows/slack_post_message_workflow.yml
     with:

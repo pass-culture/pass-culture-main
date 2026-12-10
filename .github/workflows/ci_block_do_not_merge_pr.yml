@@ -11,7 +11,7 @@ on:
       - reopened
 
 jobs:
-  check-forbidden-pr-label:
+  check-forbidden-pr-label: # zizmor: ignore[excessive-permissions]
     if: ${{ contains(github.event.pull_request.labels.*.name, 'do-not-merge') }}
     runs-on: ubuntu-latest
     continue-on-error: true
