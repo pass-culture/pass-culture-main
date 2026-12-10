@@ -114,7 +114,6 @@ workflows:
         - 'pnpm/action-setup@v6.1.0'
     '.github/workflows/ci_sub_mypy_cop.yml':
         - 'actions/checkout@v7.0.1'
-        - 'peter-evans/create-or-update-comment@v5.0.0'
         - 'peter-evans/find-comment@v4.0.0'
     '.github/workflows/ci_sub_ping_data_team.yml':
         - 'actions/checkout@v7.0.1'
@@ -412,11 +411,6 @@ dependencies:
         commit: 'sha1-3d060891bfebd78f808b477d773c2dc18e287f02'
         owner_id: 52448870
         repo_id: 801391899
-    'peter-evans/create-or-update-comment@v5.0.0':
-        ref: 'v5.0.0'
-        commit: 'sha1-e8674b075228eee787fea43ef493e45ece1004c9'
-        owner_id: 18365890
-        repo_id: 223708643
     'peter-evans/find-comment@v4.0.0':
         ref: 'v4.0.0'
         commit: 'sha1-b30e6a3c0ed37e7c023ccd3f1db5c6c0b0c23aad'
