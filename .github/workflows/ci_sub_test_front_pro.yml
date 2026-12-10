@@ -60,7 +60,7 @@ jobs:
     name: Unit tests
     permissions:
       contents: read
-      id-token: write
+      id-token: write # to authenticate to Google Cloud via OIDC
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -144,8 +144,8 @@ jobs:
     name: merge-reports # same as job id to keep the required status check name unchanged
     permissions:
       contents: read
-      id-token: write
-      pull-requests: read
+      id-token: write # to authenticate to Google Cloud via OIDC
+      pull-requests: read # to fetch PR info for SonarCloud analysis
     if: ${{ !cancelled() }}
     needs: run-unit-tests
 

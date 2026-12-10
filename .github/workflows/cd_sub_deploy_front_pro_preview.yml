@@ -73,7 +73,7 @@ jobs:
     name: Deploy pro preview on Firebase
     permissions:
       contents: read
-      id-token: write
+      id-token: write # to authenticate to Google Cloud via OIDC
     runs-on: ubuntu-22.04
     outputs:
       description: "The pro (firebase) preview URL"

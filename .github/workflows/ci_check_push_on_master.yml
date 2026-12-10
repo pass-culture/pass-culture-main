@@ -10,16 +10,16 @@ jobs:
     name: Compute changes
     permissions:
       contents: read
-      pull-requests: read
+      pull-requests: read # required by called workflow to list the PR changed files
     uses: $/.github/workflows/ci_sub_compute_changes.yml
 
   test-changes:
     name: Test changes
     permissions:
-      checks: write
+      checks: write # required by called workflow to publish test reports as check runs
       contents: read
-      id-token: write
-      pull-requests: read
+      id-token: write # required by called workflow to authenticate to Google Cloud via OIDC
+      pull-requests: read # required by called workflow to fetch PR info for SonarCloud analysis
     needs: compute-changes
     uses: $/.github/workflows/ci_sub_test_changes.yml
     with:
@@ -49,7 +49,7 @@ jobs:
   deploy-storybook:
     name: "Deploy Storybook"
     permissions:
-      contents: write
+      contents: write # required by called workflow to push the built storybook to the pages branch
     needs: [compute-changes, test-changes]
     if: ${{ always() && needs.compute-changes.outputs.pro-changed == 'true' }}
     uses: $/.github/workflows/ci_sub_deploy_storybook.yml
@@ -58,7 +58,7 @@ jobs:
     name: "Deploy maintenance site"
     permissions:
       contents: read
-      id-token: write
+      id-token: write # required by called workflow to authenticate to Google Cloud via OIDC
     needs: [compute-changes, test-changes]
     if: ${{ always() && needs.compute-changes.outputs.maintenance-site-changed == 'true' }}
     uses: $/.github/workflows/cd_sub_deploy_maintenance_site.yml
@@ -67,7 +67,7 @@ jobs:
     name: "Ping data team on slack"
     permissions:
       contents: read
-      pull-requests: read
+      pull-requests: read # required by called workflow to fetch PR info
     needs: [compute-changes, test-changes]
     if: ${{ always() && needs.compute-changes.outputs.alembic-changed == 'true' }}
     uses: $/.github/workflows/ci_sub_ping_data_team.yml

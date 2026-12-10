@@ -13,9 +13,9 @@ jobs:
   stale:
     name: Close stale PRs
     permissions:
-      actions: write
+      actions: write # to manage the action state cache
       contents: write # for delete-branch option
-      pull-requests: write
+      pull-requests: write # to comment on and close stale PRs
     runs-on: ubuntu-latest
     steps:
       - uses: actions/stale@v11.0.0

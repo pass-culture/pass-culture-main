@@ -10,7 +10,7 @@ jobs:
     name: Check significant DB changes
     permissions:
       contents: read
-      pull-requests: read
+      pull-requests: read # to list the PR changed files
     if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     outputs:

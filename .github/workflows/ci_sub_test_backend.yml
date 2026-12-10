@@ -300,7 +300,7 @@ jobs:
   pytest:
     permissions:
       contents: read
-      checks: write
+      checks: write # to publish test reports as check runs
     needs: restore-test-durations
     name: "Pytest ${{ matrix.pytest_args.description }} : ${{ matrix.group }}/4"
     env:

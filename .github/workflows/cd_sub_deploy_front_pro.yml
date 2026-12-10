@@ -88,7 +88,7 @@ jobs:
     name: Deploy pro on Firebase
     permissions:
       contents: read
-      id-token: write
+      id-token: write # to authenticate to Google Cloud via OIDC
     environment:
       name: pro-${{ inputs.ENV }}
       deployment: false

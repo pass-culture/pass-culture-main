@@ -81,7 +81,7 @@ jobs:
     name: Deploy preview environment for PRO
     permissions:
       contents: read
-      id-token: write
+      id-token: write # required by called workflow to authenticate to Google Cloud via OIDC
     needs:
       - deploy-preview-env-init
     uses: $/.github/workflows/cd_sub_deploy_front_pro_preview.yml
@@ -111,7 +111,7 @@ jobs:
     name: Push pcapi docker image to artifact registry
     permissions:
       contents: read
-      id-token: write
+      id-token: write # required by called workflow to authenticate to Google Cloud via OIDC
     needs:
       - deploy-preview-env-init
       - build-pcapi
@@ -133,7 +133,7 @@ jobs:
       name: pcapi-preview
       deployment: true
     permissions:
-      id-token: write
+      id-token: write # to authenticate to Google Cloud via OIDC
       contents: read
     env:
       MISE_ENV: ci

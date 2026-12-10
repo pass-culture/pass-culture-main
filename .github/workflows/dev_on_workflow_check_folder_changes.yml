@@ -24,7 +24,7 @@ jobs:
     name: "Check folder changes"
     permissions:
       contents: read
-      pull-requests: read
+      pull-requests: read # to list the PR changed files
     runs-on: ubuntu-22.04
     outputs:
       folder_changed: ${{ steps.folder-check-changed-files.outputs.any_modified }}

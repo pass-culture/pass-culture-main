@@ -77,7 +77,7 @@ jobs:
     name: Deploy
     permissions:
       contents: read
-      id-token: write
+      id-token: write # required by called workflow to authenticate to Google Cloud via OIDC
     needs: version
     uses: $/.github/workflows/cd_sub_deploy_app.yml
     strategy:
@@ -113,7 +113,7 @@ jobs:
   publish-github-release:
     name: Publish GitHub release
     permissions:
-      contents: write
+      contents: write # to publish the GitHub release
     runs-on: ubuntu-22.04
     needs: deploy
     steps:

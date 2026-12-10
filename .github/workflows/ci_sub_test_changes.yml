@@ -55,7 +55,7 @@ jobs:
     name: Backend
     permissions:
       contents: read
-      checks: write
+      checks: write # required by called workflow to publish test reports as check runs
     needs: build-backend-image
     if: ${{ inputs.github-changed || inputs.api-changed  }}
     uses: $/.github/workflows/ci_sub_test_backend.yml
@@ -66,7 +66,7 @@ jobs:
     name: Public API documentation
     permissions:
       contents: read
-      id-token: write
+      id-token: write # required by called workflow to authenticate to Google Cloud via OIDC
     if: ${{ inputs.github-changed || inputs.api-documentation-changed  }}
     uses: $/.github/workflows/ci_sub_test_api_documentation.yml
 
@@ -74,8 +74,8 @@ jobs:
     name: Front Pro
     permissions:
       contents: read
-      id-token: write
-      pull-requests: read
+      id-token: write # required by called workflow to authenticate to Google Cloud via OIDC
+      pull-requests: read # required by called workflow to fetch PR info for SonarCloud analysis
     if: ${{inputs.pro-changed || inputs.github-changed}}
     uses: $/.github/workflows/ci_sub_test_front_pro.yml
 

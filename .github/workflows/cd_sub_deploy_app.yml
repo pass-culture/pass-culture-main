@@ -84,7 +84,7 @@ jobs:
       name: pcapi-${{ inputs.environment_short_name }}
       deployment: false
     permissions:
-      id-token: write
+      id-token: write # to authenticate to Google Cloud via OIDC
       contents: read
     continue-on-error: ${{ inputs.continue_on_error }}
     steps:
@@ -145,7 +145,7 @@ jobs:
     uses: $/.github/workflows/cd_sub_deploy_api_doc.yml
     if: ${{ inputs.deploy_api && (inputs.environment != 'opsv2' && inputs.environment != 'ops' && inputs.environment != 'integration') }}
     permissions:
-      id-token: write
+      id-token: write # required by called workflow to authenticate to Google Cloud via OIDC
       contents: read
     with:
       environment: ${{ inputs.environment }}
@@ -155,7 +155,7 @@ jobs:
     name: "Deploy pro on testing live channel"
     permissions:
       contents: read
-      id-token: write
+      id-token: write # required by called workflow to authenticate to Google Cloud via OIDC
     concurrency:
       group: deploy-pro-${{ inputs.environment }}
       cancel-in-progress: false
@@ -179,7 +179,7 @@ jobs:
     name: "Deploy pro"
     permissions:
       contents: read
-      id-token: write
+      id-token: write # required by called workflow to authenticate to Google Cloud via OIDC
     concurrency:
       group: deploy-pro-${{ inputs.environment }}
       cancel-in-progress: false

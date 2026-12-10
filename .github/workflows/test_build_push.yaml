@@ -20,7 +20,7 @@ jobs:
     name: Push pcapi docker image to artifact registry
     permissions:
       contents: read
-      id-token: write
+      id-token: write # required by called workflow to authenticate to Google Cloud via OIDC
     uses: $/.github/workflows/docker_push_image.yml
     needs:
       - build-pcapi

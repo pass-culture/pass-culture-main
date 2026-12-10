@@ -18,7 +18,7 @@ jobs:
     name: Deploy pro on testing a dedicated channel
     permissions:
       contents: read
-      id-token: write
+      id-token: write # required by called workflow to authenticate to Google Cloud via OIDC
     concurrency:
       group: deploy-pro-testing
       cancel-in-progress: false
@@ -37,7 +37,7 @@ jobs:
     name: Publish pro
     permissions:
       contents: read
-      id-token: write
+      id-token: write # required by called workflow to authenticate to Google Cloud via OIDC
     concurrency:
       group: deploy-pro-testing
       cancel-in-progress: false

@@ -25,7 +25,7 @@ jobs:
     name: Build and tag version
     permissions:
       contents: read
-      id-token: write
+      id-token: write # required by called workflow to authenticate to Google Cloud via OIDC
     uses: $/.github/workflows/cd_sub_create_docker_images_on_registry.yml
     with:
       base_ref: ${{ inputs.ref }}
@@ -38,7 +38,7 @@ jobs:
     name: Create front pro releases
     permissions:
       contents: read
-      id-token: write
+      id-token: write # required by called workflow to authenticate to Google Cloud via OIDC
     strategy:
       fail-fast: true
       matrix:

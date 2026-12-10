@@ -24,7 +24,7 @@ jobs:
     name: Compute changes
     permissions:
       contents: read
-      pull-requests: read
+      pull-requests: read # to list the PR changed files
     runs-on: ubuntu-latest
     outputs:
       api-changed: ${{ steps.check-api-changes.outputs.any_modified }}
