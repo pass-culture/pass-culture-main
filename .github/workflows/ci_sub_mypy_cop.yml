@@ -9,7 +9,7 @@ jobs:
     name: "MyPy cop test"
     permissions:
       contents: read
-      pull-requests: write
+      pull-requests: write # to comment on the PR
     runs-on: ubuntu-22.04
     steps:
       - name: "Checkout 🛎️"

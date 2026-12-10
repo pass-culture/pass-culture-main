@@ -105,7 +105,7 @@ jobs:
     name: Create major release
     permissions:
       contents: read
-      id-token: write
+      id-token: write # required by called workflow to authenticate to Google Cloud via OIDC
     needs: compute-major-version-variables
     uses: $/.github/workflows/cd_sub_create_release.yml
     with:

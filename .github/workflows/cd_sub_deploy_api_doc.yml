@@ -33,7 +33,7 @@ jobs:
       name: api-doc-${{ inputs.environment }}
       deployment: false
     permissions:
-      id-token: write
+      id-token: write # to authenticate to Google Cloud via OIDC
       contents: read
     steps:
       - uses: actions/checkout@v7.0.1

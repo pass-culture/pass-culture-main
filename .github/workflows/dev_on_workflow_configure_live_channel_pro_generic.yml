@@ -29,7 +29,7 @@ jobs:
     if: ${{ github.event.pull_request.user.login != 'dependabot[bot]' }}
     permissions: 
       contents: read
-      id-token: write
+      id-token: write # to authenticate to Google Cloud via OIDC
     runs-on: ubuntu-22.04
     continue-on-error: ${{ inputs.continue_on_error }}
     steps:

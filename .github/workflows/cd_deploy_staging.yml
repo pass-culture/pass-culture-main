@@ -38,7 +38,7 @@ jobs:
     name: Deploy to staging new infra
     permissions:
       contents: read
-      id-token: write
+      id-token: write # required by called workflow to authenticate to Google Cloud via OIDC
     needs: get-release-number
     if: always() && !failure() && !cancelled()
     uses: $/.github/workflows/cd_sub_deploy_app.yml

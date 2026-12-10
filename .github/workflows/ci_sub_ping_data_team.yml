@@ -16,7 +16,7 @@ jobs:
     name: Retrieve pull request informations
     permissions:
       contents: read
-      pull-requests: read
+      pull-requests: read # to fetch PR info
     runs-on: ubuntu-22.04
     outputs:
       pr_url: ${{ steps.pr.outputs.url }}

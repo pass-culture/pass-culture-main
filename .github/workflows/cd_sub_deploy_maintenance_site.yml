@@ -10,7 +10,7 @@ jobs:
     name: "Deploy maintenance site to bucket"
     permissions:
       contents: read
-      id-token: write
+      id-token: write # to authenticate to Google Cloud via OIDC
     runs-on: ubuntu-22.04
     environment:
       name: site-maintenance-ci-prd
