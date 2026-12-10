@@ -158,6 +158,8 @@ tables_to_clean: list[type[Model]] = [
     providers_models.CinemaProviderPivot,
     providers_models.AllocinePivot,
     providers_models.AllocineTheater,
+    offerers_models.VenueEligibilityDocumentFile,
+    offerers_models.VenueEligibilityDocument,
     offerers_models.OffererConfidenceRule,
     offerers_models.VenuePricingPointLink,
     offerers_models.Venue,
