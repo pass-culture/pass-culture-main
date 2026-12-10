@@ -60,6 +60,12 @@ class PlaylistRequestBody(HttpBodyModel):
     is_qpi: bool | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
+class RecommendationPlaylistRequestBody(PlaylistRequestBody):
+    """Body sent to the recommendation API: the app body plus fields computed by the backend."""
+
+    qpi_answers: dict[str, list[str]] | None = Field(default=None, exclude_if=lambda v: v is None)
+
+
 class PlaylistResponse(HttpBodyModel):
     playlist_recommended_offers: list[str]
     params: RecommendationApiParams
