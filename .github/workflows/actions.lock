@@ -24,6 +24,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.0.0'
         - 'google-github-actions/auth@v3.0.0'
+        - 'pass-culture/common-workflows@IC-1390-create-setup-firebase-tools-action'
         - 'pass-culture/common-workflows@setup-pcsi/v1.0'
         - 'pnpm/action-setup@v6.1.0'
     '.github/workflows/cd_sub_deploy_app.yml':
@@ -39,6 +40,7 @@ workflows:
         - 'google-github-actions/auth@v3.0.0'
         - 'google-github-actions/get-secretmanager-secrets@v3.0.0'
         - 'nick-fields/retry@v4.0.0'
+        - 'pass-culture/common-workflows@IC-1390-create-setup-firebase-tools-action'
         - 'pass-culture/common-workflows@setup-passdirector/v1.0.0'
         - 'pass-culture/common-workflows@setup-pcsi/v1.0'
         - 'pnpm/action-setup@v6.1.0'
@@ -47,6 +49,7 @@ workflows:
         - 'actions/setup-node@v7.0.0'
         - 'google-github-actions/auth@v3.0.0'
         - 'nick-fields/retry@v4.0.0'
+        - 'pass-culture/common-workflows@IC-1390-create-setup-firebase-tools-action'
         - 'pass-culture/common-workflows@setup-passdirector/v1.0.0'
         - 'pass-culture/common-workflows@setup-pcsi/v1.0'
         - 'pnpm/action-setup@v6.1.0'
