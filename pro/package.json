@@ -109,7 +109,7 @@
     "rollup-plugin-visualizer": "7.3.0",
     "sass": "1.108.2",
     "storybook": "10.6.9",
-    "storybook-addon-remix-react-router": "7.0.0",
+    "storybook-addon-remix-react-router": "7.0.1",
     "typescript": "6.0.3",
     "vite": "8.3.8",
     "vite-plugin-html": "3.2.2",

@@ -433,8 +433,8 @@ importers:
         specifier: 10.6.9
         version: 10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1)
       storybook-addon-remix-react-router:
-        specifier: 7.0.0
-        version: 7.0.0(react-dom@19.3.1(react@19.3.1))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1))
+        specifier: 7.0.1
+        version: 7.0.1(react-dom@19.3.1(react@19.3.1))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1))
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -3821,11 +3821,11 @@ packages:
   std-env@4.3.0:
     resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
 
-  storybook-addon-remix-react-router@7.0.0:
-    resolution: {integrity: sha512-Qs3I1Jz0Dwi+XPR3RoO3YySc6w1stQCnM/FDMESSXYcrUAeedIVs0jqRMD9/S2eFjC8FavL8ZUG14VDQxNa1rA==}
+  storybook-addon-remix-react-router@7.0.1:
+    resolution: {integrity: sha512-OqsiJLv8RunO7aocwWquUtr6uJicyME3jA2c2Se9bdjOp0pkzTJg1v1+4qRLV+BAcA1kiMZzr6DwxyV/gPAWgw==}
     peerDependencies:
-      react: '>=18.0.0'
-      react-dom: '>=18.0.0'
+      react: '>=18.0.0 || >=19.0.0'
+      react-dom: '>=18.0.0 || >=19.0.0'
       react-router: ^7.0.2 || ^8.0.0
       storybook: ^10.0.0
     peerDependenciesMeta:
@@ -7324,7 +7324,7 @@ snapshots:
 
   std-env@4.3.0: {}
 
-  storybook-addon-remix-react-router@7.0.0(react-dom@19.3.1(react@19.3.1))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1)):
+  storybook-addon-remix-react-router@7.0.1(react-dom@19.3.1(react@19.3.1))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1)):
     dependencies:
       '@mjackson/form-data-parser': 0.4.0
       compare-versions: 6.1.1
