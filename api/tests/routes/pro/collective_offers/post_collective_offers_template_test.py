@@ -88,6 +88,14 @@ def payload_fixture(venue, domains, template_start, template_end):
 
 
 class Returns200Test:
+    def test_description_at_maximum_length(self, pro_client, payload):
+        description = "x" * 3000
+        response = pro_client.post("/collective/offers-template", json={**payload, "description": description})
+
+        assert response.status_code == 201
+        offer = db.session.get(models.CollectiveOfferTemplate, response.json["id"])
+        assert offer.description == description
+
     def test_create_collective_offer_template(
         self,
         pro_client,
@@ -372,12 +380,12 @@ class Returns400Test:
         }
 
     def test_description_invalid(self, pro_client, payload):
-        data = {**payload, "description": "too_long" * 200}
+        data = {**payload, "description": "x" * 3001}
         response = pro_client.post("/collective/offers-template", json=data)
 
         assert response.status_code == 400
         assert response.json == {
-            "description": ["Cette chaîne de caractères doit avoir une taille maximum de 1500 caractères"]
+            "description": ["Cette chaîne de caractères doit avoir une taille maximum de 3000 caractères"]
         }
 
     def test_national_program_inactive(self, pro_client, payload, domains):

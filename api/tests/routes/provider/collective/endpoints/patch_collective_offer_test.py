@@ -501,10 +501,10 @@ class CollectiveOffersPublicPatchOfferTest(PublicAPIVenueEndpointHelper):
         key, venue_provider = self.setup_active_venue_provider()
         offer = factories.CollectiveOfferFactory(venue=venue_provider.venue, provider=venue_provider.provider)
 
-        response = self.make_request(key, {"offer_id": offer.id}, json_body={"description": "too_long" * 200})
+        response = self.make_request(key, {"offer_id": offer.id}, json_body={"description": "x" * 3001})
 
         assert response.status_code == 400
-        assert response.json == {"description": ["La description de l’offre doit faire au maximum 1500 caractères."]}
+        assert response.json == {"description": ["La description de l’offre doit faire au maximum 3000 caractères."]}
 
     @time_machine.travel(time_travel_str)
     def test_different_educational_years(self):

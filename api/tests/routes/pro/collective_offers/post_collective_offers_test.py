@@ -391,12 +391,12 @@ class Returns400Test:
         venue = offerers_factories.VenueFactory()
         offerers_factories.UserOffererFactory(offerer=venue.managingOfferer, user__email="user@example.com")
 
-        data = {**base_offer_payload(venue=venue), "description": "too_long" * 200}
+        data = {**base_offer_payload(venue=venue), "description": "x" * 3001}
         response = client.with_session_auth("user@example.com").post("/collective/offers", json=data)
 
         assert response.status_code == 400
         assert response.json == {
-            "description": ["Cette chaîne de caractères doit avoir une taille maximum de 1500 caractères"]
+            "description": ["Cette chaîne de caractères doit avoir une taille maximum de 3000 caractères"]
         }
         assert db.session.query(models.CollectiveOffer).count() == 0
 
