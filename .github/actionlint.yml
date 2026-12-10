@@ -3,3 +3,10 @@ paths:
     ignore:
       - specifying action "\$/.+" in invalid format because ref is missing
       - reusable workflow call "\$/.+" at "uses" is not following the format
+      - property "workspace" is not defined
+  .github/workflows/templates/*.{yaml,yml}:
+    ignore:
+       - ".+"
+  .github/workflows/scripts/schedule_exclusions.yml:
+    ignore:
+      - ".+"
