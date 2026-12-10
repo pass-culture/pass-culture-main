@@ -27,6 +27,7 @@ const renderTable = (
       offerStatus={offerStatus}
       doApiCall={doApiCall}
       searchButtonId="id"
+      sortType="sort_desc"
     />,
     {
       storeOverrides: {
@@ -127,7 +128,12 @@ describe('TypedOffersTables', () => {
         .mockResolvedValue(emptyResponse)
 
       renderWithProviders(
-        <ArchivedOffersTables isThing counts={counts} searchButtonId="id" />,
+        <ArchivedOffersTables
+          isThing
+          counts={counts}
+          searchButtonId="id"
+          sortType="sort_desc"
+        />,
         {
           storeOverrides: {
             user: {
@@ -147,6 +153,7 @@ describe('TypedOffersTables', () => {
             status: OfferStatus.EXPIRED,
             cursor: null,
             limit: 3,
+            orderByDesc: true,
           },
         })
         expect(listOffers).toHaveBeenCalledWith({
@@ -155,6 +162,7 @@ describe('TypedOffersTables', () => {
             status: OfferStatus.INACTIVE,
             cursor: null,
             limit: 3,
+            orderByDesc: true,
           },
         })
         expect(listOffers).toHaveBeenCalledWith({
@@ -163,6 +171,7 @@ describe('TypedOffersTables', () => {
             status: OfferStatus.REJECTED,
             cursor: null,
             limit: 3,
+            orderByDesc: true,
           },
         })
       })
@@ -182,6 +191,7 @@ describe('TypedOffersTables', () => {
           isThing={false}
           counts={counts}
           searchButtonId="id"
+          sortType="sort_desc"
         />,
         {
           storeOverrides: {
@@ -202,6 +212,7 @@ describe('TypedOffersTables', () => {
             status: OfferStatus.SCHEDULED,
             cursor: null,
             limit: 3,
+            orderByDesc: true,
           },
         })
         expect(listOffers).toHaveBeenCalledWith({
@@ -210,6 +221,7 @@ describe('TypedOffersTables', () => {
             status: OfferStatus.DRAFT,
             cursor: null,
             limit: 3,
+            orderByDesc: true,
           },
         })
         expect(listOffers).toHaveBeenCalledWith({
@@ -218,6 +230,7 @@ describe('TypedOffersTables', () => {
             status: OfferStatus.PENDING,
             cursor: null,
             limit: 3,
+            orderByDesc: true,
           },
         })
       })
@@ -233,7 +246,12 @@ describe('TypedOffersTables', () => {
         .mockResolvedValue(emptyResponse)
 
       renderWithProviders(
-        <PublishedOffersTables isThing counts={counts} searchButtonId="id" />,
+        <PublishedOffersTables
+          isThing
+          counts={counts}
+          searchButtonId="id"
+          sortType="sort_desc"
+        />,
         {
           storeOverrides: {
             user: {
@@ -253,6 +271,7 @@ describe('TypedOffersTables', () => {
             status: OfferStatus.SOLD_OUT,
             cursor: null,
             limit: 3,
+            orderByDesc: true,
           },
         })
         expect(listOffers).toHaveBeenCalledWith({
@@ -261,6 +280,7 @@ describe('TypedOffersTables', () => {
             status: OfferStatus.ACTIVE,
             cursor: null,
             limit: 3,
+            orderByDesc: true,
           },
         })
       })
