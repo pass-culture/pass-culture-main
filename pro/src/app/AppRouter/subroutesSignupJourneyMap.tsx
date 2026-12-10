@@ -5,7 +5,7 @@ import { mustBeAuthenticated } from './utils'
 
 export const routesSignupJourney: CustomRouteGroupChild[] = [
   {
-    lazy: () => import('@/components/SignupJourneyForm/Offerer/Offerer'),
+    lazy: () => import('@/pages/SignupJourney/Offerer/Offerer'),
     loader: withUserPermissions(mustBeAuthenticated),
     path: 'recherche',
     handle: {
@@ -13,7 +13,7 @@ export const routesSignupJourney: CustomRouteGroupChild[] = [
     },
   },
   {
-    lazy: () => import('@/components/SignupJourneyForm/Offerers/Offerers'),
+    lazy: () => import('@/pages/SignupJourney/Offerers/Offerers'),
     loader: withUserPermissions(mustBeAuthenticated),
     path: 'rattachement',
     handle: {
@@ -22,9 +22,7 @@ export const routesSignupJourney: CustomRouteGroupChild[] = [
   },
   {
     lazy: () =>
-      import(
-        '@/components/SignupJourneyForm/ConfirmedAttachment/ConfirmedAttachment'
-      ),
+      import('@/pages/SignupJourney/ConfirmedAttachment/ConfirmedAttachment'),
     loader: withUserPermissions(mustBeAuthenticated),
     path: 'rattachement/confirmation-rattachement',
     handle: {
@@ -34,9 +32,7 @@ export const routesSignupJourney: CustomRouteGroupChild[] = [
   },
   {
     lazy: () =>
-      import(
-        '@/components/SignupJourneyForm/Authentication/OffererAuthentication'
-      ),
+      import('@/pages/SignupJourney/Authentication/OffererAuthentication'),
     loader: withUserPermissions(mustBeAuthenticated),
     path: 'identification',
     handle: {
@@ -44,7 +40,7 @@ export const routesSignupJourney: CustomRouteGroupChild[] = [
     },
   },
   {
-    lazy: () => import('@/components/SignupJourneyForm/Activity/Activity'),
+    lazy: () => import('@/pages/SignupJourney/Activity/Activity'),
     loader: withUserPermissions(mustBeAuthenticated),
     path: 'activite',
     handle: {
@@ -52,7 +48,7 @@ export const routesSignupJourney: CustomRouteGroupChild[] = [
     },
   },
   {
-    lazy: () => import('@/components/SignupJourneyForm/Validation/Validation'),
+    lazy: () => import('@/pages/SignupJourney/Validation/Validation'),
     loader: withUserPermissions(mustBeAuthenticated),
     path: 'confirmation',
     handle: {

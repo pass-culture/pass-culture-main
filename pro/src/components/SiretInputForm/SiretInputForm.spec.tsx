@@ -10,9 +10,9 @@ import * as useAnalytics from '@/app/App/analytics/firebase'
 import * as getSiretData from '@/commons/core/Venue/utils/getSiretData'
 import { structureDataBodyModelFactory } from '@/commons/utils/factories/userOfferersFactories'
 import { renderWithProviders } from '@/commons/utils/renderWithProviders'
-import { DEFAULT_OFFERER_FORM_VALUES } from '@/components/SignupJourneyForm/Offerer/constants'
 import { SiretInputForm } from '@/components/SiretInputForm/SiretInputForm'
 import { SnackBarContainer } from '@/components/SnackBarContainer/SnackBarContainer'
+import { DEFAULT_OFFERER_FORM_VALUES } from '@/pages/SignupJourney/constants'
 
 import { ApiError } from 'apiClient/compat'
 
