@@ -4,12 +4,14 @@ from pcapi.core.offerers import factories as offerers_factories
 from pcapi.core.offerers.models import VenueTypeCode
 from pcapi.models import db
 
+from tests.conftest import TestClient
+
 
 pytestmark = pytest.mark.usefixtures("db_session")
 
 
 class Returns200Test:
-    def test_get_venue_by_id(self, client):
+    def test_get_venue_by_id(self, client: TestClient):
         venue = offerers_factories.CollectiveVenueFactory(
             bannerUrl="http://example.com/image_cropped.png",
             bannerMeta={
@@ -32,6 +34,7 @@ class Returns200Test:
             "latitude": float(venue_address.latitude),
             "longitude": float(venue_address.longitude),
             "city": venue_address.city,
+            "inseeCode": venue_address.inseeCode,
             "siret": venue.siret,
             "publicName": venue.publicName,
             "description": venue.description,
@@ -59,7 +62,7 @@ class Returns200Test:
             },
         }
 
-    def test_get_relative_venues_by_id(self, client):
+    def test_get_relative_venues_by_id(self, client: TestClient):
         offerer = offerers_factories.OffererFactory()
         venue1 = offerers_factories.CollectiveVenueFactory(
             isPermanent=True,
@@ -103,6 +106,7 @@ class Returns200Test:
                     "latitude": float(venue1_address.latitude),
                     "longitude": float(venue1_address.longitude),
                     "city": venue1_address.city,
+                    "inseeCode": venue1_address.inseeCode,
                     "siret": venue1.siret,
                     "publicName": venue1.publicName,
                     "description": venue1.description,
@@ -137,6 +141,7 @@ class Returns200Test:
                     "latitude": float(venue2_address.latitude),
                     "longitude": float(venue2_address.longitude),
                     "city": venue2_address.city,
+                    "inseeCode": venue2_address.inseeCode,
                     "siret": venue2.siret,
                     "publicName": venue2.publicName,
                     "description": venue2.description,
@@ -169,14 +174,14 @@ class Returns200Test:
 
 
 class Returns404Test:
-    def test_when_no_venue_is_found(self, client):
+    def test_when_no_venue_is_found(self, client: TestClient):
         client.with_eac_token()
         response = client.get("/adage/v1/venues/id/0")
 
         assert response.status_code == 404
         assert response.json == {"code": "VENUE_NOT_FOUND"}
 
-    def test_get_venue_by_id_soft_deleted(self, client):
+    def test_get_venue_by_id_soft_deleted(self, client: TestClient):
         venue = offerers_factories.CollectiveVenueFactory()
 
         venue.isSoftDeleted = True
