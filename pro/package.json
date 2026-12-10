@@ -85,7 +85,7 @@
     "@hey-api/openapi-ts": "0.99.0",
     "@playwright/test": "1.65.2",
     "@storybook/addon-a11y": "10.6.7",
-    "@storybook/addon-docs": "10.6.7",
+    "@storybook/addon-docs": "10.6.10",
     "@storybook/react-vite": "10.6.7",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",
