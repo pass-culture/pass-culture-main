@@ -72,6 +72,7 @@ defaults:
 
 jobs:
   deploy_on_firebase:
+    name: Deploy pro preview on Firebase
     runs-on: ubuntu-22.04
     outputs:
       description: "The pro (firebase) preview URL"

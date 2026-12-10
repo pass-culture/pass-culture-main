@@ -16,6 +16,7 @@ env:
 
 jobs:
   check-major-release-creation-is-allowed: # TODO (tcoudray-pass, 15/04/2026) Refacto when we get rid of the old workflow
+    name: Check major release creation is allowed
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -38,6 +39,7 @@ jobs:
           exit 1
 
   compute-major-version-variables:
+    name: Compute major version variables
     needs: check-major-release-creation-is-allowed
     runs-on: ubuntu-latest
     outputs:

@@ -134,6 +134,7 @@ jobs:
           retention-days: 1
 
   merge-reports:
+    name: merge-reports # same as job id to keep the required status check name unchanged
     if: ${{ !cancelled() }}
     needs: run-unit-tests
 

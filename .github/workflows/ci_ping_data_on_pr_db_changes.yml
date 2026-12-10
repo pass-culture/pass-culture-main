@@ -7,6 +7,7 @@ permissions: write-all
 
 jobs:
   check-significant-changes:
+    name: Check significant DB changes
     if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     outputs:

@@ -87,6 +87,7 @@ defaults:
 
 jobs:
   deploy_on_firebase:
+    name: Deploy pro on Firebase
     environment:
       name: pro-${{ inputs.ENV }}
       deployment: false

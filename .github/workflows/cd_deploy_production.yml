@@ -101,6 +101,7 @@ jobs:
       PASSCULTURE_GITHUB_ACTION_APP_PRIVATE_KEY: ${{ secrets.PASSCULTURE_GITHUB_ACTION_APP_PRIVATE_KEY }}
 
   publish-github-release:
+    name: Publish GitHub release
     runs-on: ubuntu-22.04
     needs: deploy
     steps:
