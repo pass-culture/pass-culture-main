@@ -1,5 +1,3 @@
-import { useNavigate } from 'react-router'
-
 import { useAnalytics } from '@/app/App/analytics/firebase'
 import { getUserDefaultPath } from '@/app/AppRouter/utils/getUserDefaultPath'
 import { Events } from '@/commons/core/FirebaseEvents/constants'
@@ -13,16 +11,7 @@ import styles from './ConfirmedAttachment.module.scss'
 
 export const ConfirmedAttachment = (): JSX.Element => {
   const { logEvent } = useAnalytics()
-  const navigate = useNavigate()
 
-  const logNavigation = () => {
-    logEvent(Events.CLICKED_ONBOARDING_FORM_NAVIGATION, {
-      to: SIGNUP_STEP_IDS.COMPLETED,
-      used: SignupJourneyAction.WaitingLinkButton,
-    })
-
-    void navigate(getUserDefaultPath())
-  }
   return (
     <>
       <div>
@@ -33,7 +22,14 @@ export const ConfirmedAttachment = (): JSX.Element => {
         </p>
       </div>
       <Button
-        onClick={logNavigation}
+        as="router-link"
+        to={getUserDefaultPath()}
+        onClick={() => {
+          logEvent(Events.CLICKED_ONBOARDING_FORM_NAVIGATION, {
+            to: SIGNUP_STEP_IDS.COMPLETED,
+            used: SignupJourneyAction.WaitingLinkButton,
+          })
+        }}
         variant={ButtonVariant.PRIMARY}
         label="Accéder à mon espace"
       />
