@@ -2,6 +2,7 @@ import { GET_THING_OFFER_QUERY_KEY } from 'commons/config/swrQueryKeys'
 import { useAppSelector } from 'commons/hooks/useAppSelector'
 import { ensureSelectedPartnerVenue } from 'commons/store/user/selectors'
 import { EmptyIndividualOffersContainer } from 'pages/IndividualOffers/IndividualOffersContainer/components/EmptyIndividualOffersContainer/EmptyIndividualOffersContainer'
+import type { SortTypes } from 'pages/IndividualOffers/IndividualOffersContainer/IndividualOffersContainer'
 import useSWR from 'swr'
 
 import { api } from 'apiClient/api'
@@ -12,45 +13,50 @@ import { IndividualOfferTable } from './IndividualOfferTable'
 type PublishedIndividualOffersContainerProps = {
   isThing: boolean
   counts: OffersCountsResponseModel
+  sortType: SortTypes
 }
 
 export const ArchivedOffersTables = ({
   isThing,
   counts,
+  sortType,
 }: PublishedIndividualOffersContainerProps): JSX.Element => {
   const selectedPartnerVenue = useAppSelector(ensureSelectedPartnerVenue)
 
   const apiCall = isThing ? api.listThingOffers : api.listEventOffers
   const { data: initialExpliredOffers } = useSWR(
-    [GET_THING_OFFER_QUERY_KEY, isThing, OfferStatus.EXPIRED, null],
+    [GET_THING_OFFER_QUERY_KEY, isThing, sortType, OfferStatus.EXPIRED, null],
     () =>
       apiCall({
         query: {
           venueId: selectedPartnerVenue.id,
           status: OfferStatus.EXPIRED,
           limit: 3,
+          orderByDesc: sortType === 'sort_desc',
         },
       })
   )
   const { data: initialInactiveOffers } = useSWR(
-    [GET_THING_OFFER_QUERY_KEY, isThing, OfferStatus.INACTIVE, null],
+    [GET_THING_OFFER_QUERY_KEY, isThing, sortType, OfferStatus.INACTIVE, null],
     () =>
       apiCall({
         query: {
           venueId: selectedPartnerVenue.id,
           status: OfferStatus.INACTIVE,
           limit: 3,
+          orderByDesc: sortType === 'sort_desc',
         },
       })
   )
   const { data: initialRejectedtOffers } = useSWR(
-    [GET_THING_OFFER_QUERY_KEY, isThing, OfferStatus.REJECTED, null],
+    [GET_THING_OFFER_QUERY_KEY, isThing, sortType, OfferStatus.REJECTED, null],
     () =>
       apiCall({
         query: {
           venueId: selectedPartnerVenue.id,
           status: OfferStatus.REJECTED,
           limit: 3,
+          orderByDesc: sortType === 'sort_desc',
         },
       })
   )
@@ -77,6 +83,7 @@ export const ArchivedOffersTables = ({
         isThing={isThing}
         offerStatus={OfferStatus.EXPIRED}
         label="Offres expirées"
+        sortType={sortType}
         doApiCall={(nextCursor: string | null) => {
           return apiCall({
             query: {
@@ -84,6 +91,7 @@ export const ArchivedOffersTables = ({
               status: OfferStatus.EXPIRED,
               cursor: nextCursor,
               limit: nextCursor ? 10 : 3,
+              orderByDesc: sortType === 'sort_desc',
             },
           })
         }}
@@ -94,6 +102,7 @@ export const ArchivedOffersTables = ({
         isThing={isThing}
         offerStatus={OfferStatus.INACTIVE}
         label="Offres désactivées"
+        sortType={sortType}
         doApiCall={(nextCursor: string | null) => {
           return apiCall({
             query: {
@@ -101,6 +110,7 @@ export const ArchivedOffersTables = ({
               status: OfferStatus.INACTIVE,
               cursor: nextCursor,
               limit: nextCursor ? 10 : 3,
+              orderByDesc: sortType === 'sort_desc',
             },
           })
         }}
@@ -111,6 +121,7 @@ export const ArchivedOffersTables = ({
         isThing={isThing}
         offerStatus={OfferStatus.REJECTED}
         label="Offres non conformes"
+        sortType={sortType}
         doApiCall={(nextCursor: string | null) => {
           return apiCall({
             query: {
@@ -118,6 +129,7 @@ export const ArchivedOffersTables = ({
               status: OfferStatus.REJECTED,
               cursor: nextCursor,
               limit: nextCursor ? 10 : 3,
+              orderByDesc: sortType === 'sort_desc',
             },
           })
         }}

@@ -2,6 +2,7 @@ import { GET_THING_OFFER_QUERY_KEY } from 'commons/config/swrQueryKeys'
 import { useAppSelector } from 'commons/hooks/useAppSelector'
 import { ensureSelectedPartnerVenue } from 'commons/store/user/selectors'
 import { EmptyIndividualOffersContainer } from 'pages/IndividualOffers/IndividualOffersContainer/components/EmptyIndividualOffersContainer/EmptyIndividualOffersContainer'
+import type { SortTypes } from 'pages/IndividualOffers/IndividualOffersContainer/IndividualOffersContainer'
 import useSWR from 'swr'
 
 import { api } from 'apiClient/api'
@@ -12,34 +13,38 @@ import { IndividualOfferTable } from './IndividualOfferTable'
 type PublishedIndividualOffersContainerProps = {
   isThing: boolean
   counts: OffersCountsResponseModel
+  sortType: SortTypes
 }
 
 export const PublishedOffersTables = ({
   isThing,
   counts,
+  sortType,
 }: PublishedIndividualOffersContainerProps): JSX.Element => {
   const selectedPartnerVenue = useAppSelector(ensureSelectedPartnerVenue)
 
   const apiCall = isThing ? api.listThingOffers : api.listEventOffers
   const { data: initialSoldoutdOffers } = useSWR(
-    [GET_THING_OFFER_QUERY_KEY, isThing, OfferStatus.SOLD_OUT, null],
+    [GET_THING_OFFER_QUERY_KEY, isThing, sortType, OfferStatus.SOLD_OUT, null],
     () =>
       apiCall({
         query: {
           venueId: selectedPartnerVenue.id,
           status: OfferStatus.SOLD_OUT,
           limit: 3,
+          orderByDesc: sortType === 'sort_desc',
         },
       })
   )
   const { data: initialActiveOffers } = useSWR(
-    [GET_THING_OFFER_QUERY_KEY, isThing, OfferStatus.ACTIVE, null],
+    [GET_THING_OFFER_QUERY_KEY, isThing, sortType, OfferStatus.ACTIVE, null],
     () =>
       apiCall({
         query: {
           venueId: selectedPartnerVenue.id,
           status: OfferStatus.ACTIVE,
           limit: 3,
+          orderByDesc: sortType === 'sort_desc',
         },
       })
   )
@@ -63,6 +68,7 @@ export const PublishedOffersTables = ({
         key={`${selectedPartnerVenue.id}-${OfferStatus.SOLD_OUT}-${isThing}`}
         isThing={isThing}
         offerStatus={OfferStatus.SOLD_OUT}
+        sortType={sortType}
         label="Offres épuisées"
         doApiCall={(nextCursor: string | null) => {
           return apiCall({
@@ -71,6 +77,7 @@ export const PublishedOffersTables = ({
               status: OfferStatus.SOLD_OUT,
               cursor: nextCursor,
               limit: nextCursor ? 10 : 3,
+              orderByDesc: sortType === 'sort_desc',
             },
           })
         }}
@@ -81,6 +88,7 @@ export const PublishedOffersTables = ({
         isThing={isThing}
         offerStatus={OfferStatus.ACTIVE}
         label="Offres actives"
+        sortType={sortType}
         doApiCall={(nextCursor: string | null) => {
           return apiCall({
             query: {
@@ -88,6 +96,7 @@ export const PublishedOffersTables = ({
               status: OfferStatus.ACTIVE,
               cursor: nextCursor,
               limit: nextCursor ? 10 : 3,
+              orderByDesc: sortType === 'sort_desc',
             },
           })
         }}

@@ -4,6 +4,7 @@ import { ensureSelectedPartnerVenue } from 'commons/store/user/selectors'
 import { withVenueHelpers } from 'commons/utils/withVenueHelpers'
 import strokeNoBooking from 'icons/stroke-no-booking.svg'
 import { getIndividualOfferColumns } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferColumns/IndividualOfferColumns'
+import type { SortTypes } from 'pages/IndividualOffers/IndividualOffersContainer/IndividualOffersContainer'
 import { useState } from 'react'
 import useSWR from 'swr'
 import { Accordion } from 'ui-kit/Accordion/Accordion'
@@ -21,6 +22,7 @@ export type IndividualOfferTableProps = {
   label: string
   isThing: boolean
   offerStatus: OfferStatus
+  sortType: SortTypes
   doApiCall: (
     cusror: string | null
   ) => Promise<ListThingOffersResponseModel | ListEventOffersResponseModel>
@@ -30,6 +32,7 @@ export const IndividualOfferTable = ({
   label,
   isThing,
   offerStatus,
+  sortType,
   doApiCall,
 }: IndividualOfferTableProps): JSX.Element | null => {
   const selectedPartnerVenue = useAppSelector(ensureSelectedPartnerVenue)
@@ -43,7 +46,7 @@ export const IndividualOfferTable = ({
   >()
 
   const { data: offers, isLoading } = useSWR(
-    [GET_THING_OFFER_QUERY_KEY, isThing, offerStatus, nextPageCursor],
+    [GET_THING_OFFER_QUERY_KEY, isThing, sortType, offerStatus, nextPageCursor],
     () => doApiCall(nextPageCursor)
   )
 

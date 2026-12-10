@@ -26,7 +26,7 @@ import { api } from 'apiClient/api'
 import emptyImageSrc from './assets/EmptyTablet.png'
 import styles from './IndividualOffersContainer.module.scss'
 
-type SortTypes = 'title_desc' | 'title_asc'
+export type SortTypes = 'sort_desc' | 'sort_asc'
 type OfferTypes = 'thing' | 'event'
 type OfferStatuses = 'published' | 'pending' | 'archived'
 
@@ -36,7 +36,7 @@ export const IndividualOffersContainer = (): JSX.Element => {
   const [selectedTab, setSelectedTab] = useState<OfferTypes>('thing')
   const [selectedStatus, setSelectedStatus] =
     useState<OfferStatuses>('published')
-  const [selectedSort, setSelectedSort] = useState<SortTypes>('title_desc')
+  const [selectedSort, setSelectedSort] = useState<SortTypes>('sort_asc')
 
   const searchButtonId = useId()
   const countQuery = useSWR([GET_OFFERS_COUNTS_QUERY_KEY], () =>
@@ -63,6 +63,13 @@ export const IndividualOffersContainer = (): JSX.Element => {
       </div>
     )
   }
+
+  const titleSortLabel =
+    selectedSort === 'sort_desc' ? 'Trier : de Z à A' : 'Trier : de A à Z'
+  const dateSortLabel =
+    selectedSort === 'sort_desc'
+      ? "Trier par : Plus anciennes d'abord"
+      : "Trier par : Plus récentes d'abord"
 
   return (
     <div>
@@ -146,14 +153,14 @@ export const IndividualOffersContainer = (): JSX.Element => {
         </div>
         <div className={styles['offers-table-header-actions']}>
           <Button
-            label="Trier de A à Z"
+            label={selectedTab === 'thing' ? titleSortLabel : dateSortLabel}
             color={ButtonColor.NEUTRAL}
             variant={ButtonVariant.SECONDARY}
             iconPosition={IconPositionEnum.RIGHT}
-            icon={selectedSort === 'title_desc' ? fullDownIcon : fullUpIcon}
+            icon={selectedSort === 'sort_desc' ? fullUpIcon : fullDownIcon}
             onClick={() =>
               setSelectedSort(
-                selectedSort === 'title_desc' ? 'title_asc' : 'title_desc'
+                selectedSort === 'sort_desc' ? 'sort_asc' : 'sort_desc'
               )
             }
           />
@@ -165,7 +172,7 @@ export const IndividualOffersContainer = (): JSX.Element => {
             icon={strokeFilterIcon}
             onClick={() =>
               setSelectedSort(
-                selectedSort === 'title_desc' ? 'title_asc' : 'title_desc'
+                selectedSort === 'sort_desc' ? 'sort_asc' : 'sort_desc'
               )
             }
           />
@@ -178,6 +185,7 @@ export const IndividualOffersContainer = (): JSX.Element => {
             <PublishedOffersTables
               isThing={selectedTab === 'thing'}
               counts={countQuery.data}
+              sortType={selectedSort}
             />
           )}
         {!countQuery.isLoading &&
@@ -186,6 +194,7 @@ export const IndividualOffersContainer = (): JSX.Element => {
             <PendingOffersTables
               isThing={selectedTab === 'thing'}
               counts={countQuery.data}
+              sortType={selectedSort}
             />
           )}
         {!countQuery.isLoading &&
@@ -194,6 +203,7 @@ export const IndividualOffersContainer = (): JSX.Element => {
             <ArchivedOffersTables
               isThing={selectedTab === 'thing'}
               counts={countQuery.data}
+              sortType={selectedSort}
             />
           )}
       </div>
