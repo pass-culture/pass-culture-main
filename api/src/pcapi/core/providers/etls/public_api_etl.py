@@ -21,6 +21,9 @@ from pcapi.utils.repository import atomic
 
 logger = logging.getLogger(__name__)
 
+FEATURE_NAME = "cinema_etl"
+ACTION_BATCH_UPDATE_TASK = "batch_update_task"
+
 
 def batch_update_cinema_offers_etl(provider_id: int, request_payload: events_serializers.PutCinemaSessions) -> None:
     extract_result = _extract(provider_id, request_payload)
@@ -111,6 +114,8 @@ def _transform(
                     "film_id": offer_data.film_id,
                     "provider_id": extract_result["provider"].id,
                     "venue_id": extract_result["venue"].id,
+                    "feature": FEATURE_NAME,
+                    "action": ACTION_BATCH_UPDATE_TASK,
                 },
             )
             continue

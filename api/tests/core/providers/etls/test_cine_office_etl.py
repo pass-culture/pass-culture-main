@@ -105,6 +105,8 @@ class CineOfficeExtractTransformLoadProcessTest:
             "provider_id": venue_provider.providerId,
             "venue_provider_id": venue_provider.id,
             "venue_id_at_offer_provider": venue_provider.venueIdAtOfferProvider,
+            "feature": "cinema_etl",
+            "action": "sync",
             "data": {"exc": "ConnectTimeout", "msg": "pas le time"},
         }
 
@@ -372,6 +374,8 @@ class CineOfficeExtractTransformLoadProcessTest:
             "provider_id": venue_provider.providerId,
             "venue_provider_id": venue_provider.id,
             "venue_id_at_offer_provider": venue_provider.venueIdAtOfferProvider,
+            "feature": "cinema_etl",
+            "action": "sync",
             "data": {
                 "show_id": 53,
                 "show_datetime": datetime.datetime(
@@ -390,6 +394,8 @@ class CineOfficeExtractTransformLoadProcessTest:
             "provider_id": venue_provider.providerId,
             "venue_provider_id": venue_provider.id,
             "venue_id_at_offer_provider": venue_provider.venueIdAtOfferProvider,
+            "feature": "cinema_etl",
+            "action": "sync",
             "data": {
                 "movie_uuid": f"1%{venue_id}%CDS",
                 "movie_title": "Test movie #1",
@@ -463,6 +469,8 @@ class CineOfficeExtractTransformLoadProcessTest:
             "provider_id": venue_provider.providerId,
             "venue_provider_id": venue_provider.id,
             "venue_id_at_offer_provider": venue_provider.venueIdAtOfferProvider,
+            "feature": "cinema_etl",
+            "action": "sync",
             "data": {
                 "show_id": 56,
                 "show_datetime": datetime.datetime(
@@ -481,6 +489,8 @@ class CineOfficeExtractTransformLoadProcessTest:
             "provider_id": venue_provider.providerId,
             "venue_provider_id": venue_provider.id,
             "venue_id_at_offer_provider": venue_provider.venueIdAtOfferProvider,
+            "feature": "cinema_etl",
+            "action": "sync",
             "data": {
                 "movie_uuid": f"1%{venue_id}%CDS",
                 "movie_title": "Test movie #1",
