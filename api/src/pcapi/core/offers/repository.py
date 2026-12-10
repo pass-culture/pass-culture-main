@@ -1708,8 +1708,25 @@ def get_pending_bookings_subquery() -> sa.sql.selectable.Exists:
     )
 
 
-def get_offer_chronicles_count_subquery() -> sa.sql.selectable.ScalarSelect:
-    return (
+def get_offer_chronicles_count_subquery() -> sa.sql.elements.ColumnElement[int]:
+    """Count published chronicles the same way the offer page does:
+    linked to the product if the offer has one, otherwise linked to the offer.
+    """
+    product_chronicles_count = (
+        sa.select(sa.func.count())
+        .select_from(chronicles_models.ProductChronicle)
+        .join(
+            chronicles_models.Chronicle,
+            chronicles_models.Chronicle.id == chronicles_models.ProductChronicle.chronicleId,
+        )
+        .where(
+            chronicles_models.ProductChronicle.productId == models.Offer.productId,
+            chronicles_models.Chronicle.isPublished.is_(True),
+        )
+        .correlate(models.Offer)
+        .scalar_subquery()
+    )
+    offer_chronicles_count = (
         sa.select(sa.func.count())
         .select_from(chronicles_models.OfferChronicle)
         .join(
@@ -1721,6 +1738,10 @@ def get_offer_chronicles_count_subquery() -> sa.sql.selectable.ScalarSelect:
         )
         .correlate(models.Offer)
         .scalar_subquery()
+    )
+    return sa.case(
+        (models.Offer.productId.is_not(None), product_chronicles_count),
+        else_=offer_chronicles_count,
     )
 
 

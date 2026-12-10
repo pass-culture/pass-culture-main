@@ -547,13 +547,38 @@ def test_serialize_offer_chronicles_count():
     assert serialized["offer"]["chroniclesCount"] == 1
 
 
-def test_serialize_offer_with_product_chronicles_count():
-    product = offers_factories.ProductFactory(chroniclesCount=1)
-    offer = offers_factories.OfferFactory(product=product)
+def test_serialize_offer_chronicles_count_ignores_unpublished_chronicles():
+    offer = offers_factories.OfferFactory()
+    chronicles_factories.ChronicleFactory(offers=[offer], isSocialMediaDiffusible=True)
+    chronicles_factories.ChronicleFactory(offers=[offer], isSocialMediaDiffusible=False)
+    chronicles_factories.ChronicleFactory(offers=[offer], isSocialMediaDiffusible=True, isActive=False)
 
     offer = get_base_query_for_offer_indexation().filter(offers_models.Offer.id == offer.id).one()
     serialized = algolia.AlgoliaBackend().serialize_offer(offer, 0)
     assert serialized["offer"]["chroniclesCount"] == 1
+
+
+def test_serialize_offer_with_product_chronicles_count():
+    # the denormalized Product.chroniclesCount may be stale: it must not be used
+    product = offers_factories.ProductFactory(chroniclesCount=5)
+    offer = offers_factories.OfferFactory(product=product)
+    chronicles_factories.ChronicleFactory.create_batch(2, products=[product], isSocialMediaDiffusible=True)
+    chronicles_factories.ChronicleFactory(products=[product], isSocialMediaDiffusible=False)
+
+    offer = get_base_query_for_offer_indexation().filter(offers_models.Offer.id == offer.id).one()
+    serialized = algolia.AlgoliaBackend().serialize_offer(offer, 0)
+    assert serialized["offer"]["chroniclesCount"] == 2
+
+
+def test_serialize_offer_with_product_ignores_offer_chronicles():
+    # same behaviour as the offer page: only product chronicles are counted when the offer has a product
+    product = offers_factories.ProductFactory()
+    offer = offers_factories.OfferFactory(product=product)
+    chronicles_factories.ChronicleFactory(offers=[offer], isSocialMediaDiffusible=True)
+
+    offer = get_base_query_for_offer_indexation().filter(offers_models.Offer.id == offer.id).one()
+    serialized = algolia.AlgoliaBackend().serialize_offer(offer, 0)
+    assert "chroniclesCount" not in serialized["offer"]
 
 
 def test_serialize_offer_with_completion_score():
