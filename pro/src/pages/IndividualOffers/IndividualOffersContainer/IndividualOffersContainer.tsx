@@ -1,0 +1,202 @@
+import { GET_OFFERS_COUNTS_QUERY_KEY } from 'commons/config/swrQueryKeys'
+import { useAppSelector } from 'commons/hooks/useAppSelector'
+import { ensureSelectedPartnerVenue } from 'commons/store/user/selectors'
+import { Button } from 'design-system/Button/Button'
+import {
+  ButtonColor,
+  ButtonSize,
+  ButtonVariant,
+  IconPositionEnum,
+} from 'design-system/Button/types'
+import { SearchInput } from 'design-system/SearchInput/SearchInput'
+import { ArchivedOffersTables } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferTable/ArchivedOffersTables'
+import { PendingOffersTables } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferTable/PendingOffersTables'
+import { PublishedOffersTables } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferTable/PublishedOffersTables'
+import { useId, useState } from 'react'
+import useSWR from 'swr'
+import { Tabs } from 'ui-kit/Tabs/Tabs'
+
+import fullCheckIcon from '@/icons/full-check.svg'
+import fullDownIcon from '@/icons/full-down.svg'
+import fullMoreIcon from '@/icons/full-more.svg'
+import fullUpIcon from '@/icons/full-up.svg'
+import strokeFilterIcon from '@/icons/stroke-filter.svg'
+
+import { api } from 'apiClient/api'
+import emptyImageSrc from './assets/EmptyTablet.png'
+import styles from './IndividualOffersContainer.module.scss'
+
+type SortTypes = 'title_desc' | 'title_asc'
+type OfferTypes = 'thing' | 'event'
+type OfferStatuses = 'published' | 'pending' | 'archived'
+
+export const IndividualOffersContainer = (): JSX.Element => {
+  const selectedPartnerVenue = useAppSelector(ensureSelectedPartnerVenue)
+
+  const [selectedTab, setSelectedTab] = useState<OfferTypes>('thing')
+  const [selectedStatus, setSelectedStatus] =
+    useState<OfferStatuses>('published')
+  const [selectedSort, setSelectedSort] = useState<SortTypes>('title_desc')
+
+  const searchButtonId = useId()
+  const countQuery = useSWR([GET_OFFERS_COUNTS_QUERY_KEY], () =>
+    api.getOffersCounts({ query: { venueId: selectedPartnerVenue.id } })
+  )
+
+  if (
+    !countQuery.isLoading &&
+    countQuery?.data?.things.total === 0 &&
+    countQuery?.data?.events.total === 0
+  ) {
+    return (
+      <div className={styles['offers-table-no-offers']}>
+        <img alt="" aria-hidden src={emptyImageSrc} />
+        <p className={styles['offers-table-no-offers-text']}>
+          Vous n'avez pas encore créé d'offre
+        </p>
+        <Button
+          as="router-link"
+          label="Créer une offre"
+          to="/offre/individuelle/creation/description"
+          icon={fullMoreIcon}
+        />
+      </div>
+    )
+  }
+
+  return (
+    <div>
+      <form className={styles['offers-table-search']}>
+        <div className={styles['offers-table-search-input-wrapper']}>
+          <SearchInput label="Nom de l’offre ou EAN-13" name="nameOrIsbn" />
+        </div>
+        <Button type="submit" id={searchButtonId} label="Rechercher" />
+      </form>
+
+      <Tabs
+        className={styles['offers-table-tabs']}
+        navLabel="Catégorie des offres"
+        onClick={setSelectedTab}
+        selectedKey={selectedTab}
+        items={[
+          {
+            label: 'Biens',
+            key: 'thing',
+          },
+          {
+            label: 'Évènement',
+            key: 'event',
+          },
+        ]}
+      />
+
+      <div className={styles['offers-table-header']}>
+        <div className={styles['offers-table-statuses']}>
+          <Button
+            label="Publiées"
+            color={
+              selectedStatus === 'published'
+                ? ButtonColor.BRAND
+                : ButtonColor.NEUTRAL
+            }
+            variant={
+              selectedStatus === 'published'
+                ? ButtonVariant.SECONDARY
+                : ButtonVariant.TERTIARY
+            }
+            size={ButtonSize.SMALL}
+            icon={selectedStatus === 'published' ? fullCheckIcon : undefined}
+            onClick={() => setSelectedStatus('published')}
+            aria-pressed={selectedStatus === 'published'}
+          />
+          <Button
+            label="En attente"
+            color={
+              selectedStatus === 'pending'
+                ? ButtonColor.BRAND
+                : ButtonColor.NEUTRAL
+            }
+            variant={
+              selectedStatus === 'pending'
+                ? ButtonVariant.SECONDARY
+                : ButtonVariant.TERTIARY
+            }
+            size={ButtonSize.SMALL}
+            icon={selectedStatus === 'pending' ? fullCheckIcon : undefined}
+            onClick={() => setSelectedStatus('pending')}
+            aria-pressed={selectedStatus === 'pending'}
+          />
+          <Button
+            label="Archivées"
+            color={
+              selectedStatus === 'archived'
+                ? ButtonColor.BRAND
+                : ButtonColor.NEUTRAL
+            }
+            variant={
+              selectedStatus === 'archived'
+                ? ButtonVariant.SECONDARY
+                : ButtonVariant.TERTIARY
+            }
+            size={ButtonSize.SMALL}
+            icon={selectedStatus === 'archived' ? fullCheckIcon : undefined}
+            onClick={() => setSelectedStatus('archived')}
+            aria-pressed={selectedStatus === 'archived'}
+          />
+        </div>
+        <div className={styles['offers-table-header-actions']}>
+          <Button
+            label="Trier de A à Z"
+            color={ButtonColor.NEUTRAL}
+            variant={ButtonVariant.SECONDARY}
+            iconPosition={IconPositionEnum.RIGHT}
+            icon={selectedSort === 'title_desc' ? fullDownIcon : fullUpIcon}
+            onClick={() =>
+              setSelectedSort(
+                selectedSort === 'title_desc' ? 'title_asc' : 'title_desc'
+              )
+            }
+          />
+          <Button
+            label="Filtrer"
+            color={ButtonColor.NEUTRAL}
+            variant={ButtonVariant.SECONDARY}
+            iconPosition={IconPositionEnum.RIGHT}
+            icon={strokeFilterIcon}
+            onClick={() =>
+              setSelectedSort(
+                selectedSort === 'title_desc' ? 'title_asc' : 'title_desc'
+              )
+            }
+          />
+        </div>
+      </div>
+      <div className={styles['offers-table-accordions']}>
+        {!countQuery.isLoading &&
+          countQuery.data &&
+          selectedStatus === 'published' && (
+            <PublishedOffersTables
+              isThing={selectedTab === 'thing'}
+              counts={countQuery.data}
+            />
+          )}
+        {!countQuery.isLoading &&
+          countQuery.data &&
+          selectedStatus === 'pending' && (
+            <PendingOffersTables
+              isThing={selectedTab === 'thing'}
+              counts={countQuery.data}
+            />
+          )}
+        {!countQuery.isLoading &&
+          countQuery.data &&
+          selectedStatus === 'archived' && (
+            <ArchivedOffersTables
+              isThing={selectedTab === 'thing'}
+              counts={countQuery.data}
+            />
+          )}
+      </div>
+    </div>
+  )
+}

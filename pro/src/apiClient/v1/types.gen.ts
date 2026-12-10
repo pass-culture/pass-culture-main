@@ -1817,6 +1817,10 @@ export type EventOfferResponseModel = {
      */
     name: string;
     /**
+     * Productid
+     */
+    productId: number | null;
+    /**
      * Remainingquantity
      */
     remainingQuantity: number | 'unlimited';
@@ -6846,6 +6850,10 @@ export type ThingOfferResponseModel = {
      * Name
      */
     name: string;
+    /**
+     * Productid
+     */
+    productId: number | null;
     /**
      * Remainingquantity
      */

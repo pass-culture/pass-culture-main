@@ -1,4 +1,4 @@
-@use "styles/mixins/fonts" as fonts;
+@use "styles/mixins/_fonts.scss" as fonts;
 
 .title {
   @include fonts.title1;

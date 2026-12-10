@@ -8,6 +8,7 @@ import {
   BookingRecapStatus,
   type CategoryResponseModel,
   DisplayableActivity,
+  type EventOfferResponseModel,
   type GetBookingResponse,
   type GetIndividualOfferResponseModelV2,
   type GetOfferExposureResponseModel,
@@ -22,12 +23,14 @@ import {
   type GetVenueResponseModel,
   type ListOffersOfferResponseModel,
   type ListOffersStockResponseModel,
+  type ListThingOffersResponseModel,
   type ManagedVenue,
   type OfferHomeResponseModel,
   OfferStatus,
   type PriceCategoryResponseModelV2,
   SubcategoryIdEnum,
   type SubcategoryResponseModel,
+  type ThingOfferResponseModel,
   type VenueProviderResponse,
 } from '@/apiClient/v1'
 import type { IndividualOfferContextValues } from '@/commons/context/IndividualOfferContext/IndividualOfferContext'
@@ -578,3 +581,42 @@ export const defaultOfferHomeResponseModel: OfferHomeResponseModel = {
   departmentCode: '75',
   publicationDatetime: '2021-10-15T12:00:00.000Z',
 }
+
+export const thingOfferResponseModel = (
+  overrides: Partial<ThingOfferResponseModel> = {}
+): ThingOfferResponseModel => ({
+  id: 123,
+  name: 'Thing offer',
+  isHeadlineOffer: false,
+  remainingQuantity: 12,
+  bookingsCount: 4,
+  thumbUrl: null,
+  productId: 123,
+  ...overrides,
+})
+
+export const eventOfferResponseModel = (
+  overrides: Partial<EventOfferResponseModel> = {}
+): EventOfferResponseModel => ({
+  id: 456,
+  name: 'Event offer',
+  isHeadlineOffer: false,
+  remainingQuantity: 'unlimited',
+  bookingsCount: 2,
+  thumbUrl: null,
+  firstBeginningDate: '2026-11-27',
+  lastBeginningDate: null,
+  location: null,
+  productId: 123,
+  ...overrides,
+})
+
+export const listThingOffersResponseModel = (
+  overrides: Partial<ListThingOffersResponseModel> = {}
+): ListThingOffersResponseModel => ({
+  offers: [thingOfferResponseModel()],
+  nextCursor: '123',
+  total: 1,
+  totalIsCapped: false,
+  ...overrides,
+})

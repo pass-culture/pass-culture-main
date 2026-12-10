@@ -14,13 +14,10 @@ const MockHeadlineOfferImageDialogs = vi.fn(({ isFirstDialogOpen }) => (
   </div>
 ))
 
-vi.mock(
-  '@/pages/IndividualOffers/old/OldIndividualOffersContainer/components/IndividualOfferColumns/components/HeadlineOfferImageDialogs',
-  () => ({
-    HeadlineOfferImageDialogs: (props: any) =>
-      MockHeadlineOfferImageDialogs(props),
-  })
-)
+vi.mock('@/pages/IndividualOffers/common/HeadlineOfferImageDialogs', () => ({
+  HeadlineOfferImageDialogs: (props: any) =>
+    MockHeadlineOfferImageDialogs(props),
+}))
 
 const mockUpsertHeadlineOffer = vi.fn()
 const mockRemoveHeadlineOffer = vi.fn()

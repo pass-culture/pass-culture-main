@@ -63,6 +63,7 @@ class Returns200Test:
                     "id": offer.id,
                     "name": "Le Mariage de Figaro",
                     "thumbUrl": None,
+                    "productId": None,
                     "isHeadlineOffer": False,
                     "location": {
                         "id": venue.offererAddress.addressId,
