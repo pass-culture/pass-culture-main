@@ -41,6 +41,7 @@ from pcapi.routes.serialization.thumbnails_serialize import CreateThumbnailRespo
 from pcapi.serialization.decorator import spectree_serialize
 from pcapi.utils import requests
 from pcapi.utils import rest
+from pcapi.utils.http_cache import revalidate_with_etag
 from pcapi.utils.transaction_manager import atomic
 
 from . import blueprint
@@ -839,6 +840,7 @@ def delete_thumbnail(offer_id: int) -> None:
 
 @pro_blueprint.route("/offers/categories", methods=["GET"])
 @login_required
+@revalidate_with_etag
 @spectree_serialize(
     response_model=offers_serialize.CategoriesResponseModel,
     api=blueprint.pro_schema,
@@ -858,6 +860,7 @@ def get_categories() -> offers_serialize.CategoriesResponseModel:
 
 @pro_blueprint.route("/offers/music-types", methods=["GET"])
 @login_required
+@revalidate_with_etag
 @spectree_serialize(
     response_model=offers_serialize.GetMusicTypesResponse,
     api=blueprint.pro_schema,
