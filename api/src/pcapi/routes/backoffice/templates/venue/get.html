@@ -142,7 +142,9 @@
           <div class="mt-2 row">
             <!-- Column 1 -->
             <div class="col-4">
-              <h4 class="mb-2">Informations générales</h4>
+              <h4 class="title3 mb-2">
+                Informations générales
+              </h3>
               {% call description("Nom d'usage") %}
                 {{ venue.publicName }}
               {% endcall %}
@@ -182,7 +184,9 @@
             </div>
             <!-- Column 2 -->
             <div class="col-4">
-              <h4 class="mb-2">Coordonnées</h4>
+              <h4 class="title3 mb-2">
+                Coordonnées
+              </h3>
               {% set address = venue.offererAddress.address %}
               {% if address %}
                 {% if address.street %}
@@ -247,7 +251,9 @@
             </div>
             <!-- Column 3 -->
             <div class="col-4">
-              <h4 class="mb-2">Informations bancaires</h4>
+              <h4 class="title3 mb-2">
+                Informations bancaires
+              </h3>
               {% set bank_account_link = venue.current_bank_account_link %}
               {% call description("Bank account ID") %}
                 {{ bank_account_link.bankAccountId | placeholder_if_empty }}

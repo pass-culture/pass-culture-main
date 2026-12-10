@@ -56,7 +56,7 @@
 {% endmacro %}
 {% macro nav_section(section_name, title) %}
   <div class="pt-3">
-    <h4 class="{{ ' focus' if (active_tab == section_name) else ''}}"
+    <h4 class="title2{{ ' focus' if (active_tab == section_name) else ''}}"
         id="{{ section_name }}-section">{{ title }}</h4>
     {{ caller() }}
   </div>
