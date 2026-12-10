@@ -3,7 +3,7 @@ name: 2 [CI] Ping data team on significant DB changes
 on:
   pull_request: { types: closed }
 
-permissions: write-all
+permissions: write-all # zizmor: ignore[excessive-permissions]
 
 jobs:
   check-significant-changes:

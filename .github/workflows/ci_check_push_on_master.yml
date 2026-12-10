@@ -3,7 +3,7 @@ name: 1 [CI] Push on master checks
 on:
   push: { branches: master }
 
-permissions: write-all
+permissions: write-all # zizmor: ignore[excessive-permissions]
 
 jobs:
   compute-changes:

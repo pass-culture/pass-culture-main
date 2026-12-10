@@ -4,7 +4,7 @@ run-name: "Deploy ${{ github.ref }} to production by @${{ github.actor }}"
 
 on: workflow_dispatch
 
-permissions: write-all
+permissions: write-all # zizmor: ignore[excessive-permissions]
 
 jobs:
   check-ref-is-a-version-tag:

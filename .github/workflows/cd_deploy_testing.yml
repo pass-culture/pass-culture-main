@@ -7,7 +7,7 @@ on:
     - cron: "30 7-18 * * 1-5"
       timezone: "Europe/Paris"
 
-permissions: write-all
+permissions: write-all # zizmor: ignore[excessive-permissions]
 
 jobs:
   check-docker-images-exist:

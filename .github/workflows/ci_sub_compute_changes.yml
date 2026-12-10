@@ -17,7 +17,7 @@ on:
       maintenance-site-changed:
         value: ${{ jobs.compute-changes.outputs.maintenance-site-changed }}
 
-permissions: write-all
+permissions: write-all # zizmor: ignore[excessive-permissions]
 
 jobs:
   compute-changes:

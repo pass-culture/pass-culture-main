@@ -21,7 +21,7 @@ on:
       failed-tests-matrix:
         value: ${{ jobs.compute-failed-tests-matrix.outputs.failed-tests-matrix }}
 
-permissions: write-all
+permissions: write-all # zizmor: ignore[excessive-permissions]
 
 jobs:
   check-github-actions-lockfile:

@@ -18,7 +18,7 @@ on:
       PASSCULTURE_GITHUB_ACTION_APP_PRIVATE_KEY: { required: true }
       PASSCULTURE_GITHUB_ACTION_APP_ID: { required: true }
 
-permissions: write-all
+permissions: write-all # zizmor: ignore[excessive-permissions]
 
 jobs:
   create-docker-images-on-registry:

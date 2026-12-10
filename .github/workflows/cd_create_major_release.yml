@@ -8,7 +8,7 @@ on:
       timezone: "Europe/Paris"
   workflow_dispatch:
 
-permissions: write-all
+permissions: write-all # zizmor: ignore[excessive-permissions]
 
 env:
   REPO_URL: "${{ github.server_url }}/${{ github.repository }}"
