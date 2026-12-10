@@ -20,7 +20,7 @@ jobs:
       REDIS_URL: redis://redis:6379
     services:
       redis:
-        image: mirror.gcr.io/valkey/valkey:9.0-alpine
+        image: mirror.gcr.io/valkey/valkey:9.0-alpine@sha256:75c72b6efb7bce078ec1c79dd3b62c77ec0e31914db2ea44a87ea993967a3e88
         ports:
           - 6379:6379
         options: >-
@@ -29,7 +29,7 @@ jobs:
           --health-timeout 5s
           --health-retries 5
       postgres:
-        image: postgis/postgis:18-3.6-alpine
+        image: postgis/postgis:18-3.6-alpine@sha256:c53a483fc274072dfa02cd491efa79f3c8ae0a10774a0ece6c9c53b6a632cdef
         ports:
           - 5432:5432
         options: >-
