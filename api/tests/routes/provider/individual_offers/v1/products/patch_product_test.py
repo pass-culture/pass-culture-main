@@ -2167,6 +2167,26 @@ class Returns400Test(PatchProductEndpointHelper):
         assert product.name == "Abonnement saison jazz"
         assert product.dateUpdated == before_update
 
+    def should_raise_400_if_publishing_existing_ean(self):
+        plain_api_key, venue_provider = self.setup_active_venue_provider()
+        venue = venue_provider.venue
+        offer_to_edit_with_ean = self.setup_base_resource(
+            venue=venue, provider=providers_factories.ProviderFactory(), publicationDatetime=None, ean="1234567890987"
+        )
+        _existing_published_ean = offers_factories.OfferFactory(ean="1234567890987", venue=venue)
+
+        response = self.make_request(
+            plain_api_key,
+            json_body={
+                "offerId": offer_to_edit_with_ean.id,
+                "publicationDatetime": "now",
+            },
+        )
+
+        assert response.status_code == 400
+        assert response.json == {"publicationDatetime": ["Vous ne pouvez pas modifier ce champ"]}
+        assert offer_to_edit_with_ean.publicationDatetime is None
+
 
 @pytest.mark.usefixtures("db_session")
 class Returns404Test(PatchProductEndpointHelper):

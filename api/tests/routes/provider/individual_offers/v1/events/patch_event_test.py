@@ -2301,6 +2301,27 @@ class Returns400Test(PatchEventEndpointHelper):
         db.session.refresh(event)
         assert event.dateUpdated == before_update
 
+    def test_should_not_publish_existing_ean(self):
+        plain_api_key, venue_provider = self.setup_active_venue_provider()
+        event = self.setup_base_resource(
+            venue=venue_provider.venue, provider=venue_provider.provider, publicationDatetime=None, ean="1234567890987"
+        )
+        _existing_event_published_with_ean = offers_factories.EventOfferFactory(
+            ean="1234567890987", venue=venue_provider.venue
+        )
+
+        response = self.make_request(
+            plain_api_key,
+            {"event_id": event.id},
+            json_body={"publicationDatetime": "now"},
+        )
+
+        assert response.status_code == 400
+        assert response.json == {
+            "ean": ["Une offre avec cet EAN existe déjà. Vous pouvez la retrouver dans l'onglet Offres."]
+        }
+        assert event.publicationDatetime is None
+
 
 @pytest.mark.usefixtures("db_session")
 class Returns404Test(PatchEventEndpointHelper):
