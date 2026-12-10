@@ -14,6 +14,7 @@ import {
   RECAPTCHA_ERROR,
   RECAPTCHA_ERROR_MESSAGE,
 } from '@/commons/core/shared/constants'
+import { useActiveFeature } from '@/commons/hooks/useActiveFeature'
 import { useAppDispatch } from '@/commons/hooks/useAppDispatch'
 import { useAppSelector } from '@/commons/hooks/useAppSelector'
 import { useInitReCaptcha } from '@/commons/hooks/useInitReCaptcha'
@@ -58,6 +59,7 @@ export const Validation = (): JSX.Element | undefined => {
   const snackBar = useSnackBar()
   const navigate = useNavigate()
   const currentUser = useAppSelector(ensureCurrentUser)
+  const isDocSyncEnabled = useActiveFeature('WIP_ENABLE_SIGNUP_DOCS_UPLOAD')
 
   const {
     activity,
@@ -172,10 +174,6 @@ export const Validation = (): JSX.Element | undefined => {
     }
   }
 
-  const handlePreviousStep = () => {
-    void navigate('/inscription/structure/activite')
-  }
-
   const venueLines = [
     { label: 'Numéro de SIRET', value: humanizeSiret(offerer.siret) },
     { label: 'Raison sociale', value: offerer.name || 'Non diffusée' },
@@ -284,16 +282,22 @@ export const Validation = (): JSX.Element | undefined => {
 
         <div className={commonStyles['next-actions']}>
           <Button
-            type="button"
+            as="router-link"
+            to={
+              isDocSyncEnabled
+                ? '/inscription/structure/documents'
+                : '/inscription/structure/activite'
+            }
             label="Retour"
             variant={ButtonVariant.SECONDARY}
             onClick={() => {
               logEvent(Events.CLICKED_ONBOARDING_FORM_NAVIGATION, {
                 from: location.pathname,
-                to: SIGNUP_STEP_IDS.ACTIVITY,
+                to: isDocSyncEnabled
+                  ? SIGNUP_STEP_IDS.DOCUMENTS
+                  : SIGNUP_STEP_IDS.ACTIVITY,
                 used: 'Retour',
               })
-              handlePreviousStep()
             }}
             disabled={loading}
           />

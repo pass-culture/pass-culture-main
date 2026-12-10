@@ -172,7 +172,7 @@ describe('screens:SignupJourney::Activity', () => {
       await screen.findByRole('button', { name: 'Continuer' })
     ).toBeInTheDocument()
     expect(
-      await screen.findByRole('button', { name: 'Retour' })
+      await screen.findByRole('link', { name: 'Retour' })
     ).toBeInTheDocument()
   })
 
@@ -216,7 +216,7 @@ describe('screens:SignupJourney::Activity', () => {
       }
     )
 
-    await user.click(screen.getByRole('button', { name: 'Retour' }))
+    await user.click(screen.getByRole('link', { name: 'Retour' }))
 
     expect(mockLogEvent).toHaveBeenCalledWith(
       Events.CLICKED_ONBOARDING_FORM_NAVIGATION,
@@ -374,7 +374,7 @@ describe('screens:SignupJourney::Activity', () => {
       await screen.findByRole('heading', { level: 1, name: 'Votre activité' })
     ).toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
+    await userEvent.click(screen.getByRole('link', { name: 'Retour' }))
 
     expect(screen.getByText('Authentication screen')).toBeInTheDocument()
   })
