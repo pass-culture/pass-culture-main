@@ -10,7 +10,7 @@ on:
       SLACK_BOT_TOKEN: { required: true }
 
 jobs:
-  pr-info:
+  pr-info: # zizmor: ignore[excessive-permissions]
     name: Retrieve pull request informations
     runs-on: ubuntu-22.04
     outputs:

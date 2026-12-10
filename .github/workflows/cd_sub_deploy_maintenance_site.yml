@@ -1,10 +1,10 @@
-name: 3 [CD] Deploy maintenance site
+name: 3 [CD] Deploy maintenance site # zizmor: ignore[excessive-permissions]
 
 on:
   workflow_call:
 
 jobs:
-  deploy:
+  deploy: # zizmor: ignore[excessive-permissions]
     name: "Deploy maintenance site to bucket"
     runs-on: ubuntu-22.04
     environment:

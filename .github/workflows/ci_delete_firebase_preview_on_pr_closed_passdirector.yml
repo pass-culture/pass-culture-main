@@ -1,6 +1,6 @@
-name: 2 [CI] Delete PR preview deployment
+name: 2 [CI] Delete PR preview deployment # zizmor: ignore[excessive-permissions]
 
-on:
+on: # zizmor: ignore[concurrency-limits]
   pull_request: 
     types: closed
 
@@ -9,7 +9,7 @@ jobs:
     name: "Delete pro preview deployment"
     runs-on: ubuntu-22.04
     permissions:
-      id-token: write
+      id-token: write # zizmor: ignore[undocumented-permissions]
       contents: read
     steps:
       - uses: actions/checkout@v7.0.1

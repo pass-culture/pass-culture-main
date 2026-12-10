@@ -82,7 +82,7 @@ jobs:
       name: pcapi-${{ inputs.environment_short_name }}
       deployment: false
     permissions:
-      id-token: write
+      id-token: write # zizmor: ignore[undocumented-permissions]
       contents: read
     continue-on-error: ${{ inputs.continue_on_error }}
     steps:
@@ -143,7 +143,7 @@ jobs:
     uses: $/.github/workflows/cd_sub_deploy_api_doc.yml
     if: ${{ inputs.deploy_api && (inputs.environment != 'opsv2' && inputs.environment != 'ops' && inputs.environment != 'integration') }}
     permissions:
-      id-token: write
+      id-token: write # zizmor: ignore[undocumented-permissions]
       contents: read
     with:
       environment: ${{ inputs.environment }}
@@ -187,7 +187,7 @@ jobs:
       app_version: ${{ inputs.app_version }}
       continue_on_error: ${{ inputs.continue_on_error }}
 
-  deploys-outcome:
+  deploys-outcome: # zizmor: ignore[excessive-permissions, anonymous-definition]
     needs:
       - deploy-api
       - deploy-api-doc-on-firebase

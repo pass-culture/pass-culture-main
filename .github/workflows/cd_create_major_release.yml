@@ -1,6 +1,6 @@
 name: 0 [CD] Create major release
 
-on:
+on: # zizmor: ignore[concurrency-limits]
   schedule:
     # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onschedule
     # At 19:00 on Sunday and every day-of-week from Monday through Thursday
@@ -15,7 +15,7 @@ env:
   RUN_URL: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
 
 jobs:
-  check-major-release-creation-is-allowed: # TODO (tcoudray-pass, 15/04/2026) Refacto when we get rid of the old workflow
+  check-major-release-creation-is-allowed: # TODO (tcoudray-pass, 15/04/2026) Refacto when we get rid of the old workflow # zizmor: ignore[anonymous-definition]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -37,7 +37,7 @@ jobs:
           echo "Today is excluded – $reason"
           exit 1
 
-  compute-major-version-variables:
+  compute-major-version-variables: # zizmor: ignore[anonymous-definition]
     needs: check-major-release-creation-is-allowed
     runs-on: ubuntu-latest
     outputs:

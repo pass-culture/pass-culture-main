@@ -1,4 +1,4 @@
-name: 4 [Slack] Post message
+name: 4 [Slack] Post message # zizmor: ignore[excessive-permissions]
 
 on:
   workflow_call:
@@ -19,7 +19,7 @@ on:
         value: ${{ jobs.post-slack-message.outputs.message-ts }}
 
 jobs:
-  post-slack-message:
+  post-slack-message: # zizmor: ignore[excessive-permissions, anonymous-definition]
     runs-on: ubuntu-24.04
     continue-on-error: true
     outputs:

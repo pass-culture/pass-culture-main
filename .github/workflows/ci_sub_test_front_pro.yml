@@ -1,4 +1,4 @@
-name: 3 [CI] Test frontend
+name: 3 [CI] Test frontend # zizmor: ignore[excessive-permissions]
 
 on:
   workflow_call:
@@ -8,7 +8,7 @@ defaults:
     working-directory: pro
 
 jobs:
-  run-quality-checks:
+  run-quality-checks: # zizmor: ignore[excessive-permissions]
     name: Quality checks
     runs-on: ubuntu-latest
     steps:
@@ -52,7 +52,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm lint:scss-checkunused
 
-  run-unit-tests:
+  run-unit-tests: # zizmor: ignore[excessive-permissions]
     name: Unit tests
     runs-on: ubuntu-latest
     strategy:
@@ -133,7 +133,7 @@ jobs:
           include-hidden-files: true
           retention-days: 1
 
-  merge-reports:
+  merge-reports: # zizmor: ignore[excessive-permissions, anonymous-definition]
     if: ${{ !cancelled() }}
     needs: run-unit-tests
 

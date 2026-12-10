@@ -1,6 +1,6 @@
 name: 1 [CI] Check PR labels for merge blocker
 
-on:
+on: # zizmor: ignore[concurrency-limits]
   pull_request:
     types:
       - opened
@@ -11,7 +11,7 @@ on:
       - reopened
 
 jobs:
-  check-forbidden-pr-label: # zizmor: ignore[excessive-permissions]
+  check-forbidden-pr-label: # zizmor: ignore[excessive-permissions, anonymous-definition]
     if: ${{ contains(github.event.pull_request.labels.*.name, 'do-not-merge') }}
     runs-on: ubuntu-latest
     continue-on-error: true

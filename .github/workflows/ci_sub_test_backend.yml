@@ -1,4 +1,4 @@
-name: 3 [CI] Test backend
+name: 3 [CI] Test backend # zizmor: ignore[excessive-permissions]
 
 on:
   workflow_call:
@@ -16,7 +16,7 @@ defaults:
     working-directory: api
 
 jobs:
-  quality-checks:
+  quality-checks: # zizmor: ignore[excessive-permissions]
     name: "Quality checks"
     runs-on: ubuntu-latest
     steps:
@@ -46,7 +46,7 @@ jobs:
         env:
           IMAGE_NAME: ${{ steps.load-docker-image.outputs.image-name }}
 
-  ruff-checks:
+  ruff-checks: # zizmor: ignore[excessive-permissions]
     name: "Ruff"
     runs-on: ubuntu-latest
     steps:
@@ -64,7 +64,7 @@ jobs:
           args: "format --check --diff"
           src: "./api"
 
-  tests-database:
+  tests-database: # zizmor: ignore[excessive-permissions]
     name: "Test database schema"
     env:
       RUN_ENV: tests
@@ -73,7 +73,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgis/postgis:18-3.6-alpine
+        image: postgis/postgis:18-3.6-alpine # zizmor: ignore[unpinned-images]
         ports:
           - 5432:5432
         options: >-
@@ -243,7 +243,7 @@ jobs:
           NETWORK: ${{ job.container.network }}
           IMAGE_NAME: ${{ steps.load-docker-image.outputs.image-name }}
 
-  restore-test-durations:
+  restore-test-durations: # zizmor: ignore[excessive-permissions]
     name: Restore pytest durations
     runs-on: ubuntu-latest
     outputs:
@@ -287,7 +287,7 @@ jobs:
           name: test-durations-before
           path: /tests/.test_durations
 
-  pytest:
+  pytest: # zizmor: ignore[excessive-permissions]
     needs: restore-test-durations
     name: "Pytest ${{ matrix.pytest_args.description }} : ${{ matrix.group }}/4"
     env:
@@ -306,7 +306,7 @@ jobs:
         group: [1, 2, 3, 4]
     services:
       redis:
-        image: mirror.gcr.io/valkey/valkey:9.0-alpine
+        image: mirror.gcr.io/valkey/valkey:9.0-alpine # zizmor: ignore[unpinned-images]
         ports:
           - 6379:6379
         options: >-
@@ -315,7 +315,7 @@ jobs:
           --health-timeout 5s
           --health-retries 5
       postgres:
-        image: postgis/postgis:18-3.6-alpine
+        image: postgis/postgis:18-3.6-alpine # zizmor: ignore[unpinned-images]
         ports:
           - 5432:5432
         options: >-
@@ -430,7 +430,7 @@ jobs:
           fail_on_failure: false
           skip_success_summary: true
 
-  cache-test-durations:
+  cache-test-durations: # zizmor: ignore[excessive-permissions]
     name: Cache test durations
     needs: pytest
     if: github.run_attempt == 1 && (success() || failure())

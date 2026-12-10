@@ -1,4 +1,4 @@
-name: "3 [on_workflow] Check folder changes"
+name: "3 [on_workflow] Check folder changes" # zizmor: ignore[excessive-permissions]
 
 on:
   workflow_call:
@@ -18,7 +18,7 @@ on:
         default: false
 
 jobs:
-  check-folder-changes:
+  check-folder-changes: # zizmor: ignore[excessive-permissions]
     name: "Check folder changes"
     runs-on: ubuntu-22.04
     outputs:

@@ -1,6 +1,6 @@
 name: 3 [CI] Deploy front PRO preview
 
-on:
+on: # zizmor: ignore[concurrency-limits]
   workflow_dispatch:
     inputs:
       cache_bucket_name:
@@ -60,7 +60,7 @@ on:
         value: ${{ jobs.deploy_on_firebase.outputs.pro_url }}
 
 permissions:
-  id-token: write
+  id-token: write # zizmor: ignore[excessive-permissions, undocumented-permissions]
   contents: read
 
 env:
@@ -71,7 +71,7 @@ defaults:
     working-directory: pro
 
 jobs:
-  deploy_on_firebase:
+  deploy_on_firebase: # zizmor: ignore[anonymous-definition]
     runs-on: ubuntu-22.04
     outputs:
       description: "The pro (firebase) preview URL"

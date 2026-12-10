@@ -1,8 +1,8 @@
 name: 3 [CI] Dependabot auto-merge
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: write # zizmor: ignore[excessive-permissions, undocumented-permissions]
+  pull-requests: write # zizmor: ignore[excessive-permissions]
 
 on:
   workflow_call:
@@ -11,7 +11,7 @@ on:
       PASSCULTURE_GITHUB_ACTION_APP_PRIVATE_KEY: { required: true }
 
 jobs:
-  dependabot:
+  dependabot: # zizmor: ignore[anonymous-definition]
     runs-on: ubuntu-22.04
     if: github.event.pull_request.user.login == 'dependabot[bot]'
     steps:

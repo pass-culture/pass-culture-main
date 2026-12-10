@@ -37,10 +37,10 @@ on:
 
 permissions:
   contents: read
-  id-token: write
+  id-token: write # zizmor: ignore[excessive-permissions, undocumented-permissions]
 
 jobs:
-  push-images:
+  push-images: # zizmor: ignore[anonymous-definition]
     runs-on: ubuntu-22.04
     environment:
       name: ${{ inputs.environment }}

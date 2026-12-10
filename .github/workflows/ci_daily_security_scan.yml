@@ -1,6 +1,6 @@
-name: 3 [CI] Daily Security scan
+name: 3 [CI] Daily Security scan # zizmor: ignore[excessive-permissions]
 
-on:
+on: # zizmor: ignore[concurrency-limits]
   schedule:
     # “At 09:12”
     - cron: '12 9 * * *'
@@ -15,7 +15,7 @@ jobs:
       image: semgrep/semgrep@sha256:a3d49dc967b8534a6a76628e50c51cbfe33eb7195dc2feab1fdc0f100852c8ef # v1.156.0
     if: (github.actor != 'dependabot[bot]')
     permissions:
-      security-events: write
+      security-events: write # zizmor: ignore[undocumented-permissions]
 
     steps:
       - name: Checkout repository

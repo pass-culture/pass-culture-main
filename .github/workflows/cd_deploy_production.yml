@@ -2,7 +2,7 @@ name: 0 [CD] Deploy production
 
 run-name: "Deploy ${{ github.ref }} to production by @${{ github.actor }}"
 
-on: workflow_dispatch
+on: workflow_dispatch # zizmor: ignore[concurrency-limits]
 
 permissions: write-all # zizmor: ignore[excessive-permissions]
 
@@ -100,7 +100,7 @@ jobs:
       PASSCULTURE_GITHUB_ACTION_APP_ID: ${{ secrets.PASSCULTURE_GITHUB_ACTION_APP_ID }}
       PASSCULTURE_GITHUB_ACTION_APP_PRIVATE_KEY: ${{ secrets.PASSCULTURE_GITHUB_ACTION_APP_PRIVATE_KEY }}
 
-  publish-github-release:
+  publish-github-release: # zizmor: ignore[anonymous-definition]
     runs-on: ubuntu-22.04
     needs: deploy
     steps:

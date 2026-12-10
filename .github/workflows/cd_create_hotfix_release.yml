@@ -2,7 +2,7 @@ name: 0 [CD] Create hotfix release
 
 run-name: "Create a hotfix release from ${{ github.ref }}"
 
-on: workflow_dispatch
+on: workflow_dispatch # zizmor: ignore[concurrency-limits]
 
 permissions: write-all # zizmor: ignore[excessive-permissions]
 

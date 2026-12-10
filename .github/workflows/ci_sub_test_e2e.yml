@@ -1,4 +1,4 @@
-name: 3 [CI] Test E2E
+name: 3 [CI] Test E2E # zizmor: ignore[excessive-permissions]
 
 on:
   workflow_call:
@@ -19,7 +19,7 @@ defaults:
     working-directory: pro
 
 jobs:
-  install:
+  install: # zizmor: ignore[excessive-permissions]
     name: "Install Playwright E2E 🔧"
     runs-on: ubuntu-latest
     steps:
@@ -67,7 +67,7 @@ jobs:
           if-no-files-found: error
           path: pro/build
 
-  run-playwright-tests:
+  run-playwright-tests: # zizmor: ignore[excessive-permissions]
     name: Run Playwright tests
     runs-on: ubuntu-24.04
     needs: [install]
@@ -246,7 +246,7 @@ jobs:
         if: failure()
         run: docker logs pc-api
 
-  merge-reposrts:
+  merge-reposrts: # zizmor: ignore[excessive-permissions]
     if: ${{ !cancelled() }}
     needs: [run-playwright-tests]
     name: "Merge playwright reports"

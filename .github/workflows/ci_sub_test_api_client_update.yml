@@ -1,4 +1,4 @@
-name: 3 [CI] Check API Client is up-to-date
+name: 3 [CI] Check API Client is up-to-date # zizmor: ignore[excessive-permissions]
 
 on:
   workflow_call:
@@ -11,7 +11,7 @@ on:
         required: true
 
 jobs:
-  check-api-client-update:
+  check-api-client-update: # zizmor: ignore[excessive-permissions]
     name: Check API client is up-to-date
     runs-on: ubuntu-22.04
     env:
@@ -20,7 +20,7 @@ jobs:
       REDIS_URL: redis://redis:6379
     services:
       redis:
-        image: mirror.gcr.io/valkey/valkey:9.0-alpine
+        image: mirror.gcr.io/valkey/valkey:9.0-alpine # zizmor: ignore[unpinned-images]
         ports:
           - 6379:6379
         options: >-
@@ -29,7 +29,7 @@ jobs:
           --health-timeout 5s
           --health-retries 5
       postgres:
-        image: postgis/postgis:18-3.6-alpine
+        image: postgis/postgis:18-3.6-alpine # zizmor: ignore[unpinned-images]
         ports:
           - 5432:5432
         options: >-

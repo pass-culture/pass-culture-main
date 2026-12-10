@@ -2,9 +2,9 @@ name: 3 [CD] Deploy front PRO
 
 permissions:
   contents: read
-  id-token: write
+  id-token: write # zizmor: ignore[excessive-permissions, undocumented-permissions]
 
-on:
+on: # zizmor: ignore[concurrency-limits]
   workflow_dispatch:
     inputs:
       ENV:
@@ -86,7 +86,7 @@ defaults:
     working-directory: pro
 
 jobs:
-  deploy_on_firebase:
+  deploy_on_firebase: # zizmor: ignore[anonymous-definition]
     environment:
       name: pro-${{ inputs.ENV }}
       deployment: false

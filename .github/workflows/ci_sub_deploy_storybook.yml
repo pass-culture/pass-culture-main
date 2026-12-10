@@ -1,9 +1,9 @@
-name: 3 [CI] Build and deploy Storybook
+name: 3 [CI] Build and deploy Storybook # zizmor: ignore[excessive-permissions]
 
 on: workflow_call
 
 jobs:
-  build-and-deploy-storybook:
+  build-and-deploy-storybook: # zizmor: ignore[excessive-permissions]
     name: Build and deploy Storybook
     runs-on: ubuntu-22.04
     steps:

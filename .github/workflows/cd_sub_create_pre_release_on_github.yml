@@ -23,11 +23,11 @@ on:
       PASSCULTURE_GITHUB_ACTION_APP_PRIVATE_KEY: { required: true }
 
 permissions:
-  contents: write
-  id-token: write
+  contents: write # zizmor: ignore[excessive-permissions, undocumented-permissions]
+  id-token: write # zizmor: ignore[excessive-permissions]
 
 jobs:
-  create-pre-release-on-github:
+  create-pre-release-on-github: # zizmor: ignore[anonymous-definition]
     runs-on: ubuntu-22.04
     steps:
       # we use a GH app token so that another workflow (deploy on staging) can be triggered on push

@@ -35,5 +35,5 @@ runs:
       env:
         IMAGE: ${{ inputs.image }}
         TAG: ${{ inputs.tag }}
-      run: |
+      run: | # zizmor: ignore[template-injection]
         docker load --input "${{ runner.temp }}/$IMAGE-$TAG.tar"

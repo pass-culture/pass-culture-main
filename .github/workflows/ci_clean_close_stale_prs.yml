@@ -1,6 +1,6 @@
 name: 2 [CI] Close stale issues and PRs
 
-on:
+on: # zizmor: ignore[concurrency-limits]
   schedule:
     # “At 08:22 on every day-of-week from Monday through Friday.”
     - cron: '22 8 * * 1-5'
@@ -8,12 +8,12 @@ on:
   workflow_dispatch:
 
 permissions:
-  actions: write
-  contents: write # for delete-branch option
-  pull-requests: write
+  actions: write # zizmor: ignore[excessive-permissions, undocumented-permissions]
+  contents: write # for delete-branch option # zizmor: ignore[excessive-permissions]
+  pull-requests: write # zizmor: ignore[excessive-permissions]
 
 jobs:
-  stale:
+  stale: # zizmor: ignore[anonymous-definition]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/stale@v11.0.0

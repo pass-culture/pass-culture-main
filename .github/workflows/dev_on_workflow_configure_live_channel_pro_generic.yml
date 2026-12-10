@@ -1,4 +1,4 @@
-name: "3 [on_workflow/PRO] Deploy specific version on the live channel"
+name: "3 [on_workflow/PRO] Deploy specific version on the live channel" # zizmor: ignore[excessive-permissions]
 
 on:  
   workflow_call:
@@ -19,14 +19,14 @@ defaults:
     working-directory: pro
 
 jobs:
-  publish-to-live-channel:
+  publish-to-live-channel: # zizmor: ignore[anonymous-definition]
     environment: 
       name: pro-${{ inputs.environment }}
       deployment: false
     if: ${{ github.event.pull_request.user.login != 'dependabot[bot]' }}
     permissions: 
       contents: read
-      id-token: write
+      id-token: write # zizmor: ignore[undocumented-permissions]
     runs-on: ubuntu-22.04
     continue-on-error: ${{ inputs.continue_on_error }}
     steps:

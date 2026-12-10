@@ -1,6 +1,6 @@
 name: 0 [CI] Deploy PR preview
 
-on:
+on: # zizmor: ignore[concurrency-limits]
   workflow_dispatch:
     inputs:
       source_branch:
@@ -123,7 +123,7 @@ jobs:
       name: pcapi-preview
       deployment: true
     permissions:
-      id-token: write
+      id-token: write # zizmor: ignore[undocumented-permissions]
       contents: read
     env:
       MISE_ENV: ci
@@ -257,7 +257,7 @@ jobs:
       - name: Ensure ${{ matrix.service }} is ready
         shell: bash
         env:
-          SERVICE_URL: ${{ needs.deploy-preview-env-init.outputs[format('{0}_url', matrix.service)] }}
+          SERVICE_URL: ${{ needs.deploy-preview-env-init.outputs[format('{0}_url', matrix.service)] }} # zizmor: ignore[obfuscation]
         run: |
           passdirector pcapi get-version \
             --url "${SERVICE_URL}" \

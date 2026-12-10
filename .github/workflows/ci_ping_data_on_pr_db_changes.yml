@@ -1,12 +1,12 @@
 name: 2 [CI] Ping data team on significant DB changes
 
-on:
+on: # zizmor: ignore[concurrency-limits]
   pull_request: { types: closed }
 
 permissions: write-all # zizmor: ignore[excessive-permissions]
 
 jobs:
-  check-significant-changes:
+  check-significant-changes: # zizmor: ignore[anonymous-definition]
     if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     outputs:

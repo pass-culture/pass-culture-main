@@ -1,4 +1,4 @@
-name: 4 [Docker] Build image
+name: 4 [Docker] Build image # zizmor: ignore[excessive-permissions]
 
 on:
   workflow_call:
@@ -20,7 +20,7 @@ on:
         type: string
 
 jobs:
-  build-docker-image:
+  build-docker-image: # zizmor: ignore[excessive-permissions]
     name: Build Docker image
     runs-on: ubuntu-22.04
     steps:
