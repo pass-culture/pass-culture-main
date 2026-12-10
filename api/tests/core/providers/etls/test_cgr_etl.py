@@ -97,6 +97,8 @@ class CGRExtractTransformLoadProcessTest:
             "provider_id": venue_provider.providerId,
             "venue_provider_id": venue_provider.id,
             "venue_id_at_offer_provider": venue_provider.venueIdAtOfferProvider,
+            "feature": "cinema_etl",
+            "action": "sync",
             "data": {"exc": "ConnectTimeout", "msg": "houpsi"},
         }
 
@@ -197,6 +199,8 @@ class CGRExtractTransformLoadProcessTest:
             "provider_id": venue_provider.providerId,
             "venue_provider_id": venue_provider.id,
             "venue_id_at_offer_provider": venue_provider.venueIdAtOfferProvider,
+            "feature": "cinema_etl",
+            "action": "sync",
             "data": {
                 "movie_uuid": f"138473%{venue_id}%CGR",
                 "movie_title": "Venom",

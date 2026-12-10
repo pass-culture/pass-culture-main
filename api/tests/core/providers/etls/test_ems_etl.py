@@ -86,6 +86,8 @@ class EMSExtractTransformLoadProcessTest:
             "provider_id": venue_provider.providerId,
             "venue_provider_id": venue_provider.id,
             "venue_id_at_offer_provider": venue_provider.venueIdAtOfferProvider,
+            "feature": "cinema_etl",
+            "action": "sync",
             "data": {"exc": "ConnectTimeout", "msg": "so slow"},
         }
 
@@ -235,6 +237,8 @@ class EMSExtractTransformLoadProcessTest:
             "provider_id": venue_provider.providerId,
             "venue_provider_id": venue_provider.id,
             "venue_id_at_offer_provider": venue_provider.venueIdAtOfferProvider,
+            "feature": "cinema_etl",
+            "action": "sync",
             "data": {
                 "movie_uuid": f"FGMSE%{venue_id}%EMS",
                 "movie_title": "Transformers : Rise of the Beasts",
