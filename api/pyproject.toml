@@ -39,7 +39,7 @@ dependencies = [
   "google-cloud-iam==2.27.0",
   "google-cloud-logging==3.17.1",
   "google-cloud-secret-manager==2.32.0",
-  "google-cloud-storage==3.17.1",
+  "google-cloud-storage==3.17.2",
   "googleapis-common-protos==1.76.0",
   "googlemaps ==4.10.0",
   "gql[requests]==4.4.0",
