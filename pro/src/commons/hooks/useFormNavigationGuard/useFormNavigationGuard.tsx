@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FieldValues, UseFormReturn } from 'react-hook-form'
 import { useBlocker, useLocation, useNavigate } from 'react-router'
 
@@ -49,9 +49,13 @@ export const useFormNavigationGuard = <
   //
   // => `isDirty` and `isSubmitting` MUST be read here, during render, to keep them in sync with the form state.
   const { isDirty, isSubmitting } = form.formState
+  const isNavigatingAfterSubmitRef = useRef(false)
   const location = useLocation()
   const blocker = useBlocker(
-    () => !isSubmitting && (isDirty || isExternallyDirty)
+    () =>
+      !isNavigatingAfterSubmitRef.current &&
+      !isSubmitting &&
+      (isDirty || isExternallyDirty)
   )
   const navigate = useNavigate()
   const snackBar = useSnackBar()
@@ -153,25 +157,31 @@ export const useFormNavigationGuard = <
         ? { successMessage: saveAndLeaveSuccessMessage }
         : resolvedAfterSubmitState
 
-      if (proceedBlockedNavigationSafely(blockedNavigationState)) {
-        return
-      }
+      // A reset during onSubmit can clear RHF's isSubmitting while keeping dirty values.
+      isNavigatingAfterSubmitRef.current = true
+      try {
+        if (proceedBlockedNavigationSafely(blockedNavigationState)) {
+          return
+        }
 
-      if (resolvedAfterSubmitPath) {
-        if (resolvedAfterSubmitState) {
-          await navigate(resolvedAfterSubmitPath, {
-            state: resolvedAfterSubmitState,
-          })
+        if (resolvedAfterSubmitPath) {
+          if (resolvedAfterSubmitState) {
+            await navigate(resolvedAfterSubmitPath, {
+              state: resolvedAfterSubmitState,
+            })
+          } else {
+            await navigate(resolvedAfterSubmitPath)
+          }
         } else {
-          await navigate(resolvedAfterSubmitPath)
+          isSamePath ? form.reset() : form.reset(transformedFormValues)
+          // No navigation is happening: show the message right away instead of
+          // carrying it through a `state` no page will ever read.
+          if (resolvedAfterSubmitState?.successMessage) {
+            snackBar.success(resolvedAfterSubmitState.successMessage)
+          }
         }
-      } else {
-        isSamePath ? form.reset() : form.reset(transformedFormValues)
-        // No navigation is happening: show the message right away instead of
-        // carrying it through a `state` no page will ever read.
-        if (resolvedAfterSubmitState?.successMessage) {
-          snackBar.success(resolvedAfterSubmitState.successMessage)
-        }
+      } finally {
+        isNavigatingAfterSubmitRef.current = false
       }
     },
     () => {

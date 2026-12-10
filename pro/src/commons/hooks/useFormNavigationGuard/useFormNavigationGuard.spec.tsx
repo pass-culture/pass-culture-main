@@ -1,5 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import {
+  act,
   fireEvent,
   type RenderHookResult,
   renderHook,
@@ -43,6 +44,7 @@ const renderNavigationGuardedFakeForm = (initialProps: {
   afterSubmitPath?: string | (() => string)
   isExternallyDirty?: boolean
   resetFormAfterSubmit?: boolean
+  resetFormDuringSubmit?: boolean
   afterSubmitState?: { successMessage?: string }
   saveAndLeaveSuccessMessage?: string
   onSubmit: () => Promise<boolean>
@@ -67,6 +69,10 @@ const renderNavigationGuardedFakeForm = (initialProps: {
         isExternallyDirty: initialProps.isExternallyDirty,
         saveAndLeaveSuccessMessage: initialProps.saveAndLeaveSuccessMessage,
         onSubmit: async () => {
+          if (initialProps.resetFormDuringSubmit) {
+            form.reset({ aField: '' }, { keepDirtyValues: true })
+          }
+
           const canProceed = await initialProps.onSubmit()
 
           if (initialProps.resetFormAfterSubmit) {
@@ -645,6 +651,86 @@ describe('useFormNavigationGuard', () => {
   })
 
   describe('when the blocker state becomes stale during async submit', () => {
+    it('should not guard a successful submission after a reset preserving dirty values', async () => {
+      const user = userEvent.setup()
+      let resolveSubmission!: (canProceed: boolean) => void
+      onSubmitMock.mockReturnValueOnce(
+        new Promise<boolean>((resolve) => {
+          resolveSubmission = resolve
+        })
+      )
+      const { result } = renderNavigationGuardedFakeForm({
+        afterSubmitPath: '/after-submit-page',
+        resetFormDuringSubmit: true,
+        onSubmit: onSubmitMock,
+      })
+
+      await user.type(screen.getByRole('textbox', { name: 'A Field' }), 'value')
+      await user.click(screen.getByRole('button', { name: 'Sauvegarder' }))
+
+      await act(async () => resolveSubmission(true))
+
+      await waitFor(() => {
+        expect(result.current.location.pathname).toBe('/after-submit-page')
+      })
+      expect(
+        screen.queryByRole('dialog', { name: EXPECTATIONS.DIALOG_TITLE })
+      ).not.toBeInTheDocument()
+    })
+
+    it('should still guard dirty values after a failed submission with a reset', async () => {
+      const user = userEvent.setup()
+      let resolveSubmission!: (canProceed: boolean) => void
+      onSubmitMock.mockReturnValueOnce(
+        new Promise<boolean>((resolve) => {
+          resolveSubmission = resolve
+        })
+      )
+      const { result } = renderNavigationGuardedFakeForm({
+        afterSubmitPath: '/after-submit-page',
+        resetFormDuringSubmit: true,
+        onSubmit: onSubmitMock,
+      })
+
+      await user.type(screen.getByRole('textbox', { name: 'A Field' }), 'value')
+      await user.click(screen.getByRole('button', { name: 'Sauvegarder' }))
+
+      await act(async () => resolveSubmission(false))
+
+      expect(result.current.location.pathname).toBe('/form-page')
+      expect(
+        screen.queryByRole('dialog', { name: EXPECTATIONS.DIALOG_TITLE })
+      ).not.toBeInTheDocument()
+
+      await user.click(screen.getByRole('link', { name: 'Go to another page' }))
+
+      expect(result.current.location.pathname).toBe('/form-page')
+      expect(
+        await screen.findByRole('dialog', { name: EXPECTATIONS.DIALOG_TITLE })
+      ).toBeVisible()
+    })
+
+    it('should guard new changes after a successful submission without navigation', async () => {
+      const user = userEvent.setup()
+      onSubmitMock.mockResolvedValueOnce(true)
+      const { result } = renderNavigationGuardedFakeForm({
+        onSubmit: onSubmitMock,
+      })
+
+      await user.type(screen.getByRole('textbox', { name: 'A Field' }), 'value')
+      await user.click(screen.getByRole('button', { name: 'Sauvegarder' }))
+      await user.type(
+        screen.getByRole('textbox', { name: 'A Field' }),
+        ' updated'
+      )
+      await user.click(screen.getByRole('link', { name: 'Go to another page' }))
+
+      expect(result.current.location.pathname).toBe('/form-page')
+      expect(
+        await screen.findByRole('dialog', { name: EXPECTATIONS.DIALOG_TITLE })
+      ).toBeVisible()
+    })
+
     it('should fallback to explicit navigate when blocker.proceed throws', async () => {
       const user = userEvent.setup()
       const blocker = {
