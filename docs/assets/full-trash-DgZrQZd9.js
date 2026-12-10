@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";var t;function n(){return(n=e((()=>{t=new URL(`full-trash-CiD7meqh.svg`,import.meta.url).href})))()}export{n,t};
