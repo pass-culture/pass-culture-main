@@ -36,4 +36,4 @@ runs:
         IMAGE: ${{ inputs.image }}
         TAG: ${{ inputs.tag }}
       run: |
-        docker load --input "${{ runner.temp }}/$IMAGE-$TAG.tar"
+        docker load --input "$RUNNER_TEMP/$IMAGE-$TAG.tar"
