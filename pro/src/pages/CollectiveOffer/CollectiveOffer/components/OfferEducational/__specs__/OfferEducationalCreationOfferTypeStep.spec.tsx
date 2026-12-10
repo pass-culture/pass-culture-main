@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { axe } from 'vitest-axe'
 
+import { MAX_DESCRIPTION_LENGTH } from '@/commons/core/OfferEducational/constants'
 import { sharedCurrentUserFactory } from '@/commons/utils/factories/storeFactories'
 import { makeGetVenueResponseModel } from '@/commons/utils/factories/venueFactories'
 import { renderWithProviders } from '@/commons/utils/renderWithProviders'
@@ -63,7 +64,7 @@ describe('screens | OfferEducational : creation offer type step', () => {
     expect(descriptionTextArea).toBeEnabled()
     expect(descriptionTextArea).toHaveValue('')
 
-    expect(screen.getByText('0/1500')).toBeInTheDocument()
+    expect(screen.getByText('0/3000')).toBeInTheDocument()
 
     const durationInput = screen.getByLabelText(
       /Indiquez la durée de l’évènement/
@@ -192,7 +193,7 @@ describe('screens | OfferEducational : creation offer type step', () => {
 
     it('should require a description with less than 1500 chars (and truncate longer strings)', async () => {
       renderComponent(props)
-      const descMaxLength = 1500
+      const descMaxLength = MAX_DESCRIPTION_LENGTH
 
       const description = await screen.findByLabelText(
         /Décrivez ici votre projet et son interêt pédagogique */
@@ -202,7 +203,7 @@ describe('screens | OfferEducational : creation offer type step', () => {
 
       const descriptionString =
         'my description that is valid' +
-        Array.from({ length: 70 }).map(() => 'description pour tester')
+        Array.from({ length: 140 }).map(() => 'description pour tester')
 
       // hack - to be fixed
       await userEvent.click(description)
