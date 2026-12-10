@@ -51,7 +51,7 @@
     "@sentry/browser": "11.23.0",
     "@sentry/react": "11.23.0",
     "@zootools/email-spell-checker": "1.13.0",
-    "algoliasearch": "5.65.0",
+    "algoliasearch": "5.65.1",
     "chart.js": "4.6.2",
     "chartjs-adapter-date-fns": "3.0.0",
     "classnames": "2.5.1",
