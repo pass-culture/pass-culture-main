@@ -26,7 +26,6 @@ import { pluralizeFr } from '@/commons/utils/pluralize'
 import { getReCaptchaToken } from '@/commons/utils/recaptcha'
 import { humanizeSiret } from '@/commons/utils/siren'
 import { SIGNUP_STEP_IDS } from '@/components/SignupStepper/constants'
-import { SignupStepper } from '@/components/SignupStepper/SignupStepper'
 import { Banner } from '@/design-system/Banner/Banner'
 import { Button } from '@/design-system/Button/Button'
 import {
@@ -43,6 +42,7 @@ import {
   DEFAULT_ADDRESS_FORM_VALUES,
   DEFAULT_OFFERER_FORM_VALUES,
 } from '../constants'
+import commonStyles from '../SignupJourney.module.scss'
 import { useSignupJourneyContext } from '../SignupJourneyContext'
 import {
   cleanSignupJourneyStorage,
@@ -230,14 +230,13 @@ export const Validation = (): JSX.Element | undefined => {
   ].filter((line) => line !== null)
 
   return (
-    <div className={styles['validation-container']}>
-      <SignupStepper />
-      <h1 className={styles['title']}>Vérifiez vos informations</h1>
+    <>
+      <h1 className={commonStyles['title']}>Vérifiez vos informations</h1>
 
       <div className={styles['validation-screen']}>
         <section>
           <div className={styles['validation-screen-subtitle']}>
-            <h2 className={styles['subtitle']}>Votre structure</h2>
+            <h2 className={commonStyles['subtitle']}>Votre structure</h2>
             <Button
               as="router-link"
               to="/inscription/structure/identification"
@@ -260,7 +259,7 @@ export const Validation = (): JSX.Element | undefined => {
         </section>
         <section className={styles['validation-screen']}>
           <div className={styles['validation-screen-subtitle']}>
-            <h2 className={styles['subtitle']}>Votre activité</h2>
+            <h2 className={commonStyles['subtitle']}>Votre activité</h2>
             <Button
               as="router-link"
               to="/inscription/structure/activite"
@@ -283,7 +282,7 @@ export const Validation = (): JSX.Element | undefined => {
         </section>
         <Banner title="Vous pourrez modifier ces informations à tout moment depuis votre espace partenaire." />
 
-        <div className={styles['next-actions']}>
+        <div className={commonStyles['next-actions']}>
           <Button
             type="button"
             label="Retour"
@@ -306,7 +305,7 @@ export const Validation = (): JSX.Element | undefined => {
           />
         </div>
       </div>
-    </div>
+    </>
   )
 }
 

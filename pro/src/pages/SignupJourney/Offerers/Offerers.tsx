@@ -33,6 +33,7 @@ import {
   DEFAULT_OFFERER_FORM_VALUES,
   SignupJourneyAction,
 } from '../constants'
+import commonStyles from '../SignupJourney.module.scss'
 import { type Offerer, useSignupJourneyContext } from '../SignupJourneyContext'
 import {
   cleanSignupJourneyStorage,
@@ -41,7 +42,6 @@ import {
 } from '../storage'
 import styles from './Offerers.module.scss'
 import { generateVenueDataLines } from './utils'
-
 export const Offerers = (): JSX.Element => {
   const { logEvent } = useAnalytics()
   const snackBar = useSnackBar()
@@ -204,11 +204,11 @@ export const Offerers = (): JSX.Element => {
   }
 
   return (
-    <div className={styles['existing-offerers-container']}>
-      <h1 className={styles['title']} ref={titleRef} tabIndex={-1}>
+    <>
+      <h1 className={commonStyles['title']} ref={titleRef} tabIndex={-1}>
         Ce SIRET est déjà inscrit
       </h1>
-      <p className={styles['subheading-description']}>
+      <p className={commonStyles['subheading-description']}>
         Ce SIRET est déjà associé à{' '}
         {pluralizeFr(
           displayedVenuesNames.length,
@@ -222,7 +222,7 @@ export const Offerers = (): JSX.Element => {
         <DescriptionList lines={venuesLines} />
       </div>
 
-      <div className={styles['next-actions']}>
+      <div className={commonStyles['next-actions']}>
         <Button
           as="router-link"
           variant={ButtonVariant.SECONDARY}
@@ -283,7 +283,7 @@ export const Offerers = (): JSX.Element => {
         Votre demande sera transmise à nos équipes, qui valideront votre
         rattachement par email.
       </SimpleModal>
-    </div>
+    </>
   )
 }
 

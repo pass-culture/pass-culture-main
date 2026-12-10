@@ -1,12 +1,6 @@
 @use "styles/mixins/_fonts.scss" as fonts;
 @use "styles/mixins/_rem.scss" as rem;
 
-.validation-container {
-  max-width: rem.torem(640px);
-  margin-left: auto;
-  margin-right: auto;
-}
-
 .validation-screen {
   margin-bottom: var(--size-spacing-xl);
 
@@ -16,26 +10,6 @@
     justify-content: space-between;
     align-items: center;
   }
-}
-
-.next-actions {
-  margin-top: var(--size-spacing-2xl);
-  display: flex;
-  justify-content: space-between;
-}
-
-.title {
-  @include fonts.title1;
-
-  margin-top: var(--size-spacing-2xl);
-  margin-bottom: var(--size-spacing-s);
-  overflow-wrap: anywhere;
-}
-
-.subtitle {
-  @include fonts.title2;
-
-  overflow-wrap: anywhere;
 }
 
 .activity-detail {

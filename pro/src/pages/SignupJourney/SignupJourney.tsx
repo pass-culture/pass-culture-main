@@ -2,7 +2,9 @@ import { useEffect } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 
 import { FullLayout } from '@/app/App/layouts/FullLayout/FullLayout'
+import { SignupStepper } from '@/components/SignupStepper/SignupStepper'
 
+import styles from './SignupJourney.module.scss'
 import {
   SignupJourneyContextProvider,
   useSignupJourneyContext,
@@ -37,7 +39,10 @@ export const SignupJourney = () => {
   return (
     <FullLayout>
       <SignupJourneyContextProvider>
-        <Outlet />
+        <div className={styles['signup-journey-container']}>
+          <SignupStepper />
+          <Outlet />
+        </div>
       </SignupJourneyContextProvider>
     </FullLayout>
   )

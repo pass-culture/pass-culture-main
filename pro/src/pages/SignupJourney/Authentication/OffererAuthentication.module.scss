@@ -2,12 +2,6 @@
 @use "styles/mixins/_size.scss" as size;
 @use "styles/mixins/_rem.scss" as rem;
 
-.offerer-authentication-container {
-  max-width: rem.torem(640px);
-  margin-left: auto;
-  margin-right: auto;
-}
-
 .signup-offerer-authentication-form {
   margin-bottom: var(--size-spacing-l);
 }
@@ -34,31 +28,4 @@
     justify-content: space-between;
     align-items: center;
   }
-}
-
-.subheading-description {
-  @include fonts.body-xs;
-
-  color: var(--color-text-subtle);
-  margin-bottom: var(--size-spacing-2xl);
-}
-
-.next-actions {
-  margin-top: var(--size-spacing-2xl);
-  display: flex;
-  justify-content: center;
-}
-
-.title {
-  @include fonts.title1;
-
-  margin-top: var(--size-spacing-2xl);
-  margin-bottom: var(--size-spacing-s);
-  overflow-wrap: anywhere;
-}
-
-.subtitle {
-  @include fonts.title2;
-
-  overflow-wrap: anywhere;
 }
