@@ -83,7 +83,7 @@
     "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.6.9",
     "@hey-api/openapi-ts": "0.99.0",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@storybook/addon-a11y": "10.6.7",
     "@storybook/addon-docs": "10.6.7",
     "@storybook/react-vite": "10.6.7",
