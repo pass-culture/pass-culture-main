@@ -1,10 +1,10 @@
 [settings]
 lockfile = true
 experimental = true
+minimum_release_age = "7d"
 
 [tools]
 pipx = "latest"
-python = "3.13.18"
 "github:argoproj/argo-workflows" = "v4.0.5"
 "pipx:pass-culture/passdirector" = { version = "v0.7.0", python = "3.14.7" }
 
