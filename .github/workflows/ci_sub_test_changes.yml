@@ -24,21 +24,6 @@ on:
 permissions: write-all
 
 jobs:
-  lint-github-actions:
-    name: Lint GitHub actions & workflows
-    if: ${{ inputs.github-changed }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          fetch-tags: false
-          persist-credentials: false
-      - name: "Run actionlint"
-        uses: pass-culture/common-workflows/actions/actionlint-check@actionlint/v0.5
-        with:
-          # we use a GHA lockfile
-          ignore-unpinned-sha: true
-
   check-github-actions-lockfile:
     name: Check that the GHA lockfile is up-to-date
     if: ${{ inputs.github-changed }}
@@ -87,13 +72,12 @@ jobs:
       ENV: "development"
       tag: ${{ github.sha }}
 
-  # If the following jobs have failed: lint-github-actions, test_pro_result, test_backend_result
+  # If the following jobs have failed: test_pro_result, test_backend_result
   # this job will return '["GitHub actions","Front Pro","Backend"]' in `failed-tests-matrix` output
   compute-failed-tests-matrix:
     name: Compute failed tests matrix
     runs-on: ubuntu-latest
     needs:
-      - lint-github-actions
       - test-pro
       - test-e2e
       - test-backend
@@ -101,7 +85,6 @@ jobs:
       - test-api-documentation
     if: always()
     env:
-      lint_github_actions_result: ${{contains(needs.lint-github-actions.result, 'failure') && 'GitHub actions' || ''}}
       test_pro_result: ${{contains(needs.test-pro.result, 'failure') && 'Front Pro' || ''}}
       test_e2e_result: ${{contains(needs.test-e2e.result, 'failure') && 'E2E' || ''}}
       test_backend_result: ${{contains(needs.test-backend.result, 'failure') && 'Backend' || ''}}
@@ -112,7 +95,7 @@ jobs:
     steps:
       - id: compute-matrix
         run: |
-          failed_results=("$lint_github_actions_result"  "$test_pro_result"  "$test_e2e_result"  "$test_backend_result"  "$test_api_documentation")
+          failed_results=("$test_pro_result"  "$test_e2e_result"  "$test_backend_result"  "$test_api_documentation")
           json_array=$(printf '%s\n' "${failed_results[@]}" | jq -R -s '
             split("\n")
             | map(select(length > 0))

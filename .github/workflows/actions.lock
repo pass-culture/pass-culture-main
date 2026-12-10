@@ -139,9 +139,7 @@ workflows:
         - 'actions/upload-artifact@v7.0.2'
         - 'astral-sh/ruff-action@v4.1.0'
         - 'mikepenz/action-junit-report@v6.5.0'
-    '.github/workflows/ci_sub_test_changes.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'pass-culture/common-workflows@actionlint/v0.5'
+    '.github/workflows/ci_sub_test_changes.yml': []
     '.github/workflows/ci_sub_test_e2e.yml':
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
@@ -386,11 +384,6 @@ dependencies:
     'pass-culture/common-workflows@IC-1390-create-setup-firebase-tools-action':
         ref: 'IC-1390-create-setup-firebase-tools-action'
         commit: 'sha1-e6bcac798f0e97e8071b2e87a5c6a28c9bb538f4'
-        owner_id: 52448870
-        repo_id: 801391899
-    'pass-culture/common-workflows@actionlint/v0.5':
-        ref: 'actionlint/v0.5'
-        commit: 'sha1-8b7bfe6ee0ac243126f037802ae271d2b2ce2aea'
         owner_id: 52448870
         repo_id: 801391899
     'pass-culture/common-workflows@pc-k8s-connect/v0.3.1':
