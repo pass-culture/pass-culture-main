@@ -18,9 +18,13 @@ on:
       message-ts:
         value: ${{ jobs.post-slack-message.outputs.message-ts }}
 
+permissions: {}
+
 jobs:
   post-slack-message:
     name: Post Slack message
+    permissions:
+      contents: read
     runs-on: ubuntu-24.04
     continue-on-error: true
     outputs:

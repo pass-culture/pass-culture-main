@@ -21,16 +21,20 @@ on:
       failed-tests-matrix:
         value: ${{ jobs.compute-failed-tests-matrix.outputs.failed-tests-matrix }}
 
-permissions: write-all
+permissions: {}
 
 jobs:
   check-github-actions-lockfile:
     name: Check that the GHA lockfile is up-to-date
+    permissions:
+      contents: read
     if: ${{ inputs.github-changed }}
     uses: $/.github/workflows/ci_sub_check_gha_lockfile.yml
 
   build-backend-image:
     name: Build backend image
+    permissions:
+      contents: read
     if: ${{ inputs.github-changed || inputs.api-changed || inputs.pro-changed }}
     uses: $/.github/workflows/docker_build_image.yml
     with:
@@ -39,6 +43,8 @@ jobs:
 
   check-api-client-update:
     name: Front API Client
+    permissions:
+      contents: read
     needs: build-backend-image
     uses: $/.github/workflows/ci_sub_test_api_client_update.yml
     with:
@@ -47,6 +53,9 @@ jobs:
 
   test-backend:
     name: Backend
+    permissions:
+      contents: read
+      checks: write
     needs: build-backend-image
     if: ${{ inputs.github-changed || inputs.api-changed  }}
     uses: $/.github/workflows/ci_sub_test_backend.yml
@@ -55,16 +64,25 @@ jobs:
 
   test-api-documentation:
     name: Public API documentation
+    permissions:
+      contents: read
+      id-token: write
     if: ${{ inputs.github-changed || inputs.api-documentation-changed  }}
     uses: $/.github/workflows/ci_sub_test_api_documentation.yml
 
   test-pro:
     name: Front Pro
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: read
     if: ${{inputs.pro-changed || inputs.github-changed}}
     uses: $/.github/workflows/ci_sub_test_front_pro.yml
 
   test-e2e:
     name: E2E
+    permissions:
+      contents: read
     needs: build-backend-image
     uses: $/.github/workflows/ci_sub_test_e2e.yml
     if: ${{ always() && !cancelled() && (inputs.api-changed || inputs.pro-changed || inputs.github-changed) }}
@@ -76,6 +94,7 @@ jobs:
   # this job will return '["GitHub actions","Front Pro","Backend"]' in `failed-tests-matrix` output
   compute-failed-tests-matrix:
     name: Compute failed tests matrix
+    permissions: {}
     runs-on: ubuntu-latest
     needs:
       - test-pro

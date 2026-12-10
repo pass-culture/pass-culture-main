@@ -19,9 +19,13 @@ on:
         required: false
         type: string
 
+permissions: {}
+
 jobs:
   build-docker-image:
     name: Build Docker image
+    permissions:
+      contents: read
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v7.0.1

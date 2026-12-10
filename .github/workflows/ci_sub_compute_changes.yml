@@ -17,11 +17,14 @@ on:
       maintenance-site-changed:
         value: ${{ jobs.compute-changes.outputs.maintenance-site-changed }}
 
-permissions: write-all
+permissions: {}
 
 jobs:
   compute-changes:
     name: Compute changes
+    permissions:
+      contents: read
+      pull-requests: read
     runs-on: ubuntu-latest
     outputs:
       api-changed: ${{ steps.check-api-changes.outputs.any_modified }}

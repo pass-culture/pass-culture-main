@@ -59,9 +59,7 @@ on:
         description: "The pro (firebase) preview URL"
         value: ${{ jobs.deploy_on_firebase.outputs.pro_url }}
 
-permissions:
-  id-token: write
-  contents: read
+permissions: {}
 
 env:
   ENV: testing
@@ -73,6 +71,9 @@ defaults:
 jobs:
   deploy_on_firebase:
     name: Deploy pro preview on Firebase
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-22.04
     outputs:
       description: "The pro (firebase) preview URL"

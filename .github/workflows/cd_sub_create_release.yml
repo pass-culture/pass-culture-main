@@ -18,11 +18,14 @@ on:
       PASSCULTURE_GITHUB_ACTION_APP_PRIVATE_KEY: { required: true }
       PASSCULTURE_GITHUB_ACTION_APP_ID: { required: true }
 
-permissions: write-all
+permissions: {}
 
 jobs:
   create-docker-images-on-registry:
     name: Build and tag version
+    permissions:
+      contents: read
+      id-token: write
     uses: $/.github/workflows/cd_sub_create_docker_images_on_registry.yml
     with:
       base_ref: ${{ inputs.ref }}
@@ -33,6 +36,9 @@ jobs:
 
   create-front-pro-releases-on-firebase:
     name: Create front pro releases
+    permissions:
+      contents: read
+      id-token: write
     strategy:
       fail-fast: true
       matrix:
@@ -51,6 +57,8 @@ jobs:
 
   create-pre-release-on-github:
     name: Create pre release on GitHub
+    permissions:
+      contents: read
     needs:
       - create-docker-images-on-registry
       - create-front-pro-releases-on-firebase

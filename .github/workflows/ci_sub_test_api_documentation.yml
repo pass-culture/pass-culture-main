@@ -8,6 +8,8 @@ on:
         required: false
         default: "api/documentation"
 
+permissions: {}
+
 jobs:
   api-documentation-build-checks:
     name: Build check

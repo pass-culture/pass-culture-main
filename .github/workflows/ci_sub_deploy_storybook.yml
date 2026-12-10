@@ -2,9 +2,13 @@ name: 3 [CI] Build and deploy Storybook
 
 on: workflow_call
 
+permissions: {}
+
 jobs:
   build-and-deploy-storybook:
     name: Build and deploy Storybook
+    permissions:
+      contents: write
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v7.0.1

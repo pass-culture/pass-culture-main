@@ -6,7 +6,7 @@ on:
     - cron: "26 5-17 * * *"
       timezone: "Europe/Paris"
 
-permissions: write-all
+permissions: {}
 
 jobs:
   delete-pullrequest-deployment:

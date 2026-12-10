@@ -3,15 +3,23 @@ name: 2 [CI] Push on maint checks
 on:
   push: { branches: "maint/**" }
 
-permissions: write-all
+permissions: {}
 
 jobs:
   compute-changes:
     name: Compute changes
+    permissions:
+      contents: read
+      pull-requests: read
     uses: $/.github/workflows/ci_sub_compute_changes.yml
 
   test-changes:
     name: Test changes
+    permissions:
+      checks: write
+      contents: read
+      id-token: write
+      pull-requests: read
     needs: compute-changes
     uses: $/.github/workflows/ci_sub_test_changes.yml
     with:

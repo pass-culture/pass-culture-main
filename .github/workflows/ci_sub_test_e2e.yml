@@ -18,9 +18,13 @@ defaults:
   run:
     working-directory: pro
 
+permissions: {}
+
 jobs:
   install:
     name: "Install Playwright E2E 🔧"
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -69,6 +73,8 @@ jobs:
 
   run-playwright-tests:
     name: Run Playwright tests
+    permissions:
+      contents: read
     runs-on: ubuntu-24.04
     needs: [install]
     env:
@@ -247,6 +253,8 @@ jobs:
         run: docker logs pc-api
 
   merge-reposrts:
+    permissions:
+      contents: read
     if: ${{ !cancelled() }}
     needs: [run-playwright-tests]
     name: "Merge playwright reports"

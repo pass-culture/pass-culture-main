@@ -7,14 +7,15 @@ on:
       timezone: "Europe/Paris"
   workflow_dispatch:
 
-permissions:
-  actions: write
-  contents: write # for delete-branch option
-  pull-requests: write
+permissions: {}
 
 jobs:
   stale:
     name: Close stale PRs
+    permissions:
+      actions: write
+      contents: write # for delete-branch option
+      pull-requests: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/stale@v11.0.0

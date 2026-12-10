@@ -9,11 +9,14 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
-permissions: write-all
+permissions: {}
 
 jobs:
   add-labels:
     name: Add labels
+    permissions:
+      contents: read
+      pull-requests: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -25,10 +28,18 @@ jobs:
 
   compute-changes:
     name: Compute changes
+    permissions:
+      contents: read
+      pull-requests: read
     uses: $/.github/workflows/ci_sub_compute_changes.yml
 
   test-changes:
     name: Test changes
+    permissions:
+      checks: write
+      contents: read
+      id-token: write
+      pull-requests: read
     needs: compute-changes
     uses: $/.github/workflows/ci_sub_test_changes.yml
     with:
@@ -39,12 +50,16 @@ jobs:
 
   run-mypy-cop:
     name: MyPy cop
+    permissions:
+      contents: read
+      pull-requests: write
     needs: compute-changes
     if: needs.compute-changes.outputs.api-changed == 'true' || needs.compute-changes.outputs.github-changed == 'true'
     uses: $/.github/workflows/ci_sub_mypy_cop.yml
 
   dependabot-auto-merge:
     name: Dependabot
+    permissions: {}
     needs: [compute-changes, test-changes]
     if: |
       github.event.pull_request.user.login == 'dependabot[bot]' &&
@@ -59,6 +74,8 @@ jobs:
   
   semgrep_scan:
     name: Semgrep scan
+    permissions:
+      contents: read
     runs-on: ubuntu-22.04
     container:
       image: semgrep/semgrep@sha256:a3d49dc967b8534a6a76628e50c51cbfe33eb7195dc2feab1fdc0f100852c8ef # v1.156.0

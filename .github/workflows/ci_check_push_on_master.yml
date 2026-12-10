@@ -3,15 +3,23 @@ name: 1 [CI] Push on master checks
 on:
   push: { branches: master }
 
-permissions: write-all
+permissions: {}
 
 jobs:
   compute-changes:
     name: Compute changes
+    permissions:
+      contents: read
+      pull-requests: read
     uses: $/.github/workflows/ci_sub_compute_changes.yml
 
   test-changes:
     name: Test changes
+    permissions:
+      checks: write
+      contents: read
+      id-token: write
+      pull-requests: read
     needs: compute-changes
     uses: $/.github/workflows/ci_sub_test_changes.yml
     with:
@@ -22,6 +30,8 @@ jobs:
 
   notify-failed-test:
     name: Send failed test notification on Slack
+    permissions:
+      contents: read
     needs: test-changes
     if: always() && needs.test-changes.outputs.failed-tests-matrix != '[]'
     strategy:
@@ -38,18 +48,26 @@ jobs:
 
   deploy-storybook:
     name: "Deploy Storybook"
+    permissions:
+      contents: write
     needs: [compute-changes, test-changes]
     if: ${{ always() && needs.compute-changes.outputs.pro-changed == 'true' }}
     uses: $/.github/workflows/ci_sub_deploy_storybook.yml
 
   deploy-maintenance-site:
     name: "Deploy maintenance site"
+    permissions:
+      contents: read
+      id-token: write
     needs: [compute-changes, test-changes]
     if: ${{ always() && needs.compute-changes.outputs.maintenance-site-changed == 'true' }}
     uses: $/.github/workflows/cd_sub_deploy_maintenance_site.yml
 
   ping-data-team-on-slack:
     name: "Ping data team on slack"
+    permissions:
+      contents: read
+      pull-requests: read
     needs: [compute-changes, test-changes]
     if: ${{ always() && needs.compute-changes.outputs.alembic-changed == 'true' }}
     uses: $/.github/workflows/ci_sub_ping_data_team.yml
@@ -60,6 +78,7 @@ jobs:
 
   tag-rc:
     name: Push rc tag
+    permissions: {}
     runs-on: ubuntu-latest
     needs: test-changes
     if: ${{ always() && success() }}

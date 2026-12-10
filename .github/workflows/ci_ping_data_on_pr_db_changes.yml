@@ -3,11 +3,14 @@ name: 2 [CI] Ping data team on significant DB changes
 on:
   pull_request: { types: closed }
 
-permissions: write-all
+permissions: {}
 
 jobs:
   check-significant-changes:
     name: Check significant DB changes
+    permissions:
+      contents: read
+      pull-requests: read
     if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     outputs:
@@ -46,6 +49,8 @@ jobs:
 
   send-slack-notification:
     name: "Send DB changes notification"
+    permissions:
+      contents: read
     needs: check-significant-changes
     if: needs.check-significant-changes.outputs.changes != ''
     uses: $/.github/workflows/slack_post_message_workflow.yml

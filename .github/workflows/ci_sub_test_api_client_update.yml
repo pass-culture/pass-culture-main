@@ -10,9 +10,13 @@ on:
         type: string
         required: true
 
+permissions: {}
+
 jobs:
   check-api-client-update:
     name: Check API client is up-to-date
+    permissions:
+      contents: read
     runs-on: ubuntu-22.04
     env:
       RUN_ENV: tests
