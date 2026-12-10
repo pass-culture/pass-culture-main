@@ -12,13 +12,14 @@ import {
 import { useSnackBar } from '@/commons/hooks/useSnackBar'
 import { unhumanizeSiret } from '@/commons/utils/siren'
 import { FormLayout } from '@/components/FormLayout/FormLayout'
-import { BannerInvisibleSiren } from '@/components/SignupJourneyForm/Offerer/BannerInvisibleSiren/BannerInvisibleSiren'
-import { validationSchema } from '@/components/SignupJourneyForm/Offerer/validationSchema'
 import { Banner } from '@/design-system/Banner/Banner'
 import { Link } from '@/design-system/Link/Link'
 import { LinkColor, LinkSize } from '@/design-system/Link/types'
 import { TextInput } from '@/design-system/TextInput/TextInput'
 import fullLinkIcon from '@/icons/full-link.svg'
+
+import { BannerInvisibleSiren } from './BannerInvisibleSiren/BannerInvisibleSiren'
+import { validationSchema } from './validationSchema'
 
 export interface SiretInputFormValues {
   siret: string

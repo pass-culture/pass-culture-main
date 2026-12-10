@@ -1,0 +1,452 @@
+import { screen, waitFor } from '@testing-library/react'
+import { userEvent } from '@testing-library/user-event'
+import { Route, Routes } from 'react-router'
+import createFetchMock from 'vitest-fetch-mock'
+
+import * as apiAdresse from '@/apiClient/adresse/apiAdresse'
+import * as useAnalytics from '@/app/App/analytics/firebase'
+import { Events } from '@/commons/core/FirebaseEvents/constants'
+import { sharedCurrentUserFactory } from '@/commons/utils/factories/storeFactories'
+import { noop } from '@/commons/utils/noop'
+import { renderWithProviders } from '@/commons/utils/renderWithProviders'
+import { SIGNUP_STEP_IDS } from '@/components/SignupStepper/constants'
+import { SnackBarContainer } from '@/components/SnackBarContainer/SnackBarContainer'
+
+import {
+  DEFAULT_ADDRESS_FORM_VALUES,
+  DEFAULT_OFFERER_FORM_VALUES,
+} from '../constants'
+import {
+  SignupJourneyContext,
+  type SignupJourneyContextValues,
+} from '../SignupJourneyContext'
+import {
+  cleanSignupJourneyStorage,
+  tryRestoreActivityFromStorage,
+  tryRestoreInitialAddressFromStorage,
+  tryRestoreOffererFromStorage,
+} from '../storage'
+import { OffererAuthentication } from './OffererAuthentication'
+
+const mockLogEvent = vi.fn()
+
+const fetchMock = createFetchMock(vi)
+fetchMock.enableMocks()
+
+const inMemoryLocalStorage = new Map<string, string>()
+
+const initialAddress = {
+  ...DEFAULT_ADDRESS_FORM_VALUES,
+  addressAutocomplete: '3 Rue de Valois 75001 Paris',
+  'search-addressAutocomplete': '3 Rue de Valois 75001 Paris',
+  street: '3 Rue de Valois',
+  city: 'Paris',
+  postalCode: '75001',
+  inseeCode: '75111',
+  latitude: 1.23,
+  longitude: 2.34,
+} as const
+
+vi.mock('../storage', async () => {
+  const actual = await vi.importActual('../storage')
+
+  return {
+    ...actual,
+    cleanSignupJourneyStorage: vi.fn(),
+    tryRestoreOffererFromStorage: vi.fn(),
+    tryRestoreInitialAddressFromStorage: vi.fn(),
+    tryRestoreActivityFromStorage: vi.fn(),
+  }
+})
+
+vi.mock('@/commons/utils/localStorageManager', async () => {
+  const actual = await vi.importActual('@/commons/utils/localStorageManager')
+  const { createInMemoryStorageManagerMock } = await import(
+    '@/commons/utils/tests/mocks/storageManager'
+  )
+
+  return {
+    ...actual,
+    localStorageManager: createInMemoryStorageManagerMock(
+      () => inMemoryLocalStorage
+    ),
+  }
+})
+
+vi.mock('@/apiClient/adresse/apiAdresse', async () => {
+  return {
+    ...(await vi.importActual('@/apiClient/adresse/apiAdresse')),
+    default: {
+      getDataFromAddress: vi.fn(),
+    },
+  }
+})
+
+vi.spyOn(apiAdresse, 'getDataFromAddress').mockResolvedValue([
+  {
+    address: '12 rue des lilas',
+    city: 'Lyon',
+    id: '1',
+    latitude: 11.1,
+    longitude: -11.1,
+    label: '12 rue des lilas 69002 Lyon',
+    postalCode: '69002',
+    inseeCode: '69002',
+  },
+  {
+    address: '12 rue des tournesols',
+    city: 'Paris',
+    id: '2',
+    latitude: 22.2,
+    longitude: -2.22,
+    label: '12 rue des tournesols 75003 Paris',
+    postalCode: '75003',
+    inseeCode: '75003',
+  },
+])
+
+// Mock https://data.geopf.fr/geocodage/search/?limit=${limit}&q=${address} called by getDataFromAddress
+fetchMock.mockResponse(
+  JSON.stringify({
+    features: [
+      {
+        properties: {
+          name: 'name',
+          city: 'city',
+          id: 'id',
+          label: 'label',
+          postcode: 'postcode',
+        },
+        geometry: {
+          coordinates: [0, 0],
+        },
+      },
+    ],
+  }),
+  { status: 200 }
+)
+
+const renderOffererAuthentication = (
+  contextValue: SignupJourneyContextValues
+) => {
+  return renderWithProviders(
+    <>
+      <SignupJourneyContext.Provider value={contextValue}>
+        <Routes>
+          <Route
+            path="/inscription/structure/recherche"
+            element={<div>Offerer screen</div>}
+          />
+          <Route
+            path="/inscription/structure/identification"
+            element={<OffererAuthentication />}
+          />
+          <Route
+            path="/inscription/structure/activite"
+            element={<div>Activity screen</div>}
+          />
+        </Routes>
+      </SignupJourneyContext.Provider>
+      <SnackBarContainer />
+    </>,
+    {
+      user: sharedCurrentUserFactory(),
+      initialRouterEntries: ['/inscription/structure/identification'],
+    }
+  )
+}
+
+describe('screens:SignupJourney::OffererAuthentication', () => {
+  let contextValue: SignupJourneyContextValues
+  beforeEach(() => {
+    inMemoryLocalStorage.clear()
+    vi.spyOn(useAnalytics, 'useAnalytics').mockReturnValue({
+      logEvent: mockLogEvent,
+    })
+    contextValue = {
+      activity: null,
+      offerer: {
+        ...DEFAULT_OFFERER_FORM_VALUES,
+        siret: '123 456 789 33333',
+        name: 'Test name',
+        street: '3 Rue de Valois',
+        city: 'Paris',
+        latitude: 0,
+        longitude: 0,
+        postalCode: '75001',
+        publicName: '',
+        isOpenToPublic: 'true',
+      },
+      setActivity: () => {},
+      setOfferer: () => {},
+      initialAddress,
+      setInitialAddress: noop,
+    }
+  })
+
+  describe('Restore contexts from storage', () => {
+    it('should try to restore offerer and initialAddress when context is missing', async () => {
+      const setOfferer = vi.fn()
+      const setInitialAddress = vi.fn()
+      contextValue.offerer = null
+      contextValue.initialAddress = null
+      contextValue.setOfferer = setOfferer
+      contextValue.setInitialAddress = setInitialAddress
+
+      vi.mocked(tryRestoreOffererFromStorage).mockReturnValue({
+        ...DEFAULT_OFFERER_FORM_VALUES,
+        siret: '123 456 789 33333',
+        name: 'Stored name',
+        street: '1 Stored Street',
+        postalCode: '75001',
+        city: 'Paris',
+      })
+
+      renderOffererAuthentication(contextValue)
+
+      await waitFor(() => {
+        expect(tryRestoreOffererFromStorage).toHaveBeenCalledWith(setOfferer)
+        expect(tryRestoreInitialAddressFromStorage).toHaveBeenCalledWith(
+          setInitialAddress
+        )
+      })
+    })
+
+    it('should clean storage and navigate to offerer screen when restoring offerer/address fails', async () => {
+      contextValue.offerer = DEFAULT_OFFERER_FORM_VALUES
+      vi.mocked(tryRestoreOffererFromStorage).mockImplementation(() => {
+        throw new Error('ANY_ERROR')
+      })
+
+      renderOffererAuthentication(contextValue)
+
+      await waitFor(() => {
+        expect(cleanSignupJourneyStorage).toHaveBeenCalled()
+        expect(screen.getByText('Offerer screen')).toBeInTheDocument()
+      })
+      expect(tryRestoreActivityFromStorage).not.toHaveBeenCalled()
+    })
+
+    it('should try to restore activity and ignore restore errors', async () => {
+      const setActivity = vi.fn()
+      contextValue.activity = null
+      contextValue.setActivity = setActivity
+      contextValue.offerer = {
+        ...DEFAULT_OFFERER_FORM_VALUES,
+        siret: '123 456 789 33333',
+        name: 'Test name',
+        street: '3 Rue de Valois',
+        city: 'Paris',
+        postalCode: '75001',
+        publicName: '',
+        isOpenToPublic: 'true',
+      }
+
+      vi.mocked(tryRestoreActivityFromStorage).mockImplementation(() => {
+        throw new Error('ANY_ERROR')
+      })
+
+      renderOffererAuthentication(contextValue)
+
+      await waitFor(() => {
+        expect(tryRestoreActivityFromStorage).toHaveBeenCalledWith(setActivity)
+      })
+      expect(
+        screen.getByRole('heading', { level: 1, name: 'Votre structure' })
+      ).toBeInTheDocument()
+    })
+  })
+
+  it('should render component', async () => {
+    renderOffererAuthentication(contextValue)
+
+    expect(
+      await screen.findByText(/Les champs suivis d’un \* sont obligatoires./)
+    ).toBeInTheDocument()
+
+    expect(
+      screen.getByRole('button', { name: 'Continuer' })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Modifier le SIRET' })
+    ).toBeInTheDocument()
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Votre structure' })
+    ).toBeInTheDocument()
+
+    expect(screen.getByText(/Numéro de SIRET/)).toBeInTheDocument()
+    expect(screen.getByText('123 456 789 33333')).toBeInTheDocument()
+
+    expect(screen.getByText(/Raison sociale/)).toBeInTheDocument()
+    expect(screen.getByText('Test name')).toBeInTheDocument()
+  })
+
+  it('should use the offerer address instead of the initial address', async () => {
+    renderOffererAuthentication({
+      ...contextValue,
+
+      initialAddress: {
+        ...DEFAULT_ADDRESS_FORM_VALUES,
+        street: '123 Rue de Valois',
+        city: 'Toto',
+        postalCode: '123123',
+      },
+    })
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(/Adresse postale/)).toHaveValue(
+        '3 Rue de Valois 75001 Paris'
+      )
+    })
+  })
+
+  it('should initialize a non-diffusible address without the placeholder street', async () => {
+    renderOffererAuthentication({
+      ...contextValue,
+      offerer: {
+        ...contextValue.offerer!,
+        isDiffusible: false,
+        street: 'Adresse non diffusée',
+      },
+    })
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(/Adresse postale/)).toHaveValue(
+        '75001 Paris'
+      )
+    })
+  })
+
+  it('should display the incomplete address error on submit', async () => {
+    renderOffererAuthentication({
+      ...contextValue,
+      offerer: {
+        ...contextValue.offerer!,
+        isDiffusible: false,
+        publicName: 'Nom public',
+        street: 'Adresse non diffusée',
+      },
+    })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
+
+    expect(
+      await screen.findByText(/veuillez renseigner une adresse précise/)
+    ).toBeInTheDocument()
+    expect(screen.queryByText('Activity screen')).not.toBeInTheDocument()
+  })
+
+  it('should display activity screen on submit', async () => {
+    renderOffererAuthentication(contextValue)
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Votre structure' })
+    ).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
+    await waitFor(() => {
+      expect(screen.getByText('Activity screen')).toBeInTheDocument()
+    })
+  })
+
+  it('should display offerer screen on submit', async () => {
+    renderOffererAuthentication(contextValue)
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Votre structure' })
+    ).toBeInTheDocument()
+    await userEvent.click(
+      screen.getByRole('link', { name: 'Modifier le SIRET' })
+    )
+    expect(screen.getByText('Offerer screen')).toBeInTheDocument()
+  })
+
+  it('should display new heading and hide old subtitle and ActionBar back button', async () => {
+    renderOffererAuthentication(contextValue)
+
+    expect(
+      await screen.findByRole('heading', { name: 'Votre structure' })
+    ).toBeInTheDocument()
+
+    expect(
+      screen.getByText(
+        /Vérifiez les informations récupérées depuis votre SIRET/
+      )
+    ).toBeInTheDocument()
+
+    expect(
+      screen.queryByRole('heading', {
+        name: 'Complétez les informations de votre structure',
+      })
+    ).not.toBeInTheDocument()
+
+    expect(
+      screen.queryByText("Les champs suivis d'un * sont obligatoires")
+    ).not.toBeInTheDocument()
+
+    expect(
+      screen.getByRole('link', { name: 'Modifier le SIRET' })
+    ).toBeInTheDocument()
+
+    expect(
+      screen.getByRole('button', { name: 'Continuer' })
+    ).toBeInTheDocument()
+  })
+
+  it('should log navigation event when clicking "Continuer" button', async () => {
+    renderOffererAuthentication(contextValue)
+
+    await screen.findByRole('button', { name: 'Continuer' })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
+
+    expect(mockLogEvent).toHaveBeenCalledWith(
+      Events.CLICKED_ONBOARDING_FORM_NAVIGATION,
+      {
+        from: location.pathname,
+        to: SIGNUP_STEP_IDS.ACTIVITY,
+        used: 'Continuer',
+      }
+    )
+  })
+
+  describe('not diffusible', () => {
+    const context = {
+      activity: null,
+      offerer: {
+        ...DEFAULT_OFFERER_FORM_VALUES,
+        siret: '923 456 789 33333',
+        siren: '923 456 789',
+        isDiffusible: false,
+      },
+      setActivity: () => {},
+      setOfferer: () => {},
+      initialAddress,
+      setInitialAddress: noop,
+    }
+
+    it('should render the not diffusible callout', async () => {
+      renderOffererAuthentication(context)
+
+      expect(
+        await screen.findByText(
+          'Certaines informations de votre structure ne sont pas diffusibles.'
+        )
+      ).toBeInTheDocument()
+    })
+
+    it('should not render the not diffusible callout for diffusible', () => {
+      renderOffererAuthentication({
+        ...context,
+        offerer: {
+          ...context.offerer,
+          isDiffusible: true,
+        },
+      })
+
+      expect(
+        screen.queryByText(
+          'Certaines informations de votre structure ne sont pas diffusibles.'
+        )
+      ).not.toBeInTheDocument()
+    })
+  })
+})

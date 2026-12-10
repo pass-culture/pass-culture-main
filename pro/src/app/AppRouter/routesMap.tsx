@@ -447,7 +447,7 @@ export const routes: CustomRouteTree = [
     },
   },
   {
-    lazy: () => import('@/pages/SignupJourneyRoutes/SignupJourneyRoutes'),
+    lazy: () => import('@/pages/SignupJourney/SignupJourney'),
     loader: withUserPermissions(mustBeAuthenticated),
     path: '/inscription/structure',
     handle: {
