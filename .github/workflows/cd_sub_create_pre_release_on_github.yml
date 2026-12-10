@@ -28,6 +28,7 @@ permissions:
 
 jobs:
   create-pre-release-on-github:
+    name: Create pre-release on GitHub
     runs-on: ubuntu-22.04
     steps:
       # we use a GH app token so that another workflow (deploy on staging) can be triggered on push

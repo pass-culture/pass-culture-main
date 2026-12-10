@@ -188,6 +188,7 @@ jobs:
       continue_on_error: ${{ inputs.continue_on_error }}
 
   deploys-outcome:
+    name: Check deploys outcome
     needs:
       - deploy-api
       - deploy-api-doc-on-firebase

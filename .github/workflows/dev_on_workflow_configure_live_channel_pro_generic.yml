@@ -20,6 +20,7 @@ defaults:
 
 jobs:
   publish-to-live-channel:
+    name: Publish pro to live channel
     environment: 
       name: pro-${{ inputs.environment }}
       deployment: false

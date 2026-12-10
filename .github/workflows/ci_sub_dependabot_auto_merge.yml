@@ -12,6 +12,7 @@ on:
 
 jobs:
   dependabot:
+    name: dependabot # same as job id to keep the required status check name unchanged
     runs-on: ubuntu-22.04
     if: github.event.pull_request.user.login == 'dependabot[bot]'
     steps:

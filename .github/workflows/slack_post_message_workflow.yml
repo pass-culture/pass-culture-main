@@ -20,6 +20,7 @@ on:
 
 jobs:
   post-slack-message:
+    name: Post Slack message
     runs-on: ubuntu-24.04
     continue-on-error: true
     outputs:
