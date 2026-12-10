@@ -257,7 +257,7 @@ jobs:
       - name: Ensure ${{ matrix.service }} is ready
         shell: bash
         env:
-          SERVICE_URL: ${{ needs.deploy-preview-env-init.outputs[format('{0}_url', matrix.service)] }}
+          SERVICE_URL: ${{ matrix.service == 'backend' && needs.deploy-preview-env-init.outputs.backend_url || needs.deploy-preview-env-init.outputs.backoffice_url }}
         run: |
           passdirector pcapi get-version \
             --url "${SERVICE_URL}" \
