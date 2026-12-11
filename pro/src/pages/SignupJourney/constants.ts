@@ -32,6 +32,11 @@ export const DEFAULT_OFFERER_FORM_VALUES = {
   isOpenToPublic: undefined,
 }
 
+export const DEFAULT_DOCUMENTS_PAYLOAD = {
+  documentTypes: [],
+  files: [],
+}
+
 export enum SignupJourneyAction {
   NewOfferer = 'NewOfferer',
   JoinModal = 'JoinModal',

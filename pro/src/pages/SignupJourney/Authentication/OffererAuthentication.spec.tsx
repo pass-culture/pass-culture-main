@@ -14,6 +14,7 @@ import { SnackBarContainer } from '@/components/SnackBarContainer/SnackBarContai
 
 import {
   DEFAULT_ADDRESS_FORM_VALUES,
+  DEFAULT_DOCUMENTS_PAYLOAD,
   DEFAULT_OFFERER_FORM_VALUES,
 } from '../constants'
 import {
@@ -181,6 +182,8 @@ describe('screens:SignupJourney::OffererAuthentication', () => {
       setOfferer: () => {},
       initialAddress,
       setInitialAddress: noop,
+      documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
+      addFiles: noop,
     }
   })
 
@@ -421,6 +424,8 @@ describe('screens:SignupJourney::OffererAuthentication', () => {
       setOfferer: () => {},
       initialAddress,
       setInitialAddress: noop,
+      documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
+      addFiles: noop,
     }
 
     it('should render the not diffusible callout', async () => {

@@ -13,7 +13,10 @@ import {
 } from '@/commons/utils/renderWithProviders'
 import * as storageAvailable from '@/commons/utils/storageAvailable'
 
-import { DEFAULT_OFFERER_FORM_VALUES } from '../constants'
+import {
+  DEFAULT_DOCUMENTS_PAYLOAD,
+  DEFAULT_OFFERER_FORM_VALUES,
+} from '../constants'
 import {
   SignupJourneyContext,
   type SignupJourneyContextValues,
@@ -129,6 +132,8 @@ describe('screens:SignupJourney::Offerers', () => {
       setOfferer: () => {},
       initialAddress,
       setInitialAddress: noop,
+      documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
+      addFiles: noop,
     }
 
     venues = [
@@ -303,6 +308,8 @@ describe('screens:SignupJourney::Offerers', () => {
       setOfferer: () => {},
       initialAddress,
       setInitialAddress: noop,
+      documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
+      addFiles: noop,
     }
 
     await renderOfferersScreen(contextValueForLocalAuthority)
@@ -337,6 +344,8 @@ describe('screens:SignupJourney::Offerers', () => {
       setOfferer: () => {},
       initialAddress,
       setInitialAddress: noop,
+      documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
+      addFiles: noop,
     }
 
     await renderOfferersScreen(contextValueForLocalAuthority)
