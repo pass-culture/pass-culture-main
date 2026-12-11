@@ -500,7 +500,7 @@ class OtpResponseMailTest(OtpMfaHelper):
             current_step={"otp": "123456", "next_email_at": int(time.time()) + 20, "retry_left": 1},
         )
 
-        response = client.post(self.url, json={"response": "AZERTY", "mfaToken": self.default_token})
+        response = client.post(self.url, json={"response": "123456", "mfaToken": self.default_token})
         assert response.status_code == 200
 
         assert response.json["charCount"] == 0
@@ -590,7 +590,7 @@ class OtpResponseMailTest(OtpMfaHelper):
         )
         redis.set(USER_BAN_REDIS_KEY % user.id, "1", ex=12)
 
-        response = client.post(self.url, json={"response": "AZERTY", "mfaToken": self.default_token})
+        response = client.post(self.url, json={"response": "123456", "mfaToken": self.default_token})
 
         assert response.status_code == 403
         assert redis.keys(SESSION_KEY_PATTERN % "*") == []
@@ -601,7 +601,7 @@ class OtpResponseMailTest(OtpMfaHelper):
         users_factories.NativeUserSessionFactory(user=user)
         self._generate_session(user, redis=redis, second_factor=[])
 
-        response = client.post(self.url, json={"response": "AZERTY", "mfaToken": self.default_token})
+        response = client.post(self.url, json={"response": "123456", "mfaToken": self.default_token})
 
         assert response.status_code == 403
         assert response.json == {"token": ["Méthode d'authentification invalide"]}
@@ -620,7 +620,7 @@ class OtpResponseMailTest(OtpMfaHelper):
         users_factories.NativeUserSessionFactory(user=user)
         self._generate_session(user, redis=redis)
 
-        response = client.post(self.url, json={"response": "AZERTY", "mfaToken": self.default_token})
+        response = client.post(self.url, json={"response": "123456", "mfaToken": self.default_token})
 
         assert response.status_code == 403
         assert response.json == {"general": ["Violation du workflow MFA"]}
@@ -644,7 +644,7 @@ class OtpResponseMailTest(OtpMfaHelper):
         with atomic():
             users_api.update_user_password(user, "new_password")
 
-        response = client.post(self.url, json={"response": "AZERTY", "mfaToken": self.default_token})
+        response = client.post(self.url, json={"response": "123456", "mfaToken": self.default_token})
 
         assert response.status_code == 400, response.json
         assert response.json == {"general": ["Identifiant ou Mot de passe incorrect"]}
@@ -670,7 +670,7 @@ class OtpResponseMailTest(OtpMfaHelper):
             ex=123,
         )
 
-        response = client.post(self.url, json={"response": "AZERTY", "mfaToken": self.default_token})
+        response = client.post(self.url, json={"response": "123456", "mfaToken": self.default_token})
         assert response.status_code == 400
 
         assert redis.keys(SESSION_KEY_PATTERN % "*") == []
