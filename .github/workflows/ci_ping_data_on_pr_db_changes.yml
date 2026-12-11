@@ -3,6 +3,10 @@ name: 2 [CI] Ping data team on significant DB changes
 on:
   pull_request: { types: closed }
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
 permissions: {}
 
 jobs:

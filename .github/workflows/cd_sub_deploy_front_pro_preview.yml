@@ -59,6 +59,10 @@ on:
         description: "The pro (firebase) preview URL"
         value: ${{ jobs.deploy_on_firebase.outputs.pro_url }}
 
+concurrency:
+  group: deploy-front-pro-preview-${{ inputs.source_branch || github.ref }}
+  cancel-in-progress: false
+
 permissions: {}
 
 env:

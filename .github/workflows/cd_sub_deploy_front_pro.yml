@@ -1,5 +1,9 @@
 name: 3 [CD] Deploy front PRO
 
+concurrency:
+  group: deploy-front-pro-${{ inputs.ENV }}-${{ inputs.CHANNEL }}
+  cancel-in-progress: false
+
 permissions: {}
 
 on:
