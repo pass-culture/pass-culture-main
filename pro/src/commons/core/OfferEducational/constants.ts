@@ -73,7 +73,7 @@ export const DEFAULT_INSTITUTION_FORM_VALUES: InstitutionFormValues = {
   teacherName: undefined,
 }
 
-export const MAX_DESCRIPTION_LENGTH = 1500
+export const MAX_DESCRIPTION_LENGTH = 3_000
 
 export const MAX_PRICE_DETAILS_LENGTH = 1000
 

@@ -552,11 +552,11 @@ class Returns400Test:
     def test_patch_collective_offer_description_invalid(self, auth_client, venue):
         offer = factories.PublishedCollectiveOfferFactory(venue=venue)
 
-        response = auth_client.patch(f"/collective/offers/{offer.id}", json={"description": "too_long" * 200})
+        response = auth_client.patch(f"/collective/offers/{offer.id}", json={"description": "x" * 3001})
 
         assert response.status_code == 400
         assert response.json == {
-            "description": ["Cette chaîne de caractères doit avoir une taille maximum de 1500 caractères"]
+            "description": ["Cette chaîne de caractères doit avoir une taille maximum de 3000 caractères"]
         }
 
     def test_patch_collective_offer_with_location_type_school_must_not_receive_location_comment(

@@ -144,6 +144,15 @@ class CollectiveOffersPublicPostOfferTest(PublicAPIEndpointBaseHelper):
                 child.unlink()
 
     @time_machine.travel(time_travel_str)
+    def test_description_at_maximum_length(self, public_client, minimal_payload):
+        description = "x" * 3000
+        response = public_client.post("/v2/collective/offers/", json={**minimal_payload, "description": description})
+
+        assert response.status_code == 200
+        offer = db.session.get(models.CollectiveOffer, response.json["id"])
+        assert offer.description == description
+
+    @time_machine.travel(time_travel_str)
     def test_post_offers(self, public_client, payload, venue_provider, domain, institution, national_program, venue):
         num_queries = 1  # fetch api key
         num_queries += 1  # fetch venue_provider
@@ -559,12 +568,12 @@ class CollectiveOffersPublicPostOfferTest(PublicAPIEndpointBaseHelper):
 
     @time_machine.travel(time_travel_str)
     def test_description_invalid(self, public_client, payload):
-        payload["description"] = "too_long" * 200
+        payload["description"] = "x" * 3001
 
         response = public_client.post("/v2/collective/offers/", json=payload)
 
         assert response.status_code == 400
-        assert response.json == {"description": ["La description de l’offre doit faire au maximum 1500 caractères."]}
+        assert response.json == {"description": ["La description de l’offre doit faire au maximum 3000 caractères."]}
 
     @time_machine.travel(time_travel_str)
     def test_missing_start_datetime(self, public_client, payload):

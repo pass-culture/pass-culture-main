@@ -677,12 +677,12 @@ class Returns400Test:
         offer_id = offer_ctx.offer.id
         payload = payload_ctx.payload
 
-        payload["description"] = "too_long" * 200
+        payload["description"] = "x" * 3001
         response = pro_client.patch(f"/collective/offers-template/{offer_id}", json=payload)
 
         assert response.status_code == 400
         assert response.json == {
-            "description": ["Cette chaîne de caractères doit avoir une taille maximum de 1500 caractères"]
+            "description": ["Cette chaîne de caractères doit avoir une taille maximum de 3000 caractères"]
         }
 
     def test_patch_collective_offer_template_with_location_type_school_must_not_receive_location_comment(self, client):
