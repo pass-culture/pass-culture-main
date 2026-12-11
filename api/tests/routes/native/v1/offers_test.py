@@ -15,7 +15,7 @@ from pcapi.core.external.batch import testing as notifications_testing
 from pcapi.core.geography.factories import AddressFactory
 from pcapi.core.offerers import factories as offerers_factories
 from pcapi.core.offers.constants import VideoFeatures
-from pcapi.core.providers.etls.cinema_etl_template import ShowFeatures
+from pcapi.core.providers.etls.constants import ShowFeatures
 from pcapi.core.testing import assert_no_duplicated_queries
 from pcapi.core.testing import assert_num_queries
 from pcapi.core.users import factories as users_factories
