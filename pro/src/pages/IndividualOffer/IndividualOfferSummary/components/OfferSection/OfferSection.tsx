@@ -5,7 +5,6 @@ import { useIndividualOfferContext } from '@/commons/context/IndividualOfferCont
 import {
   CULTURAL_OUTREACH_ALLOWED_ACTIVITIES,
   INDIVIDUAL_OFFER_WIZARD_STEP_IDS,
-  OFFER_WITHDRAWAL_TYPE_LABELS,
   OFFER_WIZARD_MODE,
 } from '@/commons/core/Offers/constants'
 import { getIndividualOfferUrl } from '@/commons/core/Offers/utils/getIndividualOfferUrl'
@@ -14,7 +13,6 @@ import { useActiveFeature } from '@/commons/hooks/useActiveFeature'
 import { useAppSelector } from '@/commons/hooks/useAppSelector'
 import { useMusicTypes } from '@/commons/hooks/useMusicTypes'
 import { ensureSelectedPartnerVenue } from '@/commons/store/user/selectors'
-import { getDelayToFrenchText } from '@/commons/utils/date'
 import { AccessibilitySummarySection } from '@/components/AccessibilitySummarySection/AccessibilitySummarySection'
 import { Markdown } from '@/components/Markdown/Markdown'
 import { ARTISTIC_INFORMATION_FIELDS } from '@/pages/IndividualOffer/IndividualOfferDescription/components/DetailsForm/DetailsSubForm/DetailsSubForm'
@@ -27,29 +25,6 @@ import { SummarySection } from '@/ui-kit/SummaryLayout/SummarySection'
 import { SummarySubSection } from '@/ui-kit/SummaryLayout/SummarySubSection'
 
 const EMPTY_TEXT = '-'
-
-function buildPracticalInfoDescriptions(
-  offerData: ReturnType<typeof serializeOfferSectionData>
-): Description[] {
-  return [
-    offerData.withdrawalType && {
-      title: 'Précisez la façon dont vous distribuerez les billets',
-      text: OFFER_WITHDRAWAL_TYPE_LABELS[offerData.withdrawalType],
-    },
-    {
-      title: 'Informations de retrait',
-      text: offerData.withdrawalDetails || EMPTY_TEXT,
-    },
-    offerData.withdrawalDelay && {
-      title: 'Heure de retrait',
-      text: `${getDelayToFrenchText(offerData.withdrawalDelay)} avant le début de l'évènement`,
-    },
-    offerData.bookingContact && {
-      title: 'Email de contact',
-      text: offerData.bookingContact || EMPTY_TEXT,
-    },
-  ].filter(Boolean) as Description[]
-}
 
 function buildArtisticInfoDescriptions(
   conditionalFields: string[],
@@ -163,11 +138,29 @@ export const OfferSection = ({
     offerData
   )
 
-  const practicalInfoDescriptions = buildPracticalInfoDescriptions(offerData)
-
   const displayArtisticInformations = ARTISTIC_INFORMATION_FIELDS.some(
     (field) => conditionalFields.includes(field)
   )
+
+  const localisationDescriptions = offer.isDigital
+    ? [
+        {
+          title: "URL de l'offre",
+          text: offer.url || EMPTY_TEXT,
+        },
+      ]
+    : [
+        {
+          title: 'Intitulé',
+          text: offerData.location?.label ?? EMPTY_TEXT,
+        },
+        {
+          title: 'Adresse',
+          text: offerData.location
+            ? computeAddressDisplayName(offerData.location, false)
+            : EMPTY_TEXT,
+        },
+      ]
 
   return (
     <>
@@ -199,6 +192,11 @@ export const OfferSection = ({
             <SummaryDescriptionList descriptions={artisticInfoDescriptions} />
           </SummarySubSection>
         )}
+        <AccessibilitySummarySection
+          accessibleItem={offer}
+          accessibleWording="Votre offre est accessible aux publics en situation de handicap :"
+          shouldShowDivider={false}
+        />
       </SummarySection>
       <SummarySection
         title="Localisation"
@@ -211,48 +209,13 @@ export const OfferSection = ({
         aria-label="Modifier la localisation de l’offre"
         shouldShowDivider
       >
-        {!offer.isDigital && (
-          <SummarySubSection
-            title="Localisation de l’offre"
-            shouldShowDivider={false}
-          >
-            <SummaryDescriptionList
-              listDataTestId="localisation-offer-details"
-              descriptions={[
-                {
-                  title: 'Intitulé',
-                  text: offerData.location?.label ?? EMPTY_TEXT,
-                },
-                {
-                  title: 'Adresse',
-                  text: offerData.location
-                    ? computeAddressDisplayName(offerData.location, false)
-                    : EMPTY_TEXT,
-                },
-              ]}
-            />
-          </SummarySubSection>
-        )}
-        <SummarySubSection title="Retrait de l’offre" shouldShowDivider={false}>
-          <SummaryDescriptionList descriptions={practicalInfoDescriptions} />
-        </SummarySubSection>
-        <AccessibilitySummarySection
-          accessibleItem={offer}
-          accessibleWording="Votre offre est accessible aux publics en situation de handicap :"
-          shouldShowDivider={false}
-        />
         <SummarySubSection
-          title="Notifications des réservations"
+          title="Localisation de l’offre"
           shouldShowDivider={false}
         >
           <SummaryDescriptionList
-            descriptions={[
-              {
-                title: 'Email auquel envoyer les notifications',
-                /* istanbul ignore next: DEBT, TO FIX */
-                text: offerData.bookingEmail || EMPTY_TEXT,
-              },
-            ]}
+            listDataTestId="localisation-offer-details"
+            descriptions={localisationDescriptions}
           />
         </SummarySubSection>
       </SummarySection>
