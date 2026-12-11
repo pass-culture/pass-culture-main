@@ -58,7 +58,7 @@ jobs:
           workload_identity_provider: ${{ vars.WORKLOAD_IDENTITY_PRD }}
           service_account: ${{ vars.PCAPI_CI_SERVICE_ACCOUNT }}
       - name: Install Cosign
-        uses: sigstore/cosign-installer@v4.1.2
+        uses: sigstore/cosign-installer@v4.1.4
         with:
           cosign-release: "v3.0.5"
       - name: Install passdirector
