@@ -49,6 +49,7 @@ import { OfferPublicationForm } from './OfferPublicationForm/OfferPublicationFor
 import type { PublicationFormValues } from './OfferPublicationForm/types'
 import { validationSchema } from './OfferPublicationForm/validationSchema'
 import { OfferSection } from './OfferSection/OfferSection'
+import { PracticalInfosSection } from './PracticalInfosSection/PracticalInfosSection'
 import { StockSection } from './StockSection/StockSection'
 
 interface IndividualOfferSummaryScreenProps {
@@ -224,14 +225,15 @@ export const IndividualOfferSummaryScreen = ({
               videoData={offer.videoData}
               isOnCreation
             />
+            <PriceCategoriesSection
+              offer={offer}
+              canBeDuo={canBeDuo}
+              shouldShowDivider
+            />
             {offer.isEvent && (
-              <PriceCategoriesSection
-                offer={offer}
-                canBeDuo={canBeDuo}
-                shouldShowDivider
-              />
+              <StockSection offer={offer} canBeDuo={canBeDuo} />
             )}
-            <StockSection offer={offer} canBeDuo={canBeDuo} />
+            <PracticalInfosSection offer={offer} />
           </SummaryContent>
 
           <SummaryAside>
