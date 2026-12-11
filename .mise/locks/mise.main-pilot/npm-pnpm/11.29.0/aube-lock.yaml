@@ -9,16 +9,16 @@ importers:
   .:
     dependencies:
       pnpm:
-        specifier: 11.11.0
-        version: 11.11.0
+        specifier: 11.29.0
+        version: 11.29.0
 
 packages:
 
-  pnpm@11.11.0:
-    resolution: {integrity: sha512-RGP2X9gO2A1pvB1L8WPulPYFxzgPwxi7Wy6+FfjNEtScUaTVnpUbQB52TTtsp1HL9RvFDtcAGmvLSTXmhMNIgg==}
+  pnpm@11.29.0:
+    resolution: {integrity: sha512-2RP5s3zV/meABS6Al3Ttq7e9z2mm5tm4/Ts4vAUvqKfYkbbCAaOPtQSgf/zi5ejCYu9U+49X22LyLTU6MLyKlg==}
     engines: {node: '>=22.13'}
     hasBin: true
 
 snapshots:
 
-  pnpm@11.11.0: {}
+  pnpm@11.29.0: {}
