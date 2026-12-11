@@ -6,8 +6,31 @@
   position: relative;
 }
 
-.headings-wrapper {
+.header-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-spacing-m);
   margin-bottom: var(--size-spacing-2xl);
+
+  @media screen and (min-width: size.$laptop) {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--size-spacing-xl);
+  }
+}
+
+.headings-wrapper {
+  min-width: 0;
+}
+
+.header-actions {
+  align-self: flex-start;
+  max-width: 100%;
+
+  @media screen and (min-width: size.$tablet) {
+    flex-shrink: 0;
+  }
 }
 
 .title {

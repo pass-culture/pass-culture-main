@@ -194,11 +194,15 @@ export const BookableOfferSummary = ({ offer }: BookableOfferSummaryProps) => {
   return (
     <ContentLayout>
       <div className={styles['content']}>
-        <div className={styles['title-wrapper']}>
-          <h1 className={styles['title']}>{offer.name}</h1>
-        </div>
-        <div className={styles['header-status']}>
-          <CollectiveStatusLabel offerDisplayedStatus={offer.displayedStatus} />
+        <div className={styles['header-container']}>
+          <div className={styles['title-wrapper']}>
+            <h1 className={styles['title']}>{offer.name}</h1>
+          </div>
+          <div className={styles['header-status']}>
+            <CollectiveStatusLabel
+              offerDisplayedStatus={offer.displayedStatus}
+            />
+          </div>
         </div>
         {offer.provider?.name && (
           <div className={styles['banner-container']}>

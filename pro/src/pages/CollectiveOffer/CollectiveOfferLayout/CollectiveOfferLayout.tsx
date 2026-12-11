@@ -87,6 +87,7 @@ function _renderCollectiveOfferTemplateNavigation({
 export interface CollectiveOfferLayoutProps {
   children: React.ReactNode | React.ReactNode[]
   subTitle?: string
+  headerActions?: React.ReactNode
   isCreation?: boolean
   isTemplate?: boolean
   requestId?: string | null
@@ -99,6 +100,7 @@ export interface CollectiveOfferLayoutProps {
 export const CollectiveOfferLayout = ({
   children,
   subTitle,
+  headerActions,
   isCreation = false,
   isTemplate = false,
   requestId = null,
@@ -141,10 +143,15 @@ export const CollectiveOfferLayout = ({
   return (
     <ContentLayout>
       <div className={styles['content']}>
-        <div className={styles['headings-wrapper']}>
-          {isTemplate && <Tag label="Offre vitrine" />}
-          <h1 className={styles['title']}>{getTitle()}</h1>
-          {subTitle && <p className={styles['subtitle']}>{subTitle}</p>}
+        <div className={styles['header-container']}>
+          <div className={styles['headings-wrapper']}>
+            {isTemplate && <Tag label="Offre vitrine" />}
+            <h1 className={styles['title']}>{getTitle()}</h1>
+            {subTitle && <p className={styles['subtitle']}>{subTitle}</p>}
+          </div>
+          {headerActions && (
+            <div className={styles['header-actions']}>{headerActions}</div>
+          )}
         </div>
         {!isClosed && (
           <>

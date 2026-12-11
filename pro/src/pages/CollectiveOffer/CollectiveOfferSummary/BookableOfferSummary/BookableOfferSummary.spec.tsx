@@ -101,6 +101,17 @@ describe('BookableOfferSummary', () => {
       expect(await axe(container)).toHaveNoViolations()
     })
 
+    it('renders the status after the offer title in the header', () => {
+      renderBookableOfferSummary(props)
+
+      const title = screen.getByRole('heading', { name: 'Test Offer' })
+      const status = screen.getByText('publiée')
+      expect(status.closest('.header-container')).toContainElement(title)
+      expect(
+        title.compareDocumentPosition(status) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy()
+    })
+
     it.each([
       { description: 'the offer name', expectedText: 'Test Offer' },
       {

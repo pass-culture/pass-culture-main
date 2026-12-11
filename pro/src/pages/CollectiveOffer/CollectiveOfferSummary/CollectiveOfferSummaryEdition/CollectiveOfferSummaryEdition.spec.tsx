@@ -70,6 +70,17 @@ describe('CollectiveOfferSummary', () => {
       name: 'Mettre en pause',
     })
     expect(desactivateOffer).toBeInTheDocument()
+
+    const offerName = screen.getByText(offer.name, { selector: '.subtitle' })
+    const previewLink = screen.getByRole('link', { name: 'Aperçu dans ADAGE' })
+    expect(
+      offerName.compareDocumentPosition(desactivateOffer) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+    expect(
+      desactivateOffer.compareDocumentPosition(previewLink) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
   })
 
   it('should display bookable offer detail page when offer is bookable', async () => {
