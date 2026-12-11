@@ -101,7 +101,7 @@ describe('IndividialOfferPracticalInfos', () => {
     renderIndividualOfferMedia()
 
     const heading = await screen.findByRole('heading', {
-      name: 'Informations pratiques',
+      name: 'Informations communiquées après la réservation',
     })
     expect(heading).toBeInTheDocument()
   })

@@ -3,7 +3,6 @@ import { useFormContext } from 'react-hook-form'
 import { WithdrawalTypeEnum } from '@/apiClient/v1'
 import { FormLayout } from '@/components/FormLayout/FormLayout'
 import { RadioButtonGroup } from '@/design-system/RadioButtonGroup/RadioButtonGroup'
-import { TextInput } from '@/design-system/TextInput/TextInput'
 import { Select } from '@/ui-kit/form/Select/Select'
 
 import type { IndividualOfferPracticalInfosFormValues } from '../../../commons/types'
@@ -139,44 +138,32 @@ export function IndividualOfferPracticalInfosFormWithdrawal({
   ]
 
   return (
-    <>
-      <FormLayout.Row mdSpaceAfter>
-        <RadioButtonGroup
-          variant="detailed"
-          name="withdrawalType"
-          disabled={isFormDisabled}
-          checkedOption={withdrawalType || undefined}
-          error={form.formState.errors.withdrawalType?.message}
-          options={
-            withdrawalType === WithdrawalTypeEnum.IN_APP
-              ? providedTicketWithdrawalTypeRadios
-              : ticketWithdrawalTypeRadios
-          }
-          label="Précisez la façon dont vous distribuerez les billets&nbsp;:"
-          onChange={(e) => {
-            form.setValue(
-              'withdrawalType',
-              e.target.value as WithdrawalTypeEnum,
-              { shouldDirty: true }
-            )
-            form.setValue(
-              'withdrawalDelay',
-              getFirstWithdrawalTypeEnumValue(e.target.value)
-            )
-          }}
-        />
-      </FormLayout.Row>
-      <FormLayout.Row mdSpaceAfter>
-        <TextInput
-          {...form.register('bookingContact')}
-          label="Email de contact communiqué aux bénéficiaires"
-          maxCharactersCount={90}
-          disabled={isFormDisabled}
-          description="Format : email@exemple.com"
-          error={form.formState.errors.bookingContact?.message}
-          required
-        />
-      </FormLayout.Row>
-    </>
+    <FormLayout.Row mdSpaceAfter>
+      <RadioButtonGroup
+        variant="detailed"
+        name="withdrawalType"
+        disabled={isFormDisabled}
+        checkedOption={withdrawalType || undefined}
+        error={form.formState.errors.withdrawalType?.message}
+        options={
+          withdrawalType === WithdrawalTypeEnum.IN_APP
+            ? providedTicketWithdrawalTypeRadios
+            : ticketWithdrawalTypeRadios
+        }
+        label="Précisez la façon dont vous distribuerez les billets&nbsp;:"
+        hideLabel
+        onChange={(e) => {
+          form.setValue(
+            'withdrawalType',
+            e.target.value as WithdrawalTypeEnum,
+            { shouldDirty: true }
+          )
+          form.setValue(
+            'withdrawalDelay',
+            getFirstWithdrawalTypeEnumValue(e.target.value)
+          )
+        }}
+      />
+    </FormLayout.Row>
   )
 }
