@@ -20,6 +20,7 @@ from pcapi.core.educational.factories import EducationalYearFactory
 from pcapi.core.educational.factories import PendingCollectiveBookingFactory
 from pcapi.core.educational.factories import create_educational_year
 from pcapi.core.offerers.factories import VenueFactory
+from pcapi.models import db
 from pcapi.routes.adage.v1.serialization import constants
 
 from tests.routes.adage.v1.conftest import expected_serialized_prebooking
@@ -31,10 +32,12 @@ pytestmark = pytest.mark.usefixtures("db_session")
 class Returns200Test:
     # 1. select booking
     # 2. selectinload additional fees
-    # 3. select deposit
-    # 5. select stock.price sum
-    # 5. update booking
-    expected_num_queries = 5
+    # 3. select stock for update
+    # 4. selectinload stock.collectiveBookings for update
+    # 5. select deposit
+    # 6. select stock.price sum
+    # 7. update booking
+    expected_num_queries = 7
 
     @time_machine.travel("2021-10-15 09:00:00", tick=False)
     def test_confirm_collective_prebooking(self, client, caplog) -> None:
@@ -381,6 +384,42 @@ class ReturnsErrorTest:
 
         assert booking.status == models.CollectiveBookingStatus.PENDING
         assert booking.educationalDepositId is None
+
+    @time_machine.travel("2021-10-15 09:00:00", tick=False)
+    def test_rechecks_fund_with_updated_price_when_stock_edited_concurrently_before_lock(self, client) -> None:
+        educational_institution = EducationalInstitutionFactory()
+        educational_year = EducationalYearFactory(adageId="1")
+        EducationalDepositFactory(
+            educationalInstitution=educational_institution,
+            educationalYear=educational_year,
+            amount=Decimal("100.00"),
+            isFinal=True,
+        )
+        booking = PendingCollectiveBookingFactory(
+            collectiveStock__price=Decimal("10.00"),
+            educationalInstitution=educational_institution,
+            educationalYear=educational_year,
+            confirmationLimitDate=datetime(2021, 10, 15, 10),
+        )
+
+        assert booking.collectiveStock.price == Decimal("10.00")
+
+        # update price without synchronizing session
+        db.session.query(models.CollectiveStock).filter_by(id=booking.collectiveStockId).update(
+            {"price": 5000},
+            synchronize_session=False,
+        )
+        # check price is still old price in sqlalchemy
+        assert booking.collectiveStock.price == Decimal("10.00")
+
+        # confirm must lock & refresh stock.price from DB and reject with INSUFFICIENT_FUND
+        client = client.with_eac_token()
+        response = client.post(f"/adage/v1/prebookings/{booking.id}/confirm")
+
+        assert response.status_code == 422
+        assert response.json == {"code": "INSUFFICIENT_FUND"}
+        db.session.refresh(booking)
+        assert booking.status == models.CollectiveBookingStatus.PENDING
 
 
 time_travel_str_first_period = "2025-10-01 15:00:00"

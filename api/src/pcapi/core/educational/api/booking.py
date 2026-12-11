@@ -105,6 +105,9 @@ def confirm_collective_booking(educational_booking_id: int) -> models.Collective
     if collective_booking is None:
         raise exceptions.EducationalBookingNotFound()
 
+    db.session.refresh(collective_booking.collectiveStock, ["price"], with_for_update=True)
+    db.session.refresh(collective_booking, ["status", "confirmationLimitDate"])
+
     if collective_booking.status == models.CollectiveBookingStatus.CONFIRMED:
         return collective_booking
 
