@@ -396,7 +396,7 @@ class OtpMailChallengeTest(OtpMfaHelper):
         self._generate_session(
             user,
             redis=redis,
-            current_step={"otp": "AZERTY", "next_email_at": int(time.time()), "retry_left": 1},
+            current_step={"otp": "123456", "next_email_at": int(time.time()), "retry_left": 1},
         )
 
         response = client.post(self.url, json={"mfaToken": self.default_token})
@@ -429,7 +429,7 @@ class OtpMailChallengeTest(OtpMfaHelper):
             user,
             redis=redis,
             current_step={
-                "otp": "AZERTY",
+                "otp": "123456",
                 "next_email_at": 4102441200,  #  01/01/2100
                 "retry_left": 1,
             },
@@ -497,7 +497,7 @@ class OtpResponseMailTest(OtpMfaHelper):
         self._generate_session(
             user,
             redis=redis,
-            current_step={"otp": "AZERTY", "next_email_at": int(time.time()) + 20, "retry_left": 1},
+            current_step={"otp": "123456", "next_email_at": int(time.time()) + 20, "retry_left": 1},
         )
 
         response = client.post(self.url, json={"response": "AZERTY", "mfaToken": self.default_token})
@@ -524,7 +524,7 @@ class OtpResponseMailTest(OtpMfaHelper):
         self._generate_session(
             user,
             redis=redis,
-            current_step={"otp": "AZERTY", "next_email_at": int(time.time()) + 20, "retry_left": 3},
+            current_step={"otp": "123456", "next_email_at": int(time.time()) + 20, "retry_left": 3},
         )
 
         response = client.post(self.url, json={"response": "FALSE2", "mfaToken": self.default_token})
@@ -545,7 +545,7 @@ class OtpResponseMailTest(OtpMfaHelper):
         assert session["expiration"] == response.json["expiration"]
         assert session["available_second_factors"] == ["OTP_MAIL"]
         assert session["current_step"] == {
-            "otp": "AZERTY",
+            "otp": "123456",
             "next_email_at": response.json["nextEmailAt"],
             "retry_left": response.json["retryLeft"],
         }
@@ -558,7 +558,7 @@ class OtpResponseMailTest(OtpMfaHelper):
         self._generate_session(
             user,
             redis=redis,
-            current_step={"otp": "AZERTY", "next_email_at": int(time.time()) + 20, "retry_left": 1},
+            current_step={"otp": "123456", "next_email_at": int(time.time()) + 20, "retry_left": 1},
         )
         users_factories.NativeUserSessionFactory(user=user)
 
@@ -586,7 +586,7 @@ class OtpResponseMailTest(OtpMfaHelper):
         self._generate_session(
             user,
             redis=redis,
-            current_step={"otp": "AZERTY", "next_email_at": int(time.time()) + 20, "retry_left": 3},
+            current_step={"otp": "123456", "next_email_at": int(time.time()) + 20, "retry_left": 3},
         )
         redis.set(USER_BAN_REDIS_KEY % user.id, "1", ex=12)
 
@@ -638,7 +638,7 @@ class OtpResponseMailTest(OtpMfaHelper):
         self._generate_session(
             user,
             redis=redis,
-            current_step={"otp": "AZERTY", "next_email_at": int(time.time()) + 20, "retry_left": 3},
+            current_step={"otp": "123456", "next_email_at": int(time.time()) + 20, "retry_left": 3},
         )
 
         with atomic():
@@ -663,7 +663,7 @@ class OtpResponseMailTest(OtpMfaHelper):
                     "hashed_salt": "abc",
                     "expiration": (int(time.time()) + 900),
                     "available_second_factors": ["OTP_MAIL"],
-                    "current_step": {"otp": "AZERTY", "next_email_at": int(time.time()) + 20, "retry_left": 3},
+                    "current_step": {"otp": "123456", "next_email_at": int(time.time()) + 20, "retry_left": 3},
                     "device_info": DEVICE_INFO,
                 },
             ),
