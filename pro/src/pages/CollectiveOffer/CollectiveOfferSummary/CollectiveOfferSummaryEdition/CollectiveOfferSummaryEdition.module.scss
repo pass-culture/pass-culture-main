@@ -1,7 +1,3 @@
-@use "styles/mixins/_rem.scss" as rem;
-
 .actions {
-  position: absolute;
-  top: 0;
-  right: 0;
+  flex-wrap: wrap;
 }

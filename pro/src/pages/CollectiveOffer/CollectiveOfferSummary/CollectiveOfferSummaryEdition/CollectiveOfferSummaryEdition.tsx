@@ -55,14 +55,17 @@ export const CollectiveOfferSummaryEdition = ({
       isTemplate={offer.isTemplate}
       offer={offer}
       backBtnId={backBtnId}
+      headerActions={
+        !isClosed && (
+          <OfferEducationalActions
+            className={styles.actions}
+            isReadOnly={isClosed}
+            offer={offer}
+            mode={Mode.EDITION}
+          />
+        )
+      }
     >
-      <OfferEducationalActions
-        className={styles.actions}
-        isReadOnly={isClosed}
-        offer={offer}
-        mode={Mode.EDITION}
-      />
-
       <CollectiveOfferSummary
         offer={offer}
         offerEditLink={offerEditLink}
