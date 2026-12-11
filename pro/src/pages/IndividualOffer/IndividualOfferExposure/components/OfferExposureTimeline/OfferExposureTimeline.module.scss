@@ -10,22 +10,8 @@
   margin-bottom: var(--size-spacing-l);
 }
 
-.event {
-  display: flex;
-  flex-direction: column;
-  gap: var(--size-spacing-xs);
-}
-
 .event-title {
   @include fonts.body-accent-s;
-}
-
-.event-waiting .event-title {
-  color: var(--color-text-default);
-}
-
-.event-disabled .event-title {
-  color: var(--color-text-subtle);
 }
 
 .event-views {

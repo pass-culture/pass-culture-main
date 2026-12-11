@@ -1,0 +1,118 @@
+@use "styles/mixins/_a11y.scss" as a11y;
+@use "styles/mixins/_rem.scss" as rem;
+
+$node-size: rem.torem(16px);
+$dot-size: rem.torem(12px);
+$connector-width: rem.torem(2px);
+$dash-length: rem.torem(4px);
+$dash-period: rem.torem(7px);
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.step {
+  --timeline-node-color: var(--color-icon-brand-primary);
+  --timeline-connector-color: var(--color-border-brand-primary);
+
+  display: flex;
+  gap: var(--size-spacing-xl);
+
+  &.current.success {
+    --timeline-node-color: var(--color-icon-success);
+    --timeline-connector-color: var(--color-border-success);
+  }
+
+  &.current.pending {
+    --timeline-node-color: var(--color-icon-warning);
+    --timeline-connector-color: var(--color-border-warning);
+  }
+
+  &.current.error {
+    --timeline-node-color: var(--color-icon-error);
+    --timeline-connector-color: var(--color-border-error);
+  }
+
+  &.passed {
+    --timeline-node-color: var(--color-icon-disabled);
+    --timeline-connector-color: var(--color-border-default);
+  }
+
+  &.future {
+    --timeline-node-color: var(--color-icon-disabled);
+    --timeline-connector-color: var(--color-border-disabled);
+  }
+}
+
+.line {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--size-spacing-xs);
+  width: $node-size;
+  padding-top: var(--size-spacing-2xs);
+}
+
+.node {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: $node-size;
+  height: $node-size;
+  color: var(--timeline-node-color);
+}
+
+.icon {
+  width: $node-size;
+  height: $node-size;
+}
+
+.dot {
+  width: $dot-size;
+  height: $dot-size;
+  border-radius: 50%;
+  background-color: var(--timeline-node-color);
+
+  .future & {
+    box-sizing: border-box;
+    border: rem.torem(1px) solid var(--timeline-connector-color);
+    background-color: transparent;
+  }
+}
+
+.connector {
+  flex-grow: 1;
+  width: $connector-width;
+  border-radius: $connector-width;
+  background-color: var(--timeline-connector-color);
+
+  .future & {
+    border-radius: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      var(--timeline-connector-color) 0 $dash-length,
+      transparent $dash-length $dash-period
+    );
+  }
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  gap: var(--size-spacing-s);
+  min-width: 0;
+  padding-bottom: var(--size-spacing-l);
+
+  .step:last-child & {
+    padding-bottom: 0;
+  }
+}
+
+.visually-hidden {
+  @include a11y.visually-hidden;
+}
