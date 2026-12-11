@@ -14,6 +14,7 @@ import {
   getFormattedDatesForBookableOffer,
   getFormattedDatesForTemplateOffer,
 } from '../utils/adageOfferDates'
+import { getBookableOfferStockPrice } from '../utils/adageOfferStocks'
 
 export type AdageOfferInfoSectionProps = {
   offer: CollectiveOfferTemplateResponseModel | CollectiveOfferResponseModel
@@ -95,14 +96,7 @@ export const AdageOfferInfoSection = ({
               <p
                 className={styles['offer-section-group-item-description-text']}
               >
-                {formatAmount(offer.stock.price)} pour{' '}
-                {offer.stock.numberOfTickets} participant
-                {(offer.stock.numberOfTickets ?? 0) > 1 ? 's' : ''}
-              </p>
-              <p
-                className={styles['offer-section-group-item-description-text']}
-              >
-                Prix total TTC : {formatAmount(offer.stock.price)}
+                Prix total TTC : {getBookableOfferStockPrice(offer)}
               </p>
               {offer.stock.educationalPriceDetail && (
                 <p
