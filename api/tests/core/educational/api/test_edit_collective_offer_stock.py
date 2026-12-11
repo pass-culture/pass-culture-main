@@ -5,6 +5,8 @@ import time_machine
 
 from pcapi.core.educational import exceptions
 from pcapi.core.educational import factories
+from pcapi.core.educational import models
+from pcapi.core.educational import repository
 from pcapi.core.educational import testing
 from pcapi.core.educational.api import stock as educational_api_stock
 from pcapi.core.educational.models import CollectiveAdditionalFeeType
@@ -348,6 +350,32 @@ class EditCollectiveOfferStocksTest:
         assert offer.collectiveStock.price == 50
         assert offer.collectiveStock.servicePrice == 50
         assert stock.collectiveAdditionalFees == []
+
+    def test_refuses_price_increase_when_booking_confirmed_concurrently_before_lock(self) -> None:
+        booking = factories.PendingCollectiveBookingFactory(
+            collectiveStock__price=10.00,
+        )
+        # preload stock with PENDING state in SQLAlchemy session
+        stock = repository.get_collective_stock(booking.collectiveStockId)
+        assert booking.status == models.CollectiveBookingStatus.PENDING
+
+        # confirm booking but without synchronizing session
+        db.session.query(models.CollectiveBooking).filter_by(id=booking.id).update(
+            {"status": models.CollectiveBookingStatus.CONFIRMED},
+            synchronize_session=False,
+        )
+        # check that booking.status is still PENDING for sqlAlchemy
+        assert booking.status == models.CollectiveBookingStatus.PENDING
+
+        # edit_collective_stock must lock & reload from DB and reject the price increase
+        with pytest.raises(exceptions.CollectiveOfferForbiddenAction):
+            educational_api_stock.edit_collective_stock(
+                stock=stock,
+                stock_data={"price": 5000.00, "servicePrice": 5000.00},
+            )
+
+        db.session.refresh(stock)
+        assert stock.price == 10.00
 
 
 class ReturnErrorTest:

@@ -496,8 +496,8 @@ def get_and_lock_collective_stock(stock_id: int) -> models.CollectiveStock:
     return stock
 
 
-def get_collective_stock(collective_stock_id: int) -> models.CollectiveStock | None:
-    return (
+def get_collective_stock(collective_stock_id: int, for_update: bool = False) -> models.CollectiveStock | None:
+    query = (
         db.session.query(models.CollectiveStock)
         .filter(models.CollectiveStock.id == collective_stock_id)
         .options(
@@ -508,12 +508,16 @@ def get_collective_stock(collective_stock_id: int) -> models.CollectiveStock | N
                 .joinedload(offerers_models.Venue.offererAddress)
                 .joinedload(offerers_models.OffererAddress.address),
             ),
-            sa_orm.joinedload(models.CollectiveStock.collectiveBookings),
+            sa_orm.selectinload(models.CollectiveStock.collectiveBookings)
+            if for_update
+            else sa_orm.joinedload(models.CollectiveStock.collectiveBookings),
             sa_orm.selectinload(models.CollectiveStock.collectiveAdditionalFees),
         )
         .populate_existing()
-        .one_or_none()
     )
+    if for_update:
+        query = query.with_for_update(of=models.CollectiveStock)
+    return query.one_or_none()
 
 
 def get_collective_offers_by_filters(filters: schemas.CollectiveOffersFilter) -> sa_orm.Query[models.CollectiveOffer]:
