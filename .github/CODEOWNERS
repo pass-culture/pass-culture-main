@@ -2,3 +2,4 @@
 
 /.github/ @pass-culture/main-ci-owners
 /api/src/pcapi/alembic/ @pass-culture/database-reviewers
+/api/src/pcapi/routes/backoffice/utils/advanced_search.py @pass-culture/cybersecurite
