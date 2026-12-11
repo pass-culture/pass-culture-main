@@ -315,6 +315,7 @@ class Returns200Test:
             "TITLE_BIEN",
             "AUTHOR",
             "ACCESSIBILITY_ATTRIBUTE_LARGE_PRINT",
+            "VALIDATION_POLICY_BOOK",
         ]
         assert response.json["mandatoryFields"] == [
             "PRICE",
