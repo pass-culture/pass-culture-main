@@ -44,7 +44,7 @@ jobs:
           node-version-file: "pro/package.json"
           cache-dependency-path: "pro/pnpm-lock.yaml"
 
-      - uses: pass-culture/common-workflows/actions/setup-safe-chain@setup-pcsi/v1.0
+      - uses: pass-culture/common-workflows/actions/setup-safe-chain@setup-pcsi/v1.1
 
       - name: "Cache the node_modules"
         uses: pass-culture-github-actions/cache@v1.0.0
@@ -125,7 +125,7 @@ jobs:
           node-version-file: "pro/package.json"
           cache-dependency-path: "pro/pnpm-lock.yaml"
 
-      - uses: pass-culture/common-workflows/actions/setup-safe-chain@setup-pcsi/v1.0
+      - uses: pass-culture/common-workflows/actions/setup-safe-chain@setup-pcsi/v1.1
 
       - uses: KengoTODA/actions-setup-docker-compose@v1.2.11
         with:
@@ -274,7 +274,7 @@ jobs:
           cache: pnpm
           node-version-file: "pro/package.json"
           cache-dependency-path: "pro/pnpm-lock.yaml"
-      - uses: pass-culture/common-workflows/actions/setup-safe-chain@setup-pcsi/v1.0
+      - uses: pass-culture/common-workflows/actions/setup-safe-chain@setup-pcsi/v1.1
 
       - name: "Install dependencies (3 attempts)"
         uses: nick-fields/retry@v4.0.0

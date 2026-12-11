@@ -29,7 +29,7 @@ jobs:
           cache: pnpm
           node-version-file: "pro/package.json"
           cache-dependency-path: "pro/pnpm-lock.yaml"
-      - uses: pass-culture/common-workflows/actions/setup-safe-chain@setup-pcsi/v1.0
+      - uses: pass-culture/common-workflows/actions/setup-safe-chain@setup-pcsi/v1.1
       - name: "Cache the node_modules"
         id: "pnpm-modules-cache"
         uses: pass-culture-github-actions/cache@v1.0.0
@@ -82,7 +82,7 @@ jobs:
           cache: pnpm
           node-version-file: "pro/package.json"
           cache-dependency-path: "pro/pnpm-lock.yaml"
-      - uses: pass-culture/common-workflows/actions/setup-safe-chain@setup-pcsi/v1.0
+      - uses: pass-culture/common-workflows/actions/setup-safe-chain@setup-pcsi/v1.1
 
       - name: "OpenID Connect Authentication"
         uses: google-github-actions/auth@v3.0.0
@@ -167,7 +167,7 @@ jobs:
           cache: pnpm
           node-version-file: "pro/package.json"
           cache-dependency-path: "pro/pnpm-lock.yaml"
-      - uses: pass-culture/common-workflows/actions/setup-safe-chain@setup-pcsi/v1.0
+      - uses: pass-culture/common-workflows/actions/setup-safe-chain@setup-pcsi/v1.1
 
       - name: "Cache the node_modules"
         id: "pnpm-modules-cache"
