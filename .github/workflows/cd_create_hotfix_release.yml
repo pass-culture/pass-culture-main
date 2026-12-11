@@ -4,6 +4,10 @@ run-name: "Create a hotfix release from ${{ github.ref }}"
 
 on: workflow_dispatch
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions: {}
 
 jobs:

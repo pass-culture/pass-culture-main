@@ -7,6 +7,10 @@ on:
     - cron: "30 7-18 * * 1-5"
       timezone: "Europe/Paris"
 
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
 permissions: {}
 
 jobs:

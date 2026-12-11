@@ -23,6 +23,10 @@ on:
 env:
   API_DOC_FOLDER: "api/documentation"
 
+concurrency:
+  group: deploy-api-doc-${{ inputs.environment }}
+  cancel-in-progress: false
+
 permissions: {}
 
 jobs:

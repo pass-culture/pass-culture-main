@@ -11,6 +11,10 @@ on:
         required: false
         default: 15.18.0
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: read
 

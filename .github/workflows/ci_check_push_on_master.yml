@@ -3,6 +3,10 @@ name: 1 [CI] Push on master checks
 on:
   push: { branches: master }
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions: {}
 
 jobs:

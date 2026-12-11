@@ -26,6 +26,10 @@ on:
         default: false
         type: boolean
 
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.source_branch }}
+  cancel-in-progress: false
+
 permissions: {}
 
 env:
