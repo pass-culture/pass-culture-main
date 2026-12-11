@@ -256,10 +256,16 @@ def update_venue(
             setattr(venue, key, value)
     elif venue_snapshot.is_empty:
         return venue
-    venue_snapshot.add_action()
 
     if modifications.get("activity", None):
         venue.venueTypeCode = offerers_utils.get_venue_type_code_from_activity(venue.activity)
+
+    if modifications.get("siret", None):
+        old_criteria = [c.name for c in venue.criteria]
+        closure_request_tag = criteria_api.get_closure_request_tag()
+        criteria_api.unlink_criterion_from_venue(closure_request_tag, venue)
+        new_criteria = [c.name for c in venue.criteria]
+        venue_snapshot.set("criteria", old_criteria, new_criteria)
 
     if "volunteeringUrl" in modifications:
         if modifications["volunteeringUrl"]:
@@ -286,6 +292,7 @@ def update_venue(
                 )
             )
 
+    venue_snapshot.add_action()
     db.session.add(venue)
     if is_managed_transaction():
         db.session.flush()
@@ -3863,12 +3870,9 @@ def venue_has_ongoing_bookings(venue: models.Venue) -> bool:
 
 def _mark_as_closed(venue: offerers_models.Venue, *, apply: bool) -> None:
     with atomic(apply=apply):
+        closure_request_tag = criteria_api.get_closure_request_tag()
         criteria_api.link_criterion_to_venue(
-            criterion=criteria_api.get_or_create_criteria(
-                name=criteria_constants.CLOSURE_DETECTED_LABEL,
-                description=criteria_constants.CLOSURE_DETECTED_DESCRIPTION,
-                category_labels=[criteria_constants.SUPPORT_CATEGORY_LABEL],
-            ),
+            criterion=closure_request_tag,
             venue=venue,
         )
 

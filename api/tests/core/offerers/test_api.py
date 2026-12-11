@@ -184,6 +184,28 @@ class UpdateVenueTest:
 
         mock_match_acceslibre_task.assert_not_called()
 
+    def test_siret_update_reset_closure_tag(self):
+        venue = offerers_factories.VenueFactory(siret="43921973494053")
+        author = users_factories.UserFactory()
+
+        assert not venue.criteria
+
+        closure_request_tag = criteria_api.get_closure_request_tag()
+        criteria_api.link_criterion_to_venue(closure_request_tag, venue)
+
+        offerers_api.update_venue(venue, {"siret": "43921973437029"}, {}, author)
+
+        db.session.refresh(venue)
+        assert not venue.criteria
+
+        action = db.session.query(history_models.ActionHistory).one()
+        assert action.extraData == {
+            "modified_info": {
+                "siret": {"new_info": "43921973437029", "old_info": "43921973494053"},
+                "criteria": {"new_info": None, "old_info": ["Fermeture demandée au partenaire culturel"]},
+            }
+        }
+
 
 class CreateVenueTest:
     def base_data(self, offerer):
