@@ -26,6 +26,9 @@ from pcapi.utils.transaction_manager import atomic
 
 logger = logging.getLogger(__name__)
 
+FEATURE_NAME = "cinema_etl"
+ACTION_SYNC = "sync"
+
 
 class ShowFeatures(enum.StrEnum):
     VF = "VF"
@@ -209,8 +212,6 @@ class CinemaETLProcessTemplate[APIClient: cinema_client.CinemaAPIClient | EMSSch
                     "offer_id": offer.id,
                     "venue_id": offer.venueId,
                     "product_id": product.id if product else None,
-                    "feature": "offer",
-                    "action": "created",
                 },
             )
 
@@ -345,6 +346,8 @@ class CinemaETLProcessTemplate[APIClient: cinema_client.CinemaAPIClient | EMSSch
             "provider_id": self.venue_provider.providerId,
             "venue_provider_id": self.venue_provider.id,
             "venue_id_at_offer_provider": self.venue_provider.venueIdAtOfferProvider,
+            "feature": FEATURE_NAME,
+            "action": ACTION_SYNC,
         }
         if data:
             extra["data"] = data

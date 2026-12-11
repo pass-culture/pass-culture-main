@@ -27,8 +27,10 @@ class LogSearchType(enum.StrEnum):
     BOOKING = "Création de réservation"
     CANCEL_BOOKING = "Annulation de réservation"
     USER_LOGIN = "Connexion d'un utilisateur"
-    BOOKING_VALIDATION = "Validation d'une contre-marque"
-    CANCEL_BOOKING_VALIDATION = "Annulation de la validation d'une contre-marque"
+    BOOKING_VALIDATION = "Validation d'une contremarque"
+    CANCEL_BOOKING_VALIDATION = "Annulation de la validation d'une contremarque"
+    CINEMA_ETL_SYNC = "Synchronisation cinéma (ETL historique)"
+    CINEMA_BATCH_UPDATE_TASK = "Tâche de synchronisation cinéma (API publique)"
 
 
 operator_no_require_value = ["NOT_EXIST"]

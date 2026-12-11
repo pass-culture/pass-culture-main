@@ -11,6 +11,8 @@ import sqlalchemy.orm as sa_orm
 from sqlalchemy.dialects import postgresql
 
 from pcapi.core.bookings import logging as bookings_logging
+from pcapi.core.providers.etls import cinema_etl_template
+from pcapi.core.providers.etls import public_api_etl
 from pcapi.models import db
 from pcapi.utils import date as date_utils
 
@@ -195,6 +197,30 @@ GCP_LOGS_SEARCH_TYPES: dict[str, typing.Iterable[FilterLog]] = {
             field="jsonPayload.technical_origin.action",
             operator="=",
             value=bookings_logging.ACTION_UNUSED,
+        ),
+    ),
+    "CINEMA_ETL_SYNC": (
+        FilterLog(
+            field="jsonPayload.technical_origin.feature",
+            operator="=",
+            value=cinema_etl_template.FEATURE_NAME,
+        ),
+        FilterLog(
+            field="jsonPayload.technical_origin.action",
+            operator="=",
+            value=cinema_etl_template.ACTION_SYNC,
+        ),
+    ),
+    "CINEMA_BATCH_UPDATE_TASK": (
+        FilterLog(
+            field="jsonPayload.technical_origin.feature",
+            operator="=",
+            value=public_api_etl.FEATURE_NAME,
+        ),
+        FilterLog(
+            field="jsonPayload.technical_origin.action",
+            operator="=",
+            value=public_api_etl.ACTION_BATCH_UPDATE_TASK,
         ),
     ),
 }
