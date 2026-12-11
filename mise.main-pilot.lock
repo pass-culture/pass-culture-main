@@ -95,10 +95,10 @@ checksum = "sha256:d132557e7ee2b85af08b0c8c34338e65c6430f2238d01f727728ef42dc83b
 url = "https://nodejs.org/dist/v24.22.1/node-v24.22.1-darwin-x64.tar.gz"
 
 [[tools."npm:pnpm"]]
-version = "11.11.0"
-aube = { path = ".mise/locks/mise.main-pilot/npm-pnpm/11.11.0", digest = "sha256:2c1ddd11d10c8394e7a9d27689459f65e9cb896c1a09c60cdce0f5146e410eff" }
+version = "12.27.0"
+aube = { path = ".mise/locks/mise.main-pilot/npm-pnpm/12.27.0", digest = "sha256:45001591849285a914e0a012ae579b13cf266643df7ac50f603fb0cc1f0bd5b9" }
 backend = "npm:pnpm"
-specifiers = ["11.11.0"]
+specifiers = ["12.27.0"]
 
 [[tools."pipx:commitizen"]]
 version = "4.20.1"
