@@ -105,7 +105,7 @@ jobs:
         with:
           version: ${{ inputs.firebase_cli_version }}
 
-      - uses: pass-culture/common-workflows/actions/setup-safe-chain@setup-pcsi/v1.0
+      - uses: pass-culture/common-workflows/actions/setup-safe-chain@setup-pcsi/v1.1
 
       - name: "OpenID Connect Authentication"
         id: "openid-auth"
