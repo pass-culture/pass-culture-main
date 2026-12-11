@@ -1,5 +1,6 @@
+import datetime
+
 from pcapi.core import mails
-from pcapi.core import token as token_utils
 from pcapi.core.mails import models
 from pcapi.core.mails.transactional.brevo_template_ids import TransactionalEmail
 from pcapi.core.users.models import User
@@ -13,13 +14,11 @@ def send_otp_by_email(user: User, otp: str) -> None:
     mails.send(recipients=[user.email], data=data)
 
 
-def send_failed_mfa_email(user: User, reset_password_token: token_utils.Token) -> None:
-    expiration_date = reset_password_token.get_expiration_date_from_token()
-    assert expiration_date  # helps mypy
+def send_failed_mfa_email(user: User, reset_password_token: str, expiration_date: datetime.datetime) -> None:
     reset_password_link = generate_app_link(
         path="mot-de-passe-perdu",
         params={
-            "token": reset_password_token.encoded_token,
+            "token": reset_password_token,
             "expiration_timestamp": int(expiration_date.timestamp()),
             "email": user.email,
         },

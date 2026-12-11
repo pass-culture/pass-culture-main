@@ -1,3 +1,5 @@
+import json
+import secrets
 from unittest.mock import patch
 
 import pytest
@@ -47,6 +49,31 @@ class RequestEmailUpdateTest:
 
 
 class EmailUpdateConfirmationTest:
+    default_token = secrets.token_urlsafe(64)  # reuse the same token for all tests and avoid security warning
+
+    def _initialize_secure_token(self, redis, user, new_email=None):
+        data = {"user_id": user.id}
+        if new_email:
+            data["new_email"] = new_email
+        redis.set(
+            f"pcapi:token:update_email_confirmation:{self.default_token}",
+            json.dumps(data),
+            ex=users_constants.EMAIL_CHANGE_TOKEN_LIFE_TIME,
+        )
+
+    def test_email_update_confirmation_with_secure_token(self, redis):
+        user = users_factories.UserFactory()
+        self._initialize_secure_token(redis, user)
+
+        returned_user = email_update.confirm_email_update_request(self.default_token)
+
+        assert user == returned_user
+        assert len(user.email_history) == 1
+        assert user.email_history[0].eventType == EmailHistoryEventTypeEnum.CONFIRMATION
+        assert user.email_history[0].author == user
+
+        assert not redis.get(f"pcapi:token:update_email_confirmation:{self.default_token}")
+
     def test_email_update_confirmation(self):
         user = users_factories.UserFactory()
         token = _initialize_token(user)
@@ -141,8 +168,8 @@ class EmailUpdateCancellationTest:
         # Account is not suspended
         assert user.is_active is True
 
-        # Token is not deleted
-        assert token_utils.Token.token_exists(token_utils.TokenType.EMAIL_CHANGE_CONFIRMATION, user.id)
+        # Token is deleted even if suspending the account fails.
+        assert not token_utils.Token.token_exists(token_utils.TokenType.EMAIL_CHANGE_CONFIRMATION, user.id)
 
 
 class RequestEmailUpdateFromAdminTest:

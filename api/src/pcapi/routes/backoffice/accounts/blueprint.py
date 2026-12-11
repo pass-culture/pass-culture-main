@@ -2571,7 +2571,7 @@ def send_public_account_reset_password_email(user_id: int) -> response_utils.Bac
         flash("Impossible de réinitialiser car l'email a été anonymisé ou supprimé", "warning")
         return redirect(_get_public_account_link(user_id, active_tab="history"), code=303)
 
-    users_api.request_password_reset(user)
+    users_api.request_secure_password_reset(user)
 
     flash("L'envoi du mail de changement de mot de passe a été initié", "success")
     return redirect(_get_public_account_link(user_id, active_tab="history"), code=303)
@@ -2727,7 +2727,7 @@ def batch_send_public_account_reset_password_email() -> response_utils.Backoffic
         return _render_public_account_rows([])
 
     for user in users:
-        users_api.request_password_reset(user)
+        users_api.request_secure_password_reset(user)
     flash("Les emails de changement de mot de passe ont été envoyés", "success")
 
     return _render_public_account_rows(form.object_ids_list)

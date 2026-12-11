@@ -1,3 +1,5 @@
+import json
+import secrets
 from datetime import timedelta
 from unittest.mock import patch
 from urllib.parse import parse_qs
@@ -67,19 +69,29 @@ class UpdateUserEmailTest:
 
 
 class ConfirmUserEmailUpdateTest:
-    def test_email_update_confirmation(self, client):
-        user = users_factories.BeneficiaryGrant18Factory()
-        token = token_utils.Token.create(
-            type_=token_utils.TokenType.EMAIL_CHANGE_CONFIRMATION,
-            ttl=users_constants.EMAIL_CHANGE_TOKEN_LIFE_TIME,
-            user_id=user.id,
-        ).encoded_token
+    default_token = secrets.token_urlsafe(64)  # reuse the same token for all tests and avoid security warning
 
-        response = client.post("/native/v2/profile/email_update/confirm", json={"token": token})
+    def _initialize_secure_token(self, redis, user):
+        redis.set(
+            f"pcapi:token:{token_utils.TokenType.EMAIL_CHANGE_CONFIRMATION.value}:{self.default_token}",
+            json.dumps({"user_id": user.id}),
+            ex=users_constants.EMAIL_CHANGE_TOKEN_LIFE_TIME,
+        )
+
+    def test_email_update_confirmation_with_secure_token(self, client, redis):
+        user = users_factories.BeneficiaryGrant18Factory()
+        self._initialize_secure_token(redis, user)
+
+        response = client.post("/native/v2/profile/email_update/confirm", json={"token": self.default_token})
 
         assert response.status_code == 200, response.json
-        assert "newEmailSelectionToken" in response.json
-        assert token_utils.Token.token_exists(token_utils.TokenType.EMAIL_CHANGE_NEW_EMAIL_SELECTION, user.id)
+        token = response.json["newEmailSelectionToken"]
+        assert json.loads(
+            redis.get(f"pcapi:token:{token_utils.TokenType.EMAIL_CHANGE_NEW_EMAIL_SELECTION.value}:{token}")
+        ) == {"user_id": user.id}
+        assert not redis.exists(
+            f"pcapi:token:{token_utils.TokenType.EMAIL_CHANGE_CONFIRMATION.value}:{self.default_token}"
+        )
 
         # ensure the access token is valid
         protected_response = client.get(
@@ -104,22 +116,76 @@ class ConfirmUserEmailUpdateTest:
         # no password token because the user already has a password
         assert response.json["resetPasswordToken"] is None
 
-    def test_email_update_confirmation_without_password(self, client):
+    def test_email_update_confirmation(self, client, redis):
+        user = users_factories.BeneficiaryGrant18Factory()
+        token = token_utils.Token.create(
+            type_=token_utils.TokenType.EMAIL_CHANGE_CONFIRMATION,
+            ttl=users_constants.EMAIL_CHANGE_TOKEN_LIFE_TIME,
+            user_id=user.id,
+        ).encoded_token
+
+        response = client.post("/native/v2/profile/email_update/confirm", json={"token": token})
+
+        assert response.status_code == 200, response.json
+        selection_token = response.json["newEmailSelectionToken"]
+        assert json.loads(
+            redis.get(f"pcapi:token:{token_utils.TokenType.EMAIL_CHANGE_NEW_EMAIL_SELECTION.value}:{selection_token}")
+        ) == {"user_id": user.id}
+
+        # ensure the access token is valid
+        protected_response = client.get(
+            "/native/v1/me", headers={"Authorization": f"Bearer {response.json['accessToken']}"}
+        )
+        assert protected_response.status_code == 200
+
+        # ensure the refresh token is valid
+        refresh_response = client.post(
+            "/native/v2/refresh_access_token",
+            json={
+                "device_info": {
+                    "device_id": "idv_qwerty1234",
+                    "os": "testOS",
+                    "source": "somthing",
+                },
+            },
+            headers={"Authorization": f"Bearer {response.json['refreshToken']}"},
+        )
+        assert refresh_response.status_code == 200
+
+        # no password token because the user already has a password
+        assert response.json["resetPasswordToken"] is None
+
+    def test_email_update_confirmation_without_password_with_secure_token(self, client, redis):
+        user = users_factories.UserFactory(password=None)
+        self._initialize_secure_token(redis, user)
+
+        response = client.post("/native/v2/profile/email_update/confirm", json={"token": self.default_token})
+
+        assert response.status_code == 200, response.json
+        encoded_token = response.json["resetPasswordToken"]
+        assert encoded_token is not None
+        assert json.loads(redis.get(f"pcapi:token:{token_utils.TokenType.RESET_PASSWORD.value}:{encoded_token}")) == {
+            "user_id": user.id
+        }
+
+    def test_email_update_confirmation_without_password(self, client, redis):
         user = users_factories.UserFactory(password=None)
         token = token_utils.Token.create(
             type_=token_utils.TokenType.EMAIL_CHANGE_CONFIRMATION,
             ttl=users_constants.EMAIL_CHANGE_TOKEN_LIFE_TIME,
             user_id=user.id,
-        )
+        ).encoded_token
 
-        response = client.post("/native/v2/profile/email_update/confirm", json={"token": token.encoded_token})
+        response = client.post("/native/v2/profile/email_update/confirm", json={"token": token})
 
         assert response.status_code == 200, response.json
 
         encoded_token = response.json["resetPasswordToken"]
         assert encoded_token is not None
-        assert token_utils.Token.load_and_check(encoded_token, token_utils.TokenType.RESET_PASSWORD, user.id)
-        token.expire()
+
+        assert json.loads(redis.get(f"pcapi:token:{token_utils.TokenType.RESET_PASSWORD.value}:{encoded_token}")) == {
+            "user_id": user.id
+        }
 
     def test_email_update_confirmation_with_invalid_token(self, client):
         response = client.post("/native/v2/profile/email_update/confirm", json={"token": "invalid token"})
@@ -129,7 +195,39 @@ class ConfirmUserEmailUpdateTest:
 
 
 class NewEmailSelectionTest:
-    def test_new_email_selection(self, client):
+    default_token = secrets.token_urlsafe(64)
+
+    def test_new_email_selection_with_secure_token(self, client, redis):
+        user = users_factories.BeneficiaryGrant18Factory()
+        token = self.default_token
+        redis.set(
+            f"pcapi:token:{token_utils.TokenType.EMAIL_CHANGE_NEW_EMAIL_SELECTION.value}:{token}",
+            json.dumps({"user_id": user.id}),
+            ex=users_constants.EMAIL_CHANGE_TOKEN_LIFE_TIME,
+        )
+
+        new_email = "alice@example.com"
+        response = client.with_token(user).post(
+            "/native/v2/profile/email_update/new_email", json={"token": token, "newEmail": new_email}
+        )
+
+        assert response.status_code == 204, response.json
+        assert not redis.exists(f"pcapi:token:{token_utils.TokenType.EMAIL_CHANGE_NEW_EMAIL_SELECTION.value}:{token}")
+        assert user.email_history[0].eventType == users_models.EmailHistoryEventTypeEnum.NEW_EMAIL_SELECTION
+        assert user.email_history[0].author == user
+
+        assert len(mails_testing.outbox) == 1
+        assert mails_testing.outbox[0]["params"]["FIRSTNAME"] == user.firstName
+
+        base_url_params = _get_last_sent_email_url_params()
+        assert {"new_email", "token", "expiration_timestamp"} <= base_url_params.keys()
+        assert base_url_params["new_email"] == [new_email]
+        validation_token = base_url_params["token"][0]
+        assert json.loads(
+            redis.get(f"pcapi:token:{token_utils.TokenType.EMAIL_CHANGE_VALIDATION.value}:{validation_token}")
+        ) == {"user_id": user.id, "new_email": new_email}
+
+    def test_new_email_selection(self, client, redis):
         user = users_factories.BeneficiaryGrant18Factory()
         token = token_utils.Token.create(
             type_=token_utils.TokenType.EMAIL_CHANGE_NEW_EMAIL_SELECTION,
@@ -144,6 +242,7 @@ class NewEmailSelectionTest:
 
         assert response.status_code == 204, response.json
         assert not token_utils.Token.token_exists(token_utils.TokenType.EMAIL_CHANGE_NEW_EMAIL_SELECTION, user.id)
+        assert not redis.exists(f"pcapi:token:{token_utils.TokenType.EMAIL_CHANGE_NEW_EMAIL_SELECTION.value}:{token}")
         assert user.email_history[0].eventType == users_models.EmailHistoryEventTypeEnum.NEW_EMAIL_SELECTION
         assert user.email_history[0].author == user
 
@@ -153,6 +252,10 @@ class NewEmailSelectionTest:
         base_url_params = _get_last_sent_email_url_params()
         assert {"new_email", "token", "expiration_timestamp"} <= base_url_params.keys()
         assert base_url_params["new_email"] == [new_email]
+        validation_token = base_url_params["token"][0]
+        assert json.loads(
+            redis.get(f"pcapi:token:{token_utils.TokenType.EMAIL_CHANGE_VALIDATION.value}:{validation_token}")
+        ) == {"user_id": user.id, "new_email": new_email}
 
     def test_email_selection_without_password(self, client):
         user = users_factories.UserFactory(password=None)
@@ -208,11 +311,117 @@ class NewEmailSelectionTest:
         # confirmation email is not sent
         assert len(mails_testing.outbox) == 0
 
-        # token is not deleted
-        assert token_utils.Token.token_exists(token_utils.TokenType.EMAIL_CHANGE_NEW_EMAIL_SELECTION, user.id)
+        # tokens are consumed even when the requested email already exists
+        assert not token_utils.Token.token_exists(token_utils.TokenType.EMAIL_CHANGE_NEW_EMAIL_SELECTION, user.id)
 
 
 class EmailUpdateStatusTest:
+    default_token = secrets.token_urlsafe(64)
+
+    def _initialize_secure_token(self, redis, user, token_type):
+        redis.set(
+            f"pcapi:token:{token_type.value}:{self.default_token}",
+            json.dumps({"user_id": user.id}),
+            ex=users_constants.EMAIL_CHANGE_TOKEN_LIFE_TIME,
+        )
+        redis.set(
+            f"pcapi:token:{token_type.value}:last:{user.id}",
+            self.default_token,
+            ex=users_constants.EMAIL_CHANGE_TOKEN_LIFE_TIME,
+        )
+
+    def test_update_request_status_with_secure_token(self, client, redis):
+        user = users_factories.UserFactory()
+        users_factories.EmailUpdateEntryFactory(user=user, newUserEmail=None, newDomainEmail=None)
+        self._initialize_secure_token(redis, user, token_utils.TokenType.EMAIL_CHANGE_CONFIRMATION)
+
+        response = client.with_token(user).get("/native/v2/profile/email_update/status")
+
+        assert response.status_code == 200, response.json
+        assert response.json == {
+            "newEmail": None,
+            "expired": False,
+            "status": users_models.EmailHistoryEventTypeEnum.UPDATE_REQUEST.value,
+            "token": None,
+            "resetPasswordToken": None,
+            "hasRecentlyResetPassword": False,
+        }
+        assert redis.exists(f"pcapi:token:{token_utils.TokenType.EMAIL_CHANGE_CONFIRMATION.value}:{self.default_token}")
+
+    def test_status_returns_secure_new_email_selection_token(self, client, redis):
+        user = users_factories.UserFactory()
+        users_factories.EmailConfirmationEntryFactory(user=user, newUserEmail=None, newDomainEmail=None)
+        self._initialize_secure_token(redis, user, token_utils.TokenType.EMAIL_CHANGE_NEW_EMAIL_SELECTION)
+
+        response = client.with_token(user).get("/native/v2/profile/email_update/status")
+
+        assert response.status_code == 200, response.json
+        assert response.json == {
+            "newEmail": None,
+            "expired": False,
+            "status": users_models.EmailHistoryEventTypeEnum.CONFIRMATION.value,
+            "token": self.default_token,
+            "resetPasswordToken": None,
+            "hasRecentlyResetPassword": False,
+        }
+        assert redis.exists(
+            f"pcapi:token:{token_utils.TokenType.EMAIL_CHANGE_NEW_EMAIL_SELECTION.value}:{self.default_token}"
+        )
+
+    def test_status_returns_secure_reset_password_token(self, client, redis):
+        user = users_factories.UserFactory(password=None)
+        users_factories.EmailConfirmationEntryFactory(user=user, newUserEmail=None, newDomainEmail=None)
+        self._initialize_secure_token(redis, user, token_utils.TokenType.RESET_PASSWORD)
+
+        response = client.with_token(user).get("/native/v2/profile/email_update/status")
+
+        assert response.status_code == 200, response.json
+        assert response.json == {
+            "newEmail": None,
+            "expired": True,
+            "status": users_models.EmailHistoryEventTypeEnum.CONFIRMATION.value,
+            "token": None,
+            "resetPasswordToken": self.default_token,
+            "hasRecentlyResetPassword": False,
+        }
+        assert redis.exists(f"pcapi:token:{token_utils.TokenType.RESET_PASSWORD.value}:{self.default_token}")
+
+    def test_status_returns_secure_recently_reset_password(self, client, redis):
+        user = users_factories.UserFactory(password=None)
+        users_factories.EmailUpdateEntryFactory(user=user, newUserEmail=None, newDomainEmail=None)
+        self._initialize_secure_token(redis, user, token_utils.TokenType.RECENTLY_RESET_PASSWORD)
+
+        response = client.with_token(user).get("/native/v2/profile/email_update/status")
+
+        assert response.status_code == 200, response.json
+        assert response.json == {
+            "newEmail": None,
+            "expired": True,
+            "status": users_models.EmailHistoryEventTypeEnum.UPDATE_REQUEST.value,
+            "token": None,
+            "resetPasswordToken": None,
+            "hasRecentlyResetPassword": True,
+        }
+        assert redis.exists(f"pcapi:token:{token_utils.TokenType.RECENTLY_RESET_PASSWORD.value}:{self.default_token}")
+
+    def test_new_email_selection_status_with_secure_token(self, client, redis):
+        user = users_factories.UserFactory()
+        users_factories.NewEmailSelectionEntryFactory(user=user, newUserEmail="alice", newDomainEmail="example.com")
+        self._initialize_secure_token(redis, user, token_utils.TokenType.EMAIL_CHANGE_VALIDATION)
+
+        response = client.with_token(user).get("/native/v2/profile/email_update/status")
+
+        assert response.status_code == 200, response.json
+        assert response.json == {
+            "newEmail": "alice@example.com",
+            "expired": False,
+            "status": users_models.EmailHistoryEventTypeEnum.NEW_EMAIL_SELECTION.value,
+            "token": None,
+            "resetPasswordToken": None,
+            "hasRecentlyResetPassword": False,
+        }
+        assert redis.exists(f"pcapi:token:{token_utils.TokenType.EMAIL_CHANGE_VALIDATION.value}:{self.default_token}")
+
     def test_update_request_status(self, client):
         user = users_factories.BeneficiaryGrant18Factory()
         users_factories.EmailUpdateEntryFactory(user=user, newUserEmail=None, newDomainEmail=None)
@@ -354,6 +563,46 @@ class EmailUpdateStatusTest:
         response = client.get("/native/v2/profile/email_update/status")
 
         assert response.status_code == 401, response.json
+
+
+class SelectNewPasswordTest:
+    default_token = secrets.token_urlsafe(64)
+
+    def test_select_new_password_with_secure_token(self, client, redis):
+        user = users_factories.UserFactory(password=None)
+        token = self.default_token
+        redis.set(
+            f"pcapi:token:{token_utils.TokenType.RESET_PASSWORD.value}:{token}",
+            json.dumps({"user_id": user.id}),
+            ex=users_constants.RESET_PASSWORD_TOKEN_LIFE_TIME,
+        )
+
+        response = client.post(
+            "/native/v2/profile/email_update/new_password",
+            json={"resetPasswordToken": token, "newPassword": "New_password1998!"},
+        )
+
+        assert response.status_code == 204, response.json
+        assert user.checkPassword("New_password1998!")
+        assert not redis.exists(f"pcapi:token:{token_utils.TokenType.RESET_PASSWORD.value}:{token}")
+        assert redis.get(f"pcapi:token:{token_utils.TokenType.RECENTLY_RESET_PASSWORD.value}:last:{user.id}")
+
+    def test_select_new_password(self, client, redis):
+        user = users_factories.UserFactory(password=None)
+        token = token_utils.Token.create(
+            token_utils.TokenType.RESET_PASSWORD,
+            users_constants.RESET_PASSWORD_TOKEN_LIFE_TIME,
+            user_id=user.id,
+        ).encoded_token
+
+        response = client.post(
+            "/native/v2/profile/email_update/new_password",
+            json={"resetPasswordToken": token, "newPassword": "New_password1998!"},
+        )
+
+        assert response.status_code == 204, response.json
+        assert user.checkPassword("New_password1998!")
+        assert not token_utils.Token.token_exists(token_utils.TokenType.RESET_PASSWORD, user.id)
 
 
 class UpdateUserEmailIntegrationTest:

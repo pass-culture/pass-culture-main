@@ -1,3 +1,4 @@
+import contextlib
 import enum
 import logging
 from datetime import datetime
@@ -51,23 +52,24 @@ def send_confirmation_email_for_email_change(user: models.User) -> None:
     Send an email with the link"""
 
     expiration_date = generate_email_change_token_expiration_date()
-    encoded_token = token_utils.Token.create(
+    email_change_confirmation_token = token_utils.create_token(
         token_utils.TokenType.EMAIL_CHANGE_CONFIRMATION,
-        constants.EMAIL_CHANGE_TOKEN_LIFE_TIME,
-        user.id,
-    ).encoded_token
+        ttl=constants.EMAIL_CHANGE_TOKEN_LIFE_TIME,
+        data={"user_id": user.id},
+        unique_suffix=str(user.id),
+    )
 
     link_for_email_change_confirmation = _build_link_for_email_change_action(
         EmailChangeAction.CONFIRMATION,
         new_email=None,
         expiration_date=expiration_date,
-        token=encoded_token,
+        token=email_change_confirmation_token,
     )
     link_for_email_change_cancellation = _build_link_for_email_change_action(
         EmailChangeAction.CANCELLATION,
         new_email=None,
         expiration_date=expiration_date,
-        token=encoded_token,
+        token=email_change_confirmation_token,
     )
     transactional_mails.send_confirmation_email_change_email(
         user,
@@ -78,18 +80,18 @@ def send_confirmation_email_for_email_change(user: models.User) -> None:
 
 def generate_and_send_beneficiary_validation_email_for_email_change(user: models.User, new_email: str) -> None:
     expiration_date = generate_email_change_token_expiration_date()
-    encoded_token = token_utils.Token.create(
+    email_change_validation_token = token_utils.create_token(
         token_utils.TokenType.EMAIL_CHANGE_VALIDATION,
-        constants.EMAIL_CHANGE_TOKEN_LIFE_TIME,
-        user_id=user.id,
-        data={"new_email": new_email},
-    ).encoded_token
+        data={"user_id": user.id, "new_email": new_email},
+        ttl=constants.EMAIL_CHANGE_TOKEN_LIFE_TIME,
+        unique_suffix=str(user.id),
+    )
 
     link_for_email_change_validation = _build_link_for_email_change_action(
         EmailChangeAction.VALIDATION,
         new_email,
         expiration_date,
-        token=encoded_token,
+        token=email_change_validation_token,
     )
 
     transactional_mails.send_validation_email_change_email(
@@ -113,10 +115,19 @@ def request_email_update(user: models.User, *, author: models.User) -> None:
 def confirm_new_email_selection_and_send_mail(
     user: models.User, encoded_new_mail_token: str, new_email: str, *, author: models.User
 ) -> None:
-    new_mail_token = token_utils.Token.load_and_check(
-        encoded_new_mail_token, token_utils.TokenType.EMAIL_CHANGE_NEW_EMAIL_SELECTION
-    )
-    if user.id != new_mail_token.user_id:
+    try:
+        token_data = token_utils.load_token(
+            token_utils.TokenType.EMAIL_CHANGE_NEW_EMAIL_SELECTION, encoded_new_mail_token
+        )
+        user_id = token_data["user_id"]
+    except exceptions.InvalidToken:
+        new_mail_token = token_utils.Token.load_and_check(
+            encoded_new_mail_token, token_utils.TokenType.EMAIL_CHANGE_NEW_EMAIL_SELECTION
+        )
+        user_id = new_mail_token.user_id
+        new_mail_token.expire()
+
+    if user.id != user_id:
         raise exceptions.InvalidToken()
 
     api.check_email_address_does_not_exist(new_email)
@@ -125,31 +136,43 @@ def confirm_new_email_selection_and_send_mail(
     email_history = models.UserEmailHistory.build_new_email_selection(user, new_email, author=author)
     db.session.add(email_history)
 
-    new_mail_token.expire()
-
 
 def confirm_email_update_request(encoded_token: str) -> models.User:
     """Confirm the email update request of the token's owner, thus also the author."""
-    token = token_utils.Token.load_and_check(encoded_token, token_utils.TokenType.EMAIL_CHANGE_CONFIRMATION)
-    user = db.session.get(models.User, token.user_id)
+    try:
+        token_data = token_utils.load_token(token_utils.TokenType.EMAIL_CHANGE_CONFIRMATION, encoded_token)
+        user_id = token_data["user_id"]
+    except exceptions.InvalidToken:
+        token = token_utils.Token.load_and_check(encoded_token, token_utils.TokenType.EMAIL_CHANGE_CONFIRMATION)
+        user_id = token.user_id
+        token.expire()
+
+    user = db.session.get(models.User, user_id)
     if not user:
         raise exceptions.InvalidToken()
 
     email_history = models.UserEmailHistory.build_confirmation(user, author=user)
     db.session.add(email_history)
-    token.expire()
 
     return user
 
 
 def cancel_email_update_request(encoded_token: str) -> None:
     """Cancel the email update request of the token's owner, thus also the author."""
+    try:
+        token_data = token_utils.load_token(token_utils.TokenType.EMAIL_CHANGE_CONFIRMATION, encoded_token)
+        user_id = token_data["user_id"]
+    except exceptions.InvalidToken:
+        token = token_utils.Token.load_and_check(encoded_token, token_utils.TokenType.EMAIL_CHANGE_CONFIRMATION)
+        user_id = token.user_id
+        token_data = token.data
+        token.expire()
 
-    token = token_utils.Token.load_and_check(encoded_token, token_utils.TokenType.EMAIL_CHANGE_CONFIRMATION)
-    user = db.session.get(models.User, token.user_id)
+    user = db.session.get(models.User, user_id)
     if not user:
         raise exceptions.InvalidToken()
-    new_email = token.data.get("new_email")
+
+    new_email = token_data.get("new_email")
     api.suspend_account(
         user,
         reason=constants.SuspensionReason.FRAUD_SUSPICION,
@@ -159,7 +182,6 @@ def cancel_email_update_request(encoded_token: str) -> None:
     transactional_mails.send_email_update_cancellation_email(user)
     email_history = models.UserEmailHistory.build_cancellation(user, new_email, author=user)
     db.session.add(email_history)
-    token.expire()
 
 
 def validate_email_update_request(
@@ -182,9 +204,20 @@ def validate_email_update_request(
     external_contacts.update_contact_email(user=user, old_email=old_email, new_email=new_email)
     transactional_mails.send_email_change_information_email(user)
 
-    recent_password_reset_token = token_utils.Token.get_token(token_utils.TokenType.RECENTLY_RESET_PASSWORD, user.id)
-    if recent_password_reset_token:
-        recent_password_reset_token.expire()
+    secure_recent_password_reset_token = token_utils.get_last_valid_token(
+        token_utils.TokenType.RECENTLY_RESET_PASSWORD, str(user.id)
+    )
+    if secure_recent_password_reset_token:
+        with contextlib.suppress(exceptions.InvalidToken):
+            token_utils.load_token(
+                token_utils.TokenType.RECENTLY_RESET_PASSWORD, secure_recent_password_reset_token, str(user.id)
+            )
+    else:
+        recent_password_reset_token = token_utils.Token.get_token(
+            token_utils.TokenType.RECENTLY_RESET_PASSWORD, user.id
+        )
+        if recent_password_reset_token:
+            recent_password_reset_token.expire()
 
 
 def request_email_update_from_pro(user: models.User, email: str, password: str, *, author: models.User) -> None:
@@ -337,6 +370,11 @@ def check_user_password(user: models.User, password: str) -> None:
 
 def check_no_ongoing_email_update_request(user: models.User) -> None:
     """Raise error if user has an ongoing email update request"""
+    if token_utils.get_last_valid_token(
+        token_utils.TokenType.EMAIL_CHANGE_CONFIRMATION, str(user.id)
+    ) or token_utils.get_last_valid_token(token_utils.TokenType.EMAIL_CHANGE_VALIDATION, str(user.id)):
+        raise exceptions.EmailUpdateTokenExists()
+
     if token_utils.Token.token_exists(
         token_utils.TokenType.EMAIL_CHANGE_CONFIRMATION, user.id
     ) or token_utils.Token.token_exists(token_utils.TokenType.EMAIL_CHANGE_VALIDATION, user.id):
