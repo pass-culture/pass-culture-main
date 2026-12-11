@@ -68,7 +68,7 @@ def get_movie_list_page(after: str = "") -> allocine_serializers.AllocineMovieLi
 def _filter_invalid_edge(json_data: dict, loc: int, theater_id: str) -> dict:
     invalid_edge = json_data["movieShowtimeList"]["edges"].pop(loc)
 
-    logger.error(
+    logger.warning(
         "One allocine show time edge removed (invalid)",
         extra={"theater": theater_id, "location": loc, "edge": invalid_edge},
     )
