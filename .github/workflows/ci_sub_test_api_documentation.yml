@@ -26,7 +26,7 @@ jobs:
           package_json_file: ${{ inputs.doc-api-entrypoint }}/package.json
 
       - name: Use Node.js
-        uses: actions/setup-node@v7.0.0
+        uses: actions/setup-node@v7.1.0
         with:
           cache: pnpm
           node-version-file: "${{ inputs.doc-api-entrypoint }}/package.json"
