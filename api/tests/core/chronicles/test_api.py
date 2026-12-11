@@ -46,6 +46,17 @@ class AnonymizeUnlinkedChronicleTest:
 
         assert chronicle.email == email
 
+    def test_do_not_anonymize_chronicle_without_email(self):
+        chronicle = chronicles_factories.ChronicleFactory(
+            email=None,
+            dateCreated=datetime.date.today() - datetime.timedelta(days=750),
+        )
+
+        api.anonymize_unlinked_chronicles()
+        db.session.refresh(chronicle)
+
+        assert chronicle.email is None
+
     def test_do_not_anonymize_chronicle_linked_to_user(self):
         email = "personalemail@example.com"
         chronicle = chronicles_factories.ChronicleFactory(
@@ -126,6 +137,7 @@ class ImportBookClubChroniclesTest:
                 num_results=pcapi_settings.TYPEFORM_IMPORT_CHUNK_SIZE,
                 since=old_chronicle.dateCreated,
                 sort="submitted_at,asc",
+                skip_responses_without_contact=True,
             )
 
         chronicle = db.session.query(models.Chronicle).order_by(models.Chronicle.id.desc()).first()
@@ -142,6 +154,7 @@ class ImportBookClubChroniclesTest:
                 num_results=pcapi_settings.TYPEFORM_IMPORT_CHUNK_SIZE,
                 since=None,
                 sort="submitted_at,asc",
+                skip_responses_without_contact=True,
             )
 
         chronicle = db.session.query(models.Chronicle).order_by(models.Chronicle.id.desc()).first()
@@ -871,6 +884,7 @@ class ImportCineClubChroniclesTest:
                 num_results=pcapi_settings.TYPEFORM_IMPORT_CHUNK_SIZE,
                 since=old_chronicle.dateCreated,
                 sort="submitted_at,asc",
+                skip_responses_without_contact=True,
             )
 
         chronicle = db.session.query(models.Chronicle).order_by(models.Chronicle.id.desc()).first()
@@ -887,6 +901,7 @@ class ImportCineClubChroniclesTest:
                 num_results=pcapi_settings.TYPEFORM_IMPORT_CHUNK_SIZE,
                 since=None,
                 sort="submitted_at,asc",
+                skip_responses_without_contact=True,
             )
 
         chronicle = db.session.query(models.Chronicle).order_by(models.Chronicle.id.desc()).first()
@@ -952,6 +967,7 @@ class ImportMusicClubChroniclesTest:
                 num_results=pcapi_settings.TYPEFORM_IMPORT_CHUNK_SIZE,
                 since=old_chronicle.dateCreated,
                 sort="submitted_at,asc",
+                skip_responses_without_contact=True,
             )
 
         chronicle = db.session.query(models.Chronicle).order_by(models.Chronicle.id.desc()).first()
@@ -976,11 +992,250 @@ class ImportMusicClubChroniclesTest:
                 num_results=pcapi_settings.TYPEFORM_IMPORT_CHUNK_SIZE,
                 since=None,
                 sort="submitted_at,asc",
+                skip_responses_without_contact=True,
             )
 
         chronicle = db.session.query(models.Chronicle).order_by(models.Chronicle.id.desc()).first()
         assert chronicle.email == "email@mail.test"
         assert chronicle.clubType == models.ChronicleClubType.MUSIC_CLUB
+
+
+@pytest.mark.usefixtures("db_session")
+class ImportArtClubChroniclesTest:
+    def _get_api_result(self):
+        return [
+            typeform.TypeformResponse(
+                response_id=random_string(),
+                date_submitted=datetime.datetime(2024, 10, 24),
+                phone_number=None,
+                email=None,
+                answers=[
+                    typeform.TypeformAnswer(
+                        field_id=constants.ArtClub.NAME_ID.value,
+                        choice_id=None,
+                        text="Bob",
+                    ),
+                    typeform.TypeformAnswer(
+                        field_id=constants.ArtClub.AGE_ID.value,
+                        choice_id=None,
+                        text="18",
+                    ),
+                    typeform.TypeformAnswer(
+                        field_id=constants.ArtClub.PRODUCT_IDENTIFIER_FIELD_ID.value,
+                        choice_id=random_string(),
+                        text="*Mary Cassatt *au Musée d’Orsay - 5 novembre",
+                    ),
+                    typeform.TypeformAnswer(
+                        field_id=constants.ArtClub.CHRONICLE_ID.value,
+                        choice_id=None,
+                        text=random_string(150),
+                    ),
+                    typeform.TypeformAnswer(
+                        field_id=constants.ArtClub.DIFFUSIBLE_PERSONAL_DATA_QUESTION_ID.value,
+                        choice_id=constants.ArtClub.DIFFUSIBLE_PERSONAL_DATA_ANSWER_ID.value,
+                        text="oui",
+                    ),
+                    typeform.TypeformAnswer(
+                        field_id=constants.ArtClub.SOCIAL_MEDIA_QUESTION_ID.value,
+                        choice_id=constants.ArtClub.SOCIAL_MEDIA_ANSWER_ID.value,
+                        text="oui",
+                    ),
+                ],
+            ),
+        ]
+
+    def test_import_art_club_chronicles_with_old_chronicle(self):
+        old_chronicle = chronicles_factories.ChronicleFactory(
+            clubType=models.ChronicleClubType.ART_CLUB,
+            productIdentifierType=models.ChronicleProductIdentifierType.OFFER_ID,
+        )
+        api_results = self._get_api_result()
+
+        with patch("pcapi.core.chronicles.api.typeform.get_responses", return_value=api_results) as typeform_mock:
+            api.import_club_chronicles(constants.ART_CLUB_FORM_ID)
+
+            typeform_mock.assert_called_once_with(
+                form_id="HUvT8ak1",
+                num_results=pcapi_settings.TYPEFORM_IMPORT_CHUNK_SIZE,
+                since=old_chronicle.dateCreated,
+                sort="submitted_at,asc",
+                skip_responses_without_contact=False,
+            )
+
+        chronicle = db.session.query(models.Chronicle).order_by(models.Chronicle.id.desc()).first()
+        assert chronicle.email is None
+        assert chronicle.userId is None
+        assert chronicle.firstName == "Bob"
+        assert chronicle.age == 18
+        assert chronicle.clubType == models.ChronicleClubType.ART_CLUB
+        assert chronicle.productIdentifierType == models.ChronicleProductIdentifierType.OFFER_ID
+        assert chronicle.productIdentifier is None
+        assert chronicle.providedTitle == "Mary Cassatt au Musée d’Orsay - 5 novembre"
+
+    def test_import_art_club_chronicles_without_old_art_club_chronicle(self):
+        chronicles_factories.ChronicleFactory(
+            clubType=models.ChronicleClubType.MUSIC_CLUB,
+            productIdentifierType=models.ChronicleProductIdentifierType.OFFER_ID,
+        )
+        api_results = self._get_api_result()
+
+        with patch("pcapi.core.chronicles.api.typeform.get_responses", return_value=api_results) as typeform_mock:
+            api.import_club_chronicles(constants.ART_CLUB_FORM_ID)
+
+            typeform_mock.assert_called_once_with(
+                form_id="HUvT8ak1",
+                num_results=pcapi_settings.TYPEFORM_IMPORT_CHUNK_SIZE,
+                since=None,
+                sort="submitted_at,asc",
+                skip_responses_without_contact=False,
+            )
+
+        chronicle = db.session.query(models.Chronicle).order_by(models.Chronicle.id.desc()).first()
+        assert chronicle.clubType == models.ChronicleClubType.ART_CLUB
+
+
+@pytest.mark.usefixtures("db_session")
+class SaveArtChroniclesTest:
+    def _save(self, answers, email=None):
+        form = typeform.TypeformResponse(
+            response_id=random_string(),
+            date_submitted=datetime.datetime(2024, 10, 24),
+            phone_number=None,
+            email=email,
+            answers=[
+                typeform.TypeformAnswer(
+                    field_id=constants.ArtClub.CHRONICLE_ID.value,
+                    choice_id=None,
+                    text="some random chronicle description",
+                ),
+                *answers,
+            ],
+        )
+        api.save_chronicle(
+            form=form,
+            club_constants=constants.ArtClub,
+            club_type=models.ChronicleClubType.ART_CLUB,
+            product_identifier_type=models.ChronicleProductIdentifierType.OFFER_ID,
+            requires_email=False,
+            uses_choice_label_as_provided_title=True,
+        )
+
+    @pytest.mark.parametrize(
+        "label,provided_title",
+        [
+            (
+                '*Visite "Haïku" *- BnF (24 octobre)',
+                'Visite "Haïku" - BnF (24 octobre)',
+            ),
+            (
+                "* Galerie A3 studio* - Brest 17 octobre",
+                "Galerie A3 studio - Brest 17 octobre",
+            ),
+            (
+                "*Vernissage Musée Imaginaire d’Oli* 1er décembre ",
+                "Vernissage Musée Imaginaire d’Oli 1er décembre",
+            ),
+        ],
+    )
+    def test_save_chronicle_with_choice_label_as_provided_title(self, label, provided_title):
+        choice_id = random_string()
+
+        self._save(
+            [
+                typeform.TypeformAnswer(
+                    field_id=constants.ArtClub.PRODUCT_IDENTIFIER_FIELD_ID.value,
+                    choice_id=choice_id,
+                    text=label,
+                ),
+            ]
+        )
+
+        chronicle = db.session.query(models.Chronicle).one()
+        assert chronicle.email is None
+        assert chronicle.productIdentifier is None
+        assert chronicle.providedTitle == provided_title
+        assert chronicle.identifierChoiceId == choice_id
+        assert chronicle.offers == []
+
+    def test_save_chronicle_with_offer_attached_to_same_choice(self):
+        choice_id = random_string()
+        offer = offers_factories.OfferFactory()
+        chronicles_factories.ChronicleFactory(
+            clubType=models.ChronicleClubType.ART_CLUB,
+            productIdentifierType=models.ChronicleProductIdentifierType.OFFER_ID,
+            productIdentifier=str(offer.id),
+            identifierChoiceId=choice_id,
+            offers=[offer],
+        )
+
+        self._save(
+            [
+                typeform.TypeformAnswer(
+                    field_id=constants.ArtClub.PRODUCT_IDENTIFIER_FIELD_ID.value,
+                    choice_id=choice_id,
+                    text="*Robert Capa* - Musée de la Libération de Paris (26 octobre)",
+                ),
+            ]
+        )
+
+        chronicle = db.session.query(models.Chronicle).order_by(models.Chronicle.id.desc()).first()
+        assert chronicle.productIdentifier == str(offer.id)
+        assert chronicle.providedTitle is None
+        assert chronicle.offers == [offer]
+
+    def test_save_chronicle_with_free_text_title(self):
+        self._save(
+            [
+                typeform.TypeformAnswer(
+                    field_id=constants.ArtClub.PROVIDED_TITLE_FIELD_ID.value,
+                    choice_id=None,
+                    text="Exposition Monet - Musée Marmottan",
+                ),
+            ]
+        )
+
+        chronicle = db.session.query(models.Chronicle).one()
+        assert chronicle.productIdentifier is None
+        assert chronicle.providedTitle == "Exposition Monet - Musée Marmottan"
+        assert chronicle.identifierChoiceId is None
+
+    def test_save_chronicle_with_other_choice(self):
+        self._save(
+            [
+                typeform.TypeformAnswer(
+                    field_id=constants.ArtClub.PRODUCT_IDENTIFIER_FIELD_ID.value,
+                    choice_id="other",
+                    other_text="Une autre exposition",
+                ),
+            ]
+        )
+
+        chronicle = db.session.query(models.Chronicle).one()
+        assert chronicle.providedTitle == "Une autre exposition"
+        assert chronicle.identifierChoiceId is None
+
+    def test_save_chronicle_link_to_user_when_email_is_given(self):
+        user = users_factories.UserFactory(email="email@mail.test")
+
+        self._save(
+            [
+                typeform.TypeformAnswer(
+                    field_id=constants.ArtClub.PRODUCT_IDENTIFIER_FIELD_ID.value,
+                    choice_id=random_string(),
+                    text="*Robert Capa* - Musée de la Libération de Paris (26 octobre)",
+                ),
+            ],
+            email="email@mail.test",
+        )
+
+        chronicle = db.session.query(models.Chronicle).one()
+        assert chronicle.email == "email@mail.test"
+        assert chronicle.userId == user.id
+
+    def test_do_not_save_chronicle_without_title(self):
+        self._save([])
+
+        assert db.session.query(models.Chronicle).count() == 0
 
 
 @pytest.mark.usefixtures("db_session")

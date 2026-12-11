@@ -73,18 +73,26 @@ def get_form(form_id: str) -> TypeformForm:
 
 
 def get_responses(
-    form_id: str, *, num_results: int = 100, sort: str = "submitted_at,desc", since: datetime | None = None
+    form_id: str,
+    *,
+    num_results: int = 100,
+    sort: str = "submitted_at,desc",
+    since: datetime | None = None,
+    skip_responses_without_contact: bool = True,
 ) -> list[TypeformResponse]:
     return _get_backend().get_responses(
         form_id=form_id,
         num_results=num_results,
         since=since,
         sort=sort,
+        skip_responses_without_contact=skip_responses_without_contact,
     )
 
 
 def get_responses_generator(
-    last_date_retriever: typing.Callable[[], datetime | None], form_id: str
+    last_date_retriever: typing.Callable[[], datetime | None],
+    form_id: str,
+    skip_responses_without_contact: bool = True,
 ) -> typing.Iterator[TypeformResponse]:
     previous_date = object()
     while True:
@@ -101,6 +109,7 @@ def get_responses_generator(
             num_results=settings.TYPEFORM_IMPORT_CHUNK_SIZE,
             sort="submitted_at,asc",
             since=last_date,
+            skip_responses_without_contact=skip_responses_without_contact,
         )
         yield from forms
 
@@ -116,7 +125,12 @@ class BaseBackend:
         raise NotImplementedError()
 
     def get_responses(
-        self, form_id: str, num_results: int = 100, sort: str = "submitted_at,desc", since: datetime | None = None
+        self,
+        form_id: str,
+        num_results: int = 100,
+        sort: str = "submitted_at,desc",
+        since: datetime | None = None,
+        skip_responses_without_contact: bool = True,
     ) -> list[TypeformResponse]:
         raise NotImplementedError()
 
@@ -142,7 +156,12 @@ class TestingBackend(BaseBackend):
         )
 
     def get_responses(
-        self, form_id: str, num_results: int = 100, sort: str = "submitted_at,desc", since: datetime | None = None
+        self,
+        form_id: str,
+        num_results: int = 100,
+        sort: str = "submitted_at,desc",
+        since: datetime | None = None,
+        skip_responses_without_contact: bool = True,
     ) -> list[TypeformResponse]:
         return [
             TypeformResponse(
@@ -263,7 +282,12 @@ class TypeformBackend(BaseBackend):
         )
 
     def get_responses(
-        self, form_id: str, num_results: int = 100, sort: str = "submitted_at,desc", since: datetime | None = None
+        self,
+        form_id: str,
+        num_results: int = 100,
+        sort: str = "submitted_at,desc",
+        since: datetime | None = None,
+        skip_responses_without_contact: bool = True,
     ) -> list[TypeformResponse]:
         """
         Documentation: https://www.typeform.com/developers/responses/reference/retrieve-responses/
@@ -332,7 +356,7 @@ class TypeformBackend(BaseBackend):
                     case _:
                         raise ValueError(f"Unexpected answer type from Typeform API: {answer['type']}")
 
-            if email is None and phone_number is None:
+            if skip_responses_without_contact and email is None and phone_number is None:
                 # Ignore forms not completed (e.g. user does not accept conditions)
                 continue
 
