@@ -23,6 +23,9 @@ logger = logging.getLogger(__name__)
 BATCH_SIZE = 1000
 
 
+# interruptible
+# warning: if interrupted between a batch commit and its reindexation request, the artists of
+# this batch will not be reindexed on the next run (their computed_image is already up to date)
 @blueprint.cli.command("compute_artists_most_relevant_image")
 @click.option("--batch-size", type=int, default=BATCH_SIZE, help="Number of artists to process at a time.")
 @cron_decorators.log_cron
@@ -56,6 +59,7 @@ def compute_artists_most_relevant_image(batch_size: int = BATCH_SIZE) -> None:
     logger.info("Updated %d artist images", total_artists_updated)
 
 
+# interruptible
 @blueprint.cli.command("update_artists_from_delta")
 @click.option("--batch-size", type=int, default=100, help="Batch size for updates.")
 @cron_decorators.cron_require_feature(FeatureToggle.SYNCHRONIZE_ARTISTS_FROM_BIGQUERY_TABLES)
@@ -66,6 +70,7 @@ def update_artists_from_delta(batch_size: int) -> None:
     logger.info("Artists update from delta tables finished successfully.")
 
 
+# interruptible
 @blueprint.cli.command("update_artist_scores")
 @click.option("--batch-size", type=int, default=1000, help="Batch size for updates.")
 def update_artist_scores(batch_size: int) -> None:
