@@ -3080,6 +3080,22 @@ export const zUpdateOfferVideoBodyModel = z.object({
 });
 
 /**
+ * UploadEligibiliyDocumentsPayload
+ */
+export const zUploadEligibiliyDocumentsPayload = z.object({
+    documentTypes: z.array(zEligibilityDocument).min(1),
+    files: z.array(z.string()).min(1),
+    venueId: z.int()
+});
+
+/**
+ * UploadEligibiliyDocumentsResponse
+ */
+export const zUploadEligibiliyDocumentsResponse = z.object({
+    id: z.int()
+});
+
+/**
  * UpsertPriceCategoryModel
  */
 export const zUpsertPriceCategoryModel = z.object({
@@ -4647,6 +4663,13 @@ export const zSendSignupSimulationSummaryBody = zSignupSimulationSummaryPayload;
  * No Content
  */
 export const zSendSignupSimulationSummaryResponse = z.void();
+
+export const zUploadEligibiliyDocumentsBody = zUploadEligibiliyDocumentsPayload;
+
+/**
+ * Created
+ */
+export const zUploadEligibiliyDocumentsResponse2 = zUploadEligibiliyDocumentsResponse;
 
 export const zListThingOffersQuery = z.object({
     venueId: z.int(),

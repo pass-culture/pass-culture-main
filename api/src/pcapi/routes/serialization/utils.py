@@ -6,6 +6,14 @@ from pydantic_core import ValidationError
 from pcapi.serialization.exceptions import PydanticError
 
 
+def get_pydantic_error_details(invalid_value: typing.Any, loc: str, msg: str) -> InitErrorDetails:
+    return InitErrorDetails(
+        type=PydanticError(msg),
+        loc=(loc,),
+        input=invalid_value,
+    )
+
+
 def raise_error_from_location(invalid_value: typing.Any, loc: str, msg: str) -> None:
     """
     To raise a located validation error inside a pydantic model.
@@ -20,12 +28,5 @@ def raise_error_from_location(invalid_value: typing.Any, loc: str, msg: str) -> 
     """
     raise ValidationError.from_exception_data(
         f"{loc.capitalize()}Error",
-        [
-            InitErrorDetails(
-                type=PydanticError(msg),
-                loc=(loc,),
-                input=invalid_value,
-                ctx={loc: invalid_value, "error": msg},
-            )
-        ],
+        [get_pydantic_error_details(invalid_value, loc, msg)],
     )
