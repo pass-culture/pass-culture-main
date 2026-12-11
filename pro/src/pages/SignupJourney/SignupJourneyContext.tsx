@@ -1,12 +1,20 @@
 import type React from 'react'
-import { createContext, useContext, useMemo, useState } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+} from 'react'
 import { useSearchParams } from 'react-router'
 
 import {
   type ActivityNotOpenToPublic,
   type ActivityOpenToPublic,
+  type EligibilityDocument,
   Target,
   TargetAudience,
+  type UploadEligibiliyDocumentsPayload,
 } from '@/apiClient/v1'
 import { noop } from '@/commons/utils/noop'
 import {
@@ -22,6 +30,7 @@ import type { OffererAuthenticationFormValues } from './Authentication/OffererAu
 import {
   DEFAULT_ACTIVITY_VALUES,
   DEFAULT_ADDRESS_FORM_VALUES,
+  DEFAULT_DOCUMENTS_PAYLOAD,
   DEFAULT_OFFERER_FORM_VALUES,
 } from './constants'
 import {
@@ -63,18 +72,22 @@ export interface SignupJourneyContextValues {
   activity: ActivityContext | null
   offerer: Offerer | null
   initialAddress: InitialAddress | null
+  documentsPayload: Omit<UploadEligibiliyDocumentsPayload, 'venueId'>
   setActivity: (activityFormValues: ActivityContext | null) => void
   setOfferer: (offererFormValues: Offerer | null) => void
   setInitialAddress: (address: InitialAddress | null) => void
+  addFiles: (files: File[], document: EligibilityDocument) => void
 }
 
 export const SignupJourneyContext = createContext<SignupJourneyContextValues>({
   activity: null,
   offerer: null,
   initialAddress: null,
+  documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
   setActivity: () => noop,
   setOfferer: () => noop,
   setInitialAddress: () => noop,
+  addFiles: () => noop,
 })
 
 export const useSignupJourneyContext = () => {
@@ -184,6 +197,24 @@ export function SignupJourneyContextProvider({
     initialValues.address
   )
 
+  const [documentsPayload, setDocumentsPayload] = useState<
+    Omit<UploadEligibiliyDocumentsPayload, 'venueId'>
+  >(DEFAULT_DOCUMENTS_PAYLOAD)
+
+  const addFiles = useCallback(
+    (files: File[], document: EligibilityDocument) => {
+      setDocumentsPayload((previousDocPayload) => ({
+        ...previousDocPayload,
+        documentTypes: [
+          ...previousDocPayload.documentTypes,
+          ...new Array(files.length).fill(document),
+        ],
+        files: [...previousDocPayload.files, ...files],
+      }))
+    },
+    []
+  )
+
   const contextValue = useMemo(
     () => ({
       activity,
@@ -192,8 +223,10 @@ export function SignupJourneyContextProvider({
       setOfferer,
       initialAddress,
       setInitialAddress,
+      addFiles,
+      documentsPayload,
     }),
-    [activity, offerer, initialAddress]
+    [activity, offerer, initialAddress, documentsPayload, addFiles]
   )
 
   return (

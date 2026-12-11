@@ -12,6 +12,7 @@ import { Button } from '@/design-system/Button/Button'
 
 import {
   DEFAULT_ACTIVITY_VALUES,
+  DEFAULT_DOCUMENTS_PAYLOAD,
   DEFAULT_OFFERER_FORM_VALUES,
 } from '../constants'
 import {
@@ -69,6 +70,8 @@ describe('screens:SignupJourney::ActivityForm', () => {
       setOfferer: () => {},
       initialAddress: null,
       setInitialAddress: noop,
+      documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
+      addFiles: noop,
     }
     useSWRMock.mockReturnValue({
       isLoading: false,

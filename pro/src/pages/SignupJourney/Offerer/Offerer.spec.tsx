@@ -14,7 +14,10 @@ import { renderWithProviders } from '@/commons/utils/renderWithProviders'
 import { SnackBarContainer } from '@/components/SnackBarContainer/SnackBarContainer'
 
 import { ApiError } from 'apiClient/compat'
-import { DEFAULT_OFFERER_FORM_VALUES } from '../constants'
+import {
+  DEFAULT_DOCUMENTS_PAYLOAD,
+  DEFAULT_OFFERER_FORM_VALUES,
+} from '../constants'
 import {
   SignupJourneyContext,
   SignupJourneyContextProvider,
@@ -168,6 +171,8 @@ describe('Offerer', () => {
       setOfferer: mockSetOfferer,
       initialAddress: null,
       setInitialAddress: mockSetInitialAddress,
+      documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
+      addFiles: () => {},
     }
 
     vi.spyOn(api, 'getVenuesOfOffererFromSiret').mockResolvedValue({

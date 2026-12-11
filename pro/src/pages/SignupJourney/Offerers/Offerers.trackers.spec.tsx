@@ -8,7 +8,11 @@ import { sharedCurrentUserFactory } from '@/commons/utils/factories/storeFactori
 import { noop } from '@/commons/utils/noop'
 import { renderWithProviders } from '@/commons/utils/renderWithProviders'
 
-import { DEFAULT_OFFERER_FORM_VALUES, SignupJourneyAction } from '../constants'
+import {
+  DEFAULT_DOCUMENTS_PAYLOAD,
+  DEFAULT_OFFERER_FORM_VALUES,
+  SignupJourneyAction,
+} from '../constants'
 import {
   SignupJourneyContext,
   type SignupJourneyContextValues,
@@ -45,6 +49,8 @@ describe('Offerers trackers', () => {
       setOfferer: () => {},
       initialAddress: null,
       setInitialAddress: noop,
+      documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
+      addFiles: noop,
     }
 
     vi.spyOn(api, 'getVenuesOfOffererFromSiret').mockResolvedValue({

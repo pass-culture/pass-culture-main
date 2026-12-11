@@ -15,7 +15,10 @@ import * as utils from '@/commons/utils/recaptcha'
 import { renderWithProviders } from '@/commons/utils/renderWithProviders'
 import { SnackBarContainer } from '@/components/SnackBarContainer/SnackBarContainer'
 
-import { DEFAULT_ACTIVITY_VALUES } from '../constants'
+import {
+  DEFAULT_ACTIVITY_VALUES,
+  DEFAULT_DOCUMENTS_PAYLOAD,
+} from '../constants'
 import {
   SignupJourneyContext,
   type SignupJourneyContextValues,
@@ -137,6 +140,8 @@ describe('ValidationScreen', () => {
       setOfferer: () => {},
       initialAddress,
       setInitialAddress: noop,
+      documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
+      addFiles: noop,
     }
     initializeUserMock.mockReset()
   })
@@ -289,6 +294,8 @@ describe('ValidationScreen', () => {
         setOfferer: () => {},
         initialAddress,
         setInitialAddress: noop,
+        documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
+        addFiles: noop,
       }
     })
 
@@ -337,6 +344,8 @@ describe('ValidationScreen', () => {
         setOfferer: () => {},
         initialAddress,
         setInitialAddress: noop,
+        documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
+        addFiles: noop,
       }
       initializeUserMock.mockReturnValue(createMockInitializeUserPromise())
     })
@@ -559,6 +568,8 @@ describe('ValidationScreen', () => {
         setOfferer: () => {},
         initialAddress,
         setInitialAddress: noop,
+        documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
+        addFiles: noop,
       }
     })
 
@@ -610,6 +621,8 @@ describe('ValidationScreen', () => {
         setOfferer: () => {},
         initialAddress,
         setInitialAddress: noop,
+        documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
+        addFiles: noop,
       }
     })
 

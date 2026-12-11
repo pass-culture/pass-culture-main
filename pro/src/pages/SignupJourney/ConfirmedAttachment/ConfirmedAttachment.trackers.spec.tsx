@@ -8,7 +8,11 @@ import { noop } from '@/commons/utils/noop'
 import { renderWithProviders } from '@/commons/utils/renderWithProviders'
 import { SIGNUP_STEP_IDS } from '@/components/SignupStepper/constants'
 
-import { DEFAULT_OFFERER_FORM_VALUES, SignupJourneyAction } from '../constants'
+import {
+  DEFAULT_DOCUMENTS_PAYLOAD,
+  DEFAULT_OFFERER_FORM_VALUES,
+  SignupJourneyAction,
+} from '../constants'
 import {
   SignupJourneyContext,
   type SignupJourneyContextValues,
@@ -42,6 +46,8 @@ describe('ConfirmedAttachment trackers', () => {
       setOfferer: () => {},
       initialAddress: null,
       setInitialAddress: noop,
+      documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
+      addFiles: noop,
     }
     vi.spyOn(useAnalytics, 'useAnalytics').mockImplementation(() => ({
       logEvent: mockLogEvent,
