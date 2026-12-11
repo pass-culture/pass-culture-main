@@ -63,9 +63,9 @@ def main() -> None:
     pass
 
 if __name__ == "__main__":
-    from pcapi.app import app
+    from pcapi.app import create_app
 
-    app.app_context().push()
+    create_app().app_context().push()
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--apply", action="store_true")
