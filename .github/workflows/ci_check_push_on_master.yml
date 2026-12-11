@@ -4,7 +4,8 @@ on:
   push: { branches: master }
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # one group per run: every push on master is checked, without waiting for or cancelling other runs
+  group: ${{ github.workflow }}-${{ github.run_id }}
   cancel-in-progress: false
 
 permissions: {}
