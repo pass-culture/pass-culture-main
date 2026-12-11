@@ -14,7 +14,7 @@ minimum_release_age = "7d"
 "pipx:commitizen" = { version = "4.20.1", minimum_release_age = "7d" }
 gcloud = "594.0.1"
 gitleaks = "8.30.1"
-kubectl = "1.36.7"
+kubectl = "1.37.3"
 node = "24.22.1"
 pnpm = { version = "11.11.0", os = ["linux", "macos/arm64"] }
 # pnpm ≥ 11 ships no macOS binary for Intel chips, that's why we get it from npm instead.
