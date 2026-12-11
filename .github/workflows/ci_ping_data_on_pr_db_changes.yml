@@ -32,7 +32,7 @@ jobs:
           files: |
             api/src/pcapi/alembic/versions/**
 
-      - uses: actions/setup-python@v7.0.0
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version-file: api/.python-version
 
