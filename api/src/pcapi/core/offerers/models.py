@@ -1844,7 +1844,7 @@ class VenueEligibilityDocument(PcObject, Model):
 
 class VenueEligibilityDocumentFileMetadata(typing.TypedDict):
     name: str
-    content_type: str  # application/pdf, image/png, ...
+    mimetype: str  # application/pdf, image/png, ...
     size: int  # in bytes
 
 
