@@ -52,3 +52,10 @@ def import_scene_club_chronicle() -> None:
 def import_music_club_chronicle() -> None:
     if FeatureToggle.ENABLE_CHRONICLES_SYNC.is_active():
         api.import_club_chronicles(constants.MUSIC_CLUB_FORM_ID)
+
+
+@blueprint.cli.command("import_art_club_chronicle")
+@cron_decorators.log_cron
+def import_art_club_chronicle() -> None:
+    if FeatureToggle.ENABLE_CHRONICLES_SYNC.is_active():
+        api.import_club_chronicles(constants.ART_CLUB_FORM_ID)

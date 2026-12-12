@@ -11,6 +11,7 @@ ALBUM_CLUB_FORM_ID = "FT7dfbBL"
 CONCERT_CLUB_FORM_ID = "myrTtah4"
 SCENE_CLUB_FORM_ID = "NcOeO4VQ"
 MUSIC_CLUB_FORM_ID = "Yby7LqxM"
+ART_CLUB_FORM_ID = "HUvT8ak1"
 
 
 class BookClub(Enum):
@@ -93,7 +94,29 @@ class MusicClub(Enum):
     OTHER_CHOICE_ID = "other"
 
 
-ClubEnums = type[BookClub] | type[CineClub] | type[AlbumClub] | type[ConcertClub] | type[SceneClub] | type[MusicClub]
+class ArtClub(Enum):
+    FORM_ID = "HUvT8ak1"
+    AGE_ID = "ynbdxkOADFHd"
+    NAME_ID = "V6l42pr92CKC"
+    PRODUCT_IDENTIFIER_FIELD_ID = "S4sDXdr5Yr11"
+    PROVIDED_TITLE_FIELD_ID = "n6k4H7IqQmt5"
+    CHRONICLE_ID = "1v5PhxSU8ojP"
+    DIFFUSIBLE_PERSONAL_DATA_QUESTION_ID = "FdK0AuzOgO5N"
+    DIFFUSIBLE_PERSONAL_DATA_ANSWER_ID = "wWACmwNIYoBt"
+    SOCIAL_MEDIA_QUESTION_ID = "IhQ9rqBZHWLe"
+    SOCIAL_MEDIA_ANSWER_ID = "08stpXdebN6k"
+    OTHER_CHOICE_ID = "other"
+
+
+ClubEnums = (
+    type[BookClub]
+    | type[CineClub]
+    | type[AlbumClub]
+    | type[ConcertClub]
+    | type[SceneClub]
+    | type[MusicClub]
+    | type[ArtClub]
+)
 
 
 @dataclass(frozen=True)
@@ -101,6 +124,8 @@ class ClubData:
     club_enum: ClubEnums
     club_type: models.ChronicleClubType
     product_identifier_type: models.ChronicleProductIdentifierType
+    requires_email: bool = True
+    uses_choice_label_as_provided_title: bool = False
 
 
 BOOK_CLASS = ClubData(BookClub, models.ChronicleClubType.BOOK_CLUB, models.ChronicleProductIdentifierType.EAN)
@@ -111,6 +136,13 @@ CONCERT_CLASS = ClubData(
 )
 SCENE_CLASS = ClubData(SceneClub, models.ChronicleClubType.SCENE_CLUB, models.ChronicleProductIdentifierType.OFFER_ID)
 MUSIC_CLASS = ClubData(MusicClub, models.ChronicleClubType.MUSIC_CLUB, models.ChronicleProductIdentifierType.OFFER_ID)
+ART_CLASS = ClubData(
+    ArtClub,
+    models.ChronicleClubType.ART_CLUB,
+    models.ChronicleProductIdentifierType.OFFER_ID,
+    requires_email=False,
+    uses_choice_label_as_provided_title=True,
+)
 
 
 CLUB_FORM_IDS_TO_CLASS = {
@@ -120,4 +152,5 @@ CLUB_FORM_IDS_TO_CLASS = {
     CONCERT_CLUB_FORM_ID: CONCERT_CLASS,
     SCENE_CLUB_FORM_ID: SCENE_CLASS,
     MUSIC_CLUB_FORM_ID: MUSIC_CLASS,
+    ART_CLUB_FORM_ID: ART_CLASS,
 }

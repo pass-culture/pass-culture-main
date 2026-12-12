@@ -82,7 +82,7 @@
                   {% endif %}
                 </p>
                 <p class="mb-1 text-nowrap">
-                  <span class="fw-bold">Email :</span> {{ chronicle.email }}
+                  <span class="fw-bold">Email :</span> {{ chronicle.email | placeholder_if_empty }}
                 </p>
               </div>
             </div>

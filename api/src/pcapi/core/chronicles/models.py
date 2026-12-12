@@ -75,6 +75,7 @@ class ChronicleClubType(enum.Enum):
     CONCERT_CLUB = "CONCERT"
     SCENE_CLUB = "SCENE"
     MUSIC_CLUB = "MUSIC"
+    ART_CLUB = "ART"
 
 
 class Chronicle(PcObject, Model, DeactivableMixin):
@@ -90,7 +91,7 @@ class Chronicle(PcObject, Model, DeactivableMixin):
     )
     # used to reconciliate data if the form changed on typeform
     identifierChoiceId: sa_orm.Mapped[str | None] = sa_orm.mapped_column(sa.Text(), nullable=True)
-    email: sa_orm.Mapped[str] = sa_orm.mapped_column(sa.Text(), nullable=False)
+    email: sa_orm.Mapped[str | None] = sa_orm.mapped_column(sa.Text(), nullable=True)
     firstName: sa_orm.Mapped[str | None] = sa_orm.mapped_column(sa.Text(), nullable=True)
     providedTitle: sa_orm.Mapped[str | None] = sa_orm.mapped_column(sa.Text(), nullable=True)
     externalId: sa_orm.Mapped[str] = sa_orm.mapped_column(sa.Text(), nullable=False, unique=True)

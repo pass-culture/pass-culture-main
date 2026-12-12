@@ -36,12 +36,18 @@ def anonymize_unlinked_chronicles() -> None:
 def import_club_chronicles(form_id: str) -> None:
     club_data = constants.CLUB_FORM_IDS_TO_CLASS[form_id]
     get_last_chronicle_date = partial(_get_last_chronicle_date, club_data.club_type)
-    for form in typeform.get_responses_generator(get_last_chronicle_date, form_id):
+    for form in typeform.get_responses_generator(
+        get_last_chronicle_date,
+        form_id,
+        skip_responses_without_contact=club_data.requires_email,
+    ):
         save_chronicle(
             form=form,
             club_constants=club_data.club_enum,
             club_type=club_data.club_type,
             product_identifier_type=club_data.product_identifier_type,
+            requires_email=club_data.requires_email,
+            uses_choice_label_as_provided_title=club_data.uses_choice_label_as_provided_title,
         )
 
 
@@ -118,12 +124,27 @@ def _extract_allocine_id(answer: typeform.TypeformAnswer) -> str | None:
     return movie_id
 
 
+def _extract_provided_title(
+    product_answer: typeform.TypeformAnswer,
+    answer_dict: dict[str, typeform.TypeformAnswer],
+    club_constants: constants.ClubEnums,
+) -> str | None:
+    """Return the chosen product label without its Markdown emphasis, else the free-text title answer."""
+    if product_answer.text:
+        return " ".join(product_answer.text.replace("*", "").split()) or None
+    if hasattr(club_constants, "PROVIDED_TITLE_FIELD_ID"):
+        return answer_dict.get(club_constants.PROVIDED_TITLE_FIELD_ID.value, EMPTY_ANSWER).text
+    return None
+
+
 @atomic()
 def save_chronicle(
     form: typeform.TypeformResponse,
     club_constants: constants.ClubEnums,
     club_type: models.ChronicleClubType,
     product_identifier_type: models.ChronicleProductIdentifierType,
+    requires_email: bool = True,
+    uses_choice_label_as_provided_title: bool = False,
 ) -> None:
     logger.info(
         "Import chronicle: starting",
@@ -185,9 +206,11 @@ def save_chronicle(
                 product_identifier = _extract_allocine_id(product_answer)
             case models.ChronicleProductIdentifierType.OFFER_ID:
                 product_identifier = _extract_offer_id(product_answer)
+        if not product_identifier and uses_choice_label_as_provided_title:
+            provided_title = _extract_provided_title(product_answer, answer_dict, club_constants)
 
     try:
-        if content and (product_identifier or provided_title) and form.email:
+        if content and (product_identifier or provided_title) and (form.email or not requires_email):
             offers = get_offers(product_identifier_type, product_identifier)
             products = get_products(product_identifier_type, product_identifier)
             chronicle = models.Chronicle(
@@ -234,6 +257,7 @@ def save_chronicle(
                     "club_name": f"{club_type.value.lower()} club",
                     "response_id": form.response_id,
                     "has_product_identifier": bool(product_identifier),
+                    "has_provided_title": bool(provided_title),
                     "has_content": bool(content),
                     "has_email": bool(form.email),
                 },

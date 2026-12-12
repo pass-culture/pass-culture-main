@@ -2146,6 +2146,8 @@ def format_chronicle_club_type(club_type: chronicles_models.ChronicleClubType) -
             return "Scène"
         case chronicles_models.ChronicleClubType.MUSIC_CLUB:
             return "Musique"
+        case chronicles_models.ChronicleClubType.ART_CLUB:
+            return "Arts"
         case _:
             return club_type.value
 

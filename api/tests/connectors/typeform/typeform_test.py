@@ -162,6 +162,15 @@ class GetResponsesTest:
             == "J'ai lu et compris  les conditions. Je confirme ma participation au tirage au sort."
         )
 
+    def test_get_all_responses_without_skipping_responses_without_contact(self):
+        form_id = "aBCdEF12"
+        with requests_mock.Mocker() as mocker:
+            mocker.get(f"https://api.eu.typeform.com/forms/{form_id}/responses", json=fixtures.RESPONSE_FORM_RESPONSES)
+            responses = typeform.get_responses(form_id, skip_responses_without_contact=False)
+
+        assert len(responses) == 9
+        assert [response.email for response in responses].count(None) == 5
+
     def test_get_response_with_many_types(self):
         form_id = "AllTypes"
         with requests_mock.Mocker() as mocker:
@@ -268,6 +277,7 @@ class GetResponsesGeneratorTest:
                 num_results=settings.TYPEFORM_IMPORT_CHUNK_SIZE,
                 since=None,
                 sort="submitted_at,asc",
+                skip_responses_without_contact=True,
             )
 
     @pytest.mark.settings(TYPEFORM_IMPORT_CHUNK_SIZE=5)
@@ -286,12 +296,26 @@ class GetResponsesGeneratorTest:
                         num_results=settings.TYPEFORM_IMPORT_CHUNK_SIZE,
                         since=times[cycles // 5],
                         sort="submitted_at,asc",
+                        skip_responses_without_contact=True,
                     )
                 cycles += 1
                 assert r == e
 
             assert get_responses.call_count == len(times)
             assert cycles == len(list(chain(*list_expected)))
+
+    def test_do_not_skip_responses_without_contact(self):
+        form_id = "123aze"
+        with mock.patch("pcapi.connectors.typeform.get_responses", return_value=[]) as get_responses:
+            for _ in typeform.get_responses_generator(lambda: None, form_id, skip_responses_without_contact=False):
+                assert False
+            get_responses.assert_called_once_with(
+                form_id=form_id,
+                num_results=settings.TYPEFORM_IMPORT_CHUNK_SIZE,
+                since=None,
+                sort="submitted_at,asc",
+                skip_responses_without_contact=False,
+            )
 
     @pytest.mark.settings(TYPEFORM_IMPORT_CHUNK_SIZE=5)
     def test_inifinite_loop(self):
@@ -305,4 +329,5 @@ class GetResponsesGeneratorTest:
                 num_results=settings.TYPEFORM_IMPORT_CHUNK_SIZE,
                 since=None,
                 sort="submitted_at,asc",
+                skip_responses_without_contact=True,
             )

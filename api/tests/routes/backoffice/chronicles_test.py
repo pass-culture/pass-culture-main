@@ -260,6 +260,7 @@ class ListChroniclesTest(GetEndpointHelper):
                         chronicles_models.ChronicleClubType.CINE_CLUB.name,
                         chronicles_models.ChronicleClubType.SCENE_CLUB.name,
                         chronicles_models.ChronicleClubType.MUSIC_CLUB.name,
+                        chronicles_models.ChronicleClubType.ART_CLUB.name,
                     ],
                 ),
             )
@@ -422,6 +423,25 @@ class GetChronicleDetailsTest(GetEndpointHelper):
         assert "Accord diffusion réseaux sociaux : Non" in content_as_text
         assert "Accord de diffusion maison d'édition : Non" in content_as_text
         assert chronicle.content in content_as_text
+
+    def test_without_email(self, authenticated_client):
+        chronicle = chronicles_factories.ChronicleFactory(
+            email=None,
+            clubType=chronicles_models.ChronicleClubType.ART_CLUB,
+            productIdentifier=None,
+            productIdentifierType=chronicles_models.ChronicleProductIdentifierType.OFFER_ID,
+            providedTitle="Mary Cassatt au Musée d’Orsay - 5 novembre",
+        )
+        url = url_for(self.endpoint, chronicle_id=chronicle.id)
+
+        with assert_num_queries(self.expected_num_queries):
+            response = authenticated_client.get(url)
+            assert response.status_code == 200
+
+        content_as_text = html_parser.content_as_text(response.data)
+
+        assert "Email : Non renseigné" in content_as_text
+        assert "None" not in content_as_text
 
     def test_unidentified_product(self, authenticated_client):
         product_without_ean = offers_factories.ProductFactory(ean=None)

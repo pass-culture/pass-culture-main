@@ -43,7 +43,7 @@ class GdprChronicleData(GdprSerializer):
     visa: str | None = None
     productIdentifier: str | None = None
     productIdentifierType: str
-    email: str
+    email: str | None = None
     firstName: str | None = None
     providedTitle: str | None = None
     isIdentityDiffusible: bool
