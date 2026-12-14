@@ -2,18 +2,15 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { useEffect, useRef, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import useSWR, { useSWRConfig } from 'swr'
-import { useDebouncedCallback } from 'use-debounce'
 
 import { api } from '@/apiClient/api'
 import { isErrorAPIError, serializeApiErrors } from '@/apiClient/helpers'
 import {
   CollectiveOfferAllowedAction,
-  type EducationalRedactor,
   type GetCollectiveOfferResponseModel,
   type PatchCollectiveOfferEducationalInstitution,
 } from '@/apiClient/v1'
 import {
-  GET_AUTOCOMPLETE_EDUCATIONAL_REDACTORS_FOR_UAI_KEY,
   GET_COLLECTIVE_OFFER_QUERY_KEY,
   GET_COLLECTIVE_REQUEST_INFORMATIONS_QUERY_KEY,
 } from '@/commons/config/swrQueryKeys'
@@ -38,7 +35,6 @@ import { OfferEducationalActions } from '@/components/OfferEducationalActions/Of
 import { Banner, BannerVariants } from '@/design-system/Banner/Banner'
 import { Button } from '@/design-system/Button/Button'
 import { ButtonColor, ButtonVariant } from '@/design-system/Button/types'
-import { SelectAutocomplete } from '@/ui-kit/form/SelectAutoComplete/SelectAutocomplete'
 import { Spinner } from '@/ui-kit/Spinner/Spinner'
 
 import { INSTITUTION_GENERIC_ERROR_MESSAGE } from '../../commons/constants'
@@ -51,6 +47,7 @@ import {
   EducationnalInstitutionField,
   toInstitutionOption,
 } from './EducationnalInstitutionField'
+import { TeacherField } from './TeacherField'
 
 export interface CollectiveOfferInstitutionProps {
   mode: Mode
@@ -60,12 +57,6 @@ export interface CollectiveOfferInstitutionProps {
 }
 export type InstitutionOption = SelectOption & {
   institutionId: string
-}
-
-interface TeacherOption extends SelectOption {
-  surname: string | null
-  name: string
-  email: string
 }
 
 export const CollectiveOfferInstitutionScreen = ({
@@ -81,14 +72,12 @@ export const CollectiveOfferInstitutionScreen = ({
   const showError = snackBar.error
   const { mutate } = useSWRConfig()
 
-  const [teachersOptions, setTeachersOptions] = useState<TeacherOption[]>([])
   const [selectedInstitution, setSelectedInstitution] = useState<
     InstitutionOption | undefined
   >(() =>
     offer.institution ? toInstitutionOption(offer.institution) : undefined
   )
   const initializedRequestRef = useRef<string | null>(null)
-  const teacherSearchVersion = useRef(0)
   // Read by `afterSubmitState` so the success message is shown by the next
   // screen once it has taken over, instead of racing with the navigation.
   const hasSavedInstitutionRef = useRef(false)
@@ -124,10 +113,7 @@ export const CollectiveOfferInstitutionScreen = ({
       return true
     }
 
-    const selectedTeacher = teachersOptions.find(
-      (teacher) => teacher.value === values.teacherEmail
-    )
-    const teacherEmail = selectedTeacher ? selectedTeacher.email : null
+    const teacherEmail = values.teacherEmail || null
 
     const isValid = manualFormValidation({
       educationalInstitutionId: Number(values.educationalInstitution),
@@ -179,10 +165,9 @@ export const CollectiveOfferInstitutionScreen = ({
   })
 
   const {
-    setValue,
     reset,
     watch,
-    formState: { isDirty, errors },
+    formState: { isDirty },
   } = form
 
   const afterSubmitPath =
@@ -207,36 +192,6 @@ export const CollectiveOfferInstitutionScreen = ({
       onSubmit,
     })
 
-  const teacherEmail = watch('teacherEmail')
-  const selectedTeacher = teachersOptions.find(
-    (_teacher) => _teacher.value === teacherEmail
-  )
-
-  const { isLoading: isPreloadingRedactors } = useSWR(
-    () =>
-      canEditInstitution && selectedInstitution?.institutionId
-        ? [
-            GET_AUTOCOMPLETE_EDUCATIONAL_REDACTORS_FOR_UAI_KEY,
-            selectedInstitution.institutionId,
-          ]
-        : null,
-    async ([, institutionUai]) => {
-      try {
-        if (institutionUai) {
-          await api.getAutocompleteEducationalRedactorsForUai({
-            query: { uai: institutionUai, candidate: 'preload' },
-          })
-        }
-      } catch (error) {
-        if (isErrorAPIError(error) && error.status === 404) {
-          console.warn('No redactors found')
-        } else {
-          snackBar.error(GET_DATA_ERROR_MESSAGE)
-        }
-      }
-    }
-  )
-
   useEffect(() => {
     if (
       !requestId ||
@@ -255,17 +210,6 @@ export const CollectiveOfferInstitutionScreen = ({
         requestInformations
       )
     )
-
-    const { firstName, lastName, email } = requestInformations.redactor
-    setTeachersOptions([
-      {
-        label: `${firstName ?? ''} ${lastName ?? ''}`.trim(),
-        value: email,
-        surname: lastName ?? '',
-        name: firstName ?? '',
-        email,
-      },
-    ])
   }, [requestId, requestInformations, reset])
 
   useEffect(() => {
@@ -273,49 +217,6 @@ export const CollectiveOfferInstitutionScreen = ({
       showError(GET_DATA_ERROR_MESSAGE)
     }
   }, [requestError, showError])
-
-  const onSearchTeacher = useDebouncedCallback(
-    async (pattern: string, version: number) => {
-      const searchTeacherValue = pattern.trim()
-
-      if (
-        !searchTeacherValue ||
-        searchTeacherValue.length < 3 ||
-        !selectedInstitution
-      ) {
-        setTeachersOptions([])
-        return
-      }
-
-      try {
-        const payload = await api.getAutocompleteEducationalRedactorsForUai({
-          query: {
-            uai: selectedInstitution.institutionId,
-            candidate: searchTeacherValue,
-          },
-        })
-        if (version !== teacherSearchVersion.current) {
-          return
-        }
-        setTeachersOptions(
-          payload.map(
-            ({ name, surname, email }: EducationalRedactor): TeacherOption => ({
-              label: `${surname} ${name}`.trim(),
-              value: email,
-              surname,
-              name,
-              email,
-            })
-          )
-        )
-      } catch {
-        if (version === teacherSearchVersion.current) {
-          showError(GET_DATA_ERROR_MESSAGE)
-        }
-      }
-    },
-    400
-  )
 
   const requestIdQueryParam = requestId ? `?requete=${requestId}` : ''
   const previousStepPath = `/offre/${offer.id}/collectif/informations-pratiques${requestIdQueryParam}`
@@ -349,48 +250,13 @@ export const CollectiveOfferInstitutionScreen = ({
                   <EducationnalInstitutionField
                     offer={offer}
                     selectedInstitution={selectedInstitution}
-                    onSelectInstitution={(institution) => {
-                      ++teacherSearchVersion.current
-                      setSelectedInstitution(institution)
-                      setTeachersOptions([])
-                    }}
+                    onSelectInstitution={setSelectedInstitution}
                   />
                 </FormLayout.Row>
                 <FormLayout.Row className={styles['row-layout']} mdSpaceAfter>
-                  <SelectAutocomplete
-                    name="teacherEmail"
-                    options={teachersOptions}
-                    label="Prénom et nom de l’enseignant"
-                    required={false}
-                    description="Saisissez au moins 3 lettres du nom pour activer la recherche. Seuls les enseignants déclarés comme rédacteurs de projet dans cet établissement sur ADAGE se trouvent dans cette liste."
-                    shouldResetOnOpen={true}
-                    clearSearchOnBlur={
-                      !selectedTeacher && !watch('teacherName')
-                    }
-                    onSearch={(searchText) => {
-                      setValue('teacherEmail', '', {
-                        shouldDirty: true,
-                        shouldValidate: true,
-                      })
-                      setValue('teacherName', '', { shouldDirty: true })
-                      void onSearchTeacher(
-                        searchText,
-                        ++teacherSearchVersion.current
-                      )
-                    }}
-                    disabled={
-                      !canEditInstitution ||
-                      !watch('educationalInstitution') ||
-                      isPreloadingRedactors
-                    }
-                    onChange={(event) => {
-                      setValue('teacherEmail', event.target.value, {
-                        shouldDirty: true,
-                        shouldValidate: true,
-                      })
-                    }}
-                    value={selectedTeacher?.value || watch('teacherName')}
-                    error={errors.teacherEmail?.message}
+                  <TeacherField
+                    institutionUai={selectedInstitution?.institutionId}
+                    canEditInstitution={canEditInstitution}
                   />
                 </FormLayout.Row>
                 {Boolean(watch('educationalInstitution')) && (

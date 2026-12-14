@@ -152,6 +152,52 @@ describe('ApiSelect', () => {
     expect(screen.getByText('second result')).toBeInTheDocument()
   })
 
+  it('should ignore pending results after the search context changes', async () => {
+    let resolveSearch!: (options: ApiOption[]) => void
+    mockSearchApi.mockImplementationOnce(
+      () =>
+        new Promise<ApiOption[]>((resolve) => {
+          resolveSearch = resolve
+        })
+    )
+    const { rerender } = renderApiSelect({
+      onCreate: undefined,
+      searchContext: 'first',
+      searchInOptions: (options) => options,
+    })
+    await userEvent.type(screen.getByLabelText(/any-label/), 'search')
+    await waitFor(() => expect(mockSearchApi).toHaveBeenCalledWith('search'))
+
+    rerender(
+      <ApiSelect
+        name={name}
+        label={apiSelectLabel}
+        onSelect={mockOnSelect}
+        searchApi={mockSearchApi}
+        onReset={mockOnReset}
+        searchContext="second"
+        searchInOptions={(options) => options}
+      />
+    )
+    await act(() => {
+      resolveSearch([{ value: 'old', label: 'Previous result' }])
+    })
+    expect(screen.queryByText('Previous result')).not.toBeInTheDocument()
+  })
+
+  it('can avoid searching when initialized or blurred with a value', async () => {
+    renderApiSelect({
+      value: 'Initial selection',
+      searchOnMount: false,
+      searchOnBlur: false,
+    })
+    const input = screen.getByLabelText(/any-label/)
+    expect(input).toHaveValue('Initial selection')
+    fireEvent.blur(input)
+    await new Promise((resolve) => setTimeout(resolve, 500))
+    expect(mockSearchApi).not.toHaveBeenCalled()
+  })
+
   it('should create new option', async () => {
     renderApiSelect()
 

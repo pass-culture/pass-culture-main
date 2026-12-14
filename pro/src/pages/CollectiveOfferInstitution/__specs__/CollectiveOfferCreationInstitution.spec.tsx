@@ -1,8 +1,5 @@
-import {
-  screen,
-  waitFor,
-  waitForElementToBeRemoved,
-} from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { axe } from 'vitest-axe'
 
 import { api } from '@/apiClient/api'
@@ -76,7 +73,11 @@ describe('CollectiveOfferCreationInstitution', () => {
       defaultProps
     )
 
-    await waitForElementToBeRemoved(() => screen.queryAllByTestId('spinner'))
+    expect(
+      screen.getByRole('heading', {
+        name: "Renseignez l'établissement scolaire et l'enseignant",
+      })
+    ).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 
@@ -98,8 +99,20 @@ describe('CollectiveOfferCreationInstitution', () => {
       })
     ).toBeInTheDocument()
 
-    await waitFor(() => {
-      expect(api.getEducationalInstitutions).toHaveBeenCalledOnce()
+    expect(api.getEducationalInstitutions).not.toHaveBeenCalled()
+
+    await userEvent.type(
+      screen.getByLabelText(/Nom de l’établissement scolaire ou code UAI/),
+      'Institution'
+    )
+
+    expect(
+      await screen.findByRole('option', {
+        name: 'Collège Institution 1 - Gif-sur-Yvette - ABCDEF11',
+      })
+    ).toBeInTheDocument()
+    expect(api.getEducationalInstitutions).toHaveBeenCalledWith({
+      query: { page: 1, perPageLimit: 50, q: 'Institution' },
     })
   })
 

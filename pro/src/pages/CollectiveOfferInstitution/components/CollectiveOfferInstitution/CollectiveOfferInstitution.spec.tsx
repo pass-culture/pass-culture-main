@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
@@ -553,8 +553,74 @@ describe('CollectiveOfferInstitution', () => {
     )
 
     expect(
-      screen.queryByRole('option', { name: 'REDA KHTEUR' })
+      screen.queryByRole('option', { name: 'KHTEUR REDA' })
     ).not.toBeInTheDocument()
+  })
+
+  it('should ignore teacher results from the previous institution', async () => {
+    let resolveSearch!: (redactors: EducationalRedactors) => void
+    vi.spyOn(
+      api,
+      'getAutocompleteEducationalRedactorsForUai'
+    ).mockImplementation(({ query }) => {
+      if (query.candidate === 'preload') {
+        return Promise.resolve([])
+      }
+      return new Promise((resolve) => {
+        resolveSearch = resolve
+      })
+    })
+    renderInstitutionStep({
+      ...props,
+      initialValues: { ...props.initialValues, educationalInstitution: '12' },
+    })
+
+    const teacherInput = screen.getByLabelText(/Prénom et nom de l’enseignant/)
+    await waitFor(() => expect(teacherInput).toBeEnabled())
+    await userEvent.type(teacherInput, 'Red')
+    expect(api.getAutocompleteEducationalRedactorsForUai).toHaveBeenCalledWith({
+      query: { uai: 'ABCDEF11', candidate: 'Red' },
+    })
+
+    const institutionInput = screen.getByLabelText(
+      /Nom de l’établissement scolaire ou code UAI/
+    )
+    await userEvent.clear(institutionInput)
+    await userEvent.type(institutionInput, 'Institution 2')
+    await userEvent.keyboard('{ArrowDown}{Enter}')
+    await waitFor(() => expect(teacherInput).toBeEnabled())
+    await userEvent.click(teacherInput)
+
+    await act(() => {
+      resolveSearch([
+        { email: 'red@example.com', name: 'REDA', surname: 'KHTEUR' },
+      ])
+    })
+    expect(
+      screen.queryByRole('option', { name: 'KHTEUR REDA' })
+    ).not.toBeInTheDocument()
+    expect(teacherInput).toHaveValue('')
+  })
+
+  it('should display an error when the teacher search fails', async () => {
+    vi.spyOn(api, 'getAutocompleteEducationalRedactorsForUai')
+      .mockResolvedValueOnce([])
+      .mockRejectedValueOnce(new Error('Search failed'))
+    renderInstitutionStep({
+      ...props,
+      initialValues: { ...props.initialValues, educationalInstitution: '12' },
+    })
+
+    const teacherInput = screen.getByLabelText(/Prénom et nom de l’enseignant/)
+    await waitFor(() => expect(teacherInput).toBeEnabled())
+    await userEvent.type(teacherInput, 'Re')
+    expect(api.getAutocompleteEducationalRedactorsForUai).toHaveBeenCalledTimes(
+      1
+    )
+    await userEvent.type(teacherInput, 'd')
+    await waitFor(() =>
+      expect(snackBarError).toHaveBeenCalledWith(GET_DATA_ERROR_MESSAGE)
+    )
   })
 
   it('should clear the selected institution and disable submission when the field is cleared', async () => {
@@ -575,6 +641,51 @@ describe('CollectiveOfferInstitution', () => {
     expect(
       screen.getByRole('button', { name: /Enregistrer et continuer/ })
     ).toBeDisabled()
+  })
+
+  it('should clear the selected teacher when changing institution', async () => {
+    vi.spyOn(
+      api,
+      'getAutocompleteEducationalRedactorsForUai'
+    ).mockImplementation(({ query }) =>
+      Promise.resolve(
+        query.candidate === 'preload'
+          ? []
+          : [{ email: 'red@example.com', name: 'REDA', surname: 'KHTEUR' }]
+      )
+    )
+    vi.spyOn(
+      api,
+      'patchCollectiveOffersEducationalInstitution'
+    ).mockResolvedValue(getCollectiveOfferFactory())
+    renderInstitutionStep({
+      ...props,
+      initialValues: { ...props.initialValues, educationalInstitution: '12' },
+    })
+
+    const teacherInput = screen.getByLabelText(/Prénom et nom de l’enseignant/)
+    await waitFor(() => expect(teacherInput).toBeEnabled())
+    await userEvent.type(teacherInput, 'Red')
+    await userEvent.click(screen.getByRole('option', { name: 'KHTEUR REDA' }))
+    expect(teacherInput).toHaveValue('KHTEUR REDA')
+
+    const institutionInput = screen.getByLabelText(
+      /Nom de l’établissement scolaire ou code UAI/
+    )
+    await userEvent.clear(institutionInput)
+    await userEvent.type(institutionInput, 'Institution 2')
+    await userEvent.keyboard('{ArrowDown}{Enter}')
+    expect(teacherInput).toHaveValue('')
+    await userEvent.click(
+      screen.getByRole('button', { name: /Enregistrer et continuer/ })
+    )
+
+    expect(
+      api.patchCollectiveOffersEducationalInstitution
+    ).toHaveBeenCalledWith({
+      path: { offer_id: 1 },
+      body: { educationalInstitutionId: 24, teacherEmail: null },
+    })
   })
 
   describe('edition', () => {
