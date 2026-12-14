@@ -37,6 +37,16 @@ describe('TextArea', () => {
     expect(screen.getByText('7/100')).toBeInTheDocument()
   })
 
+  it('should update the textarea when the value prop changes', () => {
+    const { rerender } = renderWithProviders(
+      <TextArea {...defaultProps} value="Initial value" />
+    )
+
+    rerender(<TextArea {...defaultProps} value="Reset value" />)
+
+    expect(screen.getByRole('textbox')).toHaveValue('Reset value')
+  })
+
   it('should show the an error message', () => {
     rednerTextArea({ error: 'Error message' })
 
