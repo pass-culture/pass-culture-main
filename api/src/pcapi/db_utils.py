@@ -135,6 +135,7 @@ tables_to_clean: list[type[Model]] = [
     bookings_models.ExternalBooking,
     bookings_models.FraudulentBookingTag,
     bookings_models.Booking,
+    offers_models.Screening,
     educational_models.CollectiveAdditionalFee,
     educational_models.CollectiveStock,
     offers_models.Stock,

@@ -415,6 +415,9 @@ class Stock(PcObject, Model, SoftDeletableMixin):
     bookings: sa_orm.Mapped[list["Booking"]] = sa_orm.relationship(
         "Booking", foreign_keys="Booking.stockId", back_populates="stock"
     )
+    screening: sa_orm.Mapped["Screening | None"] = sa_orm.relationship(
+        "Screening", foreign_keys="Screening.stockId", back_populates="stock"
+    )
 
     __table_args__ = (
         sa.Index(
@@ -631,6 +634,35 @@ trigger_stock_update_modification_date_ddl = sa.DDL("""
     FOR EACH ROW
     EXECUTE PROCEDURE save_stock_modification_date()
     """)
+
+
+class Screening(PcObject, Model):
+    __tablename__ = "screening"
+
+    stockId: sa_orm.Mapped[int] = sa_orm.mapped_column(
+        sa.BigInteger,
+        sa.ForeignKey("stock.id", ondelete="CASCADE"),
+        nullable=False,
+        unique=True,
+        index=True,
+    )
+    stock: sa_orm.Mapped[Stock] = sa_orm.relationship("Stock", foreign_keys=[stockId], back_populates="screening")
+
+    language: sa_orm.Mapped[offers_constants.LanguageFeatures | None] = sa_orm.mapped_column(
+        db_utils.MagicEnum(offers_constants.LanguageFeatures), nullable=True
+    )
+    videoFormat: sa_orm.Mapped[offers_constants.VideoFeatures | None] = sa_orm.mapped_column(
+        db_utils.MagicEnum(offers_constants.VideoFeatures), nullable=True
+    )
+    accessibility: sa_orm.Mapped[list[offers_constants.AccessibilityFeatures]] = sa_orm.mapped_column(
+        sa_mutable.MutableList.as_mutable(postgresql.ARRAY(db_utils.MagicEnum(offers_constants.AccessibilityFeatures))),
+        nullable=False,
+        default=[],
+    )
+    specialEventType: sa_orm.Mapped[offers_constants.SpecialEventFeatures | None] = sa_orm.mapped_column(
+        db_utils.MagicEnum(offers_constants.SpecialEventFeatures),
+        nullable=True,
+    )
 
 
 @dataclass
