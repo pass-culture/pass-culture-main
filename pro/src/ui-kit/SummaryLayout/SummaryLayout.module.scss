@@ -59,21 +59,14 @@
   }
 
   &-row {
-    display: flex;
-    align-items: baseline;
-    gap: var(--size-spacing-xs);
     margin-bottom: var(--size-spacing-s);
     max-width: 100%;
+    line-height: rem.torem(24px);
+    overflow-wrap: anywhere;
 
-    &-title {
-      flex-shrink: 0;
-      margin: 0;
-    }
-
+    &-title,
     &-description {
-      overflow-wrap: anywhere;
-      line-height: rem.torem(24px);
-      min-width: 0;
+      display: inline;
       margin: 0;
     }
 
@@ -82,6 +75,7 @@
     }
 
     &-stacked {
+      display: flex;
       flex-direction: column;
       align-items: flex-start;
       gap: 0;
