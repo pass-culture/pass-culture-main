@@ -3984,19 +3984,16 @@ def notify_tagged_venues_still_closed(days_count: int) -> None:
             )
         )
 
-        on_commit(
-            partial(
-                send,
-                recipients=[event.venue.bookingEmail],
-                data=mails_models.TransactionalEmailData(
-                    template=TransactionalEmail.VENUE_STILL_NOT_CLOSED_REMINDER.value,
-                    params={
-                        "VENUE_DETECTED_AS_CLOSED_DATE": f"{get_date_formatted_for_email(event_date)} {get_time_formatted_for_email(event_date)}",
-                        "SIRET": event.venue.siret,
-                        "VENUE_PUBLIC_NAME": event.venue.publicName,
-                    },
-                ),
-            )
+        send(
+            recipients=[event.venue.bookingEmail],
+            data=mails_models.TransactionalEmailData(
+                template=TransactionalEmail.VENUE_STILL_NOT_CLOSED_REMINDER.value,
+                params={
+                    "VENUE_DETECTED_AS_CLOSED_DATE": f"{get_date_formatted_for_email(event_date)} {get_time_formatted_for_email(event_date)}",
+                    "SIRET": event.venue.siret,
+                    "VENUE_PUBLIC_NAME": event.venue.publicName,
+                },
+            ),
         )
 
 
