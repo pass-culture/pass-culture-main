@@ -25,6 +25,11 @@ on:
         required: false
         default: false
         type: boolean
+      pr_number:
+        description: "Pull request number to comment with the preview URLs (empty = no comment)"
+        required: false
+        default: ""
+        type: string
 
 concurrency:
   group: ${{ github.workflow }}-${{ inputs.source_branch }}
@@ -280,3 +285,50 @@ jobs:
             --retries 120 \
             --retry-interval 30 \
             --timeout 60
+
+  comment-on-pull-request:
+    name: Comment the result on the pull request
+    needs:
+      - deploy-preview-env-init
+      - deploy-pro-on-firebase-preview-env
+      - build-pcapi
+      - push-pcapi
+      - deploy-api
+      - ensure-preview-env-ready
+    if: always() && inputs.pr_number != ''
+    permissions:
+      pull-requests: write # to comment the preview URLs on the pull request
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ inputs.pr_number }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      SOURCE_BRANCH: ${{ inputs.source_branch }}
+      SANDBOX: ${{ inputs.sandbox }}
+      FRONT_ONLY: ${{ inputs.front-only }}
+      DEPLOY_RESULT: ${{ (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) && 'failure' || 'success' }}
+      PRO_URL: ${{ needs.deploy-pro-on-firebase-preview-env.outputs.pro_url }}
+      BACKEND_URL: ${{ needs.deploy-preview-env-init.outputs.backend_url }}
+      BACKOFFICE_URL: ${{ needs.deploy-preview-env-init.outputs.backoffice_url }}
+    steps:
+      - name: Comment
+        run: |
+          set -euo pipefail
+
+          if [ "$DEPLOY_RESULT" != "success" ]; then
+            body=":x: Le déploiement de la preview de \`${SOURCE_BRANCH}\` a échoué ([voir le run](${RUN_URL}))."
+          else
+            body=":rocket: Preview de \`${SOURCE_BRANCH}\` déployée ([voir le run](${RUN_URL}))."$'\n\n'
+            body+="| | |"$'\n'"| --- | --- |"$'\n'
+            body+="| Pro | ${PRO_URL} |"$'\n'
+            if [ "$FRONT_ONLY" = "true" ]; then
+              body+="| Back | https://backend.testing.passculture.team (testing, front uniquement) |"$'\n'
+            else
+              body+="| Back | ${BACKEND_URL} |"$'\n'
+              body+="| Backoffice | ${BACKOFFICE_URL} |"$'\n'
+              body+="| Sandbox | ${SANDBOX} |"$'\n'
+            fi
+          fi
+
+          gh pr comment "$PR_NUMBER" --repo "$REPO" --body "$body"

@@ -1,0 +1,76 @@
+name: 0 [CI] Deploy PR preview from a label
+
+# Add one of these labels on a pull request to deploy a preview environment of its branch:
+#   - `deploy-preview`            front only (uses the testing backend)
+#   - `deploy-preview-industrial` front + API, `industrial` sandbox
+#   - `deploy-preview-tiny`       front + API, `tiny` sandbox
+# The label is removed once the deployment is requested: add it again to redeploy.
+# The deployment itself runs from the default branch, as required by the `pcapi-preview` environment,
+# and comments the preview URLs on the pull request when it is done.
+
+on:
+  pull_request:
+    types: [labeled]
+
+permissions: {}
+
+jobs:
+  request-preview-deployment:
+    name: Request the preview deployment
+    # Forks are excluded: they have no access to the secrets anyway. The user adding the label is checked in the first step.
+    if: >-
+      startsWith(github.event.label.name, 'deploy-preview')
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    permissions:
+      actions: write # to dispatch the preview deployment workflow
+      pull-requests: write # to remove the label once the deployment is requested
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      SOURCE_BRANCH: ${{ github.event.pull_request.head.ref }}
+      SENDER: ${{ github.event.sender.login }}
+      LABEL: ${{ github.event.label.name }}
+    steps:
+      - name: Dispatch the preview deployment
+        run: |
+          set -euo pipefail
+
+          # The repository is public: only users with write access (organization members) can request a deployment
+          if ! role=$(gh api "repos/${REPO}/collaborators/${SENDER}/permission" --jq '.role_name'); then
+            echo "::error::Could not read the role of ${SENDER} on ${REPO}"
+            exit 1
+          fi
+          case "$role" in
+            admin | maintain | write) ;;
+            *)
+              echo "::error::${SENDER} has the '${role}' role, at least 'write' is required to deploy a preview"
+              gh api -X DELETE "repos/${REPO}/issues/${PR_NUMBER}/labels/${LABEL}" > /dev/null
+              exit 1
+              ;;
+          esac
+
+          case "$LABEL" in
+            deploy-preview) sandbox=empty; front_only=true ;;
+            deploy-preview-industrial) sandbox=industrial; front_only=false ;;
+            deploy-preview-tiny) sandbox=tiny; front_only=false ;;
+            *)
+              echo "Unknown label '${LABEL}', nothing to deploy"
+              exit 0
+              ;;
+          esac
+
+          gh workflow run ci_deploy_pr_preview.yml \
+            --repo "$REPO" \
+            --ref "$DEFAULT_BRANCH" \
+            -f source_branch="$SOURCE_BRANCH" \
+            -f sandbox="$sandbox" \
+            -f front-only="$front_only" \
+            -f pr_number="$PR_NUMBER"
+
+          gh api -X DELETE "repos/${REPO}/issues/${PR_NUMBER}/labels/${LABEL}" > /dev/null
