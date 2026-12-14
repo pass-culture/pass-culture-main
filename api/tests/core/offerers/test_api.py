@@ -5518,14 +5518,15 @@ class NotifyTaggedVenuesStillClosedTest:
             actionDate=three_months_ago,
         )
 
-        # 1. fetch action history rows
-        # 2. fetch related venues
-        # 3. fetch all history rows for these venues
-        # 4. fetch venues' addresses (through offerer address)
-        # 5. fetch venues' managing offerers
-        # 6. save venue closure notification event for first venue
-        # 7. save venue closure notification event for second venue
-        with assert_num_queries(7):
+        # 1. identify action history rows to fetch
+        # 2. fetch action history rows
+        # 3. fetch related venues
+        # 4. fetch all history rows for these venues
+        # 5. fetch venues' addresses (through offerer address)
+        # 6. fetch venues' managing offerers
+        # 7. save venue closure notification event for first venue
+        # 8. save venue closure notification event for second venue
+        with assert_num_queries(8):
             with atomic():
                 # first call should acknowledge that the venue has been notified
                 offerers_api.notify_tagged_venues_still_closed(30)
@@ -5535,12 +5536,13 @@ class NotifyTaggedVenuesStillClosedTest:
                 TransactionalEmail.VENUE_STILL_NOT_CLOSED_REMINDER.value
             )
 
-        # 1. fetch action history rows
-        # 2. fetch related venues
-        # 3. fetch all history rows for these venues
-        # 4. fetch venues' addresses (through offerer address)
-        # 5. fetch venues' managing offerers
-        with assert_num_queries(5):
+        # 1. identify action history rows to fetch
+        # 2. fetch action history rows
+        # 3. fetch related venues
+        # 4. fetch all history rows for these venues
+        # 5. fetch venues' addresses (through offerer address)
+        # 6. fetch venues' managing offerers
+        with assert_num_queries(6):
             with atomic():
                 offerers_api.notify_tagged_venues_still_closed(30)
             assert len(mails_testing.outbox) == 2  # no new e-mail
