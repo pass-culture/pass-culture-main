@@ -59,6 +59,11 @@ export const IndividualOfferTable = ({
         columns={getIndividualOfferColumns({
           isThing: isThing,
           offerStatus: offerStatus,
+          onOfferRemoved: () => {
+            setLoadedOffers(undefined)
+            setNextPageCursor(null)
+            setSelectedOfferIds(new Set())
+          },
         })}
         data={
           loadedOffers && loadedOffers.length > 0
