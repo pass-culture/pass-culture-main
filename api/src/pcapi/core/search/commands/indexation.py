@@ -30,6 +30,8 @@ class IndexableObjects(enum.Enum):
     VENUES = enum.auto()
 
 
+# interruptible
+# warning: if interrupted, the popped ids are re-queued by clean_indexation_processing_queues after 1 hour
 @blueprint.cli.command("index_offers_in_algolia_by_artist")
 @cron_decorators.log_cron_with_transaction
 @cron_decorators.cron_require_feature(FeatureToggle.ENABLE_RECURRENT_CRON)
@@ -38,6 +40,8 @@ def index_offers_in_algolia_by_artist() -> None:
     search.index_offers_of_artists_in_queue()
 
 
+# interruptible
+# warning: if interrupted, the popped ids are re-queued by clean_indexation_processing_queues after 1 hour
 @blueprint.cli.command("index_offers_in_algolia_by_venue")
 @cron_decorators.log_cron_with_transaction
 @cron_decorators.cron_require_feature(FeatureToggle.ENABLE_RECURRENT_CRON)
@@ -46,6 +50,7 @@ def index_offers_in_algolia_by_venue() -> None:
     search.index_offers_of_venues_in_queue()
 
 
+# interruptible
 @blueprint.cli.command("delete_expired_offers_in_algolia")
 @cron_decorators.log_cron_with_transaction
 @cron_decorators.cron_require_feature(FeatureToggle.ENABLE_RECURRENT_CRON)
@@ -59,6 +64,7 @@ def delete_expired_offers_in_algolia() -> None:
     offers_api.unindex_expired_offers()
 
 
+# interruptible
 @blueprint.cli.command("delete_expired_collective_offers_template_in_algolia")
 @cron_decorators.log_cron_with_transaction
 @cron_decorators.cron_require_feature(FeatureToggle.ENABLE_RECURRENT_CRON)
@@ -67,6 +73,8 @@ def delete_expired_collective_offers_template_in_algolia() -> None:
     unindex_expired_or_archived_collective_offers_template()
 
 
+# interruptible
+# warning: if interrupted, the popped ids are re-queued by clean_indexation_processing_queues after 1 hour
 @blueprint.cli.command("reindex")
 @cron_decorators.log_cron_with_transaction
 @cron_decorators.cron_require_feature(FeatureToggle.ENABLE_RECURRENT_CRON)
@@ -181,6 +189,9 @@ def _reindex_all_venues(algolia_batch_size: int, max_venues: int) -> None:
         logger.info("Reindex %d eligible venues from page %d", len(venue_ids), page)
 
 
+# non-interruptible
+# booking counts are committed by batch before the offers are reindexed: if interrupted,
+# the next run will not detect the change and the offers will never be reindexed
 @blueprint.cli.command("update_products_booking_count_and_reindex_offers")
 @cron_decorators.log_cron_with_transaction
 def update_products_booking_count_and_reindex_offers() -> None:
@@ -209,6 +220,7 @@ def index_offers_staging(clear: bool) -> None:
         search.reindex_offer_ids(batch)
 
 
+# interruptible
 @blueprint.cli.command("clean_indexation_processing_queues")
 @cron_decorators.log_cron_with_transaction
 def clean_indexation_processing_queues() -> None:
