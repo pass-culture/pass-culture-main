@@ -49,17 +49,6 @@ class LocationResponseModelV2(HttpBodyModel):
         )
 
 
-# Legacy (pydantic V1)
-class LocationOnlyOnVenueBodyModel(BaseModel):
-    isVenueLocation: bool
-
-    @validator("isVenueLocation")
-    def validate_is_venue_location(cls, is_venue_location: bool) -> bool:
-        if is_venue_location is not True:
-            raise ValueError()
-        return is_venue_location
-
-
 class LocationBodyModel(offerers_schema.LocationModel):
     isVenueLocation: bool = False
 
