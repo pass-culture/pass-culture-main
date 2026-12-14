@@ -1,7 +1,8 @@
-import { GET_THING_OFFER_QUERY_KEY } from 'commons/config/swrQueryKeys'
 import { useAppSelector } from 'commons/hooks/useAppSelector'
 import { ensureSelectedPartnerVenue } from 'commons/store/user/selectors'
 import { EmptyIndividualOffersContainer } from 'pages/IndividualOffers/IndividualOffersContainer/components/EmptyIndividualOffersContainer/EmptyIndividualOffersContainer'
+import type { FormFilters } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOffersFilters/IndividualOffersFilters'
+import { searchOffersQueryAndKey } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferTable/utils'
 import type { SortTypes } from 'pages/IndividualOffers/IndividualOffersContainer/IndividualOffersContainer'
 import useSWR from 'swr'
 
@@ -14,6 +15,7 @@ type PublishedIndividualOffersContainerProps = {
   isThing: boolean
   counts: OffersCountsResponseModel
   searchButtonId: string
+  searchFilters: FormFilters
   sortType: SortTypes
 }
 
@@ -21,34 +23,33 @@ export const PublishedOffersTables = ({
   isThing,
   counts,
   searchButtonId,
+  searchFilters,
   sortType,
 }: PublishedIndividualOffersContainerProps): JSX.Element => {
   const selectedPartnerVenue = useAppSelector(ensureSelectedPartnerVenue)
 
   const apiCall = isThing ? api.listThingOffers : api.listEventOffers
-  const { data: initialSoldoutdOffers } = useSWR(
-    [GET_THING_OFFER_QUERY_KEY, isThing, sortType, OfferStatus.SOLD_OUT, null],
-    () =>
-      apiCall({
-        query: {
-          venueId: selectedPartnerVenue.id,
-          status: OfferStatus.SOLD_OUT,
-          limit: 3,
-          orderByDesc: sortType === 'sort_desc',
-        },
-      })
+
+  const { query: soldOutQuery, key: soldOutKey } = searchOffersQueryAndKey({
+    venueId: selectedPartnerVenue.id,
+    isThing,
+    sortType,
+    status: OfferStatus.SOLD_OUT,
+    searchFilters,
+  })
+  const { data: initialSoldoutdOffers } = useSWR(soldOutKey, () =>
+    apiCall(soldOutQuery)
   )
-  const { data: initialActiveOffers } = useSWR(
-    [GET_THING_OFFER_QUERY_KEY, isThing, sortType, OfferStatus.ACTIVE, null],
-    () =>
-      apiCall({
-        query: {
-          venueId: selectedPartnerVenue.id,
-          status: OfferStatus.ACTIVE,
-          limit: 3,
-          orderByDesc: sortType === 'sort_desc',
-        },
-      })
+
+  const { query: activeQuery, key: activeKey } = searchOffersQueryAndKey({
+    venueId: selectedPartnerVenue.id,
+    isThing,
+    sortType,
+    status: OfferStatus.ACTIVE,
+    searchFilters,
+  })
+  const { data: initialActiveOffers } = useSWR(activeKey, () =>
+    apiCall(activeQuery)
   )
 
   if (
@@ -73,17 +74,7 @@ export const PublishedOffersTables = ({
         sortType={sortType}
         label="Offres épuisées"
         searchButtonId={searchButtonId}
-        doApiCall={(nextCursor: string | null) => {
-          return apiCall({
-            query: {
-              venueId: selectedPartnerVenue.id,
-              status: OfferStatus.SOLD_OUT,
-              cursor: nextCursor,
-              limit: nextCursor ? 10 : 3,
-              orderByDesc: sortType === 'sort_desc',
-            },
-          })
-        }}
+        searchFilters={searchFilters}
       />
 
       <IndividualOfferTable
@@ -93,17 +84,7 @@ export const PublishedOffersTables = ({
         label="Offres actives"
         searchButtonId={searchButtonId}
         sortType={sortType}
-        doApiCall={(nextCursor: string | null) => {
-          return apiCall({
-            query: {
-              venueId: selectedPartnerVenue.id,
-              status: OfferStatus.ACTIVE,
-              cursor: nextCursor,
-              limit: nextCursor ? 10 : 3,
-              orderByDesc: sortType === 'sort_desc',
-            },
-          })
-        }}
+        searchFilters={searchFilters}
       />
     </>
   )
