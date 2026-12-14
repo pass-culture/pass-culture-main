@@ -9,6 +9,10 @@ import {
   IconPositionEnum,
 } from 'design-system/Button/types'
 import { SearchInput } from 'design-system/SearchInput/SearchInput'
+import {
+  type FormFilters,
+  IndividualOffersFilters,
+} from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOffersFilters/IndividualOffersFilters'
 import { ArchivedOffersTables } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferTable/ArchivedOffersTables'
 import { PendingOffersTables } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferTable/PendingOffersTables'
 import { PublishedOffersTables } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferTable/PublishedOffersTables'
@@ -37,6 +41,13 @@ export const IndividualOffersContainer = (): JSX.Element => {
   const [selectedStatus, setSelectedStatus] =
     useState<OfferStatuses>('published')
   const [selectedSort, setSelectedSort] = useState<SortTypes>('sort_asc')
+  const [isDetailedModalOpen, setIsDetailedModalOpen] = useState(false)
+  const [searchFilters, setSearchFilters] = useState<FormFilters>({
+    physical: false,
+    digital: false,
+    manual: false,
+    synchronized: false,
+  })
 
   const searchButtonId = useId()
   const countQuery = useSWR([GET_OFFERS_COUNTS_QUERY_KEY], () =>
@@ -170,11 +181,7 @@ export const IndividualOffersContainer = (): JSX.Element => {
             variant={ButtonVariant.SECONDARY}
             iconPosition={IconPositionEnum.RIGHT}
             icon={strokeFilterIcon}
-            onClick={() =>
-              setSelectedSort(
-                selectedSort === 'sort_desc' ? 'sort_asc' : 'sort_desc'
-              )
-            }
+            onClick={() => setIsDetailedModalOpen(!isDetailedModalOpen)}
           />
         </div>
       </div>
@@ -186,6 +193,7 @@ export const IndividualOffersContainer = (): JSX.Element => {
               isThing={selectedTab === 'thing'}
               counts={countQuery.data}
               sortType={selectedSort}
+              searchFilters={searchFilters}
             />
           )}
         {!countQuery.isLoading &&
@@ -194,6 +202,7 @@ export const IndividualOffersContainer = (): JSX.Element => {
             <PendingOffersTables
               isThing={selectedTab === 'thing'}
               counts={countQuery.data}
+              searchFilters={searchFilters}
               sortType={selectedSort}
             />
           )}
@@ -203,10 +212,23 @@ export const IndividualOffersContainer = (): JSX.Element => {
             <ArchivedOffersTables
               isThing={selectedTab === 'thing'}
               counts={countQuery.data}
+              searchFilters={searchFilters}
               sortType={selectedSort}
             />
           )}
       </div>
+      {isDetailedModalOpen && (
+        <IndividualOffersFilters
+          isThing={selectedTab === 'thing'}
+          onClose={(filters?: FormFilters) => {
+            if (filters) {
+              setSearchFilters(filters)
+            }
+            setIsDetailedModalOpen(false)
+          }}
+          initialFilters={searchFilters}
+        />
+      )}
     </div>
   )
 }

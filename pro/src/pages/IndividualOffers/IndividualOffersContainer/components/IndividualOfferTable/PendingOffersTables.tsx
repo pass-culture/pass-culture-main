@@ -1,7 +1,8 @@
-import { GET_THING_OFFER_QUERY_KEY } from 'commons/config/swrQueryKeys'
 import { useAppSelector } from 'commons/hooks/useAppSelector'
 import { ensureSelectedPartnerVenue } from 'commons/store/user/selectors'
 import { EmptyIndividualOffersContainer } from 'pages/IndividualOffers/IndividualOffersContainer/components/EmptyIndividualOffersContainer/EmptyIndividualOffersContainer'
+import type { FormFilters } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOffersFilters/IndividualOffersFilters'
+import { searchOffersQueryAndKey } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferTable/utils'
 import type { SortTypes } from 'pages/IndividualOffers/IndividualOffersContainer/IndividualOffersContainer'
 import useSWR from 'swr'
 
@@ -14,53 +15,49 @@ type PublishedIndividualOffersContainerProps = {
   isThing: boolean
   counts: OffersCountsResponseModel
   sortType: SortTypes
+  searchFilters: FormFilters
 }
 
 export const PendingOffersTables = ({
   isThing,
   counts,
   sortType,
+  searchFilters,
 }: PublishedIndividualOffersContainerProps): JSX.Element => {
   const selectedPartnerVenue = useAppSelector(ensureSelectedPartnerVenue)
 
   const apiCall = isThing ? api.listThingOffers : api.listEventOffers
-  const { data: initialScheduledOffers } = useSWR(
-    [GET_THING_OFFER_QUERY_KEY, isThing, sortType, OfferStatus.SCHEDULED, null],
-    () =>
-      apiCall({
-        query: {
-          venueId: selectedPartnerVenue.id,
-          status: OfferStatus.SCHEDULED,
-          limit: 3,
-          orderByDesc: sortType === 'sort_desc',
-        },
-      })
+  const { query: scheduledQuery, key: scheduledKey } = searchOffersQueryAndKey({
+    venueId: selectedPartnerVenue.id,
+    isThing,
+    sortType,
+    status: OfferStatus.SCHEDULED,
+    searchFilters,
+  })
+  const { data: initialScheduledOffers } = useSWR(scheduledKey, () =>
+    apiCall(scheduledQuery)
   )
 
-  const { data: initialDraftOffers } = useSWR(
-    [GET_THING_OFFER_QUERY_KEY, isThing, sortType, OfferStatus.DRAFT, null],
-    () =>
-      apiCall({
-        query: {
-          venueId: selectedPartnerVenue.id,
-          status: OfferStatus.DRAFT,
-          limit: 3,
-          orderByDesc: sortType === 'sort_desc',
-        },
-      })
+  const { query: draftQuery, key: draftKey } = searchOffersQueryAndKey({
+    venueId: selectedPartnerVenue.id,
+    isThing,
+    sortType,
+    status: OfferStatus.SCHEDULED,
+    searchFilters,
+  })
+  const { data: initialDraftOffers } = useSWR(draftKey, () =>
+    apiCall(draftQuery)
   )
 
-  const { data: initialPendingOffers } = useSWR(
-    [GET_THING_OFFER_QUERY_KEY, isThing, sortType, OfferStatus.PENDING, null],
-    () =>
-      apiCall({
-        query: {
-          venueId: selectedPartnerVenue.id,
-          status: OfferStatus.PENDING,
-          limit: 3,
-          orderByDesc: sortType === 'sort_desc',
-        },
-      })
+  const { query: pendingQuery, key: pendingKey } = searchOffersQueryAndKey({
+    venueId: selectedPartnerVenue.id,
+    isThing,
+    sortType,
+    status: OfferStatus.SCHEDULED,
+    searchFilters,
+  })
+  const { data: initialPendingOffers } = useSWR(pendingKey, () =>
+    apiCall(pendingQuery)
   )
 
   if (
@@ -68,6 +65,7 @@ export const PendingOffersTables = ({
     (!isThing && counts.events.total === 0) ||
     (initialScheduledOffers?.total === 0 &&
       initialDraftOffers?.total === 0 &&
+      initialPendingOffers?.total === 0 &&
       initialPendingOffers?.total === 0)
   ) {
     return (
@@ -86,17 +84,7 @@ export const PendingOffersTables = ({
         offerStatus={OfferStatus.SCHEDULED}
         label="Offres programmées"
         sortType={sortType}
-        doApiCall={(nextCursor: string | null) => {
-          return apiCall({
-            query: {
-              venueId: selectedPartnerVenue.id,
-              status: OfferStatus.SCHEDULED,
-              cursor: nextCursor,
-              limit: nextCursor ? 10 : 3,
-              orderByDesc: sortType === 'sort_desc',
-            },
-          })
-        }}
+        searchFilters={searchFilters}
       />
 
       <IndividualOfferTable
@@ -105,17 +93,7 @@ export const PendingOffersTables = ({
         offerStatus={OfferStatus.DRAFT}
         label="Offres brouillons"
         sortType={sortType}
-        doApiCall={(nextCursor: string | null) => {
-          return apiCall({
-            query: {
-              venueId: selectedPartnerVenue.id,
-              status: OfferStatus.DRAFT,
-              cursor: nextCursor,
-              limit: nextCursor ? 10 : 3,
-              orderByDesc: sortType === 'sort_desc',
-            },
-          })
-        }}
+        searchFilters={searchFilters}
       />
 
       <IndividualOfferTable
@@ -124,17 +102,7 @@ export const PendingOffersTables = ({
         offerStatus={OfferStatus.PENDING}
         label="Offres en instruction"
         sortType={sortType}
-        doApiCall={(nextCursor: string | null) => {
-          return apiCall({
-            query: {
-              venueId: selectedPartnerVenue.id,
-              status: OfferStatus.PENDING,
-              cursor: nextCursor,
-              limit: nextCursor ? 10 : 3,
-              orderByDesc: sortType === 'sort_desc',
-            },
-          })
-        }}
+        searchFilters={searchFilters}
       />
     </>
   )

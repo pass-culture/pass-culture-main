@@ -1,9 +1,10 @@
-import { GET_THING_OFFER_QUERY_KEY } from 'commons/config/swrQueryKeys'
 import { useAppSelector } from 'commons/hooks/useAppSelector'
 import { ensureSelectedPartnerVenue } from 'commons/store/user/selectors'
 import { withVenueHelpers } from 'commons/utils/withVenueHelpers'
 import strokeNoBooking from 'icons/stroke-no-booking.svg'
 import { getIndividualOfferColumns } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferColumns/IndividualOfferColumns'
+import type { FormFilters } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOffersFilters/IndividualOffersFilters'
+import { searchOffersQueryAndKey } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferTable/utils'
 import type { SortTypes } from 'pages/IndividualOffers/IndividualOffersContainer/IndividualOffersContainer'
 import { useState } from 'react'
 import useSWR from 'swr'
@@ -12,20 +13,18 @@ import { Table, TableVariant } from 'ui-kit/Table/Table'
 
 import {
   type EventOfferResponseModel,
-  type ListEventOffersResponseModel,
-  type ListThingOffersResponseModel,
   OfferStatus,
   type ThingOfferResponseModel,
 } from '@/apiClient/v1'
+
+import { api } from 'apiClient/api'
 
 export type IndividualOfferTableProps = {
   label: string
   isThing: boolean
   offerStatus: OfferStatus
   sortType: SortTypes
-  doApiCall: (
-    cusror: string | null
-  ) => Promise<ListThingOffersResponseModel | ListEventOffersResponseModel>
+  searchFilters: FormFilters
 }
 
 export const IndividualOfferTable = ({
@@ -33,7 +32,7 @@ export const IndividualOfferTable = ({
   isThing,
   offerStatus,
   sortType,
-  doApiCall,
+  searchFilters,
 }: IndividualOfferTableProps): JSX.Element | null => {
   const selectedPartnerVenue = useAppSelector(ensureSelectedPartnerVenue)
   const isClosed = withVenueHelpers(selectedPartnerVenue).isClosed
@@ -45,10 +44,16 @@ export const IndividualOfferTable = ({
     ThingOfferResponseModel[] | EventOfferResponseModel[] | undefined
   >()
 
-  const { data: offers, isLoading } = useSWR(
-    [GET_THING_OFFER_QUERY_KEY, isThing, sortType, offerStatus, nextPageCursor],
-    () => doApiCall(nextPageCursor)
-  )
+  const { key, query } = searchOffersQueryAndKey({
+    venueId: selectedPartnerVenue?.id,
+    isThing,
+    sortType,
+    status: offerStatus,
+    searchFilters,
+    nextCursor: nextPageCursor,
+  })
+  const apiCall = isThing ? api.listThingOffers : api.listEventOffers
+  const { data: offers, isLoading } = useSWR(key, () => apiCall(query))
 
   if (offers?.total === 0) {
     return null
