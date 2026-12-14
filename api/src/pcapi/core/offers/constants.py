@@ -6,7 +6,7 @@ from pcapi.core.finance.utils import CurrencyEnum
 
 
 MAX_OFFER_NAME_LENGTH: typing.Final = 90
-MAX_OFFER_VIDEO_DESCRIPTION_LENGTH: typing.Final = 150
+MAX_OFFER_VIDEO_DESCRIPTION_LENGTH: typing.Final = 3000
 
 OFFERS_RECAP_LIMIT: typing.Final = 101
 OFFERS_PER_PAGE: typing.Final = 10

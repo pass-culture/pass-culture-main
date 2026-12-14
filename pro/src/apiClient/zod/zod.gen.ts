@@ -3075,7 +3075,7 @@ export const zStatisticsModel = z.object({
  * UpdateOfferVideoBodyModel
  */
 export const zUpdateOfferVideoBodyModel = z.object({
-    videoDescription: z.string().max(150).nullish().default(null),
+    videoDescription: z.string().max(3000).nullish().default(null),
     videoUrl: z.string().nullable()
 });
 
