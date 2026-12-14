@@ -675,6 +675,10 @@ export type CollectiveOfferInstitutionModel = {
      */
     city: string;
     /**
+     * Id
+     */
+    id: number;
+    /**
      * Institutionid
      */
     institutionId: string;
@@ -1665,6 +1669,10 @@ export type EducationalInstitutionsQueryModel = {
      * Perpagelimit
      */
     perPageLimit?: number;
+    /**
+     * Q
+     */
+    q?: string | null;
 };
 
 /**
@@ -9046,6 +9054,10 @@ export type getEducationalInstitutionsData = {
          * Page
          */
         page?: number;
+        /**
+         * Q
+         */
+        q?: string | null;
     };
     url: '/educational_institutions';
 };

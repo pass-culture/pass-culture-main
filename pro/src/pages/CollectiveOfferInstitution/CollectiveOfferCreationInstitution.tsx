@@ -1,14 +1,11 @@
 import { useLocation } from 'react-router'
-import useSWR from 'swr'
 
-import { GET_EDUCATIONAL_INSTITUTIONS_QUERY_KEY } from '@/commons/config/swrQueryKeys'
 import {
   isCollectiveOfferTemplate,
   Mode,
 } from '@/commons/core/OfferEducational/types'
 import { extractInitialInstitutionValues } from '@/commons/core/OfferEducational/utils/extractInitialInstitutionValues'
 import { assertOrFrontendError } from '@/commons/errors/assertOrFrontendError'
-import { isCollectiveInstitutionEditable } from '@/commons/utils/isActionAllowedOnCollectiveOffer'
 import { queryParamsFromOfferer } from '@/commons/utils/queryParamsFromOfferer'
 import {
   type MandatoryCollectiveOfferFromParamsProps,
@@ -17,8 +14,6 @@ import {
 import { CollectiveOfferLayout } from '@/pages/CollectiveOffer/CollectiveOfferLayout/CollectiveOfferLayout'
 import { CollectiveOfferInstitutionScreen } from '@/pages/CollectiveOfferInstitution/components/CollectiveOfferInstitution/CollectiveOfferInstitution'
 
-import { getEducationalInstitutions } from './commons/utils/getEducationalInstitutions'
-
 export const CollectiveOfferCreationInstitution = ({
   offer,
   isTemplate,
@@ -26,13 +21,6 @@ export const CollectiveOfferCreationInstitution = ({
   const location = useLocation()
   const isCreation = !location.pathname.includes('edition')
   const { requete: requestId } = queryParamsFromOfferer(location)
-  const isInstitutionEditable = isCollectiveInstitutionEditable(offer)
-
-  const educationalInstitutionsQuery = useSWR(
-    isInstitutionEditable ? [GET_EDUCATIONAL_INSTITUTIONS_QUERY_KEY] : null,
-    () => getEducationalInstitutions(),
-    { fallbackData: [] }
-  )
 
   assertOrFrontendError(
     !isCollectiveOfferTemplate(offer),
@@ -55,14 +43,6 @@ export const CollectiveOfferCreationInstitution = ({
       <CollectiveOfferInstitutionScreen
         mode={Mode.CREATION}
         initialValues={initialValues}
-        institutions={
-          isInstitutionEditable
-            ? educationalInstitutionsQuery.data
-            : offer.institution
-              ? [offer.institution]
-              : []
-        }
-        isLoadingInstitutions={educationalInstitutionsQuery.isLoading}
         offer={offer}
         requestId={requestId}
       />

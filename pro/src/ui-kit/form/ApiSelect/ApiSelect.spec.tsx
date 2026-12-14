@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axe } from 'vitest-axe'
 
@@ -106,6 +106,50 @@ describe('ApiSelect', () => {
       label: 'option-label',
       thumbUrl: 'option-thumbUrl',
     })
+  })
+
+  it('should update the displayed value when the parent initializes it later', () => {
+    const { rerender } = renderApiSelect({ value: '' })
+    rerender(
+      <ApiSelect
+        name={name}
+        label={apiSelectLabel}
+        onSelect={mockOnSelect}
+        searchApi={mockSearchApi}
+        onReset={mockOnReset}
+        value="Initial selection"
+      />
+    )
+
+    expect(screen.getByLabelText(/any-label/)).toHaveValue('Initial selection')
+  })
+
+  it('should ignore a response from an older search', async () => {
+    let resolveFirst!: (options: ApiOption[]) => void
+    mockSearchApi
+      .mockImplementationOnce(
+        () =>
+          new Promise<ApiOption[]>((resolve) => {
+            resolveFirst = resolve
+          })
+      )
+      .mockResolvedValueOnce([{ value: 'new', label: 'second result' }])
+    renderApiSelect({
+      onCreate: undefined,
+      searchInOptions: (options) => options,
+    })
+
+    const input = screen.getByLabelText(/any-label/)
+    await userEvent.type(input, 'first')
+    await waitFor(() => expect(mockSearchApi).toHaveBeenCalledWith('first'))
+    await userEvent.clear(input)
+    await userEvent.type(input, 'second')
+    expect(await screen.findByText('second result')).toBeInTheDocument()
+    await act(() => {
+      resolveFirst([{ value: 'old', label: 'first result' }])
+    })
+    expect(screen.queryByText('first result')).not.toBeInTheDocument()
+    expect(screen.getByText('second result')).toBeInTheDocument()
   })
 
   it('should create new option', async () => {

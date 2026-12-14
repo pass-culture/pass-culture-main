@@ -59,6 +59,7 @@ class GetCollectiveOfferRequestTest:
             "phoneNumber": request.phoneNumber,
             "dateCreated": request.dateCreated.isoformat(),
             "institution": {
+                "id": request.educationalInstitution.id,
                 "institutionId": request.educationalInstitution.institutionId,
                 "institutionType": request.educationalInstitution.institutionType,
                 "name": request.educationalInstitution.name,

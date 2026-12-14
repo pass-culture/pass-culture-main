@@ -703,6 +703,7 @@ class CollectiveOfferRedactorModel(HttpBodyModel):
 
 
 class CollectiveOfferInstitutionModel(HttpBodyModel):
+    id: int
     institutionId: str
     institutionType: str
     name: str

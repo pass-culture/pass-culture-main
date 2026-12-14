@@ -383,6 +383,7 @@ export const defaultGetCollectiveOfferRequest: GetCollectiveOfferRequestResponse
     totalTeachers: null,
     comment: 'comment',
     institution: {
+      id: 1,
       city: 'Paris',
       institutionId: 'ABC123',
       institutionType: 'LYCEE',

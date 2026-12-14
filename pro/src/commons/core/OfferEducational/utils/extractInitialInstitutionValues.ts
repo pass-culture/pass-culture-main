@@ -17,7 +17,10 @@ export const formatInstitutionDisplayName = (
 }
 
 export const extractInitialInstitutionValues = (
-  institution?: EducationalInstitutionResponseModel | null,
+  institution?:
+    | EducationalInstitutionResponseModel
+    | CollectiveOfferInstitutionModel
+    | null,
   teacher?: EducationalRedactorResponseModel | null,
   requestInformations?: GetCollectiveOfferRequestResponseModel | null
 ): InstitutionFormValues => {

@@ -51,6 +51,7 @@ vi.mock('react-router', async () => {
 describe('CollectiveOfferFromRequest', () => {
   const snackBarError = vi.fn()
   const institution = {
+    id: 1,
     city: 'Paris',
     institutionId: '123456',
     institutionType: 'LYCEE POLYVALENT',
