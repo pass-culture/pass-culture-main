@@ -3955,7 +3955,8 @@ def _has_venue_already_been_notified(venue: models.Venue) -> bool:
 
 
 def notify_tagged_venues_still_closed(days_count: int) -> None:
-    query = history_repository.get_events_regarding_venue_closure_before(days_count)
+    query = history_repository.get_lastest_event_related_to_venue_closure_in_the_last_days(days_count)
+
     query = query.options(
         sa_orm.selectinload(history_models.ActionHistory.venue)
         .selectinload(offerers_models.Venue.offererAddress)
@@ -4000,7 +4001,7 @@ def notify_tagged_venues_still_closed(days_count: int) -> None:
 
 
 def force_close_venue_after_closure_tag(days_count: int) -> None:
-    query = history_repository.get_events_regarding_venue_closure_before(days_count)
+    query = history_repository.get_lastest_event_related_to_venue_closure_in_the_last_days(days_count)
     events = query.options(
         sa_orm.selectinload(history_models.ActionHistory.venue)
         .selectinload(models.Venue.managingOfferer)
