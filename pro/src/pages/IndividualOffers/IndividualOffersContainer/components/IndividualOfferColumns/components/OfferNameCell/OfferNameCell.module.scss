@@ -8,12 +8,17 @@
 .title-column {
   min-width: rem.torem(200px);
 
+  @media (min-width: size.$laptop) {
+    min-width: 0;
+  }
+
   &-with-thumb {
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: flex-start;
     gap: var(--size-spacing-s);
+    min-width: 0;
   }
 
   &-name {
@@ -21,10 +26,22 @@
 
     display: block;
     overflow-wrap: anywhere;
+
+    @media (min-width: size.$laptop) {
+      overflow: hidden;
+      overflow-wrap: normal;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  &-text {
+    min-width: 0;
   }
 
   &-thumb {
     display: block;
     width: fit-content;
+    flex-shrink: 0;
   }
 }

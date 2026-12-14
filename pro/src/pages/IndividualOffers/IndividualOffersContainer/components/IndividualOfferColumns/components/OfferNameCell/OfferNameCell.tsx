@@ -42,8 +42,10 @@ export const OfferNameCell = ({ offer, offerLink }: OfferNameCellProps) => {
         <div className={styles['title-column-thumb']}>
           <Thumb url={offer.thumbUrl} size="small" />
         </div>
-        <div>
-          <p className={styles['title-column-name']}>{offer.name}</p>
+        <div className={styles['title-column-text']}>
+          <p className={styles['title-column-name']} title={offer.name}>
+            {offer.name}
+          </p>
         </div>
       </Link>
     </div>

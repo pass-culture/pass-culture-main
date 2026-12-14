@@ -71,7 +71,7 @@ interface ButtonBaseProps {
   /**
    * The tooltip of the button
    */
-  tooltip?: string
+  tooltip?: React.ReactNode
   /**
    ******************* Icon props *******************
    */

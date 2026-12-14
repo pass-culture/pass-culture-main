@@ -1,3 +1,4 @@
+import classNames from 'classnames'
 import { GET_THING_OFFER_QUERY_KEY } from 'commons/config/swrQueryKeys'
 import { useAppSelector } from 'commons/hooks/useAppSelector'
 import { ensureSelectedPartnerVenue } from 'commons/store/user/selectors'
@@ -17,6 +18,8 @@ import {
   type ThingOfferResponseModel,
 } from '@/apiClient/v1'
 import { useActiveFeature } from '@/commons/hooks/useActiveFeature'
+
+import styles from './IndividualOfferTable.module.scss'
 
 export type IndividualOfferTableProps = {
   label: string
@@ -58,6 +61,9 @@ export const IndividualOfferTable = ({
   return (
     <Accordion label={label} titleTag="h2">
       <Table
+        className={classNames(styles['offers-table'], {
+          [styles['things']]: isThing,
+        })}
         title="Offres individuelles"
         a11ySummary="Chaque ligne correspond à une offre individuelle. Les colonnes présentent son nom, sa localisation, ses stocks, sa publication et ses réservations."
         columns={getIndividualOfferColumns({
@@ -65,6 +71,11 @@ export const IndividualOfferTable = ({
           offerStatus: offerStatus,
           searchButtonId: searchButtonId,
           isNFDEnabled: isNFDEnabled,
+          onOfferRemoved: () => {
+            setLoadedOffers(undefined)
+            setNextPageCursor(null)
+            setSelectedOfferIds(new Set())
+          },
         })}
         data={
           loadedOffers && loadedOffers.length > 0
