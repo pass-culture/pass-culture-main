@@ -284,8 +284,9 @@ const IndividualOfferV2TarifModalites = () => {
                   <FormLayout.Row mdSpaceAfter>
                     <DatePicker
                       {...form.register('bookingLimitDatetime')}
-                      label="Date"
+                      label="Dernier jour pour réserver"
                       required
+                      subTitle="Ce jour est inclus."
                       error={
                         form.formState.errors.bookingLimitDatetime?.message
                       }
