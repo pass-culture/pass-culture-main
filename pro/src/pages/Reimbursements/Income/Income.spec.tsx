@@ -1,5 +1,10 @@
-import { screen } from '@testing-library/react'
+import {
+  screen,
+  waitFor,
+  waitForElementToBeRemoved,
+} from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
+import { SWRConfig } from 'swr'
 import { axe } from 'vitest-axe'
 
 import { api } from '@/apiClient/api'
@@ -16,6 +21,7 @@ import { sharedCurrentUserFactory } from '@/commons/utils/factories/storeFactori
 import { makeVenueListItemResponseModel } from '@/commons/utils/factories/venueFactories'
 import { renderWithProviders } from '@/commons/utils/renderWithProviders'
 
+import { CancelablePromise } from 'apiClient/compat'
 import { Component as Income } from './Income'
 import { isCollectiveAndIndividualRevenue, isCollectiveRevenue } from './utils'
 
@@ -69,18 +75,32 @@ const user = sharedCurrentUserFactory()
 const renderIncome = (
   venues: VenueListItemResponseModel[] = MOCK_DATA.venues
 ) => {
-  return renderWithProviders(<Income />, {
-    user,
-    storeOverrides: {
-      user: {
-        venues,
-        currentUser: user,
-        selectedAdminOfferer: {
-          ...defaultGetOffererResponseModel,
+  return renderWithProviders(
+    <SWRConfig
+      value={{
+        // Ensure a fresh, isolated cache per test run
+        provider: () => new Map(),
+        dedupingInterval: 0,
+        revalidateOnFocus: false,
+        revalidateOnReconnect: false,
+        shouldRetryOnError: false,
+      }}
+    >
+      <Income />
+    </SWRConfig>,
+    {
+      user,
+      storeOverrides: {
+        user: {
+          venues,
+          currentUser: user,
+          selectedAdminOfferer: {
+            ...defaultGetOffererResponseModel,
+          },
         },
       },
-    },
-  })
+    }
+  )
 }
 
 vi.mock('@/apiClient/api', () => ({
@@ -262,12 +282,20 @@ describe('Income', () => {
       expect(api.getStatistics).toHaveBeenCalledTimes(1)
     })
 
-    it('should attempt to fetch income data with the selected venues and display a loading spinner meanwhile', async () => {
-      vi.spyOn(api, 'getStatistics').mockResolvedValue({
-        incomeByYear: MOCK_DATA.incomeByYear,
-      })
+    it('should attempt to fetch income data with the selected venues', async () => {
+      vi.spyOn(api, 'getStatistics').mockImplementation(
+        () =>
+          new CancelablePromise<StatisticsModel>((resolve) =>
+            setTimeout(
+              () => resolve({ incomeByYear: MOCK_DATA.incomeByYear }),
+              500
+            )
+          )
+      )
 
       renderIncome()
+
+      expect(api.getStatistics).toHaveBeenCalledOnce()
 
       expect(
         await screen.findByRole('button', {
@@ -281,10 +309,14 @@ describe('Income', () => {
       const unselectedVenue = deleteVenueButtons[0]
       await userEvent.click(unselectedVenue)
 
-      await screen.findByTestId('income-spinner')
+      await waitForElementToBeRemoved(() =>
+        screen.queryByTestId('income-spinner')
+      )
 
-      expect(api.getStatistics).toHaveBeenNthCalledWith(2, {
-        query: { venueIds: [2] },
+      await waitFor(() => {
+        expect(api.getStatistics).toHaveBeenNthCalledWith(2, {
+          query: { venueIds: [2] },
+        })
       })
     })
   })
