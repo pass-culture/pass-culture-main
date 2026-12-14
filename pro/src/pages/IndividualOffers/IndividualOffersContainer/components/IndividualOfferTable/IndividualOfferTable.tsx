@@ -65,6 +65,11 @@ export const IndividualOfferTable = ({
           offerStatus: offerStatus,
           searchButtonId: searchButtonId,
           isNFDEnabled: isNFDEnabled,
+          onOfferRemoved: () => {
+            setLoadedOffers(undefined)
+            setNextPageCursor(null)
+            setSelectedOfferIds(new Set())
+          },
         })}
         data={
           loadedOffers && loadedOffers.length > 0
