@@ -19,12 +19,17 @@ export type ApiSelectProps<T extends ApiOption> = Readonly<{
   onSelect(option: T | undefined): void
   onCreate?(value: string): void
   onReset(): void
+  onSearch?(searchText: string): void
   searchApi: (searchText: string) => Promise<T[]>
   onSearchError?(): void
   searchInOptions?: (options: SelectOption[], pattern: string) => SelectOption[]
   value?: string
   thumbPlaceholder?: string
   requiredIndicator?: RequiredIndicator
+  shouldResetOnOpen?: boolean
+  searchOnMount?: boolean
+  searchOnBlur?: boolean
+  searchContext?: string
 }>
 
 export function ApiSelect<T extends ApiOption>({
@@ -39,12 +44,17 @@ export function ApiSelect<T extends ApiOption>({
   onSelect,
   onCreate,
   onReset,
+  onSearch,
   searchApi,
   onSearchError,
   searchInOptions,
   value: currentValue,
   thumbPlaceholder,
   requiredIndicator,
+  shouldResetOnOpen = false,
+  searchOnMount = true,
+  searchOnBlur = true,
+  searchContext,
 }: ApiSelectProps<T>) {
   const [options, setOptions] = useState<SelectOption[]>([])
   const [value, setValue] = useState<string>(currentValue ?? '')
@@ -56,11 +66,12 @@ export function ApiSelect<T extends ApiOption>({
 
   const fetchOptions = useCallback(
     async (searchText: string, version: number) => {
+      if (version !== searchVersion.current) {
+        return
+      }
       if (searchText.trim().length < minSearchLength) {
-        if (version === searchVersion.current) {
-          optionsMap.current = new Map()
-          setOptions([])
-        }
+        optionsMap.current = new Map()
+        setOptions([])
         return
       }
 
@@ -106,9 +117,25 @@ export function ApiSelect<T extends ApiOption>({
     DEBOUNCE_TIME_BEFORE_REQUEST
   )
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only invalidate when the search context changes
+  useEffect(() => {
+    ++searchVersion.current
+    debouncedOnSearch.cancel?.()
+    optionsMap.current = new Map()
+    selectedLabel.current = undefined
+    setOptions([])
+    return () => {
+      ++searchVersion.current
+      debouncedOnSearch.cancel?.()
+    }
+  }, [searchContext])
+
   // biome-ignore lint/correctness/useExhaustiveDependencies: only run on mount
   useEffect(() => {
-    value && !disabled && void fetchOptions(value, searchVersion.current)
+    value &&
+      !disabled &&
+      searchOnMount &&
+      void fetchOptions(value, searchVersion.current)
   }, [])
 
   useEffect(() => {
@@ -122,6 +149,7 @@ export function ApiSelect<T extends ApiOption>({
       name={name}
       label={label}
       options={options}
+      shouldResetOnOpen={shouldResetOnOpen}
       searchInOptions={searchInOptions}
       thumbPlaceholder={thumbPlaceholder}
       description={description}
@@ -129,6 +157,7 @@ export function ApiSelect<T extends ApiOption>({
         const version = ++searchVersion.current
         optionsMap.current = new Map()
         setOptions([])
+        onSearch?.(searchText)
         if (searchText === '') {
           onReset()
         }
@@ -139,6 +168,7 @@ export function ApiSelect<T extends ApiOption>({
         const selectedOption = optionsMap.current.get(event.target.value)
         if (selectedOption) {
           ++searchVersion.current
+          debouncedOnSearch.cancel?.()
           selectedLabel.current = {
             value: selectedOption.value,
             label: selectedOption.label,
@@ -156,7 +186,12 @@ export function ApiSelect<T extends ApiOption>({
             ? previousSelection.label
             : (currentValue ?? '')
         )
-        debouncedOnSearch(currentValue ?? '', ++searchVersion.current)
+        const version = ++searchVersion.current
+        if (searchOnBlur) {
+          debouncedOnSearch(currentValue ?? '', version)
+        } else {
+          debouncedOnSearch.cancel?.()
+        }
       }}
       creatableOption={onCreate && creatableOption}
       disabled={disabled}
