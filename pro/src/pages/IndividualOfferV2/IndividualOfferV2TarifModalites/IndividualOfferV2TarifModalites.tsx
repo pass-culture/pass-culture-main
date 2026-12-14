@@ -135,6 +135,12 @@ const IndividualOfferV2TarifModalites = () => {
       'Offer is missing when submitting "Tarifs et modalités" step.'
     )
 
+    const hasExistingStock = Boolean(getStocksQuery.data?.stocks.length)
+    const hasChanges =
+      form.formState.isDirty ||
+      isNotify !== Boolean(initialValues?.bookingEmail) ||
+      hasBookingLimit !== Boolean(initialValues?.bookingLimitDatetime)
+
     try {
       await mutate(
         [GET_OFFER_QUERY_KEY, offer.id],
@@ -162,7 +168,7 @@ const IndividualOfferV2TarifModalites = () => {
         { revalidate: false }
       )
 
-      hasSavedOfferRef.current = true
+      hasSavedOfferRef.current = hasExistingStock && hasChanges
 
       return true
     } catch (error) {
