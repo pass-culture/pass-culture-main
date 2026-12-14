@@ -3940,12 +3940,12 @@ def detect_unexpected_venue_status(apply: bool, days_count: int) -> None:
 
 
 def _has_venue_already_been_notified(venue: models.Venue) -> bool:
-    closure_types = (
+    closing = (
         history_constants.ActionType.VENUE_ADD_CLOSURE_TAG,
         history_constants.ActionType.VENUE_CLOSURE_NOTIFICATION,
     )
 
-    closure_events = [event for event in venue.action_history if event.actionType in closure_types]
+    closure_events = [event for event in venue.action_history if event.actionType in closing and event.actionDate]
     closure_events = sorted(closure_events, key=lambda e: e.actionDate, reverse=True)
 
     try:
