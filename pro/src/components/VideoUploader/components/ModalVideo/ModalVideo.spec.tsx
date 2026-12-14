@@ -101,6 +101,31 @@ describe('ModalVideo', () => {
     expect(screen.getByLabelText('Lien URL Youtube')).toBeInTheDocument()
   })
 
+  it('should show an error when adding a video without a URL', async () => {
+    const getMetadata = vi.spyOn(api, 'getOfferVideoMetadata')
+    renderWithProviders(
+      <VideoUploaderContextProvider offerId={1} initialVideoData={{}}>
+        <ModalVideo
+          isOpen
+          onClose={() => {}}
+          addVideoRef={{ current: null }}
+          editVideoRef={{ current: null }}
+        />
+      </VideoUploaderContextProvider>
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Ajouter' }))
+
+    const videoUrl = screen.getByRole('textbox', { name: 'Lien URL Youtube' })
+    expect(videoUrl).toHaveAttribute('aria-invalid', 'true')
+    expect(videoUrl).toHaveAccessibleDescription(
+      expect.stringContaining(
+        'Veuillez renseigner une URL provenant de la plateforme Youtube. Les chaînes ne sont pas acceptées.'
+      )
+    )
+    expect(getMetadata).not.toHaveBeenCalled()
+  })
+
   it('should show the video description field when the checkbox is checked', async () => {
     const offer = getIndividualOfferFactory({ videoData: {} })
 
@@ -134,6 +159,8 @@ describe('ModalVideo', () => {
     const description = screen.getByRole('textbox', {
       name: /^Description textuelle pour les malvoyants/,
     })
+    expect(description).toHaveAttribute('maxLength', '3000')
+    expect(screen.getByText('0/3000')).toBeInTheDocument()
     await user.type(description, 'Description de la vidéo')
     expect(description).toHaveValue('Description de la vidéo')
 
