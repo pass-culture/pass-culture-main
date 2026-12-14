@@ -16,6 +16,46 @@ class Return200Test:
     # count active educational_institution
     # select educational_institution
 
+    @pytest.mark.parametrize(
+        "search",
+        ("lycee simone havre", "SIMONE", "0761234A", "lycée"),
+    )
+    def test_search_institutions(self, client: TestClient, search: str) -> None:
+        institution = EducationalInstitutionFactory(
+            name="Simone Veil", institutionType="Lycée", city="Le Havre", institutionId="0761234A"
+        )
+        EducationalInstitutionFactory(name="Autre", institutionType="Collège", city="Paris")
+        pro_user = users_factories.ProFactory()
+
+        response = client.with_session_auth(pro_user.email).get("/educational_institutions", params={"q": search})
+
+        assert response.status_code == 200
+        assert [result["id"] for result in response.json["educationalInstitutions"]] == [institution.id]
+
+    def test_search_institutions_with_ligatures(self, client: TestClient) -> None:
+        institution = EducationalInstitutionFactory(name="Sacré Cœur")
+        pro_user = users_factories.ProFactory()
+
+        response = client.with_session_auth(pro_user.email).get("/educational_institutions", params={"q": "cœur"})
+
+        assert response.status_code == 200
+        assert [result["id"] for result in response.json["educationalInstitutions"]] == [institution.id]
+
+    def test_search_institutions_with_pagination(self, client: TestClient) -> None:
+        EducationalInstitutionFactory(name="Lycée A", city="Le Havre")
+        institution2 = EducationalInstitutionFactory(name="Lycée B", city="Le Havre")
+        EducationalInstitutionFactory(name="Lycée C", city="Paris")
+        pro_user = users_factories.ProFactory()
+
+        response = client.with_session_auth(pro_user.email).get(
+            "/educational_institutions", params={"q": "Le Havre", "perPageLimit": 1, "page": 2}
+        )
+
+        assert response.status_code == 200
+        assert [result["id"] for result in response.json["educationalInstitutions"]] == [institution2.id]
+        assert response.json["total"] == 2
+        assert response.json["pages"] == 2
+
     def test_get_educational_institutions(self, client: TestClient) -> None:
         institution1 = EducationalInstitutionFactory(
             name="aaaaaaaaaaaaaaaaa",

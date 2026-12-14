@@ -28,7 +28,9 @@ def get_educational_institutions(
 ) -> educational_institutions.EducationalInstitutionsResponseModel:
     offset = (query.per_page_limit * (query.page - 1)) if query.page > 0 else 0
 
-    institutions, total = repository.get_all_educational_institutions(offset=offset, limit=query.per_page_limit)
+    institutions, total = repository.get_all_educational_institutions(
+        offset=offset, limit=query.per_page_limit, q=query.q
+    )
 
     return educational_institutions.EducationalInstitutionsResponseModel(
         educational_institutions=[

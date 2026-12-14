@@ -399,6 +399,7 @@ export const zCollectiveOfferDisplayedStatus = z.enum([
  */
 export const zCollectiveOfferInstitutionModel = z.object({
     city: z.string(),
+    id: z.int(),
     institutionId: z.string(),
     institutionType: z.string(),
     name: z.string(),
@@ -809,7 +810,8 @@ export const zEducationalInstitutionResponseModel = z.object({
  */
 export const zEducationalInstitutionsQueryModel = z.object({
     page: z.int().gte(1).optional().default(1),
-    perPageLimit: z.int().gte(1).lte(1000).optional().default(1000)
+    perPageLimit: z.int().gte(1).lte(1000).optional().default(1000),
+    q: z.string().nullish().default(null)
 });
 
 /**
@@ -4154,7 +4156,8 @@ export const zEditCollectiveStockResponse = zCollectiveStockResponseModel;
 
 export const zGetEducationalInstitutionsQuery = z.object({
     perPageLimit: z.int().gte(1).lte(1000).optional().default(1000),
-    page: z.int().gte(1).optional().default(1)
+    page: z.int().gte(1).optional().default(1),
+    q: z.string().nullish().default(null)
 });
 
 /**

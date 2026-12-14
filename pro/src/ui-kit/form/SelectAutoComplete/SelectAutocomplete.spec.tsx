@@ -2,8 +2,6 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { axe } from 'vitest-axe'
 
-import { searchPatternInOptions } from '@/commons/utils/searchPatternInOptions'
-
 import {
   SelectAutocomplete,
   type SelectAutocompleteProps,
@@ -35,7 +33,6 @@ describe('SelectAutocomplete', () => {
       { value: '14', label: 'Calvados' },
       { value: '15', label: 'Cantal' },
     ],
-    searchInOptions: searchPatternInOptions,
   }
 
   it('should render without accessibility violations', async () => {

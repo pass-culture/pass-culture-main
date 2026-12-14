@@ -11,6 +11,7 @@ import {
 } from '@/apiClient/v1'
 import { DEFAULT_INSTITUTION_FORM_VALUES } from '@/commons/core/OfferEducational/constants'
 import { Mode } from '@/commons/core/OfferEducational/types'
+import { extractInitialInstitutionValues } from '@/commons/core/OfferEducational/utils/extractInitialInstitutionValues'
 import {
   GET_DATA_ERROR_MESSAGE,
   SENT_DATA_ERROR_MESSAGE,
@@ -34,6 +35,7 @@ import {
 
 vi.mock('@/apiClient/api', () => ({
   api: {
+    getEducationalInstitutions: vi.fn(),
     getAutocompleteEducationalRedactorsForUai: vi.fn(),
     getCollectiveOfferRequest: vi.fn(),
     patchCollectiveOffersEducationalInstitution: vi.fn(),
@@ -88,12 +90,24 @@ const renderInstitutionStep = (
   props: CollectiveOfferInstitutionProps,
   options?: RenderWithProvidersOptions
 ) => {
-  return renderWithProviders(<CollectiveOfferInstitutionScreen {...props} />, {
-    storeOverrides: {
-      user: { selectedPartnerVenue: makeGetVenueResponseModel({ id: 1 }) },
-    },
-    ...options,
-  })
+  const institution =
+    props.offer.institution ??
+    institutions.find(
+      (item) => String(item.id) === props.initialValues.educationalInstitution
+    ) ??
+    null
+  return renderWithProviders(
+    <CollectiveOfferInstitutionScreen
+      {...props}
+      offer={{ ...props.offer, institution }}
+    />,
+    {
+      storeOverrides: {
+        user: { selectedPartnerVenue: makeGetVenueResponseModel({ id: 1 }) },
+      },
+      ...options,
+    }
+  )
 }
 
 describe('CollectiveOfferInstitution', () => {
@@ -119,10 +133,22 @@ describe('CollectiveOfferInstitution', () => {
     props = {
       mode: Mode.CREATION,
       initialValues: DEFAULT_INSTITUTION_FORM_VALUES,
-      institutions,
-      isLoadingInstitutions: false,
       offer,
     }
+    vi.mocked(api.getEducationalInstitutions).mockImplementation((options) => {
+      const words = (options?.query?.q ?? '').trim().toLowerCase().split(/\s+/)
+      const results = institutions.filter((institution) => {
+        const label =
+          `${institution.institutionType} ${institution.name} ${institution.city} ${institution.institutionId}`.toLowerCase()
+        return words.every((word) => label.includes(word))
+      })
+      return Promise.resolve({
+        educationalInstitutions: results,
+        page: 1,
+        pages: 1,
+        total: results.length,
+      })
+    })
   })
 
   it('should render without accessibility violations', async () => {
@@ -177,7 +203,7 @@ describe('CollectiveOfferInstitution', () => {
     )
 
     //  Open the autocomplete select panel
-    await userEvent.click(institutionInput)
+    await userEvent.type(institutionInput, 'Institution')
 
     const optionsList = await screen.findByTestId('list')
     expect(optionsList).toBeInTheDocument()
@@ -193,6 +219,13 @@ describe('CollectiveOfferInstitution', () => {
     expect(institutionInput).toHaveValue(
       'Collège Institution 1 - Gif-sur-Yvette - ABCDEF11'
     )
+    await userEvent.tab()
+    expect(institutionInput).toHaveValue(
+      'Collège Institution 1 - Gif-sur-Yvette - ABCDEF11'
+    )
+    expect(api.getAutocompleteEducationalRedactorsForUai).toHaveBeenCalledWith({
+      query: { uai: 'ABCDEF11', candidate: 'preload' },
+    })
   })
 
   it('should display the teacher visibility banner when an institution is selected', async () => {
@@ -241,6 +274,9 @@ describe('CollectiveOfferInstitution', () => {
     const teacherInput = screen.getByLabelText(/Prénom et nom de l’enseignant/)
 
     await userEvent.type(teacherInput, 'Red')
+    expect(api.getAutocompleteEducationalRedactorsForUai).toHaveBeenCalledWith({
+      query: { uai: 'ABCDEF11', candidate: 'Red' },
+    })
 
     await userEvent.keyboard('{ArrowDown}{Enter}')
 
@@ -278,10 +314,11 @@ describe('CollectiveOfferInstitution', () => {
 
     renderInstitutionStep(props)
 
-    await userEvent.click(
+    await userEvent.type(
       await screen.findByLabelText(
         /Nom de l’établissement scolaire ou code UAI/
-      )
+      ),
+      'Institution'
     )
     const optionsList = await screen.findByTestId('list')
     await userEvent.click(
@@ -301,10 +338,11 @@ describe('CollectiveOfferInstitution', () => {
 
   it('should display institution type, name and city in select options', async () => {
     renderInstitutionStep(props)
-    await userEvent.click(
+    await userEvent.type(
       await screen.findByLabelText(
         /Nom de l’établissement scolaire ou code UAI/
-      )
+      ),
+      'Institution'
     )
     const optionsList = await screen.findByTestId('list')
     expect(
@@ -406,6 +444,7 @@ describe('CollectiveOfferInstitution', () => {
         lastName: 'Khteur',
       },
       institution: {
+        id: 12,
         city: 'Gif-sur-Yvette',
         institutionId: 'ABCDEF11',
         institutionType: 'Collège',
@@ -429,7 +468,9 @@ describe('CollectiveOfferInstitution', () => {
 
     renderInstitutionStep({ ...props, requestId: '1' })
 
-    const teacherInput = screen.getByLabelText(/Prénom et nom de l’enseignant/)
+    const teacherInput = await screen.findByLabelText(
+      /Prénom et nom de l’enseignant/
+    )
     await waitFor(() => expect(teacherInput).toHaveValue('Reda Khteur'))
     await waitFor(() => expect(teacherInput).toBeEnabled())
     await userEvent.click(teacherInput)
@@ -516,6 +557,26 @@ describe('CollectiveOfferInstitution', () => {
     ).not.toBeInTheDocument()
   })
 
+  it('should clear the selected institution and disable submission when the field is cleared', async () => {
+    renderInstitutionStep({
+      ...props,
+      initialValues: { ...props.initialValues, educationalInstitution: '12' },
+    })
+    const input = screen.getByLabelText(
+      /Nom de l’établissement scolaire ou code UAI/
+    )
+    await userEvent.clear(input)
+    await userEvent.tab()
+
+    expect(input).toHaveValue('')
+    expect(
+      screen.getByLabelText(/Prénom et nom de l’enseignant/)
+    ).toBeDisabled()
+    expect(
+      screen.getByRole('button', { name: /Enregistrer et continuer/ })
+    ).toBeDisabled()
+  })
+
   describe('edition', () => {
     it('shoud prefill form with initial values', async () => {
       renderInstitutionStep({
@@ -546,6 +607,7 @@ describe('CollectiveOfferInstitution', () => {
           lastName: 'Khteur',
         },
         institution: {
+          id: 43,
           city: 'CORBEIL-ESSONNES',
           institutionId: 'AZERTY13',
           institutionType: 'LYCEE POLYVALENT',
@@ -595,6 +657,14 @@ describe('CollectiveOfferInstitution', () => {
       await waitFor(() => {
         expect(teacherInput).toHaveValue('Reda Khteur')
       })
+      expect(api.getEducationalInstitutions).not.toHaveBeenCalled()
+      await waitFor(() =>
+        expect(
+          api.getAutocompleteEducationalRedactorsForUai
+        ).toHaveBeenCalledWith({
+          query: { uai: 'AZERTY13', candidate: 'preload' },
+        })
+      )
 
       await userEvent.click(
         screen.getByRole('button', { name: /Enregistrer et continuer/ })
@@ -608,6 +678,24 @@ describe('CollectiveOfferInstitution', () => {
           teacherEmail: 'compte.test@education.gouv.fr',
         },
       })
+    })
+
+    it('should replace the offer institution with the one from the request', async () => {
+      vi.mocked(api.getCollectiveOfferRequest).mockResolvedValueOnce(
+        defaultGetCollectiveOfferRequest
+      )
+      renderInstitutionStep({
+        ...props,
+        requestId: '1',
+        initialValues: { ...props.initialValues, educationalInstitution: '12' },
+      })
+
+      const input = await screen.findByLabelText(
+        /Nom de l’établissement scolaire ou code UAI/
+      )
+      await waitFor(() =>
+        expect(input).toHaveValue('LYCEE Sacré coeur - Paris - ABC123')
+      )
     })
 
     it('should display default institution error message when institution input is not empty but institution is null', async () => {
@@ -631,8 +719,8 @@ describe('CollectiveOfferInstitution', () => {
       ).not.toHaveBeenCalled()
 
       expect(
-        await screen.findByText(INSTITUTION_GENERIC_ERROR_MESSAGE)
-      ).toBeInTheDocument()
+        screen.getByRole('button', { name: /Enregistrer et continuer/ })
+      ).toBeDisabled()
     })
 
     it('should display institution specific error message when receiving an api error with form keys', async () => {
@@ -657,6 +745,7 @@ describe('CollectiveOfferInstitution', () => {
       const institutionInput = await screen.findByLabelText(
         /Nom de l’établissement scolaire ou code UAI/
       )
+      await userEvent.clear(institutionInput)
       await userEvent.type(institutionInput, 'Collège Institution 1')
       await userEvent.keyboard('{ArrowDown}{Enter}')
 
@@ -760,23 +849,41 @@ describe('CollectiveOfferInstitution', () => {
   })
 
   describe('redactors preloading', () => {
-    it('should not preload redactors when institution is not editable', () => {
-      renderInstitutionStep({
-        ...props,
-        initialValues: {
-          ...props.initialValues,
-          educationalInstitution: '12',
-        },
-        offer: { ...offer, allowedActions: [] },
-      })
+    it.each([institutions[0], null])(
+      'should display disabled fields without fetching in read-only mode with institution %j',
+      (institution) => {
+        const teacher = {
+          civility: null,
+          firstName: 'Camille',
+          lastName: 'Dupont',
+          email: 'camille.dupont@example.com',
+        }
+        renderInstitutionStep({
+          ...props,
+          mode: Mode.READ_ONLY,
+          initialValues: extractInitialInstitutionValues(institution, teacher),
+          offer: { ...offer, allowedActions: [], institution, teacher },
+        })
 
-      expect(
-        screen.getByLabelText(/Nom de l’établissement scolaire ou code UAI/)
-      ).toHaveValue('Collège Institution 1 - Gif-sur-Yvette - ABCDEF11')
-      expect(
-        api.getAutocompleteEducationalRedactorsForUai
-      ).not.toHaveBeenCalled()
-    })
+        const institutionInput = screen.getByLabelText(
+          /Nom de l’établissement scolaire ou code UAI/
+        )
+        expect(institutionInput).toBeDisabled()
+        expect(institutionInput).toHaveValue(
+          institution ? 'Collège Institution 1 - Gif-sur-Yvette - ABCDEF11' : ''
+        )
+        const teacherInput = screen.getByLabelText(
+          /Prénom et nom de l’enseignant/
+        )
+        expect(teacherInput).toBeDisabled()
+        expect(teacherInput).toHaveValue('Camille Dupont')
+        expect(screen.queryByTestId('spinner')).not.toBeInTheDocument()
+        expect(api.getEducationalInstitutions).not.toHaveBeenCalled()
+        expect(
+          api.getAutocompleteEducationalRedactorsForUai
+        ).not.toHaveBeenCalled()
+      }
+    )
 
     it('should preload redactors when institution is selected', async () => {
       const resultingOffer = getCollectiveOfferFactory()

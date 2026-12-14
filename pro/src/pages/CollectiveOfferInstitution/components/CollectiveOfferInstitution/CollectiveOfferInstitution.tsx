@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import useSWR, { useSWRConfig } from 'swr'
 import { useDebouncedCallback } from 'use-debounce'
@@ -8,7 +8,6 @@ import { api } from '@/apiClient/api'
 import { isErrorAPIError, serializeApiErrors } from '@/apiClient/helpers'
 import {
   CollectiveOfferAllowedAction,
-  type EducationalInstitutionResponseModel,
   type EducationalRedactor,
   type GetCollectiveOfferResponseModel,
   type PatchCollectiveOfferEducationalInstitution,
@@ -20,10 +19,7 @@ import {
 } from '@/commons/config/swrQueryKeys'
 import { isCollectiveOffer, Mode } from '@/commons/core/OfferEducational/types'
 import { computeURLCollectiveOfferId } from '@/commons/core/OfferEducational/utils/computeURLCollectiveOfferId'
-import {
-  extractInitialInstitutionValues,
-  formatInstitutionDisplayName,
-} from '@/commons/core/OfferEducational/utils/extractInitialInstitutionValues'
+import { extractInitialInstitutionValues } from '@/commons/core/OfferEducational/utils/extractInitialInstitutionValues'
 import {
   GET_DATA_ERROR_MESSAGE,
   SENT_DATA_ERROR_MESSAGE,
@@ -34,11 +30,6 @@ import { useFormNavigationGuard } from '@/commons/hooks/useFormNavigationGuard/u
 import { useSnackBar } from '@/commons/hooks/useSnackBar'
 import { ensureSelectedPartnerVenue } from '@/commons/store/user/selectors'
 import { isActionAllowedOnCollectiveOffer } from '@/commons/utils/isActionAllowedOnCollectiveOffer'
-import { normalizeStrForSearch } from '@/commons/utils/normalizeStrForSearch'
-import {
-  type SelectOptionNormalized,
-  searchPatternInOptions,
-} from '@/commons/utils/searchPatternInOptions'
 import { withVenueHelpers } from '@/commons/utils/withVenueHelpers'
 import { ActionsBarSticky } from '@/components/ActionsBarSticky/ActionsBarSticky'
 import { BannerPublicApi } from '@/components/BannerPublicApi/BannerPublicApi'
@@ -56,24 +47,20 @@ import {
   validationSchema,
 } from '../../commons/validationSchema'
 import styles from './CollectiveOfferInstitution.module.scss'
+import {
+  EducationnalInstitutionField,
+  toInstitutionOption,
+} from './EducationnalInstitutionField'
 
 export interface CollectiveOfferInstitutionProps {
   mode: Mode
   initialValues: InstitutionFormValues
-  institutions: EducationalInstitutionResponseModel[]
-  isLoadingInstitutions: boolean
   offer: GetCollectiveOfferResponseModel
   requestId?: string | null
 }
-interface InstitutionOption extends SelectOptionNormalized {
+export type InstitutionOption = SelectOption & {
   institutionId: string
 }
-
-const MAX_DISPLAYED_INSTITUTIONS = 50
-
-// Defined at module level to keep a stable reference (lets SelectAutocomplete memoize the filtering)
-const searchInInstitutions = (options: SelectOption[], pattern: string) =>
-  searchPatternInOptions(options, pattern, MAX_DISPLAYED_INSTITUTIONS)
 
 interface TeacherOption extends SelectOption {
   surname: string | null
@@ -84,8 +71,6 @@ interface TeacherOption extends SelectOption {
 export const CollectiveOfferInstitutionScreen = ({
   mode,
   initialValues,
-  institutions,
-  isLoadingInstitutions,
   offer,
   requestId = '',
 }: CollectiveOfferInstitutionProps) => {
@@ -93,9 +78,17 @@ export const CollectiveOfferInstitutionScreen = ({
   const isClosed = withVenueHelpers(selectedPartnerVenue).isClosed
 
   const snackBar = useSnackBar()
+  const showError = snackBar.error
   const { mutate } = useSWRConfig()
 
   const [teachersOptions, setTeachersOptions] = useState<TeacherOption[]>([])
+  const [selectedInstitution, setSelectedInstitution] = useState<
+    InstitutionOption | undefined
+  >(() =>
+    offer.institution ? toInstitutionOption(offer.institution) : undefined
+  )
+  const initializedRequestRef = useRef<string | null>(null)
+  const teacherSearchVersion = useRef(0)
   // Read by `afterSubmitState` so the success message is shown by the next
   // screen once it has taken over, instead of racing with the navigation.
   const hasSavedInstitutionRef = useRef(false)
@@ -105,29 +98,7 @@ export const CollectiveOfferInstitutionScreen = ({
     CollectiveOfferAllowedAction.CAN_EDIT_INSTITUTION
   )
 
-  const institutionsOptions: InstitutionOption[] = useMemo(
-    () =>
-      institutions.map(
-        ({ name, id, city, postalCode, institutionType, institutionId }) => {
-          const label = formatInstitutionDisplayName({
-            name,
-            institutionType: institutionType || '',
-            institutionId,
-            city,
-            postalCode,
-          })
-          return {
-            label,
-            normalizedLabel: normalizeStrForSearch(label),
-            value: String(id),
-            institutionId,
-          }
-        }
-      ),
-    [institutions]
-  )
-
-  const { data: requestInformations } = useSWR(
+  const { data: requestInformations, error: requestError } = useSWR(
     () =>
       requestId
         ? [GET_COLLECTIVE_REQUEST_INFORMATIONS_QUERY_KEY, requestId]
@@ -199,20 +170,6 @@ export const CollectiveOfferInstitutionScreen = ({
     }
   }
 
-  initialValues = requestInformations
-    ? {
-        ...extractInitialInstitutionValues(null, null, requestInformations),
-        educationalInstitution:
-          institutionsOptions
-            .find(
-              (option) =>
-                option.institutionId ===
-                requestInformations.institution.institutionId
-            )
-            ?.value.toString() || '',
-      }
-    : initialValues
-
   const form = useForm<InstitutionFormValues>({
     defaultValues: initialValues,
     resolver: yupResolver<InstitutionFormValues, unknown, unknown>(
@@ -250,11 +207,6 @@ export const CollectiveOfferInstitutionScreen = ({
       onSubmit,
     })
 
-  const institution = watch('educationalInstitution')
-  const selectedInstitution = institutionsOptions.find(
-    (_institution) => _institution.value === institution
-  )
-
   const teacherEmail = watch('teacherEmail')
   const selectedTeacher = teachersOptions.find(
     (_teacher) => _teacher.value === teacherEmail
@@ -265,7 +217,7 @@ export const CollectiveOfferInstitutionScreen = ({
       canEditInstitution && selectedInstitution?.institutionId
         ? [
             GET_AUTOCOMPLETE_EDUCATIONAL_REDACTORS_FOR_UAI_KEY,
-            selectedInstitution?.institutionId,
+            selectedInstitution.institutionId,
           ]
         : null,
     async ([, institutionUai]) => {
@@ -286,22 +238,23 @@ export const CollectiveOfferInstitutionScreen = ({
   )
 
   useEffect(() => {
-    if (!requestInformations) {
+    if (
+      !requestId ||
+      !requestInformations ||
+      initializedRequestRef.current === requestId
+    ) {
       return
     }
 
-    const institutionOption = institutionsOptions.find(
-      (opt) =>
-        opt.institutionId === requestInformations.institution.institutionId
+    initializedRequestRef.current = requestId
+    setSelectedInstitution(toInstitutionOption(requestInformations.institution))
+    reset(
+      extractInitialInstitutionValues(
+        requestInformations.institution,
+        null,
+        requestInformations
+      )
     )
-
-    const formValues: InstitutionFormValues = {
-      ...extractInitialInstitutionValues(null, null, requestInformations),
-      educationalInstitution: institutionOption?.value.toString() ?? '',
-      teacherEmail: requestInformations.redactor.email,
-    }
-
-    reset(formValues)
 
     const { firstName, lastName, email } = requestInformations.redactor
     setTeachersOptions([
@@ -313,45 +266,63 @@ export const CollectiveOfferInstitutionScreen = ({
         email,
       },
     ])
-  }, [requestInformations, institutionsOptions, reset])
+  }, [requestId, requestInformations, reset])
 
-  const onSearchTeacher = useDebouncedCallback(async (pattern: string) => {
-    const selectedInstitution = institutionsOptions.find(
-      (institution) => institution.value === watch('educationalInstitution')
-    )
-
-    const searchTeacherValue = pattern.trim()
-
-    if (
-      !searchTeacherValue ||
-      searchTeacherValue.length < 3 ||
-      !selectedInstitution
-    ) {
-      setTeachersOptions([])
-      return
+  useEffect(() => {
+    if (requestError) {
+      showError(GET_DATA_ERROR_MESSAGE)
     }
+  }, [requestError, showError])
 
-    const payload = await api.getAutocompleteEducationalRedactorsForUai({
-      query: {
-        uai: selectedInstitution.institutionId,
-        candidate: searchTeacherValue,
-      },
-    })
-    setTeachersOptions(
-      payload.map(
-        ({ name, surname, email }: EducationalRedactor): TeacherOption => ({
-          label: `${surname} ${name}`.trim(),
-          value: email,
-          surname,
-          name,
-          email,
+  const onSearchTeacher = useDebouncedCallback(
+    async (pattern: string, version: number) => {
+      const searchTeacherValue = pattern.trim()
+
+      if (
+        !searchTeacherValue ||
+        searchTeacherValue.length < 3 ||
+        !selectedInstitution
+      ) {
+        setTeachersOptions([])
+        return
+      }
+
+      try {
+        const payload = await api.getAutocompleteEducationalRedactorsForUai({
+          query: {
+            uai: selectedInstitution.institutionId,
+            candidate: searchTeacherValue,
+          },
         })
-      )
-    )
-  }, 400)
+        if (version !== teacherSearchVersion.current) {
+          return
+        }
+        setTeachersOptions(
+          payload.map(
+            ({ name, surname, email }: EducationalRedactor): TeacherOption => ({
+              label: `${surname} ${name}`.trim(),
+              value: email,
+              surname,
+              name,
+              email,
+            })
+          )
+        )
+      } catch {
+        if (version === teacherSearchVersion.current) {
+          showError(GET_DATA_ERROR_MESSAGE)
+        }
+      }
+    },
+    400
+  )
 
   const requestIdQueryParam = requestId ? `?requete=${requestId}` : ''
   const previousStepPath = `/offre/${offer.id}/collectif/informations-pratiques${requestIdQueryParam}`
+
+  if (requestId && !requestInformations && !requestError) {
+    return <Spinner />
+  }
 
   return (
     <>
@@ -375,38 +346,15 @@ export const CollectiveOfferInstitutionScreen = ({
                 choisi. Vous pouvez également préciser l'enseignant."
               >
                 <FormLayout.Row className={styles['row-layout']} mdSpaceAfter>
-                  {isLoadingInstitutions ? (
-                    <Spinner />
-                  ) : (
-                    <SelectAutocomplete
-                      name="institution"
-                      options={institutionsOptions}
-                      label="Nom de l’établissement scolaire ou code UAI"
-                      description="Ex : Lycee General Simone Weil ou 010456E ou Le Havre"
-                      shouldResetOnOpen={true}
-                      onSearch={(searchText) => {
-                        setValue('educationalInstitution', searchText, {
-                          shouldDirty: true,
-                          shouldValidate: true,
-                        })
-                      }}
-                      onChange={(event) => {
-                        setValue('educationalInstitution', event.target.value, {
-                          shouldDirty: true,
-                          shouldValidate: true,
-                        })
-
-                        setValue('teacherEmail', '')
-                        setValue('teacherName', '')
-                      }}
-                      disabled={!canEditInstitution}
-                      searchInOptions={searchInInstitutions}
-                      value={selectedInstitution?.value ?? ''}
-                      error={errors.educationalInstitution?.message}
-                      required
-                      requiredIndicator="explicit"
-                    />
-                  )}
+                  <EducationnalInstitutionField
+                    offer={offer}
+                    selectedInstitution={selectedInstitution}
+                    onSelectInstitution={(institution) => {
+                      ++teacherSearchVersion.current
+                      setSelectedInstitution(institution)
+                      setTeachersOptions([])
+                    }}
+                  />
                 </FormLayout.Row>
                 <FormLayout.Row className={styles['row-layout']} mdSpaceAfter>
                   <SelectAutocomplete
@@ -425,7 +373,10 @@ export const CollectiveOfferInstitutionScreen = ({
                         shouldValidate: true,
                       })
                       setValue('teacherName', '', { shouldDirty: true })
-                      void onSearchTeacher(searchText)
+                      void onSearchTeacher(
+                        searchText,
+                        ++teacherSearchVersion.current
+                      )
                     }}
                     disabled={
                       !canEditInstitution ||

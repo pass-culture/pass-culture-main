@@ -1350,11 +1350,25 @@ def get_all_educational_domains_ordered_by_name() -> list[models.EducationalDoma
 
 
 def get_all_educational_institutions(
-    offset: int = 0, limit: int = 0
+    offset: int = 0, limit: int = 0, q: str | None = None
 ) -> tuple[list[models.EducationalInstitution], int]:
     active_institutions_query = db.session.query(models.EducationalInstitution).filter(
         models.EducationalInstitution.isActive.is_(True)
     )
+    if q:
+        for word in q.split():
+            search_word = clean_accents(word.lower().replace("œ", "oe").replace("æ", "ae"))
+            active_institutions_query = active_institutions_query.filter(
+                sa.or_(
+                    sa.func.unaccent(models.EducationalInstitution.name).icontains(search_word, autoescape=True),
+                    sa.func.unaccent(models.EducationalInstitution.city).icontains(search_word, autoescape=True),
+                    sa.func.unaccent(models.EducationalInstitution.institutionType).icontains(
+                        search_word, autoescape=True
+                    ),
+                    models.EducationalInstitution.institutionId.icontains(search_word, autoescape=True),
+                )
+            )
+
     total = active_institutions_query.count()
 
     query = active_institutions_query.order_by(models.EducationalInstitution.name, models.EducationalInstitution.id)

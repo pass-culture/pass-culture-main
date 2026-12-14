@@ -1,8 +1,5 @@
-import {
-  screen,
-  waitFor,
-  waitForElementToBeRemoved,
-} from '@testing-library/react'
+import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { axe } from 'vitest-axe'
 
 import { api } from '@/apiClient/api'
@@ -72,7 +69,11 @@ describe('CollectiveOfferEditionInstitution', () => {
       '/offre/A1/collectif/etablissement'
     )
 
-    await waitForElementToBeRemoved(() => screen.queryAllByTestId('spinner'))
+    expect(
+      screen.getByRole('heading', {
+        name: "Renseignez l'établissement scolaire et l'enseignant",
+      })
+    ).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 
@@ -91,50 +92,20 @@ describe('CollectiveOfferEditionInstitution', () => {
       })
     ).toBeInTheDocument()
 
-    await waitFor(() => {
-      expect(api.getEducationalInstitutions).toHaveBeenCalledOnce()
+    expect(api.getEducationalInstitutions).not.toHaveBeenCalled()
+
+    await userEvent.type(
+      screen.getByLabelText(/Nom de l’établissement scolaire ou code UAI/),
+      'Institution'
+    )
+
+    expect(
+      await screen.findByRole('option', {
+        name: 'Collège Institution 1 - Gif-sur-Yvette - ABCDEF11',
+      })
+    ).toBeInTheDocument()
+    expect(api.getEducationalInstitutions).toHaveBeenCalledWith({
+      query: { page: 1, perPageLimit: 50, q: 'Institution' },
     })
   })
-
-  it.each([institution, null])(
-    'should not fetch institutions or redactors in read-only mode with institution %j',
-    async (institution) => {
-      renderCollectiveOfferEditionInstitution(
-        '/offre/A1/collectif/etablissement',
-        {
-          ...defaultProps,
-          offer: getCollectiveOfferFactory({
-            allowedActions: [],
-            institution,
-            teacher: {
-              civility: null,
-              firstName: 'Camille',
-              lastName: 'Dupont',
-              email: 'camille.dupont@example.com',
-            },
-          }),
-        }
-      )
-
-      const institutionInput = screen.getByLabelText(
-        /Nom de l’établissement scolaire ou code UAI/
-      )
-      expect(institutionInput).toBeDisabled()
-      await waitFor(() => {
-        expect(institutionInput).toHaveValue(
-          institution ? 'Collège Institution 1 - Gif-sur-Yvette - ABCDEF11' : ''
-        )
-      })
-      const teacherInput = screen.getByLabelText(
-        /Prénom et nom de l’enseignant/
-      )
-      expect(teacherInput).toBeDisabled()
-      expect(teacherInput).toHaveValue('Camille Dupont')
-      expect(screen.queryByTestId('spinner')).not.toBeInTheDocument()
-      expect(api.getEducationalInstitutions).not.toHaveBeenCalled()
-      expect(
-        api.getAutocompleteEducationalRedactorsForUai
-      ).not.toHaveBeenCalled()
-    }
-  )
 })
