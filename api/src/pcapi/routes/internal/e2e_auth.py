@@ -1,4 +1,5 @@
 import flask
+from pydantic import ValidationError
 
 from pcapi.core.auth import mfa_api
 from pcapi.core.users import exceptions as users_exceptions
@@ -25,10 +26,15 @@ class OtpChallengeResponseE2E(HttpBodyModel):
 @testing_blueprint.route("/e2e/otp/challenge", methods=["POST"])
 @atomic()
 @api_key_required
-def otp_challenge(body: authentication.OtpChallengeRequestV3) -> flask.Response:
+def otp_challenge() -> flask.Response:
     """
     Copy of POST /native/v3/otp/challenge, that sends the OTP in the HTTP response instead of by mail.
     """
+    try:
+        body = authentication.OtpChallengeRequestV3.model_validate(flask.request.get_json())
+    except ValidationError as exc:
+        raise ApiErrors({"body": ["Invalid request body"]}, status_code=400) from exc
+
     try:
         session = mfa_api.load_auth_session(body.mfa_token, authentication.SecondFactor.OTP_MAIL)
     except users_exceptions.InvalidToken as exc:
