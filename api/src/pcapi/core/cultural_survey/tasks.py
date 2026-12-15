@@ -41,12 +41,14 @@ def upload_answers_task(payload: CulturalSurveyTaskAnswers) -> None:
     }
 
     # TODO(dnguyen): remove comma separated values support when the data team deletes the old bucket
-    for bucket in settings.GCP_DATA_BUCKET_NAME.split(","):
+    gcp_project_ids = settings.GCP_DATA_PROJECT_ID.split(",")
+    buckets = settings.GCP_DATA_BUCKET_NAME.split(",")
+    for project_id, bucket in zip(gcp_project_ids, buckets, strict=True):
         store_public_object(
             folder=storage_path,
             object_id=answers_file_name,
             blob=bytes(json.dumps(answer, ensure_ascii=False), "utf-8"),
             content_type="application/json",
             bucket=bucket,
-            project_id=settings.GCP_DATA_PROJECT_ID,
+            project_id=project_id,
         )
