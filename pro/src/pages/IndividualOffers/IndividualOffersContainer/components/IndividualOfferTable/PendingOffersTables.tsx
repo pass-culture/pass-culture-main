@@ -17,9 +17,11 @@ type PublishedIndividualOffersContainerProps = {
   searchButtonId: string
   sortType: SortTypes
   searchFilters: FormFilters
+  nameOrEan: string | null
 }
 
 export const PendingOffersTables = ({
+  nameOrEan,
   isThing,
   counts,
   searchButtonId,
@@ -30,6 +32,7 @@ export const PendingOffersTables = ({
 
   const apiCall = isThing ? api.listThingOffers : api.listEventOffers
   const { query: scheduledQuery, key: scheduledKey } = searchOffersQueryAndKey({
+    nameOrEan,
     venueId: selectedPartnerVenue.id,
     isThing,
     sortType,
@@ -41,6 +44,7 @@ export const PendingOffersTables = ({
   )
 
   const { query: draftQuery, key: draftKey } = searchOffersQueryAndKey({
+    nameOrEan,
     venueId: selectedPartnerVenue.id,
     isThing,
     sortType,
@@ -52,6 +56,7 @@ export const PendingOffersTables = ({
   )
 
   const { query: pendingQuery, key: pendingKey } = searchOffersQueryAndKey({
+    nameOrEan,
     venueId: selectedPartnerVenue.id,
     isThing,
     sortType,
@@ -87,6 +92,7 @@ export const PendingOffersTables = ({
         searchButtonId={searchButtonId}
         sortType={sortType}
         searchFilters={searchFilters}
+        nameOrEan={nameOrEan}
       />
 
       <IndividualOfferTable
@@ -97,6 +103,7 @@ export const PendingOffersTables = ({
         searchButtonId={searchButtonId}
         sortType={sortType}
         searchFilters={searchFilters}
+        nameOrEan={nameOrEan}
       />
 
       <IndividualOfferTable
@@ -107,6 +114,7 @@ export const PendingOffersTables = ({
         searchButtonId={searchButtonId}
         sortType={sortType}
         searchFilters={searchFilters}
+        nameOrEan={nameOrEan}
       />
     </>
   )

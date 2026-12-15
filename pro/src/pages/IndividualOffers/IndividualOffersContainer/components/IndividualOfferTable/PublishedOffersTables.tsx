@@ -17,9 +17,11 @@ type PublishedIndividualOffersContainerProps = {
   searchButtonId: string
   searchFilters: FormFilters
   sortType: SortTypes
+  nameOrEan: string | null
 }
 
 export const PublishedOffersTables = ({
+  nameOrEan,
   isThing,
   counts,
   searchButtonId,
@@ -31,6 +33,7 @@ export const PublishedOffersTables = ({
   const apiCall = isThing ? api.listThingOffers : api.listEventOffers
 
   const { query: soldOutQuery, key: soldOutKey } = searchOffersQueryAndKey({
+    nameOrEan,
     venueId: selectedPartnerVenue.id,
     isThing,
     sortType,
@@ -42,6 +45,7 @@ export const PublishedOffersTables = ({
   )
 
   const { query: activeQuery, key: activeKey } = searchOffersQueryAndKey({
+    nameOrEan,
     venueId: selectedPartnerVenue.id,
     isThing,
     sortType,
@@ -75,6 +79,7 @@ export const PublishedOffersTables = ({
         label="Offres épuisées"
         searchButtonId={searchButtonId}
         searchFilters={searchFilters}
+        nameOrEan={nameOrEan}
       />
 
       <IndividualOfferTable
@@ -85,6 +90,7 @@ export const PublishedOffersTables = ({
         searchButtonId={searchButtonId}
         sortType={sortType}
         searchFilters={searchFilters}
+        nameOrEan={nameOrEan}
       />
     </>
   )

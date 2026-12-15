@@ -17,6 +17,7 @@ type PublishedIndividualOffersContainerProps = {
   searchButtonId: string
   sortType: SortTypes
   searchFilters: FormFilters
+  nameOrEan: string | null
 }
 
 export const ArchivedOffersTables = ({
@@ -25,12 +26,14 @@ export const ArchivedOffersTables = ({
   searchButtonId,
   sortType,
   searchFilters,
+  nameOrEan,
 }: PublishedIndividualOffersContainerProps): JSX.Element => {
   const selectedPartnerVenue = useAppSelector(ensureSelectedPartnerVenue)
 
   const apiCall = isThing ? api.listThingOffers : api.listEventOffers
 
   const { query: expiredQuery, key: expiredKey } = searchOffersQueryAndKey({
+    nameOrEan,
     venueId: selectedPartnerVenue.id,
     isThing,
     sortType,
@@ -42,6 +45,7 @@ export const ArchivedOffersTables = ({
   )
 
   const { query: inactiveQuery, key: inactiveKey } = searchOffersQueryAndKey({
+    nameOrEan,
     venueId: selectedPartnerVenue.id,
     isThing,
     sortType,
@@ -53,6 +57,7 @@ export const ArchivedOffersTables = ({
   )
 
   const { query: rejectedQuery, key: rejectedKey } = searchOffersQueryAndKey({
+    nameOrEan,
     venueId: selectedPartnerVenue.id,
     isThing,
     sortType,
@@ -88,6 +93,7 @@ export const ArchivedOffersTables = ({
         searchButtonId={searchButtonId}
         searchFilters={searchFilters}
         sortType={sortType}
+        nameOrEan={nameOrEan}
       />
 
       <IndividualOfferTable
@@ -98,6 +104,7 @@ export const ArchivedOffersTables = ({
         searchButtonId={searchButtonId}
         searchFilters={searchFilters}
         sortType={sortType}
+        nameOrEan={nameOrEan}
       />
 
       <IndividualOfferTable
@@ -108,6 +115,7 @@ export const ArchivedOffersTables = ({
         searchButtonId={searchButtonId}
         searchFilters={searchFilters}
         sortType={sortType}
+        nameOrEan={nameOrEan}
       />
     </>
   )
