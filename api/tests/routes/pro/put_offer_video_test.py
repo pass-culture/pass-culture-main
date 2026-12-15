@@ -48,6 +48,7 @@ class Returns200Test:
 
     @mock.patch("pcapi.core.videos.api.get_video_metadata_from_cache")
     def test_add_video_description_to_offer(self, mock_get_metadata, client):
+        video_description = "A" * 3000
         mock_get_metadata.return_value = youtube.YoutubeVideoMetadata(
             id=YOUTUBE_VIDEO_ID,
             title="title",
@@ -60,12 +61,12 @@ class Returns200Test:
 
         response = client.with_session_auth("user@example.com").put(
             self.endpoint.format(offer_id=offer.id),
-            json={"videoUrl": YOUTUBE_VIDEO_URL, "videoDescription": "A video description"},
+            json={"videoUrl": YOUTUBE_VIDEO_URL, "videoDescription": video_description},
         )
 
         assert response.status_code == 200
-        assert response.json["videoDescription"] == "A video description"
-        assert offer.metaData.videoDescription == "A video description"
+        assert response.json["videoDescription"] == video_description
+        assert offer.metaData.videoDescription == video_description
 
     def test_remove_video_from_offer(self, client):
         user_offerer = offerers_factories.UserOffererFactory(user__email="user@example.com")
@@ -97,6 +98,19 @@ class Returns200Test:
 
 class Returns400Test:
     endpoint = "/offers/{offer_id}/video"
+
+    def test_video_description_too_long(self, client):
+        user_offerer = offerers_factories.UserOffererFactory(user__email="user@example.com")
+        venue = offerers_factories.VenueFactory(managingOfferer=user_offerer.offerer)
+        offer = offers_factories.OfferFactory(venue=venue)
+
+        response = client.with_session_auth("user@example.com").put(
+            self.endpoint.format(offer_id=offer.id),
+            json={"videoUrl": YOUTUBE_VIDEO_URL, "videoDescription": "A" * 3001},
+        )
+
+        assert response.status_code == 400
+        assert "videoDescription" in response.json
 
     def test_url_not_from_youtube(self, client):
         user_offerer = offerers_factories.UserOffererFactory(user__email="user@example.com")

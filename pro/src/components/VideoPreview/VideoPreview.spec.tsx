@@ -1,4 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react'
+import { userEvent } from '@testing-library/user-event'
 
 import { renderWithProviders } from '@/commons/utils/renderWithProviders'
 
@@ -28,16 +29,35 @@ describe('VideoPreview', () => {
     expect(document.querySelectorAll('figure')).toHaveLength(1)
   })
 
-  it('does render a placeholder caption when no description is provided', () => {
+  it('toggles between truncated and full description', async () => {
+    const longDescription = `${'a'.repeat(400)}FIN`
     renderWithProviders(
-      <VideoPreview videoThumbnailUrl="http://youtube.image.com" />
+      <VideoPreview
+        videoThumbnailUrl="http://youtube.image.com"
+        videoDescription={longDescription}
+      />
+    )
+
+    expect(screen.queryByText(/FIN/)).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Voir plus' }))
+    expect(screen.getByText(/FIN/)).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Voir moins' }))
+    expect(screen.queryByText(/FIN/)).not.toBeInTheDocument()
+  })
+
+  it('does not render the toggle button when description is short', () => {
+    renderWithProviders(
+      <VideoPreview
+        videoThumbnailUrl="http://youtube.image.com"
+        videoDescription="Courte description"
+      />
     )
 
     expect(
-      screen
-        .getByText(/Aucune description textuelle renseignée/)
-        .closest('figcaption')
-    ).toBeInTheDocument()
+      screen.queryByRole('button', { name: 'Voir plus' })
+    ).not.toBeInTheDocument()
   })
 
   it('announces the video preview label when its thumbnail fails to load', () => {

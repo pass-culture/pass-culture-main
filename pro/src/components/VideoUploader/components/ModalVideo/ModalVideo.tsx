@@ -3,6 +3,7 @@ import { SvgIcon } from 'ui-kit/SvgIcon/SvgIcon'
 
 import { useAnalytics } from '@/app/App/analytics/firebase'
 import { Events } from '@/commons/core/FirebaseEvents/constants'
+import { Banner } from '@/design-system/Banner/Banner'
 import { Button } from '@/design-system/Button/Button'
 import { ButtonColor, ButtonVariant } from '@/design-system/Button/types'
 import { Checkbox } from '@/design-system/Checkbox/Checkbox'
@@ -10,6 +11,7 @@ import { DetailedModal } from '@/design-system/DetailedModal/DetailedModal'
 import { TextInput } from '@/design-system/TextInput/TextInput'
 import { useVideoUploaderContext } from '@/pages/IndividualOffer/IndividualOfferMedia/commons/context/VideoUploaderContext/VideoUploaderContext'
 import { getUrlYoutubeError } from '@/pages/IndividualOffer/IndividualOfferMedia/commons/getUrlYoutubeError'
+import { TextArea } from '@/ui-kit/form/TextArea/TextArea'
 
 import youtubeLogo from './assets/youtube-logo.svg'
 import styles from './ModalVideo.module.scss'
@@ -29,7 +31,7 @@ export const ModalVideo = ({
 }: ModalVideoProps): JSX.Element | null => {
   const [error, setError] = useState<string>()
   const [descriptionError, setDescriptionError] = useState<string>()
-  const descriptionRef = useRef<HTMLInputElement>(null)
+  const descriptionRef = useRef<HTMLTextAreaElement>(null)
   const { videoUrl, videoData, onVideoUpload, offerId, videoDescription } =
     useVideoUploaderContext()
   const [draftVideoUrl, setDraftVideoUrl] = useState(videoUrl)
@@ -65,17 +67,21 @@ export const ModalVideo = ({
               return
             }
             setDescriptionError(undefined)
-            if (draftVideoUrl && !getUrlYoutubeError(draftVideoUrl)) {
-              await onVideoUpload({
-                videoUrl: draftVideoUrl,
-                videoDescription: draftVideoDescription,
-                onSuccess: () => {
-                  setError(undefined)
-                  onClose()
-                },
-                onError: setError,
-              })
+            const videoUrlError = getUrlYoutubeError(draftVideoUrl)
+            if (videoUrlError) {
+              setError(videoUrlError)
+              return
             }
+            setError(undefined)
+            await onVideoUpload({
+              videoUrl: draftVideoUrl,
+              videoDescription: draftVideoDescription,
+              onSuccess: () => {
+                setError(undefined)
+                onClose()
+              },
+              onError: setError,
+            })
           }}
           label="Ajouter"
         />
@@ -123,6 +129,7 @@ export const ModalVideo = ({
             }}
           />
           <div className={styles['video-description']}>
+            <Banner title="Assurez-vous que les sous-titres soient soient présents et pertinents avant d’ajouter la vidéo." />
             <Checkbox
               label="Ajouter une description textuelle détaillée"
               description="Permet aux personnes malvoyantes de prendre connaissance du contexte de la vidéo sous forme de texte."
@@ -136,20 +143,21 @@ export const ModalVideo = ({
                 }
               }}
               collapsed={
-                <TextInput
+                <TextArea
                   label="Description textuelle pour les malvoyants"
-                  name="alternativeText"
-                  maxCharactersCount={150}
-                  value={draftVideoDescription}
-                  ref={descriptionRef}
-                  error={descriptionError}
-                  required
+                  description="Utilisez des hashtags pour ajouter un titre : # exemple et des tirets du milieu pour créer une liste : - exemple."
+                  maxLength={3000}
                   onChange={(e) => {
                     setDraftVideoDescription(e.target.value)
                     if (e.target.value.trim()) {
                       setDescriptionError(undefined)
                     }
                   }}
+                  value={draftVideoDescription}
+                  ref={descriptionRef}
+                  name="alternativeText"
+                  required
+                  error={descriptionError}
                 />
               }
             />

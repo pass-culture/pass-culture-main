@@ -130,6 +130,10 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
 
     const [textValue, setTextValue] = useState(value)
 
+    useEffect(() => {
+      setTextValue(value)
+    }, [value])
+
     const fieldId = useId()
     const descriptionId = useId()
     const charactersCountId = useId()

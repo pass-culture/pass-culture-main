@@ -11,5 +11,8 @@
 }
 
 .video-description {
+  display: flex;
+  flex-direction: column;
   margin-top: var(--size-spacing-l);
+  gap: var(--size-spacing-l);
 }
