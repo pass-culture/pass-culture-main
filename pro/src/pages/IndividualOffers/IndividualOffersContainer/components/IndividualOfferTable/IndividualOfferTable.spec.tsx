@@ -175,6 +175,7 @@ describe('TypedOffersTables', () => {
       expect(
         await screen.findByText("Aucune offre archivée pour l'instant")
       ).toBeInTheDocument()
+      expect(listOffers).toHaveBeenCalledTimes(3)
       await waitFor(() => {
         expect(listOffers).toHaveBeenCalledWith({
           query: {

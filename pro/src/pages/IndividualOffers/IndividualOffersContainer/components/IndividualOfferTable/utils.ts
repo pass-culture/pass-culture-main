@@ -91,27 +91,12 @@ const searchOffersQueryKey = ({
   searchFilters: FormFilters
   nextCursor?: string | null
 }): (string | boolean | number)[] => {
-  const isDigital = searchFilters.digital && !searchFilters.physical
-  const isPhysical = searchFilters.physical && !searchFilters.digital
-
-  const isManual = searchFilters.manual && !searchFilters.synchronized
-  const isSynchronized = searchFilters.synchronized && !searchFilters.manual
   return [
     GET_THING_OFFER_QUERY_KEY,
-    venueId,
-    nameOrEan ?? '',
-    isThing,
+    ...commonOffersKey({ nameOrEan, venueId, isThing, searchFilters }),
     sortType,
     status,
     nextCursor ?? '',
-    isDigital ? 'digital' : isPhysical ? 'physical' : 'all',
-    isManual
-      ? CreationMode.MANUAL
-      : isSynchronized
-        ? CreationMode.IMPORTED
-        : 'all',
-    searchFilters.startDate ? searchFilters.startDate : '',
-    searchFilters.endDate ? searchFilters.endDate : '',
   ]
 }
 
@@ -212,26 +197,10 @@ export const countOffersQueryAndKey = ({
   venueId: number
   searchFilters: FormFilters
 }) => {
-  const isDigital = searchFilters.digital && !searchFilters.physical
-  const isPhysical = searchFilters.physical && !searchFilters.digital
-
-  const isManual = searchFilters.manual && !searchFilters.synchronized
-  const isSynchronized = searchFilters.synchronized && !searchFilters.manual
-
   return {
     key: [
       GET_OFFERS_COUNTS_QUERY_KEY,
-      nameOrEan ?? '',
-      venueId,
-      isThing,
-      isDigital ? 'digital' : isPhysical ? 'physical' : 'all',
-      isManual
-        ? CreationMode.MANUAL
-        : isSynchronized
-          ? CreationMode.IMPORTED
-          : 'all',
-      searchFilters.startDate ? searchFilters.startDate : '',
-      searchFilters.endDate ? searchFilters.endDate : '',
+      ...commonOffersKey({ nameOrEan, venueId, isThing, searchFilters }),
     ],
     query: countOffersQuery({
       nameOrEan,
@@ -240,4 +209,34 @@ export const countOffersQueryAndKey = ({
       searchFilters,
     }),
   }
+}
+
+const commonOffersKey = ({
+  nameOrEan,
+  isThing,
+  venueId,
+  searchFilters,
+}: {
+  nameOrEan: string | null
+  isThing: boolean
+  venueId: number
+  searchFilters: FormFilters
+}) => {
+  const isDigital = searchFilters.digital && !searchFilters.physical
+  const isPhysical = searchFilters.physical && !searchFilters.digital
+
+  const isManual = searchFilters.manual && !searchFilters.synchronized
+  const isSynchronized = searchFilters.synchronized && !searchFilters.manual
+
+  const physicalOrAll = isPhysical ? 'physical' : 'all'
+  const synchronizedOrAll = isSynchronized ? CreationMode.IMPORTED : 'all'
+  return [
+    nameOrEan ?? '',
+    venueId,
+    isThing,
+    isDigital ? 'digital' : physicalOrAll,
+    isManual ? CreationMode.MANUAL : synchronizedOrAll,
+    searchFilters.startDate ? searchFilters.startDate : '',
+    searchFilters.endDate ? searchFilters.endDate : '',
+  ]
 }
