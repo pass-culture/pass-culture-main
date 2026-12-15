@@ -837,23 +837,20 @@ class QuotientFamilialBonusTest:
         expected_num_queries += 1  # beneficiary_fraud_check
         expected_num_queries += 1  # beneficiary_fraud_check (insert qf)
         expected_num_queries += 1  # beneficiary_fraud_check (update aah & aeeh)
-        client.with_token(user)
-        with (
-            assert_num_queries(expected_num_queries),
-            caplog.at_level(logging.INFO),
-            time_machine.travel(now, tick=False),
-        ):
-            response = client.post(
-                "/native/v1/subscription/bonus/quotient_familial",
-                json={
-                    "lastName": "Lefebvre",
-                    "firstNames": ["Alexis"],
-                    "birthDate": "1982-12-27",
-                    "gender": "Mme",
-                    "birthCountryCogCode": "99100",
-                    "birthCityCogCode": "08480",
-                },
-            )
+        with time_machine.travel(now, tick=False):
+            client.with_token(user)
+            with assert_num_queries(expected_num_queries), caplog.at_level(logging.INFO):
+                response = client.post(
+                    "/native/v1/subscription/bonus/quotient_familial",
+                    json={
+                        "lastName": "Lefebvre",
+                        "firstNames": ["Alexis"],
+                        "birthDate": "1982-12-27",
+                        "gender": "Mme",
+                        "birthCountryCogCode": "99100",
+                        "birthCityCogCode": "08480",
+                    },
+                )
 
         assert response.status_code == 204, response.json
 
@@ -949,12 +946,13 @@ class QuotientFamilialBonusTest:
             resultContent=result_content,
         )
 
-        now = date_utils.get_naive_utc_now()
+        # Simulate the clock crossing a JWT timestamp boundary before authentication.
+        now = date_utils.get_naive_utc_now() - datetime.timedelta(seconds=2)
         tomorrow = now + relativedelta(days=1)
         mocked_get_retry_date.return_value = tomorrow
 
-        client.with_token(user)
         with time_machine.travel(now, tick=False):
+            client.with_token(user)
             response = client.post(
                 "/native/v1/subscription/bonus/quotient_familial",
                 json={
