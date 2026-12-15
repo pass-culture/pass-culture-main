@@ -107,10 +107,10 @@ specifiers = ["4.20.1"]
 uv = { path = ".mise/locks/mise.main-pilot/pipx-commitizen/4.20.1", digest = "sha256:45a32b7cd75bc86df71d84bbeacc7ed2d99139d2b5b84e604c2fc5cc19cdebc4" }
 
 [[tools."pipx:semgrep"]]
-version = "1.156.0"
+version = "1.188.0"
 backend = "pipx:semgrep"
-specifiers = ["1.156.0"]
-uv = { path = ".mise/locks/mise.main-pilot/pipx-semgrep/1.156.0", digest = "sha256:fd3e3c9a4cfdfa462c350646d8603520064a44b379f1f03818a22ce6189d17d3" }
+specifiers = ["1.188.0"]
+uv = { path = ".mise/locks/mise.main-pilot/pipx-semgrep/1.188.0", digest = "sha256:ed19cbd7f60f765956a9ba7d8a03170df0ae8f1555b8bbe5fa6cc2aaedc200fd" }
 
 [[tools.pnpm]]
 version = "11.11.0"
