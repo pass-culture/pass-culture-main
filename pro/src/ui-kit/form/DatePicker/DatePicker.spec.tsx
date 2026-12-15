@@ -30,6 +30,27 @@ describe('DatePicker', () => {
     expect(screen.getByLabelText('input label')).toBeInTheDocument()
   })
 
+  it('should expose the subtitle as a description', () => {
+    render(
+      <DatePicker
+        value="2025-11-22"
+        onChange={() => {}}
+        label="input label"
+        name="name"
+        subTitle="Ce jour est inclus."
+        error="Date invalide"
+      />
+    )
+
+    const input = screen.getByLabelText('input label')
+    expect(input).toHaveAccessibleDescription(
+      expect.stringContaining('Ce jour est inclus.')
+    )
+    expect(input).toHaveAccessibleDescription(
+      expect.stringContaining('Date invalide')
+    )
+  })
+
   it('should display an asterisk if the picker is required', () => {
     render(
       <DatePicker

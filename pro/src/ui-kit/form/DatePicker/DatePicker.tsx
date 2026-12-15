@@ -21,6 +21,7 @@ type DatePickerProps = {
   error?: string
   value?: string
   className?: string
+  subTitle?: string
 }
 
 export const DatePicker = React.forwardRef(
@@ -38,11 +39,16 @@ export const DatePicker = React.forwardRef(
       label,
       requiredIndicator = 'symbol',
       className,
+      subTitle,
     }: DatePickerProps,
     ref: ForwardedRef<HTMLInputElement>
   ) => {
     const inputId = useId()
     const errorId = useId()
+    const subTitleId = useId()
+    const describedBy = [subTitle && subTitleId, error && errorId]
+      .filter(Boolean)
+      .join(' ')
 
     return (
       <div className={className}>
@@ -51,6 +57,11 @@ export const DatePicker = React.forwardRef(
             {label}
             {required && requiredIndicator === 'symbol' ? <>&nbsp;*</> : ''}
           </label>
+          {subTitle && (
+            <p id={subTitleId} className={styles['subtitle']}>
+              {subTitle}
+            </p>
+          )}
           <BaseDatePicker
             data-testid={name}
             name={name}
@@ -63,7 +74,7 @@ export const DatePicker = React.forwardRef(
             aria-required={required}
             onBlur={onBlur}
             value={value}
-            aria-describedby={error ? errorId : undefined}
+            aria-describedby={describedBy || undefined}
             ref={ref}
           />
         </div>
