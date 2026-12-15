@@ -152,7 +152,7 @@ class DummyFinanceBackendTest:
         invoice = finance_factories.InvoiceFactory(reference="A260000001")
         oldest_bank_account = offerers_factories.VenueBankAccountLinkFactory().bankAccount
         finance_factories.SettlementFactory(
-            bankAccount=oldest_bank_account, invoices=[invoice], status=finance_models.SettlementStatus.REJECTED
+            bankAccount=oldest_bank_account, invoices=[invoice], status=finance_models.SettlementStatus.TRANSFERRED
         )
         older_bank_account = offerers_factories.VenueBankAccountLinkFactory().bankAccount
         finance_factories.SettlementFactory(
