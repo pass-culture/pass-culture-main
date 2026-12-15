@@ -827,6 +827,7 @@ class QuotientFamilialBonusTest:
             resultContent=result_content,
         )
 
+        client.with_token(user)
         now = date_utils.get_naive_utc_now()
         tomorrow = now + relativedelta(days=1)
         mocked_get_retry_date.return_value = tomorrow
@@ -837,7 +838,6 @@ class QuotientFamilialBonusTest:
         expected_num_queries += 1  # beneficiary_fraud_check
         expected_num_queries += 1  # beneficiary_fraud_check (insert qf)
         expected_num_queries += 1  # beneficiary_fraud_check (update aah & aeeh)
-        client.with_token(user)
         with (
             assert_num_queries(expected_num_queries),
             caplog.at_level(logging.INFO),
@@ -949,11 +949,11 @@ class QuotientFamilialBonusTest:
             resultContent=result_content,
         )
 
+        client.with_token(user)
         now = date_utils.get_naive_utc_now()
         tomorrow = now + relativedelta(days=1)
         mocked_get_retry_date.return_value = tomorrow
 
-        client.with_token(user)
         with time_machine.travel(now, tick=False):
             response = client.post(
                 "/native/v1/subscription/bonus/quotient_familial",
@@ -1282,6 +1282,7 @@ class DisabilityBonusTest:
         self, mocked_record_first_attempt, mocked_apply_for_aeeh_task, mocked_apply_for_aah_task, client, caplog
     ):
         user = users_factories.BeneficiaryFactory()
+        client.with_token(user)
         now = date_utils.get_naive_utc_now()
         tomorrow = now + relativedelta(days=1)
 
@@ -1290,8 +1291,6 @@ class DisabilityBonusTest:
         expected_num_queries += 1  # recredit
         expected_num_queries += 1  # beneficiary_fraud_check
         expected_num_queries += 1  # beneficiary_fraud_check (insert)
-        client.with_token(user)
-
         with (
             assert_num_queries(expected_num_queries),
             caplog.at_level(logging.INFO),
