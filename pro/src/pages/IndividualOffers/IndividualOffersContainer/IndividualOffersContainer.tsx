@@ -1,4 +1,3 @@
-import { GET_OFFERS_COUNTS_QUERY_KEY } from 'commons/config/swrQueryKeys'
 import { useAppSelector } from 'commons/hooks/useAppSelector'
 import { ensureSelectedPartnerVenue } from 'commons/store/user/selectors'
 import { Button } from 'design-system/Button/Button'
@@ -16,6 +15,7 @@ import {
 import { ArchivedOffersTables } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferTable/ArchivedOffersTables'
 import { PendingOffersTables } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferTable/PendingOffersTables'
 import { PublishedOffersTables } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferTable/PublishedOffersTables'
+import { countOffersQueryAndKey } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferTable/utils'
 import { useId, useState } from 'react'
 import useSWR from 'swr'
 import { Tabs } from 'ui-kit/Tabs/Tabs'
@@ -48,11 +48,16 @@ export const IndividualOffersContainer = (): JSX.Element => {
     manual: false,
     synchronized: false,
   })
+  const [nameOrEan, setNameOrEan] = useState<string | null>(null)
 
   const searchButtonId = useId()
-  const countQuery = useSWR([GET_OFFERS_COUNTS_QUERY_KEY], () =>
-    api.getOffersCounts({ query: { venueId: selectedPartnerVenue.id } })
-  )
+  const { query, key } = countOffersQueryAndKey({
+    nameOrEan,
+    isThing: selectedTab === 'thing',
+    venueId: selectedPartnerVenue.id,
+    searchFilters,
+  })
+  const countQuery = useSWR(key, () => api.getOffersCounts(query))
 
   if (
     !countQuery.isLoading &&
@@ -84,7 +89,14 @@ export const IndividualOffersContainer = (): JSX.Element => {
 
   return (
     <div>
-      <form className={styles['offers-table-search']}>
+      <form
+        className={styles['offers-table-search']}
+        onSubmit={(e) => {
+          e.preventDefault()
+          e.stopPropagation()
+          setNameOrEan(e.target.nameOrIsbn.value)
+        }}
+      >
         <div className={styles['offers-table-search-input-wrapper']}>
           <SearchInput label="Nom de l’offre ou EAN-13" name="nameOrIsbn" />
         </div>
@@ -194,6 +206,7 @@ export const IndividualOffersContainer = (): JSX.Element => {
               counts={countQuery.data}
               sortType={selectedSort}
               searchFilters={searchFilters}
+              nameOrEan={nameOrEan}
             />
           )}
         {!countQuery.isLoading &&
@@ -204,6 +217,7 @@ export const IndividualOffersContainer = (): JSX.Element => {
               counts={countQuery.data}
               searchFilters={searchFilters}
               sortType={selectedSort}
+              nameOrEan={nameOrEan}
             />
           )}
         {!countQuery.isLoading &&
@@ -214,6 +228,7 @@ export const IndividualOffersContainer = (): JSX.Element => {
               counts={countQuery.data}
               searchFilters={searchFilters}
               sortType={selectedSort}
+              nameOrEan={nameOrEan}
             />
           )}
       </div>

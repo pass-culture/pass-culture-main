@@ -25,9 +25,11 @@ export type IndividualOfferTableProps = {
   offerStatus: OfferStatus
   sortType: SortTypes
   searchFilters: FormFilters
+  nameOrEan: string | null
 }
 
 export const IndividualOfferTable = ({
+  nameOrEan,
   label,
   isThing,
   offerStatus,
@@ -45,6 +47,7 @@ export const IndividualOfferTable = ({
   >()
 
   const { key, query } = searchOffersQueryAndKey({
+    nameOrEan,
     venueId: selectedPartnerVenue?.id,
     isThing,
     sortType,

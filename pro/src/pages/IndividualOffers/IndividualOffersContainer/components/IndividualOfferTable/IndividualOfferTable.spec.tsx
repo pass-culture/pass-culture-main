@@ -26,6 +26,7 @@ const renderTable = (
 ) =>
   renderWithProviders(
     <IndividualOfferTable
+      nameOrEan={null}
       label="Offers"
       isThing
       offerStatus={offerStatus}
@@ -156,6 +157,7 @@ describe('TypedOffersTables', () => {
 
       renderWithProviders(
         <ArchivedOffersTables
+          nameOrEan={null}
           isThing
           counts={counts}
           sortType="sort_desc"
@@ -215,6 +217,7 @@ describe('TypedOffersTables', () => {
 
       renderWithProviders(
         <PendingOffersTables
+          nameOrEan={null}
           isThing={false}
           counts={counts}
           sortType="sort_desc"
@@ -274,6 +277,7 @@ describe('TypedOffersTables', () => {
 
       renderWithProviders(
         <PublishedOffersTables
+          nameOrEan={null}
           isThing
           counts={counts}
           sortType="sort_desc"
