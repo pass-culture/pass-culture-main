@@ -443,7 +443,11 @@ class PCBOUsersSelectField(PCSelectField):
     ):
         super().__init__(label, **kwargs)
 
-        bo_users = db.session.query(users_models.User).join(permissions_models.BackOfficeUserProfile)
+        bo_users = (
+            db.session.query(users_models.User)
+            .join(permissions_models.BackOfficeUserProfile)
+            .order_by(users_models.User.full_name)
+        )
         if permissions:
             permission_names = [perm.name for perm in permissions]
             bo_users = (
