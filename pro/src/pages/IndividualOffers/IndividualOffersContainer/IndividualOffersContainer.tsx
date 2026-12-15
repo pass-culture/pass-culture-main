@@ -17,7 +17,7 @@ import { PendingOffersTables } from 'pages/IndividualOffers/IndividualOffersCont
 import { PublishedOffersTables } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferTable/PublishedOffersTables'
 import { countOffersQueryAndKey } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferTable/utils'
 import { useId, useState } from 'react'
-import useSWR from 'swr'
+import useSWR, { type SWRResponse } from 'swr'
 import { Tabs } from 'ui-kit/Tabs/Tabs'
 
 import fullCheckIcon from '@/icons/full-check.svg'
@@ -27,12 +27,47 @@ import fullUpIcon from '@/icons/full-up.svg'
 import strokeFilterIcon from '@/icons/stroke-filter.svg'
 
 import { api } from 'apiClient/api'
+import type { OffersCountsResponseModel } from 'apiClient/v1'
 import emptyImageSrc from './assets/EmptyTablet.png'
 import styles from './IndividualOffersContainer.module.scss'
 
 export type SortTypes = 'sort_desc' | 'sort_asc'
 type OfferTypes = 'thing' | 'event'
 type OfferStatuses = 'published' | 'pending' | 'archived'
+
+function formatOffersCounts(
+  countQuery: SWRResponse<OffersCountsResponseModel>,
+  selectedTab: 'thing' | 'event'
+) {
+  const maybeThingsTotalCapped = `${countQuery.data?.things.totalIsCapped ? '+' : ''}`
+  const thingsCountLabel = countQuery.data
+    ? ` (${countQuery.data.things.total})${maybeThingsTotalCapped}`
+    : ''
+  const maybeEventTotalCapped = `${countQuery.data?.events.totalIsCapped ? '+' : ''}`
+  const eventsCountLabel = countQuery.data
+    ? ` (${countQuery.data.events.total})${maybeEventTotalCapped}`
+    : ''
+
+  const countsByStatus =
+    selectedTab === 'thing'
+      ? countQuery.data?.things.countByStatusGroup
+      : countQuery.data?.events.countByStatusGroup
+
+  const publishedCount = countsByStatus?.LIVE ? ` (${countsByStatus.LIVE})` : ''
+  const pendingCount = countsByStatus?.AWAITING
+    ? ` (${countsByStatus.AWAITING})`
+    : ''
+  const archivedCount = countsByStatus?.ARCHIVED
+    ? ` (${countsByStatus.ARCHIVED})`
+    : ''
+  return {
+    thingsCountLabel,
+    eventsCountLabel,
+    publishedCount,
+    pendingCount,
+    archivedCount,
+  }
+}
 
 export const IndividualOffersContainer = (): JSX.Element => {
   const selectedPartnerVenue = useAppSelector(ensureSelectedPartnerVenue)
@@ -80,6 +115,14 @@ export const IndividualOffersContainer = (): JSX.Element => {
     )
   }
 
+  const {
+    thingsCountLabel,
+    eventsCountLabel,
+    publishedCount,
+    pendingCount,
+    archivedCount,
+  } = formatOffersCounts(countQuery, selectedTab)
+
   const titleSortLabel =
     selectedSort === 'sort_desc' ? 'Trier : de Z à A' : 'Trier : de A à Z'
   const dateSortLabel =
@@ -110,12 +153,12 @@ export const IndividualOffersContainer = (): JSX.Element => {
         selectedKey={selectedTab}
         items={[
           {
-            label: 'Biens',
+            label: `Biens${thingsCountLabel}`,
             key: 'thing',
           },
           {
-            label: 'Évènement',
-            key: 'event',
+            label: `Évènement${eventsCountLabel}`,
+            key: `event`,
           },
         ]}
       />
@@ -123,7 +166,7 @@ export const IndividualOffersContainer = (): JSX.Element => {
       <div className={styles['offers-table-header']}>
         <div className={styles['offers-table-statuses']}>
           <Button
-            label="Publiées"
+            label={`Publiées${publishedCount}`}
             color={
               selectedStatus === 'published'
                 ? ButtonColor.BRAND
@@ -140,7 +183,7 @@ export const IndividualOffersContainer = (): JSX.Element => {
             aria-pressed={selectedStatus === 'published'}
           />
           <Button
-            label="En attente"
+            label={`En attente${pendingCount}`}
             color={
               selectedStatus === 'pending'
                 ? ButtonColor.BRAND
@@ -157,7 +200,7 @@ export const IndividualOffersContainer = (): JSX.Element => {
             aria-pressed={selectedStatus === 'pending'}
           />
           <Button
-            label="Archivées"
+            label={`Archivées${archivedCount}`}
             color={
               selectedStatus === 'archived'
                 ? ButtonColor.BRAND

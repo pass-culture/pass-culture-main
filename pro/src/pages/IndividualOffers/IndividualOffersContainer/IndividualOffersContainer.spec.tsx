@@ -59,7 +59,7 @@ describe('IndividualOffersContainer', () => {
       await screen.findByText("Aucune offre en attente pour l'instant")
     ).toBeInTheDocument()
 
-    await user.click(screen.getByRole('tab', { name: 'Évènement' }))
+    await user.click(screen.getByRole('tab', { name: 'Évènement (1)' }))
     await waitFor(() => {
       expect(listEventOffers).toHaveBeenCalledWith({
         query: {
@@ -167,7 +167,7 @@ describe('IndividualOffersContainer', () => {
       )
     ).toBeVisible()
 
-    await user.click(screen.getByRole('tab', { name: 'Évènement' }))
+    await user.click(screen.getByRole('tab', { name: 'Évènement (1)' }))
     await waitFor(() => {
       expect(listEventOffers).toHaveBeenCalledWith({
         query: {
