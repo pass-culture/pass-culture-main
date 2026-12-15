@@ -41,7 +41,7 @@ def get_offers_and_stocks(body: serializers.OffersStocksRequest) -> serializers.
 )
 @atomic()
 def offer_chronicles(offer_id: int) -> serializers.OfferChronicles:
-    offer = get_or_404(Offer, offer_id)
+    offer = first_or_404(db.session.query(Offer).filter(Offer.id == offer_id, Offer.isPublished))
 
     chronicles = chronicles_api.get_offer_published_chronicles(offer)
 
