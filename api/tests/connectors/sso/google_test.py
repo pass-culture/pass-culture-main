@@ -62,6 +62,33 @@ class ValidateTokenTest:
         with pytest.raises(GoogleSignInException):
             provider.validate_token("google-authorization-code")
 
+    def test_logs_warning_when_google_refuses_the_code(self, google_oauth, caplog):
+        google_oauth.fetch_access_token.side_effect = OAuthError(
+            error="access_not_configured", description="You can't access this app"
+        )
+        provider = GoogleSSOProvider(client_type="mobile")
+
+        with caplog.at_level("WARNING"), pytest.raises(GoogleSignInException):
+            provider.validate_token("google-authorization-code")
+
+        assert [(record.levelname, record.message) for record in caplog.records] == [
+            ("WARNING", "Google sign in refused")
+        ]
+        assert caplog.records[0].extra == {
+            "error": "access_not_configured",
+            "error_description": "You can't access this app",
+        }
+
+    def test_logs_error_on_network_error(self, google_oauth, caplog):
+        google_oauth.fetch_access_token.side_effect = requests.exceptions.HTTPError("503 Server Error")
+        provider = GoogleSSOProvider(client_type="mobile")
+
+        with caplog.at_level("WARNING"), pytest.raises(GoogleSignInException):
+            provider.validate_token("google-authorization-code")
+
+        assert [(record.levelname, record.message) for record in caplog.records] == [("ERROR", "Google sign in failed")]
+        assert caplog.records[0].extra["error_type"] == "HTTPError"
+
     def test_raises_on_invalid_identity_token(self, google_oauth):
         google_oauth.parse_id_token.side_effect = InvalidClaimError("aud")
         provider = GoogleSSOProvider(client_type="mobile")
