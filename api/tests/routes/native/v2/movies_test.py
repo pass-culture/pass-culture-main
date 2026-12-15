@@ -22,6 +22,111 @@ from pcapi.utils import date as date_utils
 pytestmark = pytest.mark.usefixtures("db_session")
 
 
+@pytest.mark.parametrize("version", ["v1", "v2"])
+class MovieCalendarSearchBackendTest:
+    @pytest.mark.features(WIP_MOVIE_CALENDAR_FROM_ALGOLIA=True)
+    def test_selects_algolia_backend(self, client, mocker, version):
+        product = offers_factories.ProductFactory(extraData={"allocineId": 12345})
+        start = date_utils.get_naive_utc_now() + timedelta(days=1)
+        end = start + timedelta(days=1)
+        params = {
+            "allocineId": "12345",
+            "latitude": 48.85,
+            "longitude": 2.35,
+            "aroundRadius": 10_000,
+            "from": start,
+            "to": end,
+        }
+        algolia = mocker.patch(
+            "pcapi.core.offers.repository.get_nearby_bookable_screenings_from_product_using_algolia", return_value=[]
+        )
+        database = mocker.patch(
+            "pcapi.core.offers.repository.get_nearby_bookable_screenings_from_product_using_db", return_value=[]
+        )
+        response = client.get(f"/native/{version}/movie/calendar", params=params)
+
+        assert response.status_code == 200
+        algolia.assert_called_once_with(product, 48.85, 2.35, 10_000, start, end)
+        database.assert_not_called()
+
+    @pytest.mark.features(WIP_MOVIE_CALENDAR_FROM_ALGOLIA=False)
+    def test_selects_database_backend(self, client, mocker, version):
+        product = offers_factories.ProductFactory(extraData={"allocineId": 12345})
+        start = date_utils.get_naive_utc_now() + timedelta(days=1)
+        end = start + timedelta(days=1)
+        params = {
+            "allocineId": "12345",
+            "latitude": 48.85,
+            "longitude": 2.35,
+            "aroundRadius": 10_000,
+            "from": start,
+            "to": end,
+        }
+        algolia = mocker.patch(
+            "pcapi.core.offers.repository.get_nearby_bookable_screenings_from_product_using_algolia", return_value=[]
+        )
+        database = mocker.patch(
+            "pcapi.core.offers.repository.get_nearby_bookable_screenings_from_product_using_db", return_value=[]
+        )
+        response = client.get(f"/native/{version}/movie/calendar", params=params)
+
+        assert response.status_code == 200
+        database.assert_called_once_with(product, 48.85, 2.35, 10_000, start, end)
+        algolia.assert_not_called()
+
+    @pytest.mark.features(WIP_MOVIE_CALENDAR_FROM_ALGOLIA=True)
+    def test_selects_algolia_backend_for_user(self, client, mocker, version):
+        product = offers_factories.ProductFactory(extraData={"allocineId": 12345})
+        start = date_utils.get_naive_utc_now() + timedelta(days=1)
+        end = start + timedelta(days=1)
+        params = {
+            "allocineId": "12345",
+            "latitude": 48.85,
+            "longitude": 2.35,
+            "aroundRadius": 10_000,
+            "from": start,
+            "to": end,
+        }
+        algolia = mocker.patch(
+            "pcapi.core.offers.repository.get_nearby_bookable_screenings_from_product_using_algolia", return_value=[]
+        )
+        database = mocker.patch(
+            "pcapi.core.offers.repository.get_nearby_bookable_screenings_from_product_using_db", return_value=[]
+        )
+        client.with_token(users_factories.BeneficiaryFactory())
+        response = client.get(f"/native/{version}/movie/calendar/me", params=params)
+
+        assert response.status_code == 200
+        algolia.assert_called_once_with(product, 48.85, 2.35, 10_000, start, end)
+        database.assert_not_called()
+
+    @pytest.mark.features(WIP_MOVIE_CALENDAR_FROM_ALGOLIA=False)
+    def test_selects_database_backend_for_user(self, client, mocker, version):
+        product = offers_factories.ProductFactory(extraData={"allocineId": 12345})
+        start = date_utils.get_naive_utc_now() + timedelta(days=1)
+        end = start + timedelta(days=1)
+        params = {
+            "allocineId": "12345",
+            "latitude": 48.85,
+            "longitude": 2.35,
+            "aroundRadius": 10_000,
+            "from": start,
+            "to": end,
+        }
+        algolia = mocker.patch(
+            "pcapi.core.offers.repository.get_nearby_bookable_screenings_from_product_using_algolia", return_value=[]
+        )
+        database = mocker.patch(
+            "pcapi.core.offers.repository.get_nearby_bookable_screenings_from_product_using_db", return_value=[]
+        )
+        client.with_token(users_factories.BeneficiaryFactory())
+        response = client.get(f"/native/{version}/movie/calendar/me", params=params)
+
+        assert response.status_code == 200
+        database.assert_called_once_with(product, 48.85, 2.35, 10_000, start, end)
+        algolia.assert_not_called()
+
+
 class MovieCalendarTest:
     def test_get_movie_shows_with_allocine_id(self, client):
         product = offers_factories.ProductFactory(extraData={"allocineId": 12345})
