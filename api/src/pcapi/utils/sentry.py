@@ -209,6 +209,18 @@ def filter_transactions(event: "Event", _hint: dict[str, typing.Any]) -> "Event 
 def init_sentry_sdk() -> None:
     if not settings.ENABLE_SENTRY:
         return
+
+    kwargs: dict = {}
+    release = read_version_from_file()  # must not include carriage return
+
+    if settings.SENTRY_FINE_SAMPLING:
+        kwargs["traces_sampler"] = custom_traces_sampler
+    else:
+        kwargs["traces_sample_rate"] = settings.SENTRY_DEFAULT_TRACES_SAMPLE_RATE
+
+    if "." in release:  # exclude release without tags
+        kwargs["release"] = release
+
     sentry_sdk.init(
         dsn=settings.SENTRY_DSN,
         integrations=[
@@ -217,13 +229,11 @@ def init_sentry_sdk() -> None:
             RedisIntegration(),
             SqlalchemyIntegration(),
         ],
-        release=read_version_from_file(),  # must not include carriage return
         environment=settings.ENV,
-        traces_sample_rate=None if settings.SENTRY_FINE_SAMPLING else settings.SENTRY_DEFAULT_TRACES_SAMPLE_RATE,
         before_send=before_send,
         max_value_length=8192,
-        traces_sampler=custom_traces_sampler if settings.SENTRY_FINE_SAMPLING else None,
         before_send_transaction=before_send_transaction,
+        **kwargs,
     )
 
 
