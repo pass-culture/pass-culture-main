@@ -94,9 +94,7 @@ def _get_favorites_for(
             )
         )
         .options(
-            sa_orm.joinedload(models.FavoriteOffer.work)
-            .selectinload(Work.artist_links)
-            .joinedload(WorkArtist.artist),
+            sa_orm.joinedload(models.FavoriteOffer.work).selectinload(Work.artist_links).joinedload(WorkArtist.artist),
             sa_orm.joinedload(models.FavoriteOffer.artist),
         )
         .options(
@@ -266,7 +264,8 @@ def create_favorite_offer(
         insert(models.FavoriteOffer)
         .values({"offerId": offer.id, "userId": user.id})
         .on_conflict_do_update(
-            index_elements=[models.FavoriteOffer.offerId, models.FavoriteOffer.userId],
+            index_elements=[models.FavoriteOffer.userId, models.FavoriteOffer.offerId],
+            index_where=models.FavoriteOffer.offerId.is_not(None),
             set_={"offerId": offer.id},
         )
         .returning(
