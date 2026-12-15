@@ -7,11 +7,13 @@ import useSWR, { mutate } from 'swr'
 import { api } from '@/apiClient/api'
 import { isErrorAPIError } from '@/apiClient/helpers'
 import { FieldEnum } from '@/apiClient/v1'
+import { useAnalytics } from '@/app/App/analytics/firebase'
 import {
   GET_OFFER_QUERY_KEY,
   GET_STOCKS_QUERY_KEY,
 } from '@/commons/config/swrQueryKeys'
 import { useIndividualOfferContext } from '@/commons/context/IndividualOfferContext/IndividualOfferContext'
+import { Events } from '@/commons/core/FirebaseEvents/constants'
 import {
   INDIVIDUAL_OFFER_WIZARD_STEP_IDS,
   OFFER_WIZARD_MODE,
@@ -69,6 +71,7 @@ const IndividualOfferV2TarifModalites = () => {
   const currentUser = useAppSelector(ensureCurrentUser)
   const mode = useOfferWizardMode()
   const hasSavedOfferRef = useRef(false)
+  const { logEvent } = useAnalytics()
 
   const getStocksQuery = useSWR(
     offer ? [GET_STOCKS_QUERY_KEY, offer.id] : null,
@@ -127,6 +130,7 @@ const IndividualOfferV2TarifModalites = () => {
   }, [form.reset, getStocksQuery.data, offer, selectedPartnerVenue])
 
   const isCaledonian = useIsCaledonian()
+  const bookingLimitDatetimeField = form.register('bookingLimitDatetime')
 
   const onSubmit = async (
     formValues: TarifModalitesFormValues
@@ -289,13 +293,27 @@ const IndividualOfferV2TarifModalites = () => {
                 {hasBookingLimit && (
                   <FormLayout.Row mdSpaceAfter>
                     <DatePicker
-                      {...form.register('bookingLimitDatetime')}
+                      {...bookingLimitDatetimeField}
                       label="Dernier jour pour réserver"
                       required
                       subTitle="Ce jour est inclus."
                       error={
                         form.formState.errors.bookingLimitDatetime?.message
                       }
+                      onBlur={(event) => {
+                        void bookingLimitDatetimeField.onBlur(event)
+                        const bookingLimitDatetime = form.getValues(
+                          'bookingLimitDatetime'
+                        )
+                        if (
+                          form.formState.defaultValues?.bookingLimitDatetime !==
+                          bookingLimitDatetime
+                        ) {
+                          logEvent(Events.UPDATED_BOOKING_LIMIT_DATE, {
+                            bookingLimitDatetime: bookingLimitDatetime || '',
+                          })
+                        }
+                      }}
                     />
                   </FormLayout.Row>
                 )}
