@@ -1,8 +1,16 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
 
 import { ImagePlaceholder } from '@/components/SafeImage/ImagePlaceholder/ImagePlaceholder'
 import { SafeImage } from '@/components/SafeImage/SafeImage'
+import { Button } from '@/design-system/Button/Button'
+import {
+  ButtonColor,
+  ButtonVariant,
+  IconPositionEnum,
+} from '@/design-system/Button/types'
 import { Tag } from '@/design-system/Tag/Tag'
+import fullDownIcon from '@/icons/full-down.svg'
+import fullUpIcon from '@/icons/full-up.svg'
 
 import styles from './VideoPreview.module.scss'
 
@@ -12,6 +20,8 @@ function getDurationInMinutes(videoDuration: number) {
     maximumFractionDigits: 1,
   })
 }
+
+const DESCRIPTION_MAX_LENGTH = 400
 
 type VideoPreviewProps = {
   videoDuration?: number | null
@@ -27,6 +37,15 @@ export const VideoPreview = ({
   videoDescription,
 }: VideoPreviewProps) => {
   const previewId = useId()
+  const previewTextId = useId()
+  const [isExpanded, setIsExpanded] = useState(false)
+
+  const isTruncatable =
+    !!videoDescription && videoDescription.length > DESCRIPTION_MAX_LENGTH
+  const displayedDescription =
+    isTruncatable && !isExpanded
+      ? `${videoDescription.slice(0, DESCRIPTION_MAX_LENGTH)}...`
+      : videoDescription
 
   return (
     <figure className={styles['video-figure']}>
@@ -45,12 +64,29 @@ export const VideoPreview = ({
         </span>
         <p className={styles['video-title']}>{videoTitle}</p>
       </div>
-      <figcaption id={previewId} className={styles['video-description']}>
-        <p>
+      {videoDescription && (
+        <figcaption id={previewId} className={styles['video-description']}>
           <strong>Description textuelle de la vidéo :</strong>{' '}
-          {videoDescription ?? 'Aucune description textuelle renseignée'}
-        </p>
-      </figcaption>
+          <p id={previewTextId} className={styles['video-description-text']}>
+            {displayedDescription || 'Aucune description textuelle renseignée'}
+          </p>
+          {isTruncatable && (
+            <>
+              {' '}
+              <Button
+                label={isExpanded ? 'Voir moins' : 'Voir plus'}
+                variant={ButtonVariant.TERTIARY}
+                color={ButtonColor.NEUTRAL}
+                iconPosition={IconPositionEnum.RIGHT}
+                aria-expanded={isExpanded}
+                aria-controls={previewTextId}
+                icon={isExpanded ? fullUpIcon : fullDownIcon}
+                onClick={() => setIsExpanded((prev) => !prev)}
+              />
+            </>
+          )}
+        </figcaption>
+      )}
     </figure>
   )
 }
