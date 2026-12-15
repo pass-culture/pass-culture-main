@@ -33,6 +33,7 @@ from pcapi.routes.native.v1.serialization.authentication import ResetPasswordReq
 from pcapi.routes.native.v1.serialization.authentication import ResetPasswordResponse
 from pcapi.routes.native.v1.serialization.authentication import ValidateEmailRequest
 from pcapi.routes.native.v1.serialization.authentication import ValidateEmailResponse
+from pcapi.serialization.decorator import feature_flag_required
 from pcapi.serialization.decorator import spectree_serialize
 from pcapi.utils.repository import transaction
 from pcapi.utils.transaction_manager import atomic
@@ -53,6 +54,7 @@ logger = logging.getLogger(__name__)
     api=blueprint.api,
     deprecated=True,
 )
+@feature_flag_required(FeatureToggle.ENABLE_SINGLE_FACTOR_AUTH)
 def signin(body: authentication.SigninRequest) -> authentication.SigninResponse:
     if FeatureToggle.ENABLE_NATIVE_APP_RECAPTCHA.is_active():
         try:

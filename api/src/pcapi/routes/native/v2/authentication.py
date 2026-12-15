@@ -28,6 +28,7 @@ from pcapi.routes.native.security import _raise_forbidden
 from pcapi.routes.native.security import authenticated_and_active_user_required
 from pcapi.routes.native.security import authenticated_with_refresh_token
 from pcapi.routes.native.v2.serialization import authentication
+from pcapi.serialization.decorator import feature_flag_required
 from pcapi.serialization.decorator import spectree_serialize
 from pcapi.utils.repository import transaction
 from pcapi.utils.transaction_manager import atomic
@@ -44,7 +45,9 @@ logger = logging.getLogger(__name__)
     on_success_status=200,
     on_error_statuses=[400, 401],
     api=blueprint.api,
+    deprecated=True,
 )
+@feature_flag_required(FeatureToggle.ENABLE_SINGLE_FACTOR_AUTH)
 def signin(body: authentication.SigninRequestV2) -> authentication.SigninResponseV2:
     if FeatureToggle.ENABLE_NATIVE_APP_RECAPTCHA.is_active():
         try:
