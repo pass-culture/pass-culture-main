@@ -54,6 +54,10 @@ const renderIndividualOfferV2Description = (
         path: '/offre/individuelle/v2/creation/nature-format-domaine',
         element: <h1>Nature et format</h1>,
       },
+      {
+        path: '/offre/individuelle/v2/:offerId/creation/tarifs-modalites',
+        element: <h2>Tarifs</h2>,
+      },
     ],
     storeOverrides: {
       nfd: selection,
@@ -131,6 +135,21 @@ describe('<IndividualOfferV2Description />', () => {
     expect(api.createOffer).not.toHaveBeenCalled()
   })
 
+  it('should not show an update message when creating the offer', async () => {
+    vi.spyOn(api, 'createOffer').mockResolvedValue(
+      getIndividualOfferFactory({ id: 12 })
+    )
+    const { router } = renderIndividualOfferV2Description()
+
+    await userEvent.type(await screen.findByLabelText(/Titre du bien/), 'Livre')
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Enregistrer et continuer' })
+    )
+
+    expect(await screen.findByRole('heading', { name: 'Tarifs' })).toBeVisible()
+    expect(router.state.location.state?.successMessage).toBeUndefined()
+  })
+
   describe('with an existing offer and a new nature/format', () => {
     const offer = getIndividualOfferFactory({
       id: 12,
@@ -197,8 +216,65 @@ describe('<IndividualOfferV2Description />', () => {
       )
     })
 
+    it.each([
+      { changeTitle: false, showsMessage: false },
+      { changeTitle: true, showsMessage: true },
+    ])(
+      'shows an update message only when existing details change ($changeTitle)',
+      async ({ changeTitle, showsMessage }) => {
+        const { router } = renderWithOffer({ nature: null, format: null })
+        const titleInput = await screen.findByLabelText(/Titre du bien/)
+
+        if (changeTitle) {
+          await userEvent.clear(titleInput)
+          await userEvent.type(titleInput, 'Nouveau titre')
+        }
+        await userEvent.click(
+          screen.getByRole('button', { name: 'Enregistrer et continuer' })
+        )
+
+        expect(
+          await screen.findByRole('heading', { name: 'Tarifs' })
+        ).toBeVisible()
+        expect(router.state.location.state?.successMessage).toBe(
+          showsMessage ? 'Votre offre a bien été modifiée.' : undefined
+        )
+      }
+    )
+
+    it('shows an update message when only the image is removed', async () => {
+      vi.mocked(api.getOffer).mockResolvedValue({
+        ...offer,
+        capabilities: [FieldEnum.TITLE_BIEN, FieldEnum.IMAGE],
+        activeMediation: {
+          thumbUrl: 'https://example.com/image.jpg',
+          authorId: null,
+          credit: '',
+          alternativeText: '',
+        },
+      })
+      const { router } = renderWithOffer({ nature: null, format: null })
+
+      await userEvent.click(
+        await screen.findByRole('button', { name: 'Supprimer' })
+      )
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Enregistrer et continuer' })
+      )
+
+      expect(
+        await screen.findByRole('heading', { name: 'Tarifs' })
+      ).toBeVisible()
+      expect(api.deleteThumbnail).toHaveBeenCalledWith({
+        path: { offer_id: 12 },
+      })
+      expect(router.state.location.state?.successMessage).toBe(
+        'Votre offre a bien été modifiée.'
+      )
+    })
+
     it('should display an empty form and reset the offer on save', async () => {
-      const { store } = renderWithOffer({
+      const { router, store } = renderWithOffer({
         nature: NatureEnum.BIEN,
         format: FormatEnum.CD,
       })
@@ -232,6 +308,9 @@ describe('<IndividualOfferV2Description />', () => {
         }),
       })
       expect(store.getState().nfd).toEqual({ nature: null, format: null })
+      expect(router.state.location.state?.successMessage).toBe(
+        'Votre offre a bien été modifiée.'
+      )
     })
   })
 })

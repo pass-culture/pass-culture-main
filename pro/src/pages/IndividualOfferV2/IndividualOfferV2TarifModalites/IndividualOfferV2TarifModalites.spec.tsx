@@ -84,7 +84,7 @@ const renderIndividualOfferV2TarifModalites = async (
 
   const stockInput = await screen.findByRole('spinbutton', { name: /Stock/ })
   await waitFor(() =>
-    expect(stockInput).toHaveValue(stocks.stocks[0]?.quantity)
+    expect(stockInput).toHaveValue(stocks.stocks[0]?.quantity ?? null)
   )
 
   return result
@@ -279,6 +279,103 @@ describe('IndividualOfferV2TarifModalites', () => {
 
     expect(await screen.findByText('Stock invalide')).toBeInTheDocument()
     expect(api.upsertOfferStocks).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    { hasStock: false, changeStock: true, showsMessage: false },
+    { hasStock: true, changeStock: false, showsMessage: false },
+    { hasStock: true, changeStock: true, showsMessage: true },
+  ])(
+    'shows an update message only for changes to existing details ($hasStock, $changeStock)',
+    async ({ hasStock, changeStock, showsMessage }) => {
+      const user = userEvent.setup()
+      const stocks = getStocksResponseFactory({
+        stocks: hasStock ? [getOfferStockFactory({ quantity: 5 })] : [],
+      })
+      vi.spyOn(api, 'patchOffer').mockResolvedValue(
+        getIndividualOfferFactory({ id: OFFER_ID })
+      )
+      vi.spyOn(api, 'upsertOfferStocks').mockResolvedValue(stocks)
+      const { router } = await renderIndividualOfferV2TarifModalites(
+        false,
+        stocks
+      )
+
+      if (changeStock) {
+        const stockInput = screen.getByRole('spinbutton', { name: /Stock/ })
+        await user.clear(stockInput)
+        await user.type(stockInput, '25')
+      }
+
+      await user.click(
+        screen.getByRole('button', { name: 'Enregistrer et continuer' })
+      )
+      await waitFor(() =>
+        expect(router.state.location.pathname).toContain('/recapitulatif')
+      )
+      expect(router.state.location.state?.successMessage).toBe(
+        showsMessage ? 'Votre offre a bien été modifiée.' : undefined
+      )
+    }
+  )
+
+  it('shows an update message when disabling an existing booking deadline', async () => {
+    const user = userEvent.setup()
+    const stocks = getStocksResponseFactory({
+      stocks: [getOfferStockFactory({ quantity: 5 })],
+    })
+    vi.spyOn(api, 'patchOffer').mockResolvedValue(
+      getIndividualOfferFactory({ id: OFFER_ID })
+    )
+    vi.spyOn(api, 'upsertOfferStocks').mockResolvedValue(stocks)
+    const { router } = await renderIndividualOfferV2TarifModalites(
+      false,
+      stocks,
+      [FieldEnum.STOCK, FieldEnum.BOOKING_LIMIT]
+    )
+
+    await user.click(screen.getByRole('radio', { name: 'Non' }))
+    await user.click(
+      screen.getByRole('button', { name: 'Enregistrer et continuer' })
+    )
+    await waitFor(() =>
+      expect(router.state.location.pathname).toContain('/recapitulatif')
+    )
+    expect(router.state.location.state?.successMessage).toBe(
+      'Votre offre a bien été modifiée.'
+    )
+  })
+
+  it('shows an update message when disabling existing email notifications', async () => {
+    const user = userEvent.setup()
+    const stocks = getStocksResponseFactory({
+      stocks: [getOfferStockFactory({ quantity: 5 })],
+    })
+    vi.spyOn(api, 'patchOffer').mockResolvedValue(
+      getIndividualOfferFactory({ id: OFFER_ID })
+    )
+    vi.spyOn(api, 'upsertOfferStocks').mockResolvedValue(stocks)
+    const { router } = await renderIndividualOfferV2TarifModalites(
+      false,
+      stocks,
+      [FieldEnum.STOCK, FieldEnum.EMAIL_NOTIFICATION],
+      { bookingEmail: 'contact@example.com' }
+    )
+
+    await user.click(
+      screen.getByRole('checkbox', {
+        name: 'Être notifié par email des réservations',
+      })
+    )
+    await user.click(
+      screen.getByRole('button', { name: 'Enregistrer et continuer' })
+    )
+    await waitFor(() =>
+      expect(router.state.location.pathname).toContain('/recapitulatif')
+    )
+    expect(router.state.location.state?.successMessage).toBe(
+      'Votre offre a bien été modifiée.'
+    )
   })
 
   it.each([

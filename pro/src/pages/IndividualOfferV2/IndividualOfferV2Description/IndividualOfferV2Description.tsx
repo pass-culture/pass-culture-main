@@ -46,12 +46,7 @@ import {
   ButtonVariant,
   IconPositionEnum,
 } from '@/design-system/Button/types'
-import {
-  CheckboxGroup,
-  type CheckboxGroupOption,
-} from '@/design-system/CheckboxGroup/CheckboxGroup'
 import { TextInput } from '@/design-system/TextInput/TextInput'
-import strokeAccessibilityEyeIcon from '@/icons/stroke-accessibility-eye.svg'
 import strokeLeftIcon from '@/icons/stroke-left.svg'
 import strokeRightIcon from '@/icons/stroke-right.svg'
 import { useIndividualOfferImageUpload } from '@/pages/IndividualOffer/commons/useIndividualOfferImageUpload'
@@ -151,25 +146,15 @@ const IndividualOfferV2Description = (): JSX.Element => {
     mode: 'onBlur',
   })
 
-  const isLargePrint = !!form.watch('visualDisabilityCompliant')
-
-  const accessibilityOptions: CheckboxGroupOption[] = [
-    {
-      label: 'Livre en gros caractères',
-      asset: { variant: 'icon', src: strokeAccessibilityEyeIcon },
-      sizing: 'fill',
-      checked: isLargePrint,
-      onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
-        form.setValue('visualDisabilityCompliant', event.target.checked, {
-          shouldDirty: true,
-          shouldValidate: true,
-        }),
-    },
-  ]
-
   const onSubmit = async (
     formValues: DescriptionFormValues
   ): Promise<boolean> => {
+    const shouldShowUpdateMessage =
+      !isNewDraftOffer &&
+      (form.formState.isDirty ||
+        (hasUpsertedImage && !isImageReadOnly) ||
+        hasPendingNfdChange)
+
     try {
       if (offerIdRef.current && offer && hasPendingNfdChange) {
         await resetOfferForNewNfd(offer)
@@ -260,9 +245,7 @@ const IndividualOfferV2Description = (): JSX.Element => {
         }
       }
 
-      if (mode === OFFER_WIZARD_MODE.EDITION) {
-        hasSavedOfferRef.current = true
-      }
+      hasSavedOfferRef.current = shouldShowUpdateMessage
 
       logEvent(Events.CLICKED_OFFER_FORM_NAVIGATION, {
         offerId: offerIdRef.current,
@@ -371,23 +354,6 @@ const IndividualOfferV2Description = (): JSX.Element => {
                 mandatoryFields={mandatoryFields}
               />
             </FormLayout.Section>
-            <HasCapability name={FieldEnum.ACCESSIBILITY_ATTRIBUTE_LARGE_PRINT}>
-              <FormLayout.Section title="Modalités d'accessibilité">
-                <FormLayout.Row>
-                  <CheckboxGroup
-                    options={accessibilityOptions}
-                    label="Sélectionnez le dispositif d'accessibilité qui correspond à votre offre :"
-                    variant="detailed"
-                    disabled={readOnlyFields.includes(
-                      'visualDisabilityCompliant'
-                    )}
-                    error={
-                      form.formState.errors.visualDisabilityCompliant?.message
-                    }
-                  />
-                </FormLayout.Row>
-              </FormLayout.Section>
-            </HasCapability>
             <HasCapability name={FieldEnum.IMAGE}>
               <FormLayout.Section title="Illustrez votre offre">
                 <FormLayout.Row>
