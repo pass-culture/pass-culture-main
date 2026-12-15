@@ -35,6 +35,15 @@ const isEmpty = (value: unknown) =>
   value === null ||
   (typeof value === 'string' && value.trim() === '')
 
+export const getValidationError: z.core.$ZodErrorMap = (issue) =>
+  issue.code === 'invalid_format'
+    ? Object.values(MANDATORY_FIELD_ERRORS).find(
+        ({ path }) =>
+          path.length === issue.path?.length &&
+          path.every((key, index) => key === issue.path?.[index])
+      )?.message
+    : undefined
+
 export const getValidationSchema = (mandatoryFields: string[] = []) => {
   return zPatchOfferBodyModel.superRefine((values, ctx) => {
     for (const field of mandatoryFields) {

@@ -28,11 +28,12 @@ const renderIndividualOfferV2Description = (
     nature: NatureEnum.BIEN,
     format: FormatEnum.LIVRE_PAPIER,
   },
-  capabilities: FieldEnum[] = [FieldEnum.TITLE_BIEN]
+  capabilities: FieldEnum[] = [FieldEnum.TITLE_BIEN],
+  mandatoryFields: FieldEnum[] = [FieldEnum.TITLE]
 ) => {
   vi.spyOn(api, 'getCapabilities').mockResolvedValue({
     capabilities,
-    mandatoryFields: [FieldEnum.TITLE],
+    mandatoryFields,
   })
 
   vi.spyOn(rootStore, 'getState').mockReturnValue(
@@ -148,6 +149,61 @@ describe('<IndividualOfferV2Description />', () => {
 
     expect(await screen.findByRole('heading', { name: 'Tarifs' })).toBeVisible()
     expect(router.state.location.state?.successMessage).toBeUndefined()
+  })
+  it.each(['123', '123456789012a'])(
+    'should display the field message for an invalid optional EAN: %s',
+    async (ean) => {
+      vi.spyOn(api, 'createOffer')
+      renderIndividualOfferV2Description(undefined, [
+        FieldEnum.TITLE_BIEN,
+        FieldEnum.EAN,
+      ])
+
+      await userEvent.type(
+        await screen.findByLabelText(/Titre du bien/),
+        'Livre'
+      )
+      const eanInput = screen.getByLabelText(/EAN-13/)
+      await userEvent.type(eanInput, ean)
+      await userEvent.tab()
+
+      expect(
+        await screen.findByText("L'EAN doit être composé de 13 chiffres.")
+      ).toBeInTheDocument()
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Enregistrer et continuer' })
+      )
+      expect(api.createOffer).not.toHaveBeenCalled()
+
+      await userEvent.clear(eanInput)
+      await userEvent.type(eanInput, '0123456789012')
+      await userEvent.tab()
+      expect(
+        screen.queryByText("L'EAN doit être composé de 13 chiffres.")
+      ).not.toBeInTheDocument()
+
+      await userEvent.clear(eanInput)
+      await userEvent.tab()
+      expect(
+        screen.queryByText("L'EAN doit être composé de 13 chiffres.")
+      ).not.toBeInTheDocument()
+    }
+  )
+
+  it('should display the field message for an empty mandatory EAN', async () => {
+    renderIndividualOfferV2Description(
+      undefined,
+      [FieldEnum.TITLE_BIEN, FieldEnum.EAN],
+      [FieldEnum.TITLE, FieldEnum.EAN]
+    )
+
+    const eanInput = await screen.findByLabelText(/EAN-13/)
+    await userEvent.click(eanInput)
+    await userEvent.tab()
+
+    expect(
+      await screen.findByText("L'EAN doit être composé de 13 chiffres.")
+    ).toBeInTheDocument()
   })
 
   describe('with an existing offer and a new nature/format', () => {

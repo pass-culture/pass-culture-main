@@ -1,3 +1,5 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+
 import { ArtistType, FormatEnum, NatureEnum } from '@/apiClient/v1'
 import { EXTRA_DATA_FORM_FIELDS } from '@/pages/IndividualOffer/IndividualOfferDescription/components/DetailsForm/constants'
 
@@ -8,6 +10,7 @@ import {
 import {
   type DescriptionFormInputValues,
   type DescriptionFormValues,
+  getValidationError,
   getValidationSchema,
 } from './validationSchemaV2'
 
@@ -30,7 +33,7 @@ const makeFormValues = (
       speaker: ' Robert Smith ',
       stageDirector: ' Bob Sinclar ',
       visa: ' 123456789 ',
-      ean: ' any ean ',
+      ean: '0123456789012',
     },
     ...overrides,
   })
@@ -44,7 +47,7 @@ const expectedExtraData = {
   speaker: 'Robert Smith',
   stageDirector: 'Bob Sinclar',
   visa: '123456789',
-  ean: 'any ean',
+  ean: '0123456789012',
 }
 
 const artistOfferLinks = [
@@ -104,7 +107,7 @@ describe('serializeDescriptionPostData', () => {
   it('should convert empty extra data values to null and omit missing ones', () => {
     const result = serializeDescriptionPostData(
       makeFormValues({
-        extraData: { author: '', performer: '   ', ean: 'any ean' },
+        extraData: { author: '', performer: '   ', ean: '0123456789012' },
       }),
       1,
       NatureEnum.BIEN,
@@ -114,7 +117,7 @@ describe('serializeDescriptionPostData', () => {
     expect(result.extraData).toStrictEqual({
       author: null,
       performer: null,
-      ean: 'any ean',
+      ean: '0123456789012',
     })
   })
 
@@ -190,6 +193,24 @@ describe('serializeDescriptionPatchData', () => {
       name: 'Festival de la Musique',
       description: 'Ancien festival annuel musical',
       visualDisabilityCompliant: true,
+    })
+  })
+
+  describe('getValidationSchema', () => {
+    it('keeps the field message alongside unrelated validation errors', async () => {
+      const resolve = zodResolver(getValidationSchema(), {
+        error: getValidationError,
+      })
+      const result = await resolve(
+        { name: 'a'.repeat(91), extraData: { ean: '123' } },
+        undefined,
+        { fields: {}, shouldUseNativeValidation: false }
+      )
+
+      expect(result.errors.name?.type).toBe('too_big')
+      expect(result.errors.extraData?.ean?.message).toBe(
+        "L'EAN doit être composé de 13 chiffres."
+      )
     })
   })
 })
