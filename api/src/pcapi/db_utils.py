@@ -8,6 +8,7 @@ from sqlalchemy import text
 import pcapi.core.bookings.models as bookings_models
 import pcapi.core.criteria.models as criteria_models
 import pcapi.core.cultural_survey.models as cultural_survey_models
+import pcapi.core.discoveries.models as discoveries_models
 import pcapi.core.educational.models as educational_models
 import pcapi.core.favorites.models as favorites_models
 import pcapi.core.finance.models as finance_models
@@ -21,6 +22,7 @@ import pcapi.core.permissions.models as perm_models
 import pcapi.core.providers.models as providers_models
 import pcapi.core.subscription.models as subscription_models
 import pcapi.core.users.models as users_models
+import pcapi.core.wishlists.models as wishlists_models
 from pcapi import settings
 from pcapi.connectors.dms import models as dms_models
 from pcapi.core.achievements import models as achievements_models
@@ -89,6 +91,11 @@ tables_to_clean: list[type[Model]] = [
     highlights_models.HighlightRequest,
     highlights_models.Highlight,
     achievements_models.Achievement,
+    favorites_models.FavoriteOffer,
+    wishlists_models.WishlistItem,
+    wishlists_models.Wishlist,
+    discoveries_models.Discovery,
+    discoveries_models.WorkArtist,
     artist_models.ArtistMusicPlatform,
     artist_models.Artist,
     artist_models.ArtistProductLink,
@@ -139,7 +146,6 @@ tables_to_clean: list[type[Model]] = [
     educational_models.CollectiveAdditionalFee,
     educational_models.CollectiveStock,
     offers_models.Stock,
-    favorites_models.FavoriteOffer,
     offers_models.Mediation,
     criteria_models.OfferCriterion,
     criteria_models.VenueCriterion,
@@ -150,6 +156,7 @@ tables_to_clean: list[type[Model]] = [
     offers_models.Offer,
     offers_models.PriceCategory,
     offers_models.Product,
+    discoveries_models.Work,
     offers_models.OfferQuality,
     offers_models.ProAdvice,
     providers_models.CDSCinemaDetails,

@@ -10,6 +10,7 @@ def install_routes(app: Flask) -> None:
     from . import bookings
     from . import cookies_consent
     from . import cultural_survey
+    from . import discoveries
     from . import favorites
     from . import feedbacks
     from . import geography
@@ -18,6 +19,8 @@ def install_routes(app: Flask) -> None:
     from . import offers
     from . import recommendation
     from . import reminder
+    from . import search
     from . import settings
     from . import subscription
     from . import universal_links
+    from . import wishlists

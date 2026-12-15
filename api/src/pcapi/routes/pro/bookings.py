@@ -20,6 +20,7 @@ from pcapi.core.bookings import models as bookings_models
 from pcapi.core.bookings import repository as bookings_repository
 from pcapi.core.bookings import validation as bookings_validation
 from pcapi.core.bookings.models import BookingExportType
+from pcapi.core.discoveries import discovery_service
 from pcapi.core.offers.models import Offer
 from pcapi.core.offers.models import Stock
 from pcapi.core.users import repository as users_repository
@@ -365,6 +366,7 @@ def patch_booking_use_by_token(token: str) -> None:
         raise e
 
     bookings_logging.log_validation_success(logger, booking)
+    discovery_service.create_discoveries_for_booking(booking)
 
 
 @pro_blueprint.route("/bookings/keep/token/<token>", methods=["PATCH"])

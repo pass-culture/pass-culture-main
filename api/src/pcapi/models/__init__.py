@@ -23,6 +23,7 @@ def install_models() -> None:
     import pcapi.core.criteria.models
     import pcapi.core.cultural_outreach.models
     import pcapi.core.cultural_survey.models
+    import pcapi.core.discoveries.models
     import pcapi.core.educational.models
     import pcapi.core.favorites.models
     import pcapi.core.finance.models
@@ -41,6 +42,7 @@ def install_models() -> None:
     import pcapi.core.reminders.models
     import pcapi.core.subscription.models
     import pcapi.core.users.models
+    import pcapi.core.wishlists.models
     import pcapi.models.beneficiary_import
     import pcapi.models.beneficiary_import_status
     import pcapi.models.feature
