@@ -127,31 +127,32 @@ def get_settlement_data(settlement: models.Settlement) -> SettlementData:
     Note: this "python-side" processing trades efficiency for clarity
     If a performance issue appears, the logic can be translated in SQL
     """
-    if settlement.status != models.SettlementStatus.REJECTED:
+    if settlement.status in {models.SettlementStatus.ISSUED, models.SettlementStatus.EXECUTED}:
         return SettlementData(
             displayed_status=SettlementDisplayedStatus.EXECUTED, resolving_settlements=[], detached_venues=[]
         )
 
-    # check if the rejected settlement invoices have been paid by another settlement
-    resolving_settlements = []
-    for invoice in settlement.invoices:
-        resolving_settlement = next(
-            (s for s in invoice.settlements if s.status == models.SettlementStatus.EXECUTED), None
-        )
+    if settlement.status == models.SettlementStatus.TRANSFERRED:
+        # check if the rejected settlement invoices have been paid by another settlement
+        resolving_settlements = []
+        for invoice in settlement.invoices:
+            resolving_settlement = next(
+                (s for s in invoice.settlements if s.status == models.SettlementStatus.EXECUTED), None
+            )
 
-        if resolving_settlement:
-            resolving_settlements.append(resolving_settlement)
-        else:
-            # the invoice is not linked to any valid settlement -> the settlement will not be "solved"
-            break
+            if resolving_settlement:
+                resolving_settlements.append(resolving_settlement)
+            else:
+                # the invoice is not linked to any valid settlement -> the settlement will not be "solved"
+                break
 
-    if len(resolving_settlements) == len(settlement.invoices):
-        # all invoices are linked to a valid settlement
-        return SettlementData(
-            displayed_status=SettlementDisplayedStatus.REJECTED_SOLVED,
-            resolving_settlements=resolving_settlements,
-            detached_venues=[],
-        )
+        if len(resolving_settlements) == len(settlement.invoices):
+            # all invoices are linked to a valid settlement
+            return SettlementData(
+                displayed_status=SettlementDisplayedStatus.REJECTED_SOLVED,
+                resolving_settlements=resolving_settlements,
+                detached_venues=[],
+            )
 
     # check that all detached venues are linked to another bank account
     now = get_naive_utc_now()

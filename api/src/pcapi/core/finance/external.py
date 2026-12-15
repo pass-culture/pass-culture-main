@@ -357,7 +357,10 @@ def sync_settlements(from_date: datetime.date, to_date: datetime.date) -> None:
                     },
                 )
                 continue
-            elif settlement.status != finance_models.SettlementStatus.REJECTED:
+            elif settlement.status not in [
+                finance_models.SettlementStatus.REJECTED,
+                finance_models.SettlementStatus.TRANSFERRED,
+            ]:
                 if settlement.status == finance_models.SettlementStatus.ISSUED:
                     logger.warning(
                         "Settlement rejected before it was executed by the bank",
@@ -451,6 +454,7 @@ def transfer_debt_after_rejected_settlements() -> None:
             finance_models.Invoice.id.label("invoiceId"),
             finance_models.Settlement.bankAccountId.label("oldBankAccountId"),
             new_bank_account_subquery.label("newBankAccountId"),
+            finance_models.Settlement.id.label("settlementId"),
         )
         .join(
             finance_models.Settlement,
@@ -496,5 +500,10 @@ def transfer_debt_after_rejected_settlements() -> None:
                 result.invoiceId, result.oldBankAccountId, result.newBankAccountId
             )
             time.sleep(time_to_sleep)
+            db.session.query(finance_models.Settlement).filter(
+                finance_models.Settlement.id == result.settlementId
+            ).update({"status": finance_models.SettlementStatus.TRANSFERRED}, synchronize_session=False)
+            db.session.commit()
+
         except Exception as exc:
             logger.exception("Unable to push invoice", extra=extra | {"exc": str(exc)})

@@ -1056,6 +1056,8 @@ def format_settlement_status(status: finance_models.SettlementStatus) -> str:
             return format_badge("Émis", "success")
         case finance_models.SettlementStatus.REJECTED:
             return format_badge("Rejeté", "danger")
+        case finance_models.SettlementStatus.TRANSFERRED:
+            return format_badge("Rejet résolu", "secondary")
         case _:
             return status.value
 

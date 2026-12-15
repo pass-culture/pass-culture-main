@@ -1029,11 +1029,13 @@ class Invoice(PcObject, Model):
 
 
 class SettlementStatus(enum.Enum):
-    """A settlement is issued when imported, then is executed, and eventually rejected"""
+    """A settlement is issued when imported, then is executed afterwards. It can become rejected when rejected by the bank.
+    If a new bank account is then added by the offerer, we transfer the debt to it, and the settlement becomes transferred"""
 
     ISSUED = "issued"
     EXECUTED = "executed"
     REJECTED = "rejected"
+    TRANSFERRED = "transferred"
 
 
 class Settlement(PcObject, Model):

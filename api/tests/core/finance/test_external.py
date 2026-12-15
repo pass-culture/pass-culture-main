@@ -647,13 +647,13 @@ class TransferDebtAfterRejectedSettlementsTest:
         offerers_factories.VenueBankAccountLinkFactory(venue=venue, timespan=(day_4, day_5))
         new_ba = offerers_factories.VenueBankAccountLinkFactory(venue=venue, timespan=(day_5,)).bankAccount
 
-        finance_factories.SettlementFactory(
+        executed_settlement = finance_factories.SettlementFactory(
             bankAccount=old_ba, invoices=[paid_invoice], status=finance_models.SettlementStatus.EXECUTED
         )
-        finance_factories.SettlementFactory(
+        issued_settlement = finance_factories.SettlementFactory(
             bankAccount=old_ba, invoices=[pending_invoice_1], status=finance_models.SettlementStatus.ISSUED
         )
-        finance_factories.SettlementFactory(
+        rejected_settlement = finance_factories.SettlementFactory(
             bankAccount=old_ba, invoices=[pending_invoice_2], status=finance_models.SettlementStatus.REJECTED
         )
 
@@ -676,6 +676,9 @@ class TransferDebtAfterRejectedSettlementsTest:
         assert dummy_invoices[1].bank_account_id == str(new_ba.id)
         assert dummy_invoices[1].invoice_external_type == ExternalType.ACR.value
         assert dummy_invoices[1].is_debt_transfer is True
+        assert executed_settlement.status == finance_models.SettlementStatus.EXECUTED
+        assert issued_settlement.status == finance_models.SettlementStatus.ISSUED
+        assert rejected_settlement.status == finance_models.SettlementStatus.TRANSFERRED
 
     def test_transfer_debt_select_first_link_which_replaces(self):
         now = date_utils.get_naive_utc_now()
@@ -692,7 +695,7 @@ class TransferDebtAfterRejectedSettlementsTest:
         invoice = finance_factories.InvoiceFactory(date=day_2, status=finance_models.InvoiceStatus.PENDING_PAYMENT)
         offerers_factories.VenueBankAccountLinkFactory(venue=venue_2, timespan=(day_3,))
         new_ba = offerers_factories.VenueBankAccountLinkFactory(venue=venue_1, timespan=(day_4,)).bankAccount
-        finance_factories.SettlementFactory(
+        rejected_settlement = finance_factories.SettlementFactory(
             bankAccount=old_ba, invoices=[invoice], status=finance_models.SettlementStatus.REJECTED
         )
 
@@ -712,6 +715,7 @@ class TransferDebtAfterRejectedSettlementsTest:
         assert dummy_invoices[1].bank_account_id == str(new_ba.id)
         assert dummy_invoices[1].invoice_external_type == ExternalType.ACR.value
         assert dummy_invoices[1].is_debt_transfer is True
+        assert rejected_settlement.status == finance_models.SettlementStatus.TRANSFERRED
 
     @pytest.mark.parametrize("timespan_end", [None, date_utils.get_naive_utc_now() - datetime.timedelta(days=10)])
     def test_transfer_debt_no_new_bank_account(self, timespan_end):
@@ -723,13 +727,14 @@ class TransferDebtAfterRejectedSettlementsTest:
             date=date_utils.get_naive_utc_now() - datetime.timedelta(days=15),
             status=finance_models.InvoiceStatus.PENDING_PAYMENT,
         )
-        finance_factories.SettlementFactory(
+        rejected_settlement = finance_factories.SettlementFactory(
             bankAccount=old_ba, invoices=[invoice], status=finance_models.SettlementStatus.REJECTED
         )
 
         external.transfer_debt_after_rejected_settlements()
 
         assert len(dummy_invoices) == 0
+        assert rejected_settlement.status == finance_models.SettlementStatus.REJECTED
 
     @pytest.mark.parametrize(
         "status",
@@ -750,7 +755,7 @@ class TransferDebtAfterRejectedSettlementsTest:
             date=now - datetime.timedelta(days=15),
             status=finance_models.InvoiceStatus.PENDING_PAYMENT,
         )
-        finance_factories.SettlementFactory(
+        rejected_settlement = finance_factories.SettlementFactory(
             bankAccount=old_ba, invoices=[invoice], status=finance_models.SettlementStatus.REJECTED
         )
         offerers_factories.VenueBankAccountLinkFactory(
@@ -760,6 +765,7 @@ class TransferDebtAfterRejectedSettlementsTest:
         external.transfer_debt_after_rejected_settlements()
 
         assert len(dummy_invoices) == 0
+        assert rejected_settlement.status == finance_models.SettlementStatus.REJECTED
 
     def test_transfer_debt_new_bank_account_does_not_replace_old(self):
         now = date_utils.get_naive_utc_now()
@@ -772,7 +778,7 @@ class TransferDebtAfterRejectedSettlementsTest:
             date=now - datetime.timedelta(days=15),
             status=finance_models.InvoiceStatus.PENDING_PAYMENT,
         )
-        finance_factories.SettlementFactory(
+        rejected_settlement = finance_factories.SettlementFactory(
             bankAccount=old_ba, invoices=[invoice], status=finance_models.SettlementStatus.REJECTED
         )
         offerers_factories.VenueBankAccountLinkFactory(venue=venue_2, timespan=(now - datetime.timedelta(days=10),))
@@ -780,6 +786,7 @@ class TransferDebtAfterRejectedSettlementsTest:
         external.transfer_debt_after_rejected_settlements()
 
         assert len(dummy_invoices) == 0
+        assert rejected_settlement.status == finance_models.SettlementStatus.REJECTED
 
 
 class ExternalFinanceCommandTest:

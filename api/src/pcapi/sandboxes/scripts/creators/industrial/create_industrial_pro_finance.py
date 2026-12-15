@@ -316,6 +316,7 @@ def create_rejected_processed_solved_settlements(user: users_models.User) -> Non
     offerers_factories.VenueBankAccountLinkFactory.create(
         venue=venue_1, bankAccount=bank_account_3, timespan=[now - datetime.timedelta(days=3), None]
     )
+    settlement_1.status = models.SettlementStatus.TRANSFERRED
 
     # add another valid bank account
     factories.BankAccountFactory.create(label="Compte bancaire OK 2", offerer=offerer)

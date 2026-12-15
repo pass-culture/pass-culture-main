@@ -27,66 +27,76 @@ class GetSettlementsTest:
     def test_get_settlements(self, client: TestClient):
         now = get_naive_utc_now()
         user_offerer = offerers_factories.UserOffererFactory()
-        bank_account_1 = factories.BankAccountFactory(label="account 1", offerer=user_offerer.offerer)
-        bank_account_2 = factories.BankAccountFactory(label="account 2", offerer=user_offerer.offerer)
+        bank_account = factories.BankAccountFactory(label="account", offerer=user_offerer.offerer)
+        bank_account_nc = factories.BankAccountFactory(label="account nc", offerer=user_offerer.offerer)
+        old_bank_account = factories.BankAccountFactory(label="old account", offerer=user_offerer.offerer)
+        new_bank_account = factories.BankAccountFactory(label="new account", offerer=user_offerer.offerer)
 
-        batch_1 = factories.SettlementBatchFactory(name="VIR1", dateValidated=now - datetime.timedelta(days=1))
-        batch_2 = factories.SettlementBatchFactory(name="VIR2", dateValidated=now - datetime.timedelta(days=2))
-        # this batch name will be displayed as VIR3
-        batch_3 = factories.SettlementBatchFactory(name="VIR3-1", dateValidated=now - datetime.timedelta(days=3))
+        batch_1 = factories.SettlementBatchFactory(name="VIR1", dateValidated=now - datetime.timedelta(days=30))
+        batch_1_nc = factories.SettlementBatchFactory(name="VIR1-NC", dateValidated=now - datetime.timedelta(days=29))
+        batch_2 = factories.SettlementBatchFactory(name="VIR2", dateValidated=now - datetime.timedelta(days=1))
 
-        executed_settlement_1 = factories.SettlementFactory(
-            status=models.SettlementStatus.EXECUTED,
-            amount=-10000,
-            bankAccount=bank_account_1,
-            batch=batch_2,
-        )
-        executed_settlement_2 = factories.SettlementFactory(
+        executed_settlement = factories.SettlementFactory(
             status=models.SettlementStatus.EXECUTED,
             amount=-20000,
-            bankAccount=bank_account_2,
+            bankAccount=bank_account,
             batch=batch_1,
         )
-        # add invoices to the settlement
         paid_invoice_1 = factories.InvoiceFactory(
             status=models.InvoiceStatus.PAID,
             reference="F301234567",
             amount=-10000,
-            date=now - datetime.timedelta(days=2),
-            bankAccount=bank_account_2,
-            settlements=[executed_settlement_2],
+            date=now - datetime.timedelta(days=31),
+            bankAccount=bank_account,
+            settlements=[executed_settlement],
         )
         paid_invoice_2 = factories.InvoiceFactory(
             status=models.InvoiceStatus.PAID,
             reference="F301234568",
             amount=-10000,
-            date=now - datetime.timedelta(days=1),
-            bankAccount=bank_account_2,
-            settlements=[executed_settlement_2],
+            date=now - datetime.timedelta(days=31),
+            bankAccount=bank_account,
+            settlements=[executed_settlement],
         )
-        pending_invoice = factories.InvoiceFactory(
-            status=models.InvoiceStatus.PENDING,
-            amount=0,
-            date=now - datetime.timedelta(days=3),
-            bankAccount=bank_account_2,
-            settlements=[executed_settlement_2],
+
+        executed_settlement_nc = factories.SettlementFactory(
+            status=models.SettlementStatus.EXECUTED,
+            amount=-2000,
+            bankAccount=bank_account_nc,
+            batch=batch_1_nc,
         )
-        pending_payment_invoice = factories.InvoiceFactory(
-            status=models.InvoiceStatus.PENDING_PAYMENT,
-            amount=0,
-            date=now - datetime.timedelta(days=4),
-            bankAccount=bank_account_2,
-            settlements=[executed_settlement_2],
+        nc_invoice = factories.InvoiceFactory(
+            status=models.InvoiceStatus.PAID,
+            reference="F301234569",
+            amount=-2000,
+            date=now - datetime.timedelta(days=30),
+            bankAccount=bank_account_nc,
+            settlements=[executed_settlement_nc],
         )
-        rejected_settlement = factories.SettlementFactory(
-            status=models.SettlementStatus.REJECTED,
-            amount=-30000,
-            bankAccount=bank_account_1,
-            batch=batch_3,
+
+        transferred_settlement = factories.SettlementFactory(
+            status=models.SettlementStatus.TRANSFERRED,
+            amount=-3000,
+            bankAccount=old_bank_account,
+            batch=batch_1,
+        )
+        new_settlement = factories.SettlementFactory(
+            status=models.SettlementStatus.EXECUTED,
+            amount=-3000,
+            bankAccount=new_bank_account,
+            batch=batch_2,
+        )
+        transferred_invoice = factories.InvoiceFactory(
+            status=models.InvoiceStatus.PAID,
+            reference="F301234570",
+            amount=-3000,
+            date=now - datetime.timedelta(days=31),
+            bankAccount=old_bank_account,
+            settlements=[transferred_settlement, new_settlement],
         )
 
         # an issued settlement should not appear in the result
-        factories.SettlementFactory(status=models.SettlementStatus.ISSUED, bankAccount=bank_account_1)
+        factories.SettlementFactory(status=models.SettlementStatus.ISSUED, bankAccount=bank_account)
         # a settlement linked to another offerer should not appear in the result
         factories.SettlementFactory(status=models.SettlementStatus.EXECUTED)
 
@@ -106,63 +116,85 @@ class GetSettlementsTest:
             "hasSettlement": True,
             "settlements": [
                 {
-                    "id": executed_settlement_2.id,
-                    "label": "VIR1",
-                    "date": batch_1.dateValidated.date().isoformat(),
-                    "amount": 200,
-                    "bankAccount": "account 2",
+                    "id": new_settlement.id,
+                    "label": "VIR2",
+                    "date": batch_2.dateValidated.date().isoformat(),
+                    "amount": 30.0,
+                    "bankAccount": "new account",
                     "status": "EXECUTED",
                     "invoices": [
                         {
-                            "reference": "F301234568",
-                            "date": paid_invoice_2.date.date().isoformat(),
-                            "amount": 100,
-                            "url": paid_invoice_2.url,
+                            "reference": "F301234570",
+                            "date": transferred_invoice.date.date().isoformat(),
+                            "amount": 30.0,
+                            "url": transferred_invoice.url,
                             "status": "PAID",
-                        },
-                        {
-                            "reference": "F301234567",
-                            "date": paid_invoice_1.date.date().isoformat(),
-                            "amount": 100,
-                            "url": paid_invoice_1.url,
-                            "status": "PAID",
-                        },
-                        {
-                            "reference": pending_invoice.reference,
-                            "date": pending_invoice.date.date().isoformat(),
-                            "amount": 0,
-                            "url": pending_invoice.url,
-                            "status": "PENDING",
-                        },
-                        {
-                            "reference": pending_payment_invoice.reference,
-                            "date": pending_payment_invoice.date.date().isoformat(),
-                            "amount": 0,
-                            "url": pending_payment_invoice.url,
-                            "status": "PENDING",
                         },
                     ],
                     "resolvedBy": [],
                 },
                 {
-                    "id": executed_settlement_1.id,
-                    "label": "VIR2",
-                    "date": batch_2.dateValidated.date().isoformat(),
-                    "amount": 100,
-                    "bankAccount": "account 1",
+                    "id": executed_settlement_nc.id,
+                    "label": "VIR1",
+                    "date": batch_1_nc.dateValidated.date().isoformat(),
+                    "amount": 20.0,
+                    "bankAccount": "account nc",
                     "status": "EXECUTED",
-                    "invoices": [],
+                    "invoices": [
+                        {
+                            "reference": "F301234569",
+                            "date": nc_invoice.date.date().isoformat(),
+                            "amount": 20.0,
+                            "url": nc_invoice.url,
+                            "status": "PAID",
+                        },
+                    ],
                     "resolvedBy": [],
                 },
                 {
-                    "id": rejected_settlement.id,
-                    "label": "VIR3",
-                    "date": batch_3.dateValidated.date().isoformat(),
-                    "amount": 300,
-                    "bankAccount": "account 1",
-                    "status": "REJECTED_SOLVED",
-                    "invoices": [],
+                    "id": executed_settlement.id,
+                    "label": "VIR1",
+                    "date": batch_1.dateValidated.date().isoformat(),
+                    "amount": 200.0,
+                    "bankAccount": "account",
+                    "status": "EXECUTED",
+                    "invoices": [
+                        {
+                            "reference": "F301234567",
+                            "date": paid_invoice_1.date.date().isoformat(),
+                            "amount": 100.0,
+                            "url": paid_invoice_1.url,
+                            "status": "PAID",
+                        },
+                        {
+                            "reference": "F301234568",
+                            "date": paid_invoice_2.date.date().isoformat(),
+                            "amount": 100.0,
+                            "url": paid_invoice_2.url,
+                            "status": "PAID",
+                        },
+                    ],
                     "resolvedBy": [],
+                },
+                {
+                    "id": transferred_settlement.id,
+                    "label": "VIR1",
+                    "date": batch_1.dateValidated.date().isoformat(),
+                    "amount": 30.0,
+                    "bankAccount": "old account",
+                    "status": "REJECTED_SOLVED",
+                    "invoices": [
+                        {
+                            "reference": "F301234570",
+                            "date": transferred_invoice.date.date().isoformat(),
+                            "amount": 30.0,
+                            "url": transferred_invoice.url,
+                            "status": "PAID",
+                        },
+                    ],
+                    "resolvedBy": [
+                        "VIR2",
+                    ],
                 },
             ],
         }
@@ -316,6 +348,7 @@ class GetSettlementsTest:
         )
 
         # two new settlements are executed on the new bank account, linked to the first rejected settlement invoices
+        settlement_1.status = models.SettlementStatus.TRANSFERRED
         new_batch_1 = factories.SettlementBatchFactory(name="VIR2", dateValidated=now - datetime.timedelta(days=3))
         new_batch_2 = factories.SettlementBatchFactory(name="VIR3", dateValidated=now - datetime.timedelta(days=3))
         settlement_3 = factories.SettlementFactory(
