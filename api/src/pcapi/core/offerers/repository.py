@@ -203,6 +203,7 @@ def get_active_venue_page_data(venue_id: int) -> models.Venue | None:
             .filter(
                 models.Venue.id == venue_id,
                 models.Venue.isPermanent.is_(True),
+                models.Venue.is_open,
                 models.Offerer.isClosed.is_(False),
                 models.Offerer.isActive.is_(True),
             )

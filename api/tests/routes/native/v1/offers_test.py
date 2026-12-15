@@ -12,6 +12,7 @@ from pcapi import settings
 from pcapi.core.bookings.factories import BookingFactory
 from pcapi.core.categories import subcategories
 from pcapi.core.external.batch import testing as notifications_testing
+from pcapi.core.offerers import models as offerers_models
 from pcapi.core.offers.constants import VideoFeatures
 from pcapi.core.providers.etls.constants import ShowFeatures
 from pcapi.core.testing import assert_no_duplicated_queries
@@ -497,6 +498,41 @@ class OfferChroniclesTest:
             response = client.get(f"/native/v1/offer/{offer_id}/chronicles")
         assert response.status_code == 200
         assert response.json["chronicles"] == []
+
+    @pytest.mark.parametrize(
+        "offer_kwargs",
+        [
+            {"validation": OfferValidationStatus.DRAFT},
+            {"validation": OfferValidationStatus.PENDING},
+            {"validation": OfferValidationStatus.REJECTED},
+            {"publicationDatetime": None},
+            {"publicationDatetime": datetime(2099, 1, 1)},
+        ],
+    )
+    def test_get_chronicles_of_unpublished_offer(self, client, offer_kwargs):
+        product = offers_factories.ProductFactory()
+        offer = offers_factories.OfferFactory(product=product, **offer_kwargs)
+        chronicles_factories.ChronicleFactory(products=[product], isActive=True, isSocialMediaDiffusible=True)
+        offer_id = offer.id
+        db.session.expire_all()
+
+        num_queries = 1  # select offer
+        num_queries += 2  # rollback x2
+        with assert_num_queries(num_queries):
+            response = client.get(f"/native/v1/offer/{offer_id}/chronicles")
+        assert response.status_code == 404
+
+    def test_get_chronicles_of_published_offer_of_closed_venue(self, client):
+        product = offers_factories.ProductFactory()
+        offer = offers_factories.OfferFactory(product=product, venue__state=offerers_models.VenueState.CLOSED)
+        chronicles_factories.ChronicleFactory(products=[product], isActive=True, isSocialMediaDiffusible=True)
+        offer_id = offer.id
+        db.session.expire_all()
+
+        with assert_num_queries(self.expected_num_queries):
+            response = client.get(f"/native/v1/offer/{offer_id}/chronicles")
+        assert response.status_code == 200
+        assert len(response.json["chronicles"]) == 1
 
     def test_get_offer_chronicles_returns_full_content(self, client):
         product = offers_factories.ProductFactory()
