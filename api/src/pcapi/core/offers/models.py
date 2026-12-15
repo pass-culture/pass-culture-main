@@ -961,8 +961,6 @@ class Offer(PcObject, Model, ValidationMixin, AccessibilityMixin):
     hasPendingBookings: sa_orm.Mapped["bool"] = sa_orm.query_expression()
     chroniclesCount: sa_orm.Mapped["int"] = sa_orm.query_expression()
     likesCount: sa_orm.Mapped["int"] = sa_orm.query_expression()
-    # TODO: Will be deleted in PR #24783 after native code deletion
-    hasProAdvice: sa_orm.Mapped["bool"] = sa_orm.query_expression()
 
     nature: sa_orm.Mapped[nfd.NatureEnum | None] = sa_orm.mapped_column(
         db_utils.MagicEnum(nfd.NatureEnum), nullable=True
