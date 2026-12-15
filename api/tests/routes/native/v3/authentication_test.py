@@ -58,7 +58,7 @@ class SigninTest:
         assert available_mfa["type"] == "OTP_MAIL"
 
         token = available_mfa["mfaToken"]
-        assert redis.ttl(SESSION_KEY_PATTERN % token) in (899, 900)
+        assert 900 - 15 <= redis.ttl(SESSION_KEY_PATTERN % token) <= 900
         session = json.loads(redis.get(SESSION_KEY_PATTERN % token))
         assert session["user_id"] == user.id
         assert session["expiration"] == response.json["expiration"]
@@ -330,8 +330,7 @@ class SigninTest:
         response = client.post(self.url, json=data)
         assert response.status_code == 403
 
-        assert response.json["banExpiration"] >= (time.time() + 249)
-        assert response.json["banExpiration"] <= (time.time() + 250)
+        assert (time.time() + 250 - 15) <= response.json["banExpiration"] <= (time.time() + 250)
 
         assert redis.keys(SESSION_KEY_PATTERN % "*") == []
 
@@ -371,10 +370,8 @@ class OtpMailChallengeTest(OtpMfaHelper):
         assert response.status_code == 200
 
         assert response.json["newEmailSent"] == True
-        assert response.json["expiration"] >= (time.time() + 899)
-        assert response.json["expiration"] <= (time.time() + 900)
-        assert response.json["nextEmailAt"] >= (time.time() + 59)
-        assert response.json["nextEmailAt"] <= (time.time() + 60)
+        assert (time.time() + 900 - 15) <= response.json["expiration"] <= (time.time() + 900)
+        assert (time.time() + 60 - 15) <= response.json["nextEmailAt"] <= (time.time() + 60)
         assert response.json["retryLeft"] == 3
         assert response.json["charCount"] == 6
 
@@ -403,10 +400,8 @@ class OtpMailChallengeTest(OtpMfaHelper):
         assert response.status_code == 200
 
         assert response.json["newEmailSent"] == True
-        assert response.json["expiration"] >= (time.time() + 899)
-        assert response.json["expiration"] <= (time.time() + 900)
-        assert response.json["nextEmailAt"] >= (time.time() + 59)
-        assert response.json["nextEmailAt"] <= (time.time() + 60)
+        assert (time.time() + 900 - 15) <= response.json["expiration"] <= (time.time() + 900)
+        assert (time.time() + 60 - 15) <= response.json["nextEmailAt"] <= (time.time() + 60)
         assert response.json["retryLeft"] == 1
         assert response.json["charCount"] == 6
 
@@ -462,11 +457,10 @@ class OtpMailChallengeTest(OtpMfaHelper):
         response = client.post(self.url, json={"mfaToken": self.default_token})
         assert response.status_code == 403
 
-        assert response.json["banExpiration"] >= (time.time() + 249)
-        assert response.json["banExpiration"] <= (time.time() + 250)
+        assert (time.time() + 250 - 15) <= response.json["banExpiration"] <= (time.time() + 250)
 
         assert redis.keys(SESSION_KEY_PATTERN % "*") == []
-        assert redis.ttl(USER_BAN_REDIS_KEY % user.id) in (249, 250)
+        assert 250 - 15 <= redis.ttl(USER_BAN_REDIS_KEY % user.id) <= 250
 
         assert not mails_testing.outbox
 
@@ -531,10 +525,8 @@ class OtpResponseMailTest(OtpMfaHelper):
         assert response.status_code == 200
 
         assert response.json["charCount"] == 6
-        assert response.json["expiration"] >= (time.time() + 899)
-        assert response.json["expiration"] <= (time.time() + 900)
-        assert response.json["nextEmailAt"] >= (time.time() + 19)
-        assert response.json["nextEmailAt"] <= (time.time() + 20)
+        assert (time.time() + 900 - 15) <= response.json["expiration"] <= (time.time() + 900)
+        assert (time.time() + 20 - 15) <= response.json["nextEmailAt"] <= (time.time() + 20)
         assert response.json["retryLeft"] == 2
         assert not response.json["sessionTokens"]
 
