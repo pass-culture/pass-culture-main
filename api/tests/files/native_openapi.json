@@ -16983,6 +16983,7 @@
         },
         "/native/v2/signin": {
             "post": {
+                "deprecated": true,
                 "description": "",
                 "operationId": "post__native_v2_signin",
                 "parameters": [],

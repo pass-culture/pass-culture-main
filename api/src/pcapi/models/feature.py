@@ -83,6 +83,7 @@ class FeatureToggle(enum.Enum):
         "Active le Questionnaire des pratiques initiales natif (non TypeForm) sur l'app native et décli web"
     )
     ENABLE_OFFERS_AUTO_CLEANUP = "Active la suppression automatique des offres obsolètes"
+    ENABLE_SINGLE_FACTOR_AUTH = "Active la connexion à facteur simple pour les jeunes"
     ENABLE_SPECIAL_EVENTS_SYNC = "Activer la synchronisation des réponses aux opérations spéciales"
     ENABLE_UBBLE = "Active la vérification d'identité par Ubble"
     ENABLE_UBBLE_ID_CHECK_ON_DN_APPLICATION = (
