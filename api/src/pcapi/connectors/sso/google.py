@@ -2,6 +2,7 @@ import logging
 from typing import Literal
 
 from authlib.common.errors import AuthlibBaseError
+from authlib.integrations.base_client import OAuthError
 
 from pcapi.connectors.sso.base import SSOProvider
 from pcapi.connectors.sso.exceptions import GoogleSignInException
@@ -48,7 +49,13 @@ class GoogleSSOProvider(SSOProvider):
             )
             id_token = native_app_oauth.google.parse_id_token(token, nonce=None)
             return SSOUser.model_validate(id_token)
-        # ValueError includes pydantic ValidationError (e.g. no identity token in the response)
+
+        except OAuthError as e:
+            logger.warning(
+                "Google sign in refused",
+                extra={"error": e.error, "error_description": e.description},
+            )
+            raise GoogleSignInException("Could not validate Google authorization code") from e
         except (AuthlibBaseError, requests.exceptions.RequestException, ValueError) as e:
             logger.error(
                 "Google sign in failed",
