@@ -9,24 +9,26 @@ import {
   type OfferStatus,
 } from 'apiClient/v1'
 
-type searchOffersQueryType = Pick<
+type SearchOffersQueryType = Pick<
   getThingOffersData | getEventOffersData,
   'query'
 >
 const searchOffersQuery = ({
+  isThing,
   venueId,
   status,
   searchFilters,
   sortType,
   nextCursor = null,
 }: {
+  isThing: boolean
   venueId: number
   status: OfferStatus
   searchFilters: FormFilters
   sortType: SortTypes
   nextCursor?: string | null
-}): searchOffersQueryType => {
-  const request: searchOffersQueryType = {
+}): SearchOffersQueryType => {
+  const request: SearchOffersQueryType = {
     query: {
       venueId,
       status,
@@ -48,6 +50,15 @@ const searchOffersQuery = ({
   }
   if (searchFilters.synchronized && !searchFilters.manual) {
     request.query.creationMode = CreationMode.IMPORTED
+  }
+
+  if (!isThing && searchFilters.startDate) {
+    ;(request as getEventOffersData).query.periodBeginningDate =
+      searchFilters.startDate
+  }
+  if (!isThing && searchFilters.endDate) {
+    ;(request as getEventOffersData).query.periodEndingDate =
+      searchFilters.endDate
   }
 
   return request
@@ -83,6 +94,8 @@ const searchOffersQueryKey = ({
       : isSynchronized
         ? CreationMode.IMPORTED
         : 'all',
+    searchFilters.startDate ? searchFilters.startDate : '',
+    searchFilters.endDate ? searchFilters.endDate : '',
   ]
 }
 
@@ -103,6 +116,7 @@ export const searchOffersQueryAndKey = ({
 }) => {
   return {
     query: searchOffersQuery({
+      isThing,
       venueId,
       status,
       searchFilters,

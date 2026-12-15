@@ -1,13 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { FormLayout } from 'components/FormLayout/FormLayout'
 import { Button } from 'design-system/Button/Button'
 import { ButtonColor, ButtonVariant } from 'design-system/Button/types'
 import { CheckboxGroup } from 'design-system/CheckboxGroup/CheckboxGroup'
 import { DetailedModal } from 'design-system/DetailedModal/DetailedModal'
 import { Separator } from 'design-system/Separator/Separator'
 import { useForm } from 'react-hook-form'
+import { DatePicker } from 'ui-kit/form/DatePicker/DatePicker'
 
 import fullRefreshIcon from '@/icons/full-refresh.svg'
 
+import style from './IndividualOffersFilters.module.scss'
 import { validationSchema } from './validationSchema'
 
 type IndividualOffersFiltersProps = {
@@ -21,6 +24,8 @@ export type FormFilters = {
   digital: boolean
   manual: boolean
   synchronized: boolean
+  startDate?: string
+  endDate?: string
 }
 
 export const DEFAULT_SEARCH_FILTERS: FormFilters = {
@@ -28,6 +33,8 @@ export const DEFAULT_SEARCH_FILTERS: FormFilters = {
   digital: false,
   manual: false,
   synchronized: false,
+  startDate: undefined,
+  endDate: undefined,
 }
 
 export const IndividualOffersFilters = ({
@@ -39,6 +46,7 @@ export const IndividualOffersFilters = ({
     resolver: zodResolver(validationSchema),
     defaultValues: DEFAULT_SEARCH_FILTERS,
     values: initialFilters,
+    mode: 'onChange',
   })
 
   return (
@@ -51,7 +59,9 @@ export const IndividualOffersFilters = ({
           label="Appliquer les filtres"
           color={ButtonColor.BRAND}
           variant={ButtonVariant.PRIMARY}
+          disabled={!methods.formState.isValid}
           onClick={() => {
+            // Parsing to transform iso strings to Dates
             onClose(methods.getValues())
           }}
         />
@@ -71,49 +81,82 @@ export const IndividualOffersFilters = ({
       isFooterFixed={true}
     >
       <form>
-        <CheckboxGroup
-          label="Types d'offres"
-          options={[
-            {
-              label: 'Physiques',
-              checked: methods.watch('physical'),
-              onChange: (e) =>
-                methods.setValue('physical', e.target.checked, {
-                  shouldDirty: true,
-                }),
-            },
-            {
-              label: 'Numériques',
-              checked: methods.watch('digital'),
-              onChange: (e) =>
-                methods.setValue('digital', e.target.checked, {
-                  shouldDirty: true,
-                }),
-            },
-          ]}
-        />
-        <Separator />
-        <CheckboxGroup
-          label="Mode de création"
-          options={[
-            {
-              label: 'Manuel',
-              checked: methods.watch('manual'),
-              onChange: (e) =>
-                methods.setValue('manual', e.target.checked, {
-                  shouldDirty: true,
-                }),
-            },
-            {
-              label: 'Synchronisé',
-              checked: methods.watch('synchronized'),
-              onChange: (e) =>
-                methods.setValue('synchronized', e.target.checked, {
-                  shouldDirty: true,
-                }),
-            },
-          ]}
-        />
+        <FormLayout>
+          <FormLayout.Row>
+            <CheckboxGroup
+              label="Types d'offres"
+              options={[
+                {
+                  label: 'Physiques',
+                  checked: methods.watch('physical'),
+                  onChange: (e) =>
+                    methods.setValue('physical', e.target.checked, {
+                      shouldDirty: true,
+                    }),
+                },
+                {
+                  label: 'Numériques',
+                  checked: methods.watch('digital'),
+                  onChange: (e) =>
+                    methods.setValue('digital', e.target.checked, {
+                      shouldDirty: true,
+                    }),
+                },
+              ]}
+            />
+          </FormLayout.Row>
+          <Separator className={style['seperator']} />
+          <FormLayout.Row>
+            <CheckboxGroup
+              label="Mode de création"
+              options={[
+                {
+                  label: 'Manuel',
+                  checked: methods.watch('manual'),
+                  onChange: (e) =>
+                    methods.setValue('manual', e.target.checked, {
+                      shouldDirty: true,
+                    }),
+                },
+                {
+                  label: 'Synchronisé',
+                  checked: methods.watch('synchronized'),
+                  onChange: (e) =>
+                    methods.setValue('synchronized', e.target.checked, {
+                      shouldDirty: true,
+                    }),
+                },
+              ]}
+            />
+          </FormLayout.Row>
+
+          {!isThing && (
+            <>
+              <Separator className={style['seperator']} />
+              <FormLayout.Row inline>
+                <DatePicker
+                  {...methods.register('startDate')}
+                  label={'Date de début'}
+                  maxDate={new Date()}
+                  error={methods.formState.errors.startDate?.message}
+                  required
+                />
+                <DatePicker
+                  {...methods.register('endDate')}
+                  label={'Date de fin'}
+                  minDate={
+                    methods.watch('startDate')
+                      ? new Date(methods.watch('startDate') ?? '')
+                      : undefined
+                  }
+                  maxDate={new Date()}
+                  error={methods.formState.errors.endDate?.message}
+                  required
+                />
+              </FormLayout.Row>
+            </>
+          )}
+        </FormLayout>
       </form>
     </DetailedModal>
   )
