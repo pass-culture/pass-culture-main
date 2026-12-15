@@ -345,6 +345,7 @@ export {
   type NewPasswordBodyModel,
   OfferContactFormEnum,
   type OfferDomain,
+  type OfferExtraDataInputV2,
   type OfferExtraDataV2,
   type OfferHomeResponseModel,
   type OfferImage,

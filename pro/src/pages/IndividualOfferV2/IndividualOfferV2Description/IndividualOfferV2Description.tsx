@@ -59,6 +59,7 @@ import {
 import {
   type DescriptionFormInputValues,
   type DescriptionFormValues,
+  getValidationError,
   getValidationSchema,
 } from '@/pages/IndividualOfferV2/IndividualOfferV2Description/utils/validationSchemaV2'
 import { TextArea } from '@/ui-kit/form/TextArea/TextArea'
@@ -142,7 +143,9 @@ const IndividualOfferV2Description = (): JSX.Element => {
       isNewDraftOffer || hasPendingNfdChange
         ? DEFAULT_DESCRIPTION_FORM_VALUES
         : getInitialValuesFromOfferV2(offer),
-    resolver: zodResolver(getValidationSchema(mandatoryFields)),
+    resolver: zodResolver(getValidationSchema(mandatoryFields), {
+      error: getValidationError,
+    }),
     mode: 'onBlur',
   })
 

@@ -122,6 +122,12 @@ class OfferExtraDataV2(offers_models.OfferExtraData):
     pass
 
 
+@pydantic_v2.with_config(pydantic_v2.ConfigDict(extra="forbid"))
+class OfferExtraDataInputV2(OfferExtraDataV2, total=False):
+    # The offer validation checks this constraint when the offer is saved.
+    ean: typing.Annotated[str, pydantic_v2.WithJsonSchema({"type": "string", "pattern": r"^(?:[0-9]{13})?$"})] | None
+
+
 EXTRA_DATA_FIELDS: typing.Final = OfferExtraDataV2.__annotations__
 
 
@@ -139,7 +145,7 @@ class PatchOfferBodyModel(HttpBodyModel):
     description: str | None = None
     isNational: bool | None = None
     name: str | None = pydantic_v2.Field(default=None, max_length=offers_constants.MAX_OFFER_NAME_LENGTH)
-    extraData: OfferExtraDataV2 | None = None
+    extraData: OfferExtraDataInputV2 | None = None
     externalTicketOfficeUrl: ValidHttpUrlStr | None = None
     url: ValidHttpUrlStr | None = None
     withdrawalDetails: str | None = None
@@ -164,7 +170,7 @@ class PatchOfferBodyModel(HttpBodyModel):
 
     @pydantic_v2.field_validator("extraData")
     @classmethod
-    def validate_extra_data(cls, extra_data: OfferExtraDataV2 | None) -> OfferExtraDataV2 | None:
+    def validate_extra_data(cls, extra_data: OfferExtraDataInputV2 | None) -> OfferExtraDataInputV2 | None:
         if extra_data is None:
             return None
 
@@ -1061,7 +1067,7 @@ class PostBaseOfferBodyModel(HttpBodyModel):
     has_cultural_outreach_claim: bool | None
     description: str | None
     duration_minutes: int | None
-    extra_data: OfferExtraDataV2 | None
+    extra_data: OfferExtraDataInputV2 | None
     artist_offer_links: list[artist_serialize.ArtistOfferLinkBodyModelV2] | None
     audio_disability_compliant: bool
     mental_disability_compliant: bool
@@ -1071,7 +1077,7 @@ class PostBaseOfferBodyModel(HttpBodyModel):
 
     @pydantic_v2.field_validator("extra_data")
     @classmethod
-    def validate_extra_data(cls, extra_data: OfferExtraDataV2 | None) -> OfferExtraDataV2 | None:
+    def validate_extra_data(cls, extra_data: OfferExtraDataInputV2 | None) -> OfferExtraDataInputV2 | None:
         if extra_data is None:
             return None
 

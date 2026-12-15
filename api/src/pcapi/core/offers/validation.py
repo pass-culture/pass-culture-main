@@ -905,7 +905,7 @@ def _check_ean_field(ean: str) -> None:
     if not isinstance(ean, str):
         raise exceptions.OfferException({"ean": ["L'EAN doit être une chaîne de caractères"]})
 
-    if not ean.isdigit() or not len(ean) == 13:
+    if not ean.isascii() or not ean.isdigit() or not len(ean) == 13:
         raise exceptions.OfferException({"ean": ["L'EAN doit être composé de 13 chiffres"]})
 
 
