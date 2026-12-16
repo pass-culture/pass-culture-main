@@ -47,7 +47,7 @@ class ZendeskSellReadOnlyBackend(BaseBackend):
         # Response format:
         # https://developer.zendesk.com/api-reference/sales-crm/search/response/
 
-        item_dict = list(body.values())[0][0]
+        item_dict = next(iter(body.values()))[0]
         total_count: int = item_dict["meta"]["total_count"]  # how many results for the query string
 
         if total_count == 1:
@@ -419,13 +419,13 @@ class ZendeskSellBackend(ZendeskSellReadOnlyBackend):
                 # "name" is not updated because sometimes the name in the product is not the same in Zendesk Sell,
                 "last_name": "",
                 "custom_fields": {
-                    ZendeskCustomFieldsNames.DEPARTEMENT.value: list(venues_departments)[0]
+                    ZendeskCustomFieldsNames.DEPARTEMENT.value: next(iter(venues_departments))
                     if len(venues_departments) == 1
                     else None,
                     ZendeskCustomFieldsNames.INTERNAL_COMMENT.value: f"Mis à jour par le produit le {datetime.date.today().strftime('%d/%m/%Y')}",
                     ZendeskCustomFieldsNames.JURIDIC_NAME.value: offerer.name,
                     ZendeskCustomFieldsNames.PRODUCT_OFFERER_ID.value: offerer.id,
-                    ZendeskCustomFieldsNames.REGION.value: list(venues_regions)[0]
+                    ZendeskCustomFieldsNames.REGION.value: next(iter(venues_regions))
                     if len(venues_regions) == 1
                     else None,
                     ZendeskCustomFieldsNames.SIREN.value: offerer.siren,

@@ -152,11 +152,11 @@ class Returns200Test:
         assert len(venue.action_history) == 2
 
         # one action should be added for updated venue & location info
-        update_action = [
+        update_action = next(
             action
             for action in venue.action_history
             if action.extraData["modified_info"].get("offererAddress.address.street")
-        ][0]
+        )
         assert update_action.actionType == history_constants.ActionType.INFO_MODIFIED
         assert update_action.venueId == venue.id
         assert update_action.authorUser.id == user_offerer.user.id
@@ -174,11 +174,11 @@ class Returns200Test:
         assert update_snapshot["volunteeringUrl"]["new_info"] == venue_data["volunteeringUrl"]
 
         # one action should be added for updated accessibility info
-        acceslibre_action = [
+        acceslibre_action = next(
             action
             for action in venue.action_history
             if action.extraData["modified_info"].get("accessibilityProvider.externalAccessibilityId")
-        ][0]
+        )
         assert acceslibre_action.extraData["modified_info"] == {
             "accessibilityProvider.externalAccessibilityId": {
                 "new_info": "mon-lieu-chez-acceslibre",
@@ -383,11 +383,11 @@ class Returns200Test:
         assert response.json["location"]["postalCode"] == new_address.postalCode
         assert len(venue.action_history) == 2
 
-        update_action = [
+        update_action = next(
             action
             for action in venue.action_history
             if action.extraData["modified_info"].get("offererAddress.address.street")
-        ][0]
+        )
         update_snapshot = update_action.extraData["modified_info"]
         assert update_action.actionType == history_constants.ActionType.INFO_MODIFIED
         assert update_action.venueId == venue_id

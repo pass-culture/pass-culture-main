@@ -100,7 +100,7 @@ def check_closed_offerers(apply: bool = False, date_closed: str | None = None) -
 
     if close_or_tag_when_inactive:
         for offerer in known_offerers:
-            closure_date = [x["closure_date"] for x in siren_list if x["siren"] == offerer.siren][0]
+            closure_date = next(x["closure_date"] for x in siren_list if x["siren"] == offerer.siren)
             offerers_api.handle_closed_offerer(offerer, closure_date)
 
 

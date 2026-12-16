@@ -693,7 +693,7 @@ class ScenarioTest:
         assert response.status_code == 200
 
         # generate OTP  + send email
-        next_step = [o for o in response.json["availableMfas"] if o["type"] == "OTP_MAIL"][0]
+        next_step = next(o for o in response.json["availableMfas"] if o["type"] == "OTP_MAIL")
         response = client.post("/native/v3/otp/challenge", json={"mfaToken": next_step["mfaToken"]})
         assert response.status_code == 200
         assert response.json["retryLeft"] == 3

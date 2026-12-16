@@ -58,7 +58,7 @@ class MagicEnum(sa_types.TypeDecorator):
         # cache key. See https://docs.sqlalchemy.org/en/14/core/type_api.html#sqlalchemy.types.ExternalType.cache_ok
         self.enum_class = enum_class
         self.use_values = use_values
-        first_value = list(enum_class)[0].value
+        first_value = next(iter(enum_class)).value
         if isinstance(first_value, str):
             self.impl = sa_types.Text()
         elif isinstance(first_value, int):

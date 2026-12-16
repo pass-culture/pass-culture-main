@@ -48,7 +48,7 @@ class MenuTest:
         menu_sections = menu.get_menu_sections()
         assert len(menu_sections) == 2
         assert {e.label for e in menu_sections} == {"Jeunes et grand public", "Admin"}
-        menu_section = [e for e in menu_sections if e.label == "Jeunes et grand public"][0]
+        menu_section = next(e for e in menu_sections if e.label == "Jeunes et grand public")
         assert len(menu_section.items) == 1
         menu_item = menu_section.items[0]
         assert menu_item.label == "Extraction des données jeunes"
@@ -67,7 +67,7 @@ class MenuTest:
         menu_sections = menu.get_menu_sections()
         assert len(menu_sections) == 2
         assert {e.label for e in menu_sections} == {"Dev", "Admin"}
-        menu_section = [e for e in menu_sections if e.label == "Dev"][0]
+        menu_section = next(e for e in menu_sections if e.label == "Dev")
         menu_items = menu_section.items
         assert len(menu_items) == 4
         assert {
@@ -88,7 +88,7 @@ class MenuTest:
         menu_sections = menu.get_menu_sections()
         assert len(menu_sections) == 2
         assert {e.label for e in menu_sections} == {"Dev", "Admin"}
-        menu_section = [e for e in menu_sections if e.label == "Dev"][0]
+        menu_section = next(e for e in menu_sections if e.label == "Dev")
         menu_items = menu_section.items
         assert len(menu_items) == 2
         assert {"Générateur d'utilisateurs de test", "Suppression d'utilisateur"} == {e.label for e in menu_items}
@@ -100,7 +100,7 @@ class MenuTest:
         menu_sections = menu.get_menu_sections()
         assert len(menu_sections) == 2
         assert {e.label for e in menu_sections} == {"Acteurs culturels", "Admin"}
-        menu_section = [e for e in menu_sections if e.label == "Acteurs culturels"][0]
+        menu_section = next(e for e in menu_sections if e.label == "Acteurs culturels")
         assert len(menu_section.items) == 5
         assert "Actions sur les partenaires culturels" in {e.label for e in menu_section.items}
 
@@ -119,7 +119,7 @@ class MenuTest:
         menu_sections = menu.get_menu_sections()
         assert len(menu_sections) == 2
         assert {e.label for e in menu_sections} == {"Acteurs culturels", "Admin"}
-        menu_section = [e for e in menu_sections if e.label == "Acteurs culturels"][0]
+        menu_section = next(e for e in menu_sections if e.label == "Acteurs culturels")
         assert len(menu_section.items) == 4
         assert {
             "Liste des acteurs culturels",
@@ -138,5 +138,5 @@ class MenuTest:
         assert menu_section.label == "Admin"
         assert len(menu_section.items) == 3
         assert "Mon compte backoffice" in {e.label for e in menu_section.items}
-        menu_item = [e for e in menu_section.items if e.label == "Mon compte backoffice"][0]
+        menu_item = next(e for e in menu_section.items if e.label == "Mon compte backoffice")
         assert menu_item.url == url_for("backoffice.bo_users.get_bo_user", user_id=user.id, active_tab="roles")
