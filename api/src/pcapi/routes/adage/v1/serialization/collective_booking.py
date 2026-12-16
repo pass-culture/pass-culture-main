@@ -10,12 +10,12 @@ from pcapi.routes.serialization import HttpBodyModel
 from pcapi.routes.serialization import HttpQueryParamsModel
 
 
-class EducationalBookingResponse(schemas.EducationalBookingResponseV2, HttpBodyModel):
+class EducationalBookingResponseModel(schemas.EducationalBookingResponse, HttpBodyModel):
     pass
 
 
 class EducationalBookingsResponse(HttpBodyModel):
-    prebookings: list[EducationalBookingResponse]
+    prebookings: list[EducationalBookingResponseModel]
 
     model_config = pydantic.ConfigDict(title="List of prebookings")
 

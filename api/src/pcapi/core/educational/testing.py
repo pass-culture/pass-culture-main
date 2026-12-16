@@ -3,7 +3,7 @@ import typing
 from pcapi.core.educational import models
 from pcapi.core.educational.schemas import AdageCollectiveOffer
 from pcapi.core.educational.schemas import AdageCollectiveRequest
-from pcapi.core.educational.schemas import EducationalBookingResponseV2
+from pcapi.core.educational.schemas import EducationalBookingResponse
 
 
 if typing.TYPE_CHECKING:
@@ -11,7 +11,7 @@ if typing.TYPE_CHECKING:
 
 
 AdageRequestItem = (
-    str | AdageCollectiveOffer | AdageCollectiveRequest | EducationalBookingResponseV2 | dict[str, int | str | None]
+    str | AdageCollectiveOffer | AdageCollectiveRequest | EducationalBookingResponse | dict[str, int | str | None]
 )
 
 adage_requests: list[dict[str, AdageRequestItem | None]] = []

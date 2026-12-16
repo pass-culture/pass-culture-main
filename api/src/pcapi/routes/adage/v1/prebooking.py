@@ -35,7 +35,9 @@ def get_educational_bookings(
     )
 
     return collective_booking.EducationalBookingsResponse(
-        prebookings=[collective_booking.EducationalBookingResponse.build(booking) for booking in educational_bookings]
+        prebookings=[
+            collective_booking.EducationalBookingResponseModel.build(booking) for booking in educational_bookings
+        ]
     )
 
 
@@ -44,11 +46,11 @@ def get_educational_bookings(
 @adage_api_key_required
 @spectree_serialize(
     api=blueprint.api,
-    response_model=collective_booking.EducationalBookingResponse,
+    response_model=collective_booking.EducationalBookingResponseModel,
     on_error_statuses=[404, 422],
     tags=("change prebookings",),
 )
-def confirm_prebooking(educational_booking_id: int) -> collective_booking.EducationalBookingResponse:
+def confirm_prebooking(educational_booking_id: int) -> collective_booking.EducationalBookingResponseModel:
     try:
         educational_booking = educational_api_booking.confirm_collective_booking(educational_booking_id)
     except exceptions.InsufficientFund:
@@ -64,7 +66,7 @@ def confirm_prebooking(educational_booking_id: int) -> collective_booking.Educat
     except exceptions.EducationalDepositNotFound:
         raise ApiErrors({"code": "DEPOSIT_NOT_FOUND"}, status_code=404)
 
-    return collective_booking.EducationalBookingResponse.build(educational_booking)
+    return collective_booking.EducationalBookingResponseModel.build(educational_booking)
 
 
 @blueprint.adage_v1.route("/prebookings/<int:educational_booking_id>/refuse", methods=["POST"])
@@ -72,11 +74,11 @@ def confirm_prebooking(educational_booking_id: int) -> collective_booking.Educat
 @adage_api_key_required
 @spectree_serialize(
     api=blueprint.api,
-    response_model=collective_booking.EducationalBookingResponse,
+    response_model=collective_booking.EducationalBookingResponseModel,
     on_error_statuses=[404, 422],
     tags=("change prebookings", "change bookings"),
 )
-def refuse_pre_booking(educational_booking_id: int) -> collective_booking.EducationalBookingResponse:
+def refuse_pre_booking(educational_booking_id: int) -> collective_booking.EducationalBookingResponseModel:
     """Refuse a prebooking confirmation
 
     Can only work if prebooking is confirmed or pending,
@@ -90,7 +92,7 @@ def refuse_pre_booking(educational_booking_id: int) -> collective_booking.Educat
     except exceptions.CollectiveBookingAlreadyCancelled:
         raise ApiErrors({"code": "EDUCATIONAL_BOOKING_ALREADY_CANCELLED"}, status_code=422)
 
-    return collective_booking.EducationalBookingResponse.build(educational_booking)
+    return collective_booking.EducationalBookingResponseModel.build(educational_booking)
 
 
 @blueprint.adage_v1.route("/years/<string:educational_year_id>/prebookings", methods=["GET"])

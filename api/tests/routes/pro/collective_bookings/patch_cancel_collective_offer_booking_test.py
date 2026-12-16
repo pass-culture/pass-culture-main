@@ -33,7 +33,7 @@ class Returns204Test:
         assert response.status_code == 204
         assert collective_booking.status == models.CollectiveBookingStatus.CANCELLED
 
-        expected_payload = schemas.EducationalBookingResponseV2.build(collective_booking)
+        expected_payload = schemas.EducationalBookingResponse.build(collective_booking)
         assert len(testing.adage_requests) == 1
         assert testing.adage_requests[0]["sent_data"] == expected_payload
         assert testing.adage_requests[0]["url"] == "https://adage_base_url/v1/prereservation-annule"
@@ -55,7 +55,7 @@ class Returns204Test:
         assert collective_booking.status == models.CollectiveBookingStatus.CANCELLED
         assert collective_booking.cancellationUser == user
 
-        expected_payload = schemas.EducationalBookingResponseV2.build(collective_booking)
+        expected_payload = schemas.EducationalBookingResponse.build(collective_booking)
         assert len(testing.adage_requests) == 1
         assert testing.adage_requests[0]["sent_data"] == expected_payload
         assert testing.adage_requests[0]["url"] == "https://adage_base_url/v1/prereservation-annule"

@@ -116,7 +116,7 @@ def get_collective_booking_status(
     return collective_booking.status
 
 
-class EducationalBookingResponseV2(pydantic.BaseModel):
+class EducationalBookingResponse(pydantic.BaseModel):
     accessibility: str = pydantic.Field(description="Accessibility of the offer")
     address: str = pydantic.Field(description="Adresse of event")
     startDatetime: datetime.datetime = pydantic.Field(description="Start date of event")
@@ -222,13 +222,13 @@ class EducationalBookingResponseV2(pydantic.BaseModel):
         )
 
 
-class EducationalBookingEdition(EducationalBookingResponseV2):
+class EducationalBookingEdition(EducationalBookingResponse):
     updatedFields: list[str] = pydantic.Field(description="List of fields updated")
 
     # do not name this method `build` as it does not have the same signature as EducationalBookingResponseV2.build
     @classmethod
     def build_model(cls, collective_booking: models.CollectiveBooking, updated_fields: list[str]) -> typing.Self:
-        booking_response = EducationalBookingResponseV2.build(collective_booking)
+        booking_response = EducationalBookingResponse.build(collective_booking)
 
         return cls(
             **booking_response.model_dump(by_alias=True),
@@ -236,7 +236,7 @@ class EducationalBookingEdition(EducationalBookingResponseV2):
         )
 
 
-class AdageReimbursementNotification(EducationalBookingResponseV2):
+class AdageReimbursementNotification(EducationalBookingResponse):
     reimbursementReason: str
     reimbursedValue: float
     reimbursementDetails: str
@@ -246,7 +246,7 @@ class AdageReimbursementNotification(EducationalBookingResponseV2):
     def build_model(
         cls, collective_booking: models.CollectiveBooking, reason: str, value: float, details: str
     ) -> typing.Self:
-        booking_response = EducationalBookingResponseV2.build(collective_booking)
+        booking_response = EducationalBookingResponse.build(collective_booking)
         return cls(
             **booking_response.model_dump(by_alias=True),
             reimbursementReason=reason,
