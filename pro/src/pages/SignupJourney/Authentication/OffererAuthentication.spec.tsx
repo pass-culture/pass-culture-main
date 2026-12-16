@@ -23,10 +23,6 @@ import {
   SignupJourneyContext,
   type SignupJourneyContextValues,
 } from '../SignupJourneyContext'
-import {
-  cleanSignupJourneyStorage,
-  tryRestoreInitialAddressFromStorage,
-} from '../storage'
 import { OffererAuthentication } from './OffererAuthentication'
 
 const mockLogEvent = vi.fn()
@@ -53,8 +49,6 @@ vi.mock('../storage', async () => {
 
   return {
     ...actual,
-    cleanSignupJourneyStorage: vi.fn(),
-    tryRestoreInitialAddressFromStorage: vi.fn(),
   }
 })
 
@@ -185,40 +179,6 @@ describe('screens:SignupJourney::OffererAuthentication', () => {
       documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
       addFiles: noop,
     }
-  })
-
-  describe('Restore contexts from storage', () => {
-    it('should try to restore initialAddress when context is missing', async () => {
-      const setInitialAddress = vi.fn()
-      contextValue.initialAddress = null
-      contextValue.setInitialAddress = setInitialAddress
-
-      vi.mocked(tryRestoreInitialAddressFromStorage).mockReturnValue(
-        initialAddress
-      )
-
-      renderOffererAuthentication(contextValue)
-
-      await waitFor(() => {
-        expect(tryRestoreInitialAddressFromStorage).toHaveBeenCalledWith(
-          setInitialAddress
-        )
-      })
-    })
-
-    it('should clean storage and navigate to offerer screen when restoring initialAddress fails', async () => {
-      contextValue.initialAddress = DEFAULT_ADDRESS_FORM_VALUES
-      vi.mocked(tryRestoreInitialAddressFromStorage).mockImplementation(() => {
-        throw new Error('ANY_ERROR')
-      })
-
-      renderOffererAuthentication(contextValue)
-
-      await waitFor(() => {
-        expect(cleanSignupJourneyStorage).toHaveBeenCalled()
-        expect(screen.getByText('Offerer screen')).toBeInTheDocument()
-      })
-    })
   })
 
   it('should render component', async () => {

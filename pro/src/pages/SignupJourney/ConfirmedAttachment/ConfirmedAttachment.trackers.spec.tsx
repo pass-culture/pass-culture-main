@@ -10,6 +10,7 @@ import { SIGNUP_STEP_IDS } from '@/components/SignupStepper/constants'
 
 import {
   DEFAULT_ACTIVITY_VALUES,
+  DEFAULT_ADDRESS_FORM_VALUES,
   DEFAULT_DOCUMENTS_PAYLOAD,
   DEFAULT_OFFERER_FORM_VALUES,
   SignupJourneyAction,
@@ -45,7 +46,7 @@ describe('ConfirmedAttachment trackers', () => {
       setActivity: () => {},
       activity: DEFAULT_ACTIVITY_VALUES,
       setOfferer: () => {},
-      initialAddress: null,
+      initialAddress: DEFAULT_ADDRESS_FORM_VALUES,
       setInitialAddress: noop,
       documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
       addFiles: noop,

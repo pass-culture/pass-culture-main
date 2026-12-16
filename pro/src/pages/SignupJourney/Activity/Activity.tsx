@@ -1,5 +1,4 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import { useEffect } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 
@@ -14,7 +13,6 @@ import { ButtonVariant } from '@/design-system/Button/types'
 
 import {
   DEFAULT_ACTIVITY_VALUES,
-  DEFAULT_ADDRESS_FORM_VALUES,
   DEFAULT_OFFERER_FORM_VALUES,
 } from '../constants'
 import commonStyles from '../SignupJourney.module.scss'
@@ -22,10 +20,6 @@ import {
   type ActivityContext,
   useSignupJourneyContext,
 } from '../SignupJourneyContext'
-import {
-  cleanSignupJourneyStorage,
-  tryRestoreInitialAddressFromStorage,
-} from '../storage'
 import { ActivityForm, type ActivityFormValues } from './ActivityForm'
 import { validationSchema } from './validationSchema'
 
@@ -73,8 +67,6 @@ export const Activity = () => {
     setActivity,
     offerer: offererFromContext,
     activity: activityFromContext,
-    initialAddress,
-    setInitialAddress,
   } = useSignupJourneyContext()
 
   const { logEvent } = useAnalytics()
@@ -101,22 +93,6 @@ export const Activity = () => {
       : '/inscription/structure/confirmation'
     void navigate(nextStep)
   }
-
-  useEffect(() => {
-    // Try to restore the "offerer" and "initialAddress" context from storage
-    if (
-      initialAddress === null ||
-      initialAddress === DEFAULT_ADDRESS_FORM_VALUES
-    ) {
-      try {
-        tryRestoreInitialAddressFromStorage(setInitialAddress)
-      } catch {
-        cleanSignupJourneyStorage()
-        void navigate('/inscription/structure/recherche')
-        return
-      }
-    }
-  }, [initialAddress, setInitialAddress, navigate])
 
   return (
     <>

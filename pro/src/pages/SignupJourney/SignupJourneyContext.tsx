@@ -38,6 +38,7 @@ import {
   cleanInitialAddressStorage,
   cleanOffererStorage,
   saveActivityToStorage,
+  saveInitialAddressToStorage,
   saveOffererToStorage,
   tryRestoreActivityFromStorage,
   tryRestoreInitialAddressFromStorage,
@@ -174,7 +175,12 @@ function computeInitialContext(searchParams: URLSearchParams): {
   try {
     const activity = tryRestoreActivityFromStorage(noop)
     const offerer = tryRestoreOffererFromStorage(noop)
-    const address = tryRestoreInitialAddressFromStorage(noop)
+    let address: InitialAddress
+    try {
+      address = tryRestoreInitialAddressFromStorage(noop)
+    } catch {
+      address = DEFAULT_ADDRESS_FORM_VALUES
+    }
     return { activity, offerer, address }
   } catch {
     return {
@@ -194,9 +200,6 @@ export function SignupJourneyContextProvider({
   const [activity, setActivity] = useState<ActivityContext | null>(
     initialValues.activity
   )
-  const [initialAddress, setInitialAddress] = useState<InitialAddress | null>(
-    initialValues.address
-  )
 
   const [documentsPayload, setDocumentsPayload] = useState<
     Omit<UploadEligibiliyDocumentsPayload, 'venueId'>
@@ -213,6 +216,23 @@ export function SignupJourneyContextProvider({
 
     setOfferer(newOfferer)
   }, [])
+
+  const [initialAddress, setInitialAddress] = useState<InitialAddress | null>(
+    initialValues.address
+  )
+
+  const setInitialAddressExposed = useCallback(
+    (newInitialAddress: InitialAddress | null) => {
+      if (!newInitialAddress) {
+        cleanInitialAddressStorage()
+      } else {
+        saveInitialAddressToStorage(newInitialAddress)
+      }
+
+      setInitialAddress(newInitialAddress)
+    },
+    []
+  )
 
   const setActivityExposed = useCallback(
     (newActivity: ActivityContext | null) => {
@@ -248,18 +268,19 @@ export function SignupJourneyContextProvider({
       setActivity: setActivityExposed,
       setOfferer: setOffererExposed,
       initialAddress,
-      setInitialAddress,
+      setInitialAddress: setInitialAddressExposed,
       addFiles,
       documentsPayload,
     }),
     [
-      initialAddress,
       activity,
       documentsPayload,
       addFiles,
       setActivityExposed,
       setOffererExposed,
       offerer,
+      initialAddress,
+      setInitialAddressExposed,
     ]
   )
 

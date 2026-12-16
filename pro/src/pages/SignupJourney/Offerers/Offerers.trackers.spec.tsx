@@ -10,6 +10,7 @@ import { renderWithProviders } from '@/commons/utils/renderWithProviders'
 
 import {
   DEFAULT_ACTIVITY_VALUES,
+  DEFAULT_ADDRESS_FORM_VALUES,
   DEFAULT_DOCUMENTS_PAYLOAD,
   DEFAULT_OFFERER_FORM_VALUES,
   SignupJourneyAction,
@@ -48,7 +49,7 @@ describe('Offerers trackers', () => {
       },
       activity: DEFAULT_ACTIVITY_VALUES,
       setOfferer: () => {},
-      initialAddress: null,
+      initialAddress: DEFAULT_ADDRESS_FORM_VALUES,
       setInitialAddress: noop,
       documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
       addFiles: noop,

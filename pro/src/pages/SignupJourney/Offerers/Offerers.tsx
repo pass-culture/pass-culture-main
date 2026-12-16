@@ -28,17 +28,10 @@ import { MAYBE_LOCAL_AUTHORITY_APE_CODE } from '@/pages/Signup/SignupContainer/c
 import { DescriptionList } from '@/ui-kit/DescriptionList/DescriptionList'
 import { Spinner } from '@/ui-kit/Spinner/Spinner'
 
-import {
-  DEFAULT_ADDRESS_FORM_VALUES,
-  DEFAULT_OFFERER_FORM_VALUES,
-  SignupJourneyAction,
-} from '../constants'
+import { DEFAULT_OFFERER_FORM_VALUES, SignupJourneyAction } from '../constants'
 import commonStyles from '../SignupJourney.module.scss'
 import { type Offerer, useSignupJourneyContext } from '../SignupJourneyContext'
-import {
-  cleanSignupJourneyStorage,
-  tryRestoreInitialAddressFromStorage,
-} from '../storage'
+import { cleanSignupJourneyStorage } from '../storage'
 import styles from './Offerers.module.scss'
 import { generateVenueDataLines } from './utils'
 export const Offerers = (): JSX.Element => {
@@ -56,12 +49,7 @@ export const Offerers = (): JSX.Element => {
   const [showLinkDialog, setShowLinkDialog] = useState<boolean>(false)
   const [showAllVenues, setShowAllVenues] = useState<boolean>(false)
 
-  const {
-    offerer: offererFromContext,
-    initialAddress,
-    setOfferer,
-    setInitialAddress,
-  } = useSignupJourneyContext()
+  const { offerer: offererFromContext, setOfferer } = useSignupJourneyContext()
   const offerer: Offerer = offererFromContext ?? DEFAULT_OFFERER_FORM_VALUES
   const isLocalAuthority = MAYBE_LOCAL_AUTHORITY_APE_CODE.includes(
     offerer?.apeCode ?? ''
@@ -100,24 +88,11 @@ export const Offerers = (): JSX.Element => {
   )
 
   useEffect(() => {
-    if (
-      initialAddress === null ||
-      initialAddress === DEFAULT_ADDRESS_FORM_VALUES
-    ) {
-      try {
-        tryRestoreInitialAddressFromStorage(setInitialAddress)
-      } catch {
-        cleanSignupJourneyStorage()
-        void navigate('/inscription/structure/recherche')
-        return
-      }
-    }
-
     // In case of API error
     if (venuesOfOffererError) {
       void navigate('/inscription/structure/recherche')
     }
-  }, [initialAddress, setInitialAddress, venuesOfOffererError, navigate])
+  }, [venuesOfOffererError, navigate])
 
   if (isLoadingVenues || offerer === DEFAULT_OFFERER_FORM_VALUES) {
     return <Spinner />

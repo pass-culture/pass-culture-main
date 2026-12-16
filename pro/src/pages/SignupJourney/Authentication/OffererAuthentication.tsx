@@ -1,5 +1,4 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import { useEffect } from 'react'
 import { FormProvider, type Resolver, useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 
@@ -21,16 +20,9 @@ import fullEditIcon from '@/icons/full-edit.svg'
 import fullLinkIcon from '@/icons/full-link.svg'
 import { DescriptionList } from '@/ui-kit/DescriptionList/DescriptionList'
 
-import {
-  DEFAULT_ADDRESS_FORM_VALUES,
-  DEFAULT_OFFERER_FORM_VALUES,
-} from '../constants'
+import { DEFAULT_OFFERER_FORM_VALUES } from '../constants'
 import commonStyles from '../SignupJourney.module.scss'
 import { type Offerer, useSignupJourneyContext } from '../SignupJourneyContext'
-import {
-  cleanSignupJourneyStorage,
-  tryRestoreInitialAddressFromStorage,
-} from '../storage'
 import styles from './OffererAuthentication.module.scss'
 import {
   OffererAuthenticationForm,
@@ -44,12 +36,7 @@ import {
 export const OffererAuthentication = (): JSX.Element => {
   const navigate = useNavigate()
 
-  const {
-    offerer: offererFromContext,
-    setOfferer,
-    initialAddress,
-    setInitialAddress,
-  } = useSignupJourneyContext()
+  const { offerer: offererFromContext, setOfferer } = useSignupJourneyContext()
   const offerer: Offerer = offererFromContext ?? DEFAULT_OFFERER_FORM_VALUES
 
   const { logEvent } = useAnalytics()
@@ -94,21 +81,6 @@ export const OffererAuthentication = (): JSX.Element => {
     ) as unknown as Resolver<OffererAuthenticationFormValues>,
     mode: 'onBlur',
   })
-
-  useEffect(() => {
-    if (
-      initialAddress === null ||
-      initialAddress === DEFAULT_ADDRESS_FORM_VALUES
-    ) {
-      try {
-        tryRestoreInitialAddressFromStorage(setInitialAddress)
-      } catch {
-        cleanSignupJourneyStorage()
-        void navigate('/inscription/structure/recherche')
-        return
-      }
-    }
-  }, [initialAddress, setInitialAddress, navigate])
 
   const venueLines = [
     { label: 'Numéro de SIRET', value: offerer?.siret ?? '' },

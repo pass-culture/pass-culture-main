@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import { api } from '@/apiClient/api'
@@ -40,15 +40,11 @@ import { DescriptionList } from '@/ui-kit/DescriptionList/DescriptionList'
 
 import {
   DEFAULT_ACTIVITY_VALUES,
-  DEFAULT_ADDRESS_FORM_VALUES,
   DEFAULT_OFFERER_FORM_VALUES,
 } from '../constants'
 import commonStyles from '../SignupJourney.module.scss'
 import { type Offerer, useSignupJourneyContext } from '../SignupJourneyContext'
-import {
-  cleanSignupJourneyStorage,
-  tryRestoreInitialAddressFromStorage,
-} from '../storage'
+import { cleanSignupJourneyStorage } from '../storage'
 import styles from './Validation.module.scss'
 
 export const Validation = (): JSX.Element | undefined => {
@@ -59,12 +55,8 @@ export const Validation = (): JSX.Element | undefined => {
   const currentUser = useAppSelector(ensureCurrentUser)
   const isDocSyncEnabled = useActiveFeature('WIP_ENABLE_SIGNUP_DOCS_UPLOAD')
 
-  const {
-    activity: activityFromContext,
-    offerer: offererFromContext,
-    initialAddress,
-    setInitialAddress,
-  } = useSignupJourneyContext()
+  const { activity: activityFromContext, offerer: offererFromContext } =
+    useSignupJourneyContext()
   const activity = activityFromContext ?? DEFAULT_ACTIVITY_VALUES
   const offerer: Offerer = offererFromContext ?? DEFAULT_OFFERER_FORM_VALUES
 
@@ -77,21 +69,6 @@ export const Validation = (): JSX.Element | undefined => {
     [Target.EDUCATIONAL]: 'Aux groupes scolaires via ADAGE',
     [Target.INDIVIDUAL_AND_EDUCATIONAL]: 'Aux jeunes et aux groupes scolaires',
   }[activity?.targetCustomer ?? Target.INDIVIDUAL]
-
-  useEffect(() => {
-    if (
-      initialAddress === null ||
-      initialAddress === DEFAULT_ADDRESS_FORM_VALUES
-    ) {
-      try {
-        tryRestoreInitialAddressFromStorage(setInitialAddress)
-      } catch {
-        cleanSignupJourneyStorage()
-        void navigate('/inscription/structure/recherche')
-        return
-      }
-    }
-  }, [initialAddress, setInitialAddress, navigate])
 
   if (!activity?.activity || offerer === DEFAULT_OFFERER_FORM_VALUES) {
     return

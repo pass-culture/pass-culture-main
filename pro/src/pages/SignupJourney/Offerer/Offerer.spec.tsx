@@ -16,6 +16,7 @@ import { SnackBarContainer } from '@/components/SnackBarContainer/SnackBarContai
 import { ApiError } from 'apiClient/compat'
 import {
   DEFAULT_ACTIVITY_VALUES,
+  DEFAULT_ADDRESS_FORM_VALUES,
   DEFAULT_DOCUMENTS_PAYLOAD,
   DEFAULT_OFFERER_FORM_VALUES,
 } from '../constants'
@@ -46,12 +47,6 @@ vi.mock('../storage', async () => {
         inMemoryLocalStorage.get(LOCAL_STORAGE_KEY.NEW_STRUCTURE_ACTIVITY) ||
         null
       )
-    }),
-    tryRestoreInitialAddressFromStorage: vi.fn(() => {
-      const addressStr = inMemoryLocalStorage.get(
-        LOCAL_STORAGE_KEY.NEW_STRUCTURE_OFFERER_INITIAL_ADDRESS
-      )
-      return addressStr ? JSON.parse(addressStr) : null
     }),
   }
 })
@@ -166,7 +161,7 @@ describe('Offerer', () => {
       activity: DEFAULT_ACTIVITY_VALUES,
       offerer: offerer ?? DEFAULT_OFFERER_FORM_VALUES,
       setOfferer: mockSetOfferer,
-      initialAddress: null,
+      initialAddress: DEFAULT_ADDRESS_FORM_VALUES,
       setInitialAddress: mockSetInitialAddress,
       documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
       addFiles: () => {},

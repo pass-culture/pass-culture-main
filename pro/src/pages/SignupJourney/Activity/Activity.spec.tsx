@@ -25,10 +25,6 @@ import {
   SignupJourneyContext,
   type SignupJourneyContextValues,
 } from '../SignupJourneyContext'
-import {
-  cleanSignupJourneyStorage,
-  tryRestoreInitialAddressFromStorage,
-} from '../storage'
 import { Activity } from './Activity'
 
 const mockLogEvent = vi.fn()
@@ -53,8 +49,6 @@ vi.mock('../storage', async () => {
 
   return {
     ...actual,
-    cleanSignupJourneyStorage: vi.fn(),
-    tryRestoreInitialAddressFromStorage: vi.fn(),
   }
 })
 
@@ -227,36 +221,6 @@ describe('screens:SignupJourney::Activity', () => {
         used: 'Retour',
       }
     )
-  })
-
-  describe('Restore contexts from storage', () => {
-    it('should try to restore initialAddress when context is missing', async () => {
-      const setInitialAddress = vi.fn()
-      contextValue.initialAddress = null
-      contextValue.setInitialAddress = setInitialAddress
-
-      renderActivityScreen(contextValue)
-
-      await waitFor(() => {
-        expect(tryRestoreInitialAddressFromStorage).toHaveBeenCalledWith(
-          setInitialAddress
-        )
-      })
-    })
-
-    it('should clean storage and navigate to search when restoring initialAddress fails', async () => {
-      contextValue.initialAddress = DEFAULT_ADDRESS_FORM_VALUES
-      vi.mocked(tryRestoreInitialAddressFromStorage).mockImplementation(() => {
-        throw new Error('ANY_ERROR')
-      })
-
-      renderActivityScreen(contextValue)
-
-      await waitFor(() => {
-        expect(cleanSignupJourneyStorage).toHaveBeenCalled()
-        expect(screen.getByText('Search screen')).toBeInTheDocument()
-      })
-    })
   })
 
   it('should display validation screen on click next step button', async () => {

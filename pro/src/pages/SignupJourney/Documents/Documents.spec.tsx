@@ -15,6 +15,7 @@ import { SnackBarContainer } from '@/components/SnackBarContainer/SnackBarContai
 
 import {
   DEFAULT_ACTIVITY_VALUES,
+  DEFAULT_ADDRESS_FORM_VALUES,
   DEFAULT_DOCUMENTS_PAYLOAD,
   DEFAULT_OFFERER_FORM_VALUES,
 } from '../constants'
@@ -45,7 +46,7 @@ const offerer = {
 }
 const contextValue: SignupJourneyContextValues = {
   documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
-  initialAddress: null,
+  initialAddress: DEFAULT_ADDRESS_FORM_VALUES,
   activity,
   setActivity: noop,
   offerer,

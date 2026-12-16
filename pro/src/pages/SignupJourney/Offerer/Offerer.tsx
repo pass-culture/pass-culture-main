@@ -25,10 +25,7 @@ import {
   type Offerer as OffererType,
   useSignupJourneyContext,
 } from '../SignupJourneyContext'
-import {
-  cleanSignupJourneyStorage,
-  saveInitialAddressToStorage,
-} from '../storage'
+import { cleanSignupJourneyStorage } from '../storage'
 
 export const Offerer = (): JSX.Element => {
   const { logEvent } = useAnalytics()
@@ -118,7 +115,6 @@ export const Offerer = (): JSX.Element => {
         'search-addressAutocomplete':
           `${addressValues?.street} ${addressValues?.postalCode} ${addressValues?.city}`.trim(),
       }
-      saveInitialAddressToStorage(initialAddressData)
       setInitialAddress(initialAddressData)
 
       const hasVenueWithSiret = venueOfOffererProvidersResponse.venues.some(

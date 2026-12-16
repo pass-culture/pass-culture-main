@@ -27,6 +27,7 @@ import {
   cleanSignupJourneyStorage,
   RESTORE_ERRORS,
   saveActivityToStorage,
+  saveInitialAddressToStorage,
   saveOffererToStorage,
   tryRestoreActivityFromStorage,
   tryRestoreInitialAddressFromStorage,
@@ -41,6 +42,7 @@ vi.mock('./storage', async () => {
     cleanSignupJourneyStorage: vi.fn(),
     cleanOffererStorage: vi.fn(),
     saveActivityToStorage: vi.fn(),
+    saveInitialAddressToStorage: vi.fn(),
     saveOffererToStorage: vi.fn(),
     cleanInitialAddressStorage: vi.fn(),
     tryRestoreActivityFromStorage: vi.fn(),
@@ -62,7 +64,7 @@ const throwNotFound = () => {
 }
 
 const TestConsumer = () => {
-  const { activity, offerer, setOfferer, initialAddress } =
+  const { activity, offerer, setOfferer, initialAddress, setInitialAddress } =
     useSignupJourneyContext()
   const { pathname } = useLocation()
 
@@ -79,6 +81,17 @@ const TestConsumer = () => {
         Save offerer
       </button>
       <button onClick={() => setOfferer(null)}>Clear offerer</button>
+      <button
+        onClick={() =>
+          setInitialAddress({
+            ...DEFAULT_ADDRESS_FORM_VALUES,
+            city: 'Lyon',
+          })
+        }
+      >
+        Save address
+      </button>
+      <button onClick={() => setInitialAddress(null)}>Clear address</button>
       <span data-testid="activity">{activity?.activity}</span>
       <span data-testid="targetCustomer">{activity?.targetCustomer}</span>
       <span data-testid="siret">{offerer?.siret}</span>
@@ -352,5 +365,92 @@ describe('SignupJourneyContextProvider - Offerer restoration', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear offerer' }))
     expect(cleanOffererStorage).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('SignupJourneyContextProvider - Initial address restoration', () => {
+  it('initializes the context with the stored initial address', () => {
+    const storedAddress = {
+      ...DEFAULT_ADDRESS_FORM_VALUES,
+      city: 'Paris',
+    }
+    vi.mocked(tryRestoreActivityFromStorage).mockReturnValue(
+      DEFAULT_ACTIVITY_VALUES
+    )
+    vi.mocked(tryRestoreOffererFromStorage).mockReturnValue(
+      DEFAULT_OFFERER_FORM_VALUES
+    )
+    vi.mocked(tryRestoreInitialAddressFromStorage).mockReturnValue(
+      storedAddress
+    )
+
+    renderProvider()
+
+    expect(screen.getByTestId('initialAddress')).toHaveTextContent(
+      JSON.stringify(storedAddress)
+    )
+    expect(tryRestoreInitialAddressFromStorage).toHaveBeenCalledWith(
+      expect.any(Function)
+    )
+  })
+
+  it('uses defaults without cleaning storage or navigating when no initial address is stored', () => {
+    vi.mocked(tryRestoreActivityFromStorage).mockReturnValue(
+      DEFAULT_ACTIVITY_VALUES
+    )
+    vi.mocked(tryRestoreOffererFromStorage).mockReturnValue(
+      DEFAULT_OFFERER_FORM_VALUES
+    )
+    vi.mocked(tryRestoreInitialAddressFromStorage).mockImplementation(() => {
+      throw new Error(RESTORE_ERRORS.NO_INITIAL_ADDRESS_DATA_IN_STORAGE)
+    })
+
+    renderProvider()
+
+    expect(screen.getByTestId('initialAddress')).toHaveTextContent(
+      JSON.stringify(DEFAULT_ADDRESS_FORM_VALUES)
+    )
+    expect(tryRestoreInitialAddressFromStorage).toHaveBeenCalledTimes(1)
+    expect(cleanSignupJourneyStorage).not.toHaveBeenCalled()
+    expect(screen.getByTestId('pathname')).toHaveTextContent('/inscription')
+  })
+
+  it('uses defaults without cleaning storage or navigating when address restoration fails unexpectedly', () => {
+    vi.mocked(tryRestoreActivityFromStorage).mockReturnValue(
+      DEFAULT_ACTIVITY_VALUES
+    )
+    vi.mocked(tryRestoreOffererFromStorage).mockReturnValue(
+      DEFAULT_OFFERER_FORM_VALUES
+    )
+    vi.mocked(tryRestoreInitialAddressFromStorage).mockImplementation(() => {
+      throw new Error('UNEXPECTED_RESTORE_ERROR')
+    })
+
+    renderProvider()
+
+    expect(screen.getByTestId('initialAddress')).toHaveTextContent(
+      JSON.stringify(DEFAULT_ADDRESS_FORM_VALUES)
+    )
+    expect(cleanSignupJourneyStorage).not.toHaveBeenCalled()
+    expect(screen.getByTestId('pathname')).toHaveTextContent('/inscription')
+  })
+
+  it('persists initial address updates and removes stored address when cleared', () => {
+    const savedAddress = {
+      ...DEFAULT_ADDRESS_FORM_VALUES,
+      city: 'Lyon',
+    }
+
+    renderProvider()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save address' }))
+    expect(saveInitialAddressToStorage).toHaveBeenCalledWith(savedAddress)
+    expect(screen.getByTestId('initialAddress')).toHaveTextContent(
+      JSON.stringify(savedAddress)
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear address' }))
+    expect(cleanInitialAddressStorage).toHaveBeenCalledTimes(1)
+    expect(screen.getByTestId('initialAddress')).toHaveTextContent('null')
   })
 })
