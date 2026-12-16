@@ -1,4 +1,3 @@
-import collections.abc
 import contextlib
 import datetime
 import decimal
@@ -374,11 +373,7 @@ def _silence_noisy_loggers() -> None:
 
 
 @contextlib.contextmanager
-def log_elapsed(
-    logger: logging.Logger,
-    message: str,
-    extra: dict | None = None,
-) -> collections.abc.Generator[None]:
+def log_elapsed(logger: logging.Logger, message: str, extra: dict | None = None) -> Generator[None]:
     """A context manager that logs ``message`` with an additional
     ``elapsed`` key in "extra" that is the execution time (in seconds)
     of the block.

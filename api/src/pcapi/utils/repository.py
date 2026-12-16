@@ -1,5 +1,5 @@
+import collections.abc
 import logging
-import typing
 from contextlib import contextmanager
 
 from pcapi.models import db
@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 
 # DEPRECATED in favor of @atomic() because @transaction() is not reentrant
 @contextmanager
-def transaction() -> typing.Iterator[None]:
+def transaction() -> collections.abc.Generator[None]:
     if is_managed_transaction():
         with atomic():
             yield

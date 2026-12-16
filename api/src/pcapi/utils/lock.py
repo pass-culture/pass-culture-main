@@ -1,6 +1,6 @@
+import collections.abc
 import datetime
 import time
-import typing
 from contextlib import contextmanager
 
 import redis
@@ -17,7 +17,7 @@ class LockError(Exception):
 
 
 @contextmanager
-def lock(name: str, ttl: int | datetime.timedelta = 60, timeout: float = 30) -> typing.Iterator[None]:
+def lock(name: str, ttl: int | datetime.timedelta = 60, timeout: float = 30) -> collections.abc.Generator[None]:
     redis_client = get_redis_client()
     start = time.time()
     while True:
