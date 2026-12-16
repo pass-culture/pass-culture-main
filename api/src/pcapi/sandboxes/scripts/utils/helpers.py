@@ -1,3 +1,4 @@
+import collections.abc
 import logging
 import time
 import typing
@@ -24,7 +25,7 @@ STEPS_SKIP = StepsSkip(steps_to_skip=[])
 
 
 @contextmanager
-def skip_steps(steps: typing.Iterable[str] | None) -> typing.Iterator[None]:
+def skip_steps(steps: typing.Iterable[str] | None) -> collections.abc.Generator[None]:
     """
     This context manager allows to skip calls of functions decorated with log_func_duration
 

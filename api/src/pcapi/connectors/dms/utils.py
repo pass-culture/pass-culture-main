@@ -1,3 +1,4 @@
+import collections.abc
 import datetime
 import logging
 import typing
@@ -74,7 +75,7 @@ DS_LOCK_TIME = 30
 
 
 @contextmanager
-def lock_ds_application(application_id: int) -> typing.Iterator[None]:
+def lock_ds_application(application_id: int) -> collections.abc.Generator[None]:
     lock_name = DS_LOCK_FORMAT % (application_id,)
     with lock(lock_name, ttl=DS_LOCK_TIME, timeout=DS_LOCK_TIME):
         yield

@@ -1,4 +1,5 @@
 import base64
+import collections.abc
 import contextlib
 import functools
 import hashlib
@@ -272,7 +273,9 @@ def client_fixture(app: Flask):
 @pytest.fixture
 def ubble_mocker(settings) -> typing.Callable:
     @contextlib.contextmanager
-    def ubble_mock(identification_id: str, response: str, method="get", mocker: requests_mock.Mocker = None) -> None:
+    def ubble_mock(
+        identification_id: str, response: str, method="get", mocker: requests_mock.Mocker = None
+    ) -> collections.abc.Generator[None]:
         url = f"{settings.UBBLE_API_URL}/identifications/{identification_id}/"
 
         if mocker is None:

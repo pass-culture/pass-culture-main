@@ -13,7 +13,7 @@ class RateLimitedError(Exception):
 
 
 @contextmanager
-def rate_limit(key: str, time_window_size: int, max_per_time_window: int) -> typing.Iterator:
+def rate_limit(key: str, time_window_size: int, max_per_time_window: int) -> typing.Generator[None]:
     """
     The rate limiting uses fixed time windows of size "time_window_size".
     If time_window_size is 60 seconds, we will count every task call for a given minute
