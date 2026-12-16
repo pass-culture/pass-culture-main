@@ -47,7 +47,6 @@ import commonStyles from '../SignupJourney.module.scss'
 import { useSignupJourneyContext } from '../SignupJourneyContext'
 import {
   cleanSignupJourneyStorage,
-  tryRestoreActivityFromStorage,
   tryRestoreInitialAddressFromStorage,
   tryRestoreOffererFromStorage,
 } from '../storage'
@@ -62,13 +61,14 @@ export const Validation = (): JSX.Element | undefined => {
   const isDocSyncEnabled = useActiveFeature('WIP_ENABLE_SIGNUP_DOCS_UPLOAD')
 
   const {
-    activity,
-    setActivity,
+    activity: activityFromContext,
     offerer,
     setOfferer,
     initialAddress,
     setInitialAddress,
   } = useSignupJourneyContext()
+  const activity = activityFromContext ?? DEFAULT_ACTIVITY_VALUES
+
   useInitReCaptcha()
 
   const dispatch = useAppDispatch()
@@ -83,30 +83,19 @@ export const Validation = (): JSX.Element | undefined => {
     if (
       offerer === null ||
       offerer === DEFAULT_OFFERER_FORM_VALUES ||
-      activity === null ||
-      activity === DEFAULT_ACTIVITY_VALUES ||
       initialAddress === null ||
       initialAddress === DEFAULT_ADDRESS_FORM_VALUES
     ) {
       try {
         tryRestoreOffererFromStorage(setOfferer)
         tryRestoreInitialAddressFromStorage(setInitialAddress)
-        tryRestoreActivityFromStorage(setActivity)
       } catch {
         cleanSignupJourneyStorage()
         void navigate('/inscription/structure/recherche')
         return
       }
     }
-  }, [
-    offerer,
-    activity,
-    setOfferer,
-    setActivity,
-    initialAddress,
-    setInitialAddress,
-    navigate,
-  ])
+  }, [offerer, setOfferer, initialAddress, setInitialAddress, navigate])
 
   if (!activity?.activity || offerer === null) {
     return

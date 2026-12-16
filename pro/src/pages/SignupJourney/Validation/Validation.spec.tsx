@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
-import { Route, Routes } from 'react-router'
+import type { ReactNode } from 'react'
 
 import { api } from '@/apiClient/api'
 import {
@@ -20,6 +20,7 @@ import {
   DEFAULT_DOCUMENTS_PAYLOAD,
 } from '../constants'
 import {
+  type ActivityContext,
   SignupJourneyContext,
   type SignupJourneyContextValues,
 } from '../SignupJourneyContext'
@@ -84,41 +85,41 @@ const addressInformations: Address = {
 }
 
 const renderValidationScreen = (contextValue: SignupJourneyContextValues) => {
-  return renderWithProviders(
-    <>
-      <SignupJourneyContext.Provider value={contextValue}>
-        <Routes>
-          <Route
-            path="/inscription/structure/recherche"
-            element={<div>Offerer search</div>}
-          />
-          <Route
-            path="/inscription/structure/identification"
-            element={<div>Authentification</div>}
-          />
-          <Route
-            path="/inscription/structure/activite"
-            element={<div>Activite</div>}
-          />
-          <Route
-            path="/inscription/structure/confirmation"
-            element={<Validation />}
-          />
-          <Route path="/accueil" element={<div>accueil</div>} />
-          <Route path="/onboarding" element={<div>onboarding</div>} />
-          <Route
-            path="/rattachement-en-cours"
-            element={<div>rattachement</div>}
-          />
-        </Routes>
-      </SignupJourneyContext.Provider>
+  const withContext = (element: ReactNode) => (
+    <SignupJourneyContext.Provider value={contextValue}>
+      {element}
       <SnackBarContainer />
-    </>,
-    {
-      user: sharedCurrentUserFactory(),
-      initialRouterEntries: ['/inscription/structure/confirmation'],
-    }
+    </SignupJourneyContext.Provider>
   )
+
+  return renderWithProviders(<></>, {
+    user: sharedCurrentUserFactory(),
+    initialRouterEntries: ['/inscription/structure/confirmation'],
+    routes: [
+      {
+        path: '/inscription/structure/recherche',
+        element: withContext(<div>Offerer search</div>),
+      },
+      {
+        path: '/inscription/structure/identification',
+        element: withContext(<div>Authentification</div>),
+      },
+      {
+        path: '/inscription/structure/activite',
+        element: withContext(<div>Activite</div>),
+      },
+      {
+        path: '/inscription/structure/confirmation',
+        element: withContext(<Validation />),
+      },
+      { path: '/accueil', element: withContext(<div>accueil</div>) },
+      { path: '/onboarding', element: withContext(<div>onboarding</div>) },
+      {
+        path: '/rattachement-en-cours',
+        element: withContext(<div>rattachement</div>),
+      },
+    ],
+  })
 }
 
 const createMockInitializeUserPromise = () => {
@@ -130,11 +131,13 @@ const createMockInitializeUserPromise = () => {
 }
 
 describe('ValidationScreen', () => {
+  let activity: ActivityContext | null
   let contextValue: SignupJourneyContextValues
   beforeEach(() => {
     inMemoryLocalStorage.clear()
+    activity = DEFAULT_ACTIVITY_VALUES
     contextValue = {
-      activity: DEFAULT_ACTIVITY_VALUES,
+      activity: activity ?? DEFAULT_ACTIVITY_VALUES,
       offerer: null,
       setActivity: () => {},
       setOfferer: () => {},
@@ -154,7 +157,7 @@ describe('ValidationScreen', () => {
     })
   })
 
-  it('should see activity screen if no activity data is set but an offerer is set', async () => {
+  it('should not render validation when no activity data is set but an offerer is set', () => {
     renderValidationScreen({
       ...contextValue,
       offerer: {
@@ -166,9 +169,10 @@ describe('ValidationScreen', () => {
         ...addressInformations,
       },
     })
-    await waitFor(() => {
-      expect(screen.getByText('Offerer search')).toBeInTheDocument()
-    })
+    expect(
+      screen.queryByRole('heading', { name: 'Vérifiez vos informations' })
+    ).not.toBeInTheDocument()
+    expect(screen.queryByText('Offerer search')).not.toBeInTheDocument()
   })
 
   it('should see the data from the previous forms for validation', async () => {
@@ -274,14 +278,14 @@ describe('ValidationScreen', () => {
 
   describe('user actions', () => {
     beforeEach(() => {
+      activity = {
+        activity: ActivityOpenToPublic.MUSEUM,
+        socialUrls: ['url1', 'url2'],
+        targetCustomer: Target.EDUCATIONAL,
+        phoneNumber: '',
+        culturalDomains: undefined,
+      }
       contextValue = {
-        activity: {
-          activity: ActivityOpenToPublic.MUSEUM,
-          socialUrls: ['url1', 'url2'],
-          targetCustomer: Target.EDUCATIONAL,
-          phoneNumber: '',
-          culturalDomains: undefined,
-        },
         offerer: {
           name: 'nom',
           publicName: 'nom public',
@@ -291,6 +295,7 @@ describe('ValidationScreen', () => {
           ...addressInformations,
         },
         setActivity: () => {},
+        activity: activity ?? DEFAULT_ACTIVITY_VALUES,
         setOfferer: () => {},
         initialAddress,
         setInitialAddress: noop,
@@ -323,14 +328,14 @@ describe('ValidationScreen', () => {
 
   describe('Data sending tests', () => {
     beforeEach(() => {
+      activity = {
+        activity: ActivityOpenToPublic.MUSEUM,
+        socialUrls: ['url1', 'url2'],
+        targetCustomer: Target.EDUCATIONAL,
+        phoneNumber: '',
+        culturalDomains: undefined,
+      }
       contextValue = {
-        activity: {
-          activity: ActivityOpenToPublic.MUSEUM,
-          socialUrls: ['url1', 'url2'],
-          targetCustomer: Target.EDUCATIONAL,
-          phoneNumber: '',
-          culturalDomains: undefined,
-        },
         offerer: {
           name: 'nom',
           siret: '123123123',
@@ -341,6 +346,7 @@ describe('ValidationScreen', () => {
           latitude: null,
         },
         setActivity: () => {},
+        activity: activity ?? DEFAULT_ACTIVITY_VALUES,
         setOfferer: () => {},
         initialAddress,
         setInitialAddress: noop,
@@ -452,12 +458,8 @@ describe('ValidationScreen', () => {
     })
 
     it('should send cultural domains', async () => {
-      if (contextValue.activity) {
-        contextValue.activity.culturalDomains = [
-          'Domaine 1',
-          'Domaine II',
-          'Domaine C',
-        ]
+      if (activity) {
+        activity.culturalDomains = ['Domaine 1', 'Domaine II', 'Domaine C']
       }
       const saveNewOnboardingDataMock = vi
         .spyOn(api, 'signupStructure')
@@ -483,9 +485,9 @@ describe('ValidationScreen', () => {
     })
 
     it('should send other activity comment if activity is OTHER', async () => {
-      if (contextValue.activity) {
-        contextValue.activity.activity = ActivityOpenToPublic.OTHER
-        contextValue.activity.otherActivityComment = 'urbex en pleine nature'
+      if (activity) {
+        activity.activity = ActivityOpenToPublic.OTHER
+        activity.otherActivityComment = 'urbex en pleine nature'
       }
       vi.spyOn(api, 'signupStructure').mockResolvedValue(
         {} as PostOffererResponseModel
@@ -548,14 +550,14 @@ describe('ValidationScreen', () => {
 
   describe('venue handling', () => {
     beforeEach(() => {
+      activity = {
+        activity: ActivityOpenToPublic.MUSEUM,
+        socialUrls: ['url1', 'url2'],
+        targetCustomer: Target.EDUCATIONAL,
+        phoneNumber: '',
+        culturalDomains: undefined,
+      }
       contextValue = {
-        activity: {
-          activity: ActivityOpenToPublic.MUSEUM,
-          socialUrls: ['url1', 'url2'],
-          targetCustomer: Target.EDUCATIONAL,
-          phoneNumber: '',
-          culturalDomains: undefined,
-        },
         offerer: {
           name: 'nom',
           publicName: 'nom public',
@@ -565,6 +567,7 @@ describe('ValidationScreen', () => {
           ...addressInformations,
         },
         setActivity: () => {},
+        activity: activity ?? DEFAULT_ACTIVITY_VALUES,
         setOfferer: () => {},
         initialAddress,
         setInitialAddress: noop,
@@ -601,14 +604,14 @@ describe('ValidationScreen', () => {
 
   describe('errors', () => {
     beforeEach(() => {
+      activity = {
+        activity: ActivityOpenToPublic.MUSEUM,
+        socialUrls: ['url1', 'url2'],
+        targetCustomer: Target.EDUCATIONAL,
+        phoneNumber: '',
+        culturalDomains: undefined,
+      }
       contextValue = {
-        activity: {
-          activity: ActivityOpenToPublic.MUSEUM,
-          socialUrls: ['url1', 'url2'],
-          targetCustomer: Target.EDUCATIONAL,
-          phoneNumber: '',
-          culturalDomains: undefined,
-        },
         offerer: {
           name: 'nom',
           publicName: 'nom public',
@@ -618,6 +621,7 @@ describe('ValidationScreen', () => {
           ...addressInformations,
         },
         setActivity: () => {},
+        activity: activity ?? DEFAULT_ACTIVITY_VALUES,
         setOfferer: () => {},
         initialAddress,
         setInitialAddress: noop,
@@ -644,7 +648,10 @@ describe('ValidationScreen', () => {
     })
 
     it('should not render when no activity', () => {
-      const noActivityContext = { ...contextValue, activity: null }
+      const noActivityContext = {
+        ...contextValue,
+        activity: DEFAULT_ACTIVITY_VALUES,
+      }
       renderValidationScreen(noActivityContext)
       expect(
         screen.queryByText('Informations structure')

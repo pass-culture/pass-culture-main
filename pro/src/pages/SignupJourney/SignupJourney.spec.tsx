@@ -9,6 +9,7 @@ import { renderWithProviders } from '@/commons/utils/renderWithProviders'
 import { SnackBarContainer } from '@/components/SnackBarContainer/SnackBarContainer'
 
 import {
+  DEFAULT_ACTIVITY_VALUES,
   DEFAULT_DOCUMENTS_PAYLOAD,
   DEFAULT_OFFERER_FORM_VALUES,
 } from './constants'
@@ -53,7 +54,6 @@ describe('SignupJourney', () => {
   let contextValue: SignupJourneyContextValues
   beforeEach(() => {
     contextValue = {
-      activity: null,
       offerer: {
         ...DEFAULT_OFFERER_FORM_VALUES,
         siret: '123 456 789 33333',
@@ -67,6 +67,7 @@ describe('SignupJourney', () => {
         isOpenToPublic: 'true',
       },
       setActivity: () => {},
+      activity: DEFAULT_ACTIVITY_VALUES,
       setOfferer: () => {},
       initialAddress: null,
       setInitialAddress: noop,

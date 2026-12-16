@@ -21,7 +21,6 @@ import {
   type SignupJourneyContextValues,
 } from '../SignupJourneyContext'
 import { ActivityForm, type ActivityFormValues } from './ActivityForm'
-import { defaultActivityFormValues } from './constants'
 
 vi.mock('swr/immutable', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -62,11 +61,18 @@ describe('screens:SignupJourney::ActivityForm', () => {
   let initialValues: Partial<ActivityFormValues>
   beforeEach(() => {
     activity = DEFAULT_ACTIVITY_VALUES
-    initialValues = defaultActivityFormValues
+    initialValues = {
+      ...DEFAULT_ACTIVITY_VALUES,
+      socialUrls: [{ url: '' }],
+      targetCustomer: {
+        individual: false,
+        educational: false,
+      },
+    }
     contextValue = {
-      activity: activity,
       offerer: { ...DEFAULT_OFFERER_FORM_VALUES, isOpenToPublic: 'true' },
       setActivity: () => {},
+      activity,
       setOfferer: () => {},
       initialAddress: null,
       setInitialAddress: noop,

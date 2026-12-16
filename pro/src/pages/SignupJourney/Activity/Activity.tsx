@@ -24,14 +24,10 @@ import {
 } from '../SignupJourneyContext'
 import {
   cleanSignupJourneyStorage,
-  RESTORE_ERRORS,
-  saveActivityToStorage,
-  tryRestoreActivityFromStorage,
   tryRestoreInitialAddressFromStorage,
   tryRestoreOffererFromStorage,
 } from '../storage'
 import { ActivityForm, type ActivityFormValues } from './ActivityForm'
-import { defaultActivityFormValues } from './constants'
 import { validationSchema } from './validationSchema'
 
 const serializeActivityContext = (
@@ -75,8 +71,8 @@ const serializeActivityFormToSubmit = (
 export const Activity = () => {
   const navigate = useNavigate()
   const {
-    activity,
     setActivity,
+    activity: activityFromContext,
     offerer,
     setOfferer,
     initialAddress,
@@ -86,10 +82,12 @@ export const Activity = () => {
   const { logEvent } = useAnalytics()
   const isDocSyncEnabled = useActiveFeature('WIP_ENABLE_SIGNUP_DOCS_UPLOAD')
 
+  const activity = activityFromContext ?? DEFAULT_ACTIVITY_VALUES
+
   const methods = useForm<ActivityFormValues>({
-    defaultValues: activity
-      ? serializeActivityContext(activity)
-      : defaultActivityFormValues,
+    defaultValues: serializeActivityContext(
+      activity ?? DEFAULT_ACTIVITY_VALUES
+    ),
     resolver: yupResolver(
       validationSchema(offerer?.isOpenToPublic === 'false')
     ),
@@ -97,7 +95,6 @@ export const Activity = () => {
 
   const onSubmit = (formValues: ActivityFormValues) => {
     const activityFormValues = serializeActivityFormToSubmit(formValues)
-    saveActivityToStorage(activityFormValues)
     setActivity(activityFormValues)
 
     const nextStep = isDocSyncEnabled
@@ -123,37 +120,7 @@ export const Activity = () => {
         return
       }
     }
-
-    // We must try to restore the "activity" context separately from above
-    // because the error handling in the catch block isn't the same
-    if (activity === null || activity === DEFAULT_ACTIVITY_VALUES) {
-      try {
-        const storedActivity = tryRestoreActivityFromStorage(setActivity)
-        methods.reset(serializeActivityContext(storedActivity))
-      } catch (error: unknown) {
-        if (
-          (error as Error).message ===
-          RESTORE_ERRORS.NO_ACTIVITY_DATA_IN_STORAGE
-        ) {
-          // It's okay here if there is no activity data in storage, as we are on activity page
-          return
-        }
-        // If this is another error, we redirect to the search page
-        cleanSignupJourneyStorage()
-        void navigate('/inscription/structure/recherche')
-        return
-      }
-    }
-  }, [
-    offerer,
-    activity,
-    setOfferer,
-    setActivity,
-    initialAddress,
-    setInitialAddress,
-    methods,
-    navigate,
-  ])
+  }, [offerer, setOfferer, initialAddress, setInitialAddress, navigate])
 
   return (
     <>

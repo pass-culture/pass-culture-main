@@ -12,6 +12,7 @@ import { useSnackBar } from '@/commons/hooks/useSnackBar'
 import { objectEntries } from '@/commons/utils/object'
 import { Spinner } from '@/ui-kit/Spinner/Spinner'
 
+import { DEFAULT_ACTIVITY_VALUES } from '../constants'
 import commonStyles from '../SignupJourney.module.scss'
 import { useSignupJourneyContext } from '../SignupJourneyContext'
 import { DocumentsForm } from './DocumentsForm'
@@ -31,8 +32,13 @@ function targetAudiencesToTargets(targets?: Target | null): TargetAudience[] {
 
 export const Documents = (): JSX.Element => {
   const snackBar = useSnackBar()
-  const { addFiles, documentsPayload, activity, offerer } =
-    useSignupJourneyContext()
+  const {
+    addFiles,
+    documentsPayload,
+    activity: activityFromContext,
+    offerer,
+  } = useSignupJourneyContext()
+  const activity = activityFromContext ?? DEFAULT_ACTIVITY_VALUES
 
   const {
     data: { eligibilityDocuments },

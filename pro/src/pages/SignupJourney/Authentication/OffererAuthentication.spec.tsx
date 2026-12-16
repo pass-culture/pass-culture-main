@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
-import { Route, Routes } from 'react-router'
+import type { ReactNode } from 'react'
 import createFetchMock from 'vitest-fetch-mock'
 
 import * as apiAdresse from '@/apiClient/adresse/apiAdresse'
@@ -13,6 +13,7 @@ import { SIGNUP_STEP_IDS } from '@/components/SignupStepper/constants'
 import { SnackBarContainer } from '@/components/SnackBarContainer/SnackBarContainer'
 
 import {
+  DEFAULT_ACTIVITY_VALUES,
   DEFAULT_ADDRESS_FORM_VALUES,
   DEFAULT_DOCUMENTS_PAYLOAD,
   DEFAULT_OFFERER_FORM_VALUES,
@@ -23,7 +24,6 @@ import {
 } from '../SignupJourneyContext'
 import {
   cleanSignupJourneyStorage,
-  tryRestoreActivityFromStorage,
   tryRestoreInitialAddressFromStorage,
   tryRestoreOffererFromStorage,
 } from '../storage'
@@ -56,7 +56,6 @@ vi.mock('../storage', async () => {
     cleanSignupJourneyStorage: vi.fn(),
     tryRestoreOffererFromStorage: vi.fn(),
     tryRestoreInitialAddressFromStorage: vi.fn(),
-    tryRestoreActivityFromStorage: vi.fn(),
   }
 })
 
@@ -130,31 +129,31 @@ fetchMock.mockResponse(
 const renderOffererAuthentication = (
   contextValue: SignupJourneyContextValues
 ) => {
-  return renderWithProviders(
-    <>
-      <SignupJourneyContext.Provider value={contextValue}>
-        <Routes>
-          <Route
-            path="/inscription/structure/recherche"
-            element={<div>Offerer screen</div>}
-          />
-          <Route
-            path="/inscription/structure/identification"
-            element={<OffererAuthentication />}
-          />
-          <Route
-            path="/inscription/structure/activite"
-            element={<div>Activity screen</div>}
-          />
-        </Routes>
-      </SignupJourneyContext.Provider>
+  const withContext = (element: ReactNode) => (
+    <SignupJourneyContext.Provider value={contextValue}>
+      {element}
       <SnackBarContainer />
-    </>,
-    {
-      user: sharedCurrentUserFactory(),
-      initialRouterEntries: ['/inscription/structure/identification'],
-    }
+    </SignupJourneyContext.Provider>
   )
+
+  return renderWithProviders(<></>, {
+    user: sharedCurrentUserFactory(),
+    initialRouterEntries: ['/inscription/structure/identification'],
+    routes: [
+      {
+        path: '/inscription/structure/recherche',
+        element: withContext(<div>Offerer screen</div>),
+      },
+      {
+        path: '/inscription/structure/identification',
+        element: withContext(<OffererAuthentication />),
+      },
+      {
+        path: '/inscription/structure/activite',
+        element: withContext(<div>Activity screen</div>),
+      },
+    ],
+  })
 }
 
 describe('screens:SignupJourney::OffererAuthentication', () => {
@@ -165,7 +164,6 @@ describe('screens:SignupJourney::OffererAuthentication', () => {
       logEvent: mockLogEvent,
     })
     contextValue = {
-      activity: null,
       offerer: {
         ...DEFAULT_OFFERER_FORM_VALUES,
         siret: '123 456 789 33333',
@@ -179,6 +177,7 @@ describe('screens:SignupJourney::OffererAuthentication', () => {
         isOpenToPublic: 'true',
       },
       setActivity: () => {},
+      activity: DEFAULT_ACTIVITY_VALUES,
       setOfferer: () => {},
       initialAddress,
       setInitialAddress: noop,
@@ -227,36 +226,6 @@ describe('screens:SignupJourney::OffererAuthentication', () => {
         expect(cleanSignupJourneyStorage).toHaveBeenCalled()
         expect(screen.getByText('Offerer screen')).toBeInTheDocument()
       })
-      expect(tryRestoreActivityFromStorage).not.toHaveBeenCalled()
-    })
-
-    it('should try to restore activity and ignore restore errors', async () => {
-      const setActivity = vi.fn()
-      contextValue.activity = null
-      contextValue.setActivity = setActivity
-      contextValue.offerer = {
-        ...DEFAULT_OFFERER_FORM_VALUES,
-        siret: '123 456 789 33333',
-        name: 'Test name',
-        street: '3 Rue de Valois',
-        city: 'Paris',
-        postalCode: '75001',
-        publicName: '',
-        isOpenToPublic: 'true',
-      }
-
-      vi.mocked(tryRestoreActivityFromStorage).mockImplementation(() => {
-        throw new Error('ANY_ERROR')
-      })
-
-      renderOffererAuthentication(contextValue)
-
-      await waitFor(() => {
-        expect(tryRestoreActivityFromStorage).toHaveBeenCalledWith(setActivity)
-      })
-      expect(
-        screen.getByRole('heading', { level: 1, name: 'Votre structure' })
-      ).toBeInTheDocument()
     })
   })
 
@@ -413,7 +382,6 @@ describe('screens:SignupJourney::OffererAuthentication', () => {
 
   describe('not diffusible', () => {
     const context = {
-      activity: null,
       offerer: {
         ...DEFAULT_OFFERER_FORM_VALUES,
         siret: '923 456 789 33333',
@@ -421,6 +389,7 @@ describe('screens:SignupJourney::OffererAuthentication', () => {
         isDiffusible: false,
       },
       setActivity: () => {},
+      activity: DEFAULT_ACTIVITY_VALUES,
       setOfferer: () => {},
       initialAddress,
       setInitialAddress: noop,

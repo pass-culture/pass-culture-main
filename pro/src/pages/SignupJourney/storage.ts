@@ -72,24 +72,20 @@ export const saveActivityToStorage = (activity: ActivityContext) => {
   )
 }
 
+export const cleanActivityStorage = () => {
+  localStorageManager.removeItem(LOCAL_STORAGE_KEY.NEW_STRUCTURE_ACTIVITY)
+}
+
 export const cleanInitialAddressStorage = () => {
-  try {
-    localStorageManager.removeItem(
-      LOCAL_STORAGE_KEY.NEW_STRUCTURE_OFFERER_INITIAL_ADDRESS
-    )
-  } catch {
-    return
-  }
+  localStorageManager.removeItem(
+    LOCAL_STORAGE_KEY.NEW_STRUCTURE_OFFERER_INITIAL_ADDRESS
+  )
 }
 
 export const cleanSignupJourneyStorage = () => {
-  try {
-    localStorageManager.removeItem(LOCAL_STORAGE_KEY.NEW_STRUCTURE_OFFERER)
-    localStorageManager.removeItem(
-      LOCAL_STORAGE_KEY.NEW_STRUCTURE_OFFERER_INITIAL_ADDRESS
-    )
-    localStorageManager.removeItem(LOCAL_STORAGE_KEY.NEW_STRUCTURE_ACTIVITY)
-  } catch {
-    return
-  }
+  localStorageManager.removeItem(LOCAL_STORAGE_KEY.NEW_STRUCTURE_OFFERER)
+  localStorageManager.removeItem(
+    LOCAL_STORAGE_KEY.NEW_STRUCTURE_OFFERER_INITIAL_ADDRESS
+  )
+  localStorageManager.removeItem(LOCAL_STORAGE_KEY.NEW_STRUCTURE_ACTIVITY)
 }

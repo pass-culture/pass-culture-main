@@ -15,6 +15,7 @@ import { SnackBarContainer } from '@/components/SnackBarContainer/SnackBarContai
 
 import { ApiError } from 'apiClient/compat'
 import {
+  DEFAULT_ACTIVITY_VALUES,
   DEFAULT_DOCUMENTS_PAYLOAD,
   DEFAULT_OFFERER_FORM_VALUES,
 } from '../constants'
@@ -165,9 +166,9 @@ describe('Offerer', () => {
     inMemoryLocalStorage.clear()
 
     contextValue = {
-      activity: null,
       offerer: DEFAULT_OFFERER_FORM_VALUES,
       setActivity: mockSetActivity,
+      activity: DEFAULT_ACTIVITY_VALUES,
       setOfferer: mockSetOfferer,
       initialAddress: null,
       setInitialAddress: mockSetInitialAddress,

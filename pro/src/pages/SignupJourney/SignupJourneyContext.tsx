@@ -34,6 +34,7 @@ import {
   DEFAULT_OFFERER_FORM_VALUES,
 } from './constants'
 import {
+  cleanActivityStorage,
   cleanInitialAddressStorage,
   saveActivityToStorage,
   saveOffererToStorage,
@@ -69,9 +70,9 @@ export interface ActivityContext
 }
 
 export interface SignupJourneyContextValues {
-  activity: ActivityContext | null
   offerer: Offerer | null
   initialAddress: InitialAddress | null
+  activity: ActivityContext | null
   documentsPayload: Omit<UploadEligibiliyDocumentsPayload, 'venueId'>
   setActivity: (activityFormValues: ActivityContext | null) => void
   setOfferer: (offererFormValues: Offerer | null) => void
@@ -80,9 +81,9 @@ export interface SignupJourneyContextValues {
 }
 
 export const SignupJourneyContext = createContext<SignupJourneyContextValues>({
-  activity: null,
   offerer: null,
   initialAddress: null,
+  activity: null,
   documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
   setActivity: () => noop,
   setOfferer: () => noop,
@@ -201,6 +202,19 @@ export function SignupJourneyContextProvider({
     Omit<UploadEligibiliyDocumentsPayload, 'venueId'>
   >(DEFAULT_DOCUMENTS_PAYLOAD)
 
+  const setActivityExposed = useCallback(
+    (newActivity: ActivityContext | null) => {
+      if (!newActivity) {
+        cleanActivityStorage()
+      } else {
+        saveActivityToStorage(newActivity)
+      }
+
+      setActivity(newActivity)
+    },
+    []
+  )
+
   const addFiles = useCallback(
     (files: File[], document: EligibilityDocument) => {
       setDocumentsPayload((previousDocPayload) => ({
@@ -218,7 +232,7 @@ export function SignupJourneyContextProvider({
   const contextValue = useMemo(
     () => ({
       activity,
-      setActivity,
+      setActivity: setActivityExposed,
       offerer,
       setOfferer,
       initialAddress,
@@ -226,7 +240,14 @@ export function SignupJourneyContextProvider({
       addFiles,
       documentsPayload,
     }),
-    [activity, offerer, initialAddress, documentsPayload, addFiles]
+    [
+      offerer,
+      initialAddress,
+      activity,
+      documentsPayload,
+      addFiles,
+      setActivityExposed,
+    ]
   )
 
   return (

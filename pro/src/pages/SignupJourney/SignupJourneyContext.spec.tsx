@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, useLocation } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { Target } from '@/apiClient/v1'
+import { ActivityOpenToPublic, Target } from '@/apiClient/v1'
 import {
   resetSimulatorStorage,
   tryRestoreOpenToPublicFromStorage,
@@ -16,11 +16,14 @@ import {
   DEFAULT_ADDRESS_FORM_VALUES,
 } from './constants'
 import {
+  type ActivityContext,
   SignupJourneyContextProvider,
   useSignupJourneyContext,
 } from './SignupJourneyContext'
 import {
   cleanInitialAddressStorage,
+  cleanSignupJourneyStorage,
+  RESTORE_ERRORS,
   saveActivityToStorage,
   saveOffererToStorage,
   tryRestoreActivityFromStorage,
@@ -28,14 +31,20 @@ import {
   tryRestoreOffererFromStorage,
 } from './storage'
 
-vi.mock('./storage', () => ({
-  saveActivityToStorage: vi.fn(),
-  saveOffererToStorage: vi.fn(),
-  cleanInitialAddressStorage: vi.fn(),
-  tryRestoreActivityFromStorage: vi.fn(),
-  tryRestoreInitialAddressFromStorage: vi.fn(),
-  tryRestoreOffererFromStorage: vi.fn(),
-}))
+vi.mock('./storage', async () => {
+  const actual = await vi.importActual<typeof import('./storage')>('./storage')
+
+  return {
+    ...actual,
+    cleanSignupJourneyStorage: vi.fn(),
+    saveActivityToStorage: vi.fn(),
+    saveOffererToStorage: vi.fn(),
+    cleanInitialAddressStorage: vi.fn(),
+    tryRestoreActivityFromStorage: vi.fn(),
+    tryRestoreInitialAddressFromStorage: vi.fn(),
+    tryRestoreOffererFromStorage: vi.fn(),
+  }
+})
 
 vi.mock('@/pages/Simulator/storage', () => ({
   resetSimulatorStorage: vi.fn(),
@@ -51,6 +60,7 @@ const throwNotFound = () => {
 
 const TestConsumer = () => {
   const { activity, offerer, initialAddress } = useSignupJourneyContext()
+  const { pathname } = useLocation()
 
   return (
     <div>
@@ -61,6 +71,7 @@ const TestConsumer = () => {
         {String(offerer?.isOpenToPublic)}
       </span>
       <span data-testid="initialAddress">{JSON.stringify(initialAddress)}</span>
+      <span data-testid="pathname">{pathname}</span>
     </div>
   )
 }
@@ -75,7 +86,9 @@ const renderProvider = (search = '') =>
   )
 
 beforeEach(() => {
-  vi.mocked(tryRestoreActivityFromStorage).mockImplementation(throwNotFound)
+  vi.mocked(tryRestoreActivityFromStorage).mockImplementation(() => {
+    throw new Error(RESTORE_ERRORS.NO_ACTIVITY_DATA_IN_STORAGE)
+  })
   vi.mocked(tryRestoreOffererFromStorage).mockImplementation(throwNotFound)
   vi.mocked(tryRestoreInitialAddressFromStorage).mockImplementation(
     throwNotFound
@@ -217,5 +230,54 @@ describe('SignupJourneyContextProvider - Scenario 3: Complete Fallback', () => {
     expect(saveOffererToStorage).not.toHaveBeenCalled()
     expect(cleanInitialAddressStorage).not.toHaveBeenCalled()
     expect(resetSimulatorStorage).not.toHaveBeenCalled()
+  })
+})
+
+describe('SignupJourneyContextProvider - Activity restoration', () => {
+  it('restores activity during initial context hydration', () => {
+    const storedActivity: ActivityContext = {
+      ...DEFAULT_ACTIVITY_VALUES,
+      activity: ActivityOpenToPublic.MUSEUM,
+      targetCustomer: Target.EDUCATIONAL,
+    }
+
+    vi.mocked(tryRestoreActivityFromStorage).mockReturnValueOnce(
+      storedActivity as never
+    )
+    vi.mocked(tryRestoreOffererFromStorage).mockReturnValueOnce({} as never)
+    vi.mocked(tryRestoreInitialAddressFromStorage).mockReturnValueOnce(
+      {} as never
+    )
+
+    renderProvider()
+
+    expect(screen.getByTestId('activity')).toHaveTextContent(
+      ActivityOpenToPublic.MUSEUM
+    )
+    expect(tryRestoreActivityFromStorage).toHaveBeenCalledTimes(1)
+  })
+
+  it('uses defaults without cleaning storage or navigating when no activity is stored', () => {
+    renderProvider()
+
+    expect(screen.getByTestId('activity')).toHaveTextContent(
+      DEFAULT_ACTIVITY_VALUES.activity ?? ''
+    )
+    expect(cleanSignupJourneyStorage).not.toHaveBeenCalled()
+    expect(screen.getByTestId('pathname')).toHaveTextContent('/inscription')
+  })
+
+  it('uses defaults without cleaning storage or navigating when activity restoration fails unexpectedly', () => {
+    vi.mocked(tryRestoreActivityFromStorage).mockImplementation(() => {
+      throw new Error('UNEXPECTED_RESTORE_ERROR')
+    })
+
+    renderProvider()
+
+    expect(screen.getByTestId('activity')).toHaveTextContent(
+      DEFAULT_ACTIVITY_VALUES.activity ?? ''
+    )
+    expect(cleanSignupJourneyStorage).not.toHaveBeenCalled()
+    expect(screen.getByTestId('pathname')).toHaveTextContent('/inscription')
   })
 })
