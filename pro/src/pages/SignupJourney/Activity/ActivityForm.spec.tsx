@@ -70,9 +70,12 @@ describe('screens:SignupJourney::ActivityForm', () => {
       },
     }
     contextValue = {
-      offerer: { ...DEFAULT_OFFERER_FORM_VALUES, isOpenToPublic: 'true' },
       setActivity: () => {},
       activity,
+      offerer: {
+        ...DEFAULT_OFFERER_FORM_VALUES,
+        isOpenToPublic: 'true',
+      },
       setOfferer: () => {},
       initialAddress: null,
       setInitialAddress: noop,

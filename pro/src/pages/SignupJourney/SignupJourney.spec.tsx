@@ -15,6 +15,7 @@ import {
 } from './constants'
 import { Component as SignupJourney } from './SignupJourney'
 import {
+  type Offerer,
   SignupJourneyContext,
   type SignupJourneyContextValues,
 } from './SignupJourneyContext'
@@ -52,22 +53,24 @@ const renderOffererAuthenticationScreen = (
 
 describe('SignupJourney', () => {
   let contextValue: SignupJourneyContextValues
+  let offerer: Offerer
   beforeEach(() => {
+    offerer = {
+      ...DEFAULT_OFFERER_FORM_VALUES,
+      siret: '123 456 789 33333',
+      name: 'Test name',
+      street: '3 Rue de Valois',
+      city: 'Paris',
+      latitude: 0,
+      longitude: 0,
+      postalCode: '75001',
+      publicName: '',
+      isOpenToPublic: 'true',
+    }
     contextValue = {
-      offerer: {
-        ...DEFAULT_OFFERER_FORM_VALUES,
-        siret: '123 456 789 33333',
-        name: 'Test name',
-        street: '3 Rue de Valois',
-        city: 'Paris',
-        latitude: 0,
-        longitude: 0,
-        postalCode: '75001',
-        publicName: '',
-        isOpenToPublic: 'true',
-      },
       setActivity: () => {},
       activity: DEFAULT_ACTIVITY_VALUES,
+      offerer,
       setOfferer: () => {},
       initialAddress: null,
       setInitialAddress: noop,

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -14,6 +14,7 @@ import {
 import {
   DEFAULT_ACTIVITY_VALUES,
   DEFAULT_ADDRESS_FORM_VALUES,
+  DEFAULT_OFFERER_FORM_VALUES,
 } from './constants'
 import {
   type ActivityContext,
@@ -22,6 +23,7 @@ import {
 } from './SignupJourneyContext'
 import {
   cleanInitialAddressStorage,
+  cleanOffererStorage,
   cleanSignupJourneyStorage,
   RESTORE_ERRORS,
   saveActivityToStorage,
@@ -37,6 +39,7 @@ vi.mock('./storage', async () => {
   return {
     ...actual,
     cleanSignupJourneyStorage: vi.fn(),
+    cleanOffererStorage: vi.fn(),
     saveActivityToStorage: vi.fn(),
     saveOffererToStorage: vi.fn(),
     cleanInitialAddressStorage: vi.fn(),
@@ -59,11 +62,23 @@ const throwNotFound = () => {
 }
 
 const TestConsumer = () => {
-  const { activity, offerer, initialAddress } = useSignupJourneyContext()
+  const { activity, offerer, setOfferer, initialAddress } =
+    useSignupJourneyContext()
   const { pathname } = useLocation()
 
   return (
     <div>
+      <button
+        onClick={() =>
+          setOfferer({
+            ...DEFAULT_OFFERER_FORM_VALUES,
+            siret: '22222222200022',
+          })
+        }
+      >
+        Save offerer
+      </button>
+      <button onClick={() => setOfferer(null)}>Clear offerer</button>
       <span data-testid="activity">{activity?.activity}</span>
       <span data-testid="targetCustomer">{activity?.targetCustomer}</span>
       <span data-testid="siret">{offerer?.siret}</span>
@@ -221,7 +236,9 @@ describe('SignupJourneyContextProvider - Scenario 3: Complete Fallback', () => {
     expect(screen.getByTestId('activity')).toHaveTextContent(
       DEFAULT_ACTIVITY_VALUES.activity ?? ''
     )
-    expect(screen.getByTestId('siret')).toHaveTextContent('')
+    expect(screen.getByTestId('siret')).toHaveTextContent(
+      DEFAULT_OFFERER_FORM_VALUES.siret
+    )
     expect(screen.getByTestId('initialAddress')).toHaveTextContent(
       JSON.stringify(DEFAULT_ADDRESS_FORM_VALUES)
     )
@@ -279,5 +296,61 @@ describe('SignupJourneyContextProvider - Activity restoration', () => {
     )
     expect(cleanSignupJourneyStorage).not.toHaveBeenCalled()
     expect(screen.getByTestId('pathname')).toHaveTextContent('/inscription')
+  })
+})
+
+describe('SignupJourneyContextProvider - Offerer restoration', () => {
+  it('restores offerer during initial context hydration', () => {
+    const storedOfferer = {
+      ...DEFAULT_OFFERER_FORM_VALUES,
+      siret: '11111111100011',
+    }
+    vi.mocked(tryRestoreActivityFromStorage).mockReturnValueOnce(
+      DEFAULT_ACTIVITY_VALUES
+    )
+    vi.mocked(tryRestoreOffererFromStorage).mockReturnValueOnce(
+      storedOfferer as never
+    )
+    vi.mocked(tryRestoreInitialAddressFromStorage).mockReturnValueOnce(
+      DEFAULT_ADDRESS_FORM_VALUES
+    )
+
+    renderProvider()
+
+    expect(screen.getByTestId('siret')).toHaveTextContent('11111111100011')
+    expect(tryRestoreOffererFromStorage).toHaveBeenCalledTimes(1)
+  })
+
+  it('uses defaults when offerer restoration fails unexpectedly', () => {
+    vi.mocked(tryRestoreActivityFromStorage).mockReturnValueOnce(
+      DEFAULT_ACTIVITY_VALUES
+    )
+    vi.mocked(tryRestoreInitialAddressFromStorage).mockReturnValueOnce(
+      DEFAULT_ADDRESS_FORM_VALUES
+    )
+    vi.mocked(tryRestoreOffererFromStorage).mockImplementation(() => {
+      throw new Error('UNEXPECTED_RESTORE_ERROR')
+    })
+
+    renderProvider()
+
+    expect(screen.getByTestId('siret')).toHaveTextContent(
+      DEFAULT_OFFERER_FORM_VALUES.siret
+    )
+    expect(cleanSignupJourneyStorage).not.toHaveBeenCalled()
+    expect(screen.getByTestId('pathname')).toHaveTextContent('/inscription')
+  })
+
+  it('persists offerer updates and removes stored offerer when cleared', () => {
+    renderProvider()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save offerer' }))
+    expect(saveOffererToStorage).toHaveBeenCalledWith({
+      ...DEFAULT_OFFERER_FORM_VALUES,
+      siret: '22222222200022',
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear offerer' }))
+    expect(cleanOffererStorage).toHaveBeenCalledTimes(1)
   })
 })

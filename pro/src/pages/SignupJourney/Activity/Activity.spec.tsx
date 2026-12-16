@@ -21,13 +21,13 @@ import {
   DEFAULT_OFFERER_FORM_VALUES,
 } from '../constants'
 import {
+  type Offerer,
   SignupJourneyContext,
   type SignupJourneyContextValues,
 } from '../SignupJourneyContext'
 import {
   cleanSignupJourneyStorage,
   tryRestoreInitialAddressFromStorage,
-  tryRestoreOffererFromStorage,
 } from '../storage'
 import { Activity } from './Activity'
 
@@ -54,7 +54,6 @@ vi.mock('../storage', async () => {
   return {
     ...actual,
     cleanSignupJourneyStorage: vi.fn(),
-    tryRestoreOffererFromStorage: vi.fn(),
     tryRestoreInitialAddressFromStorage: vi.fn(),
   }
 })
@@ -114,26 +113,28 @@ const renderActivityScreen = (contextValue: SignupJourneyContextValues) => {
 Element.prototype.scrollIntoView = vi.fn()
 
 describe('screens:SignupJourney::Activity', () => {
+  let offerer: Offerer | null
   let contextValue: SignupJourneyContextValues
   beforeEach(() => {
     inMemoryLocalStorage.clear()
     vi.spyOn(useAnalytics, 'useAnalytics').mockReturnValue({
       logEvent: mockLogEvent,
     })
+    offerer = {
+      name: 'Offerer Name',
+      publicName: '',
+      siret: '12345678933333',
+      hasVenueWithSiret: false,
+      isDiffusible: true,
+      isOpenToPublic: 'true',
+      ...DEFAULT_ADDRESS_FORM_VALUES,
+    }
     contextValue = {
-      offerer: {
-        name: 'Offerer Name',
-        publicName: '',
-        siret: '12345678933333',
-        hasVenueWithSiret: false,
-        isDiffusible: true,
-        isOpenToPublic: 'true',
-        ...DEFAULT_ADDRESS_FORM_VALUES,
-      },
       setActivity: (newActivity) => {
         contextValue.activity = newActivity
       },
       activity: DEFAULT_ACTIVITY_VALUES,
+      offerer: offerer ?? DEFAULT_OFFERER_FORM_VALUES,
       setOfferer: () => {},
       initialAddress,
       setInitialAddress: noop,
@@ -229,26 +230,23 @@ describe('screens:SignupJourney::Activity', () => {
   })
 
   describe('Restore contexts from storage', () => {
-    it('should try to restore offerer and initialAddress when context is missing', async () => {
-      const setOfferer = vi.fn()
+    it('should try to restore initialAddress when context is missing', async () => {
       const setInitialAddress = vi.fn()
-      contextValue.offerer = null
-      contextValue.setOfferer = setOfferer
+      contextValue.initialAddress = null
       contextValue.setInitialAddress = setInitialAddress
 
       renderActivityScreen(contextValue)
 
       await waitFor(() => {
-        expect(tryRestoreOffererFromStorage).toHaveBeenCalledWith(setOfferer)
         expect(tryRestoreInitialAddressFromStorage).toHaveBeenCalledWith(
           setInitialAddress
         )
       })
     })
 
-    it('should clean storage and navigate to search when restoring offerer/address fails', async () => {
-      contextValue.offerer = DEFAULT_OFFERER_FORM_VALUES
-      vi.mocked(tryRestoreOffererFromStorage).mockImplementation(() => {
+    it('should clean storage and navigate to search when restoring initialAddress fails', async () => {
+      contextValue.initialAddress = DEFAULT_ADDRESS_FORM_VALUES
+      vi.mocked(tryRestoreInitialAddressFromStorage).mockImplementation(() => {
         throw new Error('ANY_ERROR')
       })
 

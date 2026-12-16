@@ -12,7 +12,10 @@ import { useSnackBar } from '@/commons/hooks/useSnackBar'
 import { objectEntries } from '@/commons/utils/object'
 import { Spinner } from '@/ui-kit/Spinner/Spinner'
 
-import { DEFAULT_ACTIVITY_VALUES } from '../constants'
+import {
+  DEFAULT_ACTIVITY_VALUES,
+  DEFAULT_OFFERER_FORM_VALUES,
+} from '../constants'
 import commonStyles from '../SignupJourney.module.scss'
 import { useSignupJourneyContext } from '../SignupJourneyContext'
 import { DocumentsForm } from './DocumentsForm'
@@ -36,9 +39,10 @@ export const Documents = (): JSX.Element => {
     addFiles,
     documentsPayload,
     activity: activityFromContext,
-    offerer,
+    offerer: offererFromContext,
   } = useSignupJourneyContext()
   const activity = activityFromContext ?? DEFAULT_ACTIVITY_VALUES
+  const offerer = offererFromContext ?? DEFAULT_OFFERER_FORM_VALUES
 
   const {
     data: { eligibilityDocuments },

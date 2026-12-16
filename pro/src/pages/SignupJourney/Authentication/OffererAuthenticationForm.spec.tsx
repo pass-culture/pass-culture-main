@@ -129,9 +129,9 @@ describe('OffererAuthenticationForm', () => {
     }
     initialValues = { ...offererAuthenticationFormValues }
     contextValue = {
-      offerer: offererAuthenticationFormValues,
       setActivity: () => {},
       activity: DEFAULT_ACTIVITY_VALUES,
+      offerer: offererAuthenticationFormValues,
       setOfferer: () => {},
       initialAddress: null,
       setInitialAddress: noop,

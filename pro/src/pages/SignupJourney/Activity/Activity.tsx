@@ -25,7 +25,6 @@ import {
 import {
   cleanSignupJourneyStorage,
   tryRestoreInitialAddressFromStorage,
-  tryRestoreOffererFromStorage,
 } from '../storage'
 import { ActivityForm, type ActivityFormValues } from './ActivityForm'
 import { validationSchema } from './validationSchema'
@@ -72,9 +71,8 @@ export const Activity = () => {
   const navigate = useNavigate()
   const {
     setActivity,
+    offerer: offererFromContext,
     activity: activityFromContext,
-    offerer,
-    setOfferer,
     initialAddress,
     setInitialAddress,
   } = useSignupJourneyContext()
@@ -83,6 +81,7 @@ export const Activity = () => {
   const isDocSyncEnabled = useActiveFeature('WIP_ENABLE_SIGNUP_DOCS_UPLOAD')
 
   const activity = activityFromContext ?? DEFAULT_ACTIVITY_VALUES
+  const offerer = offererFromContext ?? DEFAULT_OFFERER_FORM_VALUES
 
   const methods = useForm<ActivityFormValues>({
     defaultValues: serializeActivityContext(
@@ -106,13 +105,10 @@ export const Activity = () => {
   useEffect(() => {
     // Try to restore the "offerer" and "initialAddress" context from storage
     if (
-      offerer === null ||
-      offerer === DEFAULT_OFFERER_FORM_VALUES ||
       initialAddress === null ||
       initialAddress === DEFAULT_ADDRESS_FORM_VALUES
     ) {
       try {
-        tryRestoreOffererFromStorage(setOfferer)
         tryRestoreInitialAddressFromStorage(setInitialAddress)
       } catch {
         cleanSignupJourneyStorage()
@@ -120,7 +116,7 @@ export const Activity = () => {
         return
       }
     }
-  }, [offerer, setOfferer, initialAddress, setInitialAddress, navigate])
+  }, [initialAddress, setInitialAddress, navigate])
 
   return (
     <>

@@ -44,11 +44,10 @@ import {
   DEFAULT_OFFERER_FORM_VALUES,
 } from '../constants'
 import commonStyles from '../SignupJourney.module.scss'
-import { useSignupJourneyContext } from '../SignupJourneyContext'
+import { type Offerer, useSignupJourneyContext } from '../SignupJourneyContext'
 import {
   cleanSignupJourneyStorage,
   tryRestoreInitialAddressFromStorage,
-  tryRestoreOffererFromStorage,
 } from '../storage'
 import styles from './Validation.module.scss'
 
@@ -62,12 +61,12 @@ export const Validation = (): JSX.Element | undefined => {
 
   const {
     activity: activityFromContext,
-    offerer,
-    setOfferer,
+    offerer: offererFromContext,
     initialAddress,
     setInitialAddress,
   } = useSignupJourneyContext()
   const activity = activityFromContext ?? DEFAULT_ACTIVITY_VALUES
+  const offerer: Offerer = offererFromContext ?? DEFAULT_OFFERER_FORM_VALUES
 
   useInitReCaptcha()
 
@@ -81,13 +80,10 @@ export const Validation = (): JSX.Element | undefined => {
 
   useEffect(() => {
     if (
-      offerer === null ||
-      offerer === DEFAULT_OFFERER_FORM_VALUES ||
       initialAddress === null ||
       initialAddress === DEFAULT_ADDRESS_FORM_VALUES
     ) {
       try {
-        tryRestoreOffererFromStorage(setOfferer)
         tryRestoreInitialAddressFromStorage(setInitialAddress)
       } catch {
         cleanSignupJourneyStorage()
@@ -95,9 +91,9 @@ export const Validation = (): JSX.Element | undefined => {
         return
       }
     }
-  }, [offerer, setOfferer, initialAddress, setInitialAddress, navigate])
+  }, [initialAddress, setInitialAddress, navigate])
 
-  if (!activity?.activity || offerer === null) {
+  if (!activity?.activity || offerer === DEFAULT_OFFERER_FORM_VALUES) {
     return
   }
 

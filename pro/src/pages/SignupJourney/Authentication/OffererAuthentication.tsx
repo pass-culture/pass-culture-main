@@ -7,7 +7,6 @@ import { useAnalytics } from '@/app/App/analytics/firebase'
 import { Events } from '@/commons/core/FirebaseEvents/constants'
 import { assertOrFrontendError } from '@/commons/errors/assertOrFrontendError'
 import { removeQuotes } from '@/commons/utils/removeQuotes'
-import { resetReactHookFormAddressFields } from '@/commons/utils/resetAddressFields'
 import { FormLayout } from '@/components/FormLayout/FormLayout'
 import { SIGNUP_STEP_IDS } from '@/components/SignupStepper/constants'
 import { Banner, BannerVariants } from '@/design-system/Banner/Banner'
@@ -30,9 +29,7 @@ import commonStyles from '../SignupJourney.module.scss'
 import { type Offerer, useSignupJourneyContext } from '../SignupJourneyContext'
 import {
   cleanSignupJourneyStorage,
-  saveOffererToStorage,
   tryRestoreInitialAddressFromStorage,
-  tryRestoreOffererFromStorage,
 } from '../storage'
 import styles from './OffererAuthentication.module.scss'
 import {
@@ -47,8 +44,13 @@ import {
 export const OffererAuthentication = (): JSX.Element => {
   const navigate = useNavigate()
 
-  const { offerer, setOfferer, initialAddress, setInitialAddress } =
-    useSignupJourneyContext()
+  const {
+    offerer: offererFromContext,
+    setOfferer,
+    initialAddress,
+    setInitialAddress,
+  } = useSignupJourneyContext()
+  const offerer: Offerer = offererFromContext ?? DEFAULT_OFFERER_FORM_VALUES
 
   const { logEvent } = useAnalytics()
 
@@ -80,7 +82,6 @@ export const OffererAuthentication = (): JSX.Element => {
       isDiffusible: offerer.isDiffusible,
     } satisfies Offerer
 
-    saveOffererToStorage(offererData)
     setOfferer(offererData)
 
     void navigate('/inscription/structure/activite')
@@ -96,37 +97,18 @@ export const OffererAuthentication = (): JSX.Element => {
 
   useEffect(() => {
     if (
-      offerer === null ||
-      offerer === DEFAULT_OFFERER_FORM_VALUES ||
       initialAddress === null ||
       initialAddress === DEFAULT_ADDRESS_FORM_VALUES
     ) {
       try {
-        const storedOfferer = tryRestoreOffererFromStorage(setOfferer)
         tryRestoreInitialAddressFromStorage(setInitialAddress)
-        methods.reset({
-          ...storedOfferer,
-          addressAutocomplete: `${storedOfferer?.street} ${storedOfferer?.postalCode} ${storedOfferer?.city}`,
-          'search-addressAutocomplete': `${storedOfferer?.street} ${storedOfferer?.postalCode} ${storedOfferer?.city}`,
-        })
-        resetReactHookFormAddressFields(
-          // @ts-expect-error Type should technically be correct
-          (name) => methods.setValue(name, storedOfferer[name])
-        )
       } catch {
         cleanSignupJourneyStorage()
         void navigate('/inscription/structure/recherche')
         return
       }
     }
-  }, [
-    offerer,
-    setOfferer,
-    initialAddress,
-    setInitialAddress,
-    methods,
-    navigate,
-  ])
+  }, [initialAddress, setInitialAddress, navigate])
 
   const venueLines = [
     { label: 'Numéro de SIRET', value: offerer?.siret ?? '' },

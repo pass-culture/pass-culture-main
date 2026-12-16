@@ -36,6 +36,7 @@ import {
 import {
   cleanActivityStorage,
   cleanInitialAddressStorage,
+  cleanOffererStorage,
   saveActivityToStorage,
   saveOffererToStorage,
   tryRestoreActivityFromStorage,
@@ -70,9 +71,9 @@ export interface ActivityContext
 }
 
 export interface SignupJourneyContextValues {
-  offerer: Offerer | null
   initialAddress: InitialAddress | null
   activity: ActivityContext | null
+  offerer: Offerer | null
   documentsPayload: Omit<UploadEligibiliyDocumentsPayload, 'venueId'>
   setActivity: (activityFormValues: ActivityContext | null) => void
   setOfferer: (offererFormValues: Offerer | null) => void
@@ -81,9 +82,9 @@ export interface SignupJourneyContextValues {
 }
 
 export const SignupJourneyContext = createContext<SignupJourneyContextValues>({
-  offerer: null,
   initialAddress: null,
   activity: null,
+  offerer: null,
   documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
   setActivity: () => noop,
   setOfferer: () => noop,
@@ -193,7 +194,6 @@ export function SignupJourneyContextProvider({
   const [activity, setActivity] = useState<ActivityContext | null>(
     initialValues.activity
   )
-  const [offerer, setOfferer] = useState<Offerer | null>(initialValues.offerer)
   const [initialAddress, setInitialAddress] = useState<InitialAddress | null>(
     initialValues.address
   )
@@ -201,6 +201,18 @@ export function SignupJourneyContextProvider({
   const [documentsPayload, setDocumentsPayload] = useState<
     Omit<UploadEligibiliyDocumentsPayload, 'venueId'>
   >(DEFAULT_DOCUMENTS_PAYLOAD)
+
+  const [offerer, setOfferer] = useState<Offerer | null>(initialValues.offerer)
+
+  const setOffererExposed = useCallback((newOfferer: Offerer | null) => {
+    if (!newOfferer) {
+      cleanOffererStorage()
+    } else {
+      saveOffererToStorage(newOfferer)
+    }
+
+    setOfferer(newOfferer)
+  }, [])
 
   const setActivityExposed = useCallback(
     (newActivity: ActivityContext | null) => {
@@ -232,21 +244,22 @@ export function SignupJourneyContextProvider({
   const contextValue = useMemo(
     () => ({
       activity,
-      setActivity: setActivityExposed,
       offerer,
-      setOfferer,
+      setActivity: setActivityExposed,
+      setOfferer: setOffererExposed,
       initialAddress,
       setInitialAddress,
       addFiles,
       documentsPayload,
     }),
     [
-      offerer,
       initialAddress,
       activity,
       documentsPayload,
       addFiles,
       setActivityExposed,
+      setOffererExposed,
+      offerer,
     ]
   )
 

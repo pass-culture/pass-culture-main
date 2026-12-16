@@ -76,6 +76,10 @@ export const cleanActivityStorage = () => {
   localStorageManager.removeItem(LOCAL_STORAGE_KEY.NEW_STRUCTURE_ACTIVITY)
 }
 
+export const cleanOffererStorage = () => {
+  localStorageManager.removeItem(LOCAL_STORAGE_KEY.NEW_STRUCTURE_OFFERER)
+}
+
 export const cleanInitialAddressStorage = () => {
   localStorageManager.removeItem(
     LOCAL_STORAGE_KEY.NEW_STRUCTURE_OFFERER_INITIAL_ADDRESS

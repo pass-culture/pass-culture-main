@@ -18,9 +18,11 @@ import { SnackBarContainer } from '@/components/SnackBarContainer/SnackBarContai
 import {
   DEFAULT_ACTIVITY_VALUES,
   DEFAULT_DOCUMENTS_PAYLOAD,
+  DEFAULT_OFFERER_FORM_VALUES,
 } from '../constants'
 import {
   type ActivityContext,
+  type Offerer,
   SignupJourneyContext,
   type SignupJourneyContextValues,
 } from '../SignupJourneyContext'
@@ -132,13 +134,15 @@ const createMockInitializeUserPromise = () => {
 
 describe('ValidationScreen', () => {
   let activity: ActivityContext | null
+  let offerer: Offerer
   let contextValue: SignupJourneyContextValues
   beforeEach(() => {
     inMemoryLocalStorage.clear()
     activity = DEFAULT_ACTIVITY_VALUES
+    offerer = DEFAULT_OFFERER_FORM_VALUES
     contextValue = {
       activity: activity ?? DEFAULT_ACTIVITY_VALUES,
-      offerer: null,
+      offerer,
       setActivity: () => {},
       setOfferer: () => {},
       initialAddress,
@@ -149,12 +153,12 @@ describe('ValidationScreen', () => {
     initializeUserMock.mockReset()
   })
 
-  it('should redirect to authentification if no offerer is selected', async () => {
+  it('should not render validation when no offerer is selected', () => {
     renderValidationScreen(contextValue)
 
-    await waitFor(() => {
-      expect(screen.getByText('Offerer search')).toBeInTheDocument()
-    })
+    expect(
+      screen.queryByRole('heading', { name: 'Vérifiez vos informations' })
+    ).not.toBeInTheDocument()
   })
 
   it('should not render validation when no activity data is set but an offerer is set', () => {
@@ -285,17 +289,18 @@ describe('ValidationScreen', () => {
         phoneNumber: '',
         culturalDomains: undefined,
       }
+      offerer = {
+        name: 'nom',
+        publicName: 'nom public',
+        siret: '123123123',
+        hasVenueWithSiret: false,
+        isDiffusible: true,
+        ...addressInformations,
+      }
       contextValue = {
-        offerer: {
-          name: 'nom',
-          publicName: 'nom public',
-          siret: '123123123',
-          hasVenueWithSiret: false,
-          isDiffusible: true,
-          ...addressInformations,
-        },
         setActivity: () => {},
         activity: activity ?? DEFAULT_ACTIVITY_VALUES,
+        offerer,
         setOfferer: () => {},
         initialAddress,
         setInitialAddress: noop,
@@ -335,18 +340,19 @@ describe('ValidationScreen', () => {
         phoneNumber: '',
         culturalDomains: undefined,
       }
+      offerer = {
+        name: 'nom',
+        siret: '123123123',
+        hasVenueWithSiret: false,
+        isDiffusible: true,
+        ...addressInformations,
+        longitude: null,
+        latitude: null,
+      }
       contextValue = {
-        offerer: {
-          name: 'nom',
-          siret: '123123123',
-          hasVenueWithSiret: false,
-          isDiffusible: true,
-          ...addressInformations,
-          longitude: null,
-          latitude: null,
-        },
         setActivity: () => {},
         activity: activity ?? DEFAULT_ACTIVITY_VALUES,
+        offerer,
         setOfferer: () => {},
         initialAddress,
         setInitialAddress: noop,
@@ -357,8 +363,9 @@ describe('ValidationScreen', () => {
     })
 
     it('should send data with public name', async () => {
-      if (contextValue.offerer) {
-        contextValue.offerer.publicName = 'nom public'
+      const currentOfferer = contextValue.offerer
+      if (currentOfferer) {
+        currentOfferer.publicName = 'nom public'
       }
       vi.spyOn(api, 'signupStructure').mockResolvedValue(
         {} as PostOffererResponseModel
@@ -397,8 +404,9 @@ describe('ValidationScreen', () => {
     })
 
     it('should send data without public name', async () => {
-      if (contextValue.offerer) {
-        contextValue.offerer.publicName = ''
+      const currentOfferer = contextValue.offerer
+      if (currentOfferer) {
+        currentOfferer.publicName = ''
       }
       vi.spyOn(api, 'signupStructure').mockResolvedValue(
         {} as PostOffererResponseModel
@@ -437,9 +445,10 @@ describe('ValidationScreen', () => {
     })
 
     it('should send activity when offerer is open to public', async () => {
-      if (contextValue.offerer) {
-        contextValue.offerer.publicName = 'nom public'
-        contextValue.offerer.isOpenToPublic = 'true'
+      const currentOfferer = contextValue.offerer
+      if (currentOfferer) {
+        currentOfferer.publicName = 'nom public'
+        currentOfferer.isOpenToPublic = 'true'
       }
       const saveNewOnboardingDataMock = vi
         .spyOn(api, 'signupStructure')
@@ -557,17 +566,18 @@ describe('ValidationScreen', () => {
         phoneNumber: '',
         culturalDomains: undefined,
       }
+      offerer = {
+        name: 'nom',
+        publicName: 'nom public',
+        siret: '123123123',
+        hasVenueWithSiret: false,
+        isDiffusible: true,
+        ...addressInformations,
+      }
       contextValue = {
-        offerer: {
-          name: 'nom',
-          publicName: 'nom public',
-          siret: '123123123',
-          hasVenueWithSiret: false,
-          isDiffusible: true,
-          ...addressInformations,
-        },
         setActivity: () => {},
         activity: activity ?? DEFAULT_ACTIVITY_VALUES,
+        offerer,
         setOfferer: () => {},
         initialAddress,
         setInitialAddress: noop,
@@ -611,17 +621,18 @@ describe('ValidationScreen', () => {
         phoneNumber: '',
         culturalDomains: undefined,
       }
+      offerer = {
+        name: 'nom',
+        publicName: 'nom public',
+        siret: '123123123',
+        hasVenueWithSiret: false,
+        isDiffusible: true,
+        ...addressInformations,
+      }
       contextValue = {
-        offerer: {
-          name: 'nom',
-          publicName: 'nom public',
-          siret: '123123123',
-          hasVenueWithSiret: false,
-          isDiffusible: true,
-          ...addressInformations,
-        },
         setActivity: () => {},
         activity: activity ?? DEFAULT_ACTIVITY_VALUES,
+        offerer,
         setOfferer: () => {},
         initialAddress,
         setInitialAddress: noop,
@@ -659,7 +670,10 @@ describe('ValidationScreen', () => {
     })
 
     it('should not render when no offerer', () => {
-      const noOffererContext = { ...contextValue, offerer: null }
+      const noOffererContext = {
+        ...contextValue,
+        offerer: DEFAULT_OFFERER_FORM_VALUES,
+      }
       renderValidationScreen(noOffererContext)
       expect(
         screen.queryByText('Informations structure')

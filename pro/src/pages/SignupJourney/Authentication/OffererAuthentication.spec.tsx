@@ -19,13 +19,13 @@ import {
   DEFAULT_OFFERER_FORM_VALUES,
 } from '../constants'
 import {
+  type Offerer,
   SignupJourneyContext,
   type SignupJourneyContextValues,
 } from '../SignupJourneyContext'
 import {
   cleanSignupJourneyStorage,
   tryRestoreInitialAddressFromStorage,
-  tryRestoreOffererFromStorage,
 } from '../storage'
 import { OffererAuthentication } from './OffererAuthentication'
 
@@ -54,7 +54,6 @@ vi.mock('../storage', async () => {
   return {
     ...actual,
     cleanSignupJourneyStorage: vi.fn(),
-    tryRestoreOffererFromStorage: vi.fn(),
     tryRestoreInitialAddressFromStorage: vi.fn(),
   }
 })
@@ -157,27 +156,29 @@ const renderOffererAuthentication = (
 }
 
 describe('screens:SignupJourney::OffererAuthentication', () => {
+  let offerer: Offerer | null
   let contextValue: SignupJourneyContextValues
   beforeEach(() => {
     inMemoryLocalStorage.clear()
     vi.spyOn(useAnalytics, 'useAnalytics').mockReturnValue({
       logEvent: mockLogEvent,
     })
+    offerer = {
+      ...DEFAULT_OFFERER_FORM_VALUES,
+      siret: '123 456 789 33333',
+      name: 'Test name',
+      street: '3 Rue de Valois',
+      city: 'Paris',
+      latitude: 0,
+      longitude: 0,
+      postalCode: '75001',
+      publicName: '',
+      isOpenToPublic: 'true',
+    }
     contextValue = {
-      offerer: {
-        ...DEFAULT_OFFERER_FORM_VALUES,
-        siret: '123 456 789 33333',
-        name: 'Test name',
-        street: '3 Rue de Valois',
-        city: 'Paris',
-        latitude: 0,
-        longitude: 0,
-        postalCode: '75001',
-        publicName: '',
-        isOpenToPublic: 'true',
-      },
       setActivity: () => {},
       activity: DEFAULT_ACTIVITY_VALUES,
+      offerer: offerer ?? DEFAULT_OFFERER_FORM_VALUES,
       setOfferer: () => {},
       initialAddress,
       setInitialAddress: noop,
@@ -187,36 +188,27 @@ describe('screens:SignupJourney::OffererAuthentication', () => {
   })
 
   describe('Restore contexts from storage', () => {
-    it('should try to restore offerer and initialAddress when context is missing', async () => {
-      const setOfferer = vi.fn()
+    it('should try to restore initialAddress when context is missing', async () => {
       const setInitialAddress = vi.fn()
-      contextValue.offerer = null
       contextValue.initialAddress = null
-      contextValue.setOfferer = setOfferer
       contextValue.setInitialAddress = setInitialAddress
 
-      vi.mocked(tryRestoreOffererFromStorage).mockReturnValue({
-        ...DEFAULT_OFFERER_FORM_VALUES,
-        siret: '123 456 789 33333',
-        name: 'Stored name',
-        street: '1 Stored Street',
-        postalCode: '75001',
-        city: 'Paris',
-      })
+      vi.mocked(tryRestoreInitialAddressFromStorage).mockReturnValue(
+        initialAddress
+      )
 
       renderOffererAuthentication(contextValue)
 
       await waitFor(() => {
-        expect(tryRestoreOffererFromStorage).toHaveBeenCalledWith(setOfferer)
         expect(tryRestoreInitialAddressFromStorage).toHaveBeenCalledWith(
           setInitialAddress
         )
       })
     })
 
-    it('should clean storage and navigate to offerer screen when restoring offerer/address fails', async () => {
-      contextValue.offerer = DEFAULT_OFFERER_FORM_VALUES
-      vi.mocked(tryRestoreOffererFromStorage).mockImplementation(() => {
+    it('should clean storage and navigate to offerer screen when restoring initialAddress fails', async () => {
+      contextValue.initialAddress = DEFAULT_ADDRESS_FORM_VALUES
+      vi.mocked(tryRestoreInitialAddressFromStorage).mockImplementation(() => {
         throw new Error('ANY_ERROR')
       })
 
@@ -277,7 +269,7 @@ describe('screens:SignupJourney::OffererAuthentication', () => {
     renderOffererAuthentication({
       ...contextValue,
       offerer: {
-        ...contextValue.offerer!,
+        ...offerer!,
         isDiffusible: false,
         street: 'Adresse non diffusée',
       },
@@ -294,7 +286,7 @@ describe('screens:SignupJourney::OffererAuthentication', () => {
     renderOffererAuthentication({
       ...contextValue,
       offerer: {
-        ...contextValue.offerer!,
+        ...offerer!,
         isDiffusible: false,
         publicName: 'Nom public',
         street: 'Adresse non diffusée',

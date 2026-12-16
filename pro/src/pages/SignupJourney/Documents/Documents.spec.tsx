@@ -38,16 +38,17 @@ const activity = {
   activity: ActivityOpenToPublic.BOOKSTORE,
   targetCustomer: Target.INDIVIDUAL_AND_EDUCATIONAL,
 }
+const offerer = {
+  ...DEFAULT_OFFERER_FORM_VALUES,
+  siret: '12345678901234',
+  isOpenToPublic: 'true',
+}
 const contextValue: SignupJourneyContextValues = {
-  offerer: {
-    ...DEFAULT_OFFERER_FORM_VALUES,
-    siret: '12345678901234',
-    isOpenToPublic: 'true',
-  },
   documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
   initialAddress: null,
   activity,
   setActivity: noop,
+  offerer,
   setOfferer: noop,
   setInitialAddress: noop,
   addFiles,
@@ -156,7 +157,10 @@ describe('<Documents />', () => {
       activity: DEFAULT_ACTIVITY_VALUES,
       offerer: contextValue.offerer,
     },
-    { activity: contextValue.activity, offerer: null },
+    {
+      activity: contextValue.activity,
+      offerer: DEFAULT_OFFERER_FORM_VALUES,
+    },
   ])(
     'should skip simulation when activity or siret is missing',
     async (value) => {

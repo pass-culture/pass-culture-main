@@ -23,6 +23,7 @@ import { MultiSelect, type Option } from '@/ui-kit/form/MultiSelect/MultiSelect'
 import { PhoneNumberInput } from '@/ui-kit/form/PhoneNumberInput/PhoneNumberInput'
 import { Select } from '@/ui-kit/form/Select/Select'
 
+import { DEFAULT_OFFERER_FORM_VALUES } from '../constants'
 import { useSignupJourneyContext } from '../SignupJourneyContext'
 import styles from './ActivityForm.module.scss'
 
@@ -45,7 +46,8 @@ export interface ActivityFormValues {
 export const ActivityForm = (): JSX.Element => {
   const { data: educationalDomains, isLoading: isLoadingEducationalDomains } =
     useEducationalDomains()
-  const { offerer } = useSignupJourneyContext()
+  const { offerer: offererFromContext } = useSignupJourneyContext()
+  const offerer = offererFromContext ?? DEFAULT_OFFERER_FORM_VALUES
 
   const { register, control, formState, watch, setValue, trigger, setFocus } =
     useFormContext<ActivityFormValues>()

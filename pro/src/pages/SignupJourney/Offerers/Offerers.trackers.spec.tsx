@@ -40,12 +40,12 @@ describe('Offerers trackers', () => {
 
   beforeEach(() => {
     contextValue = {
+      setActivity: () => {},
       offerer: {
         ...DEFAULT_OFFERER_FORM_VALUES,
         name: 'Offerer Name',
         siret: '12345678933334',
       },
-      setActivity: () => {},
       activity: DEFAULT_ACTIVITY_VALUES,
       setOfferer: () => {},
       initialAddress: null,
