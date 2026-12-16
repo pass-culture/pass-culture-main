@@ -9,7 +9,6 @@ from pcapi.core.educational import factories
 from pcapi.core.educational import models
 from pcapi.core.educational import testing
 from pcapi.core.educational.schemas import EducationalBookingEdition
-from pcapi.core.educational.serialization.collective_booking import serialize_collective_booking
 from pcapi.core.offerers import factories as offerers_factories
 from pcapi.core.offerers import models as offerers_models
 from pcapi.core.users import factories as users_factories
@@ -113,9 +112,9 @@ class Returns200Test:
         assert updated_offer.description == "Ma super description"
         assert updated_offer.formats == [EacFormat.CONCERT]
 
-        expected_payload = EducationalBookingEdition(
-            **serialize_collective_booking(booking).dict(),
-            updatedFields=sorted(
+        expected_payload = EducationalBookingEdition.build_model(
+            collective_booking=booking,
+            updated_fields=sorted(
                 [
                     "name",
                     "nationalProgramId",

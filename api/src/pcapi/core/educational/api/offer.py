@@ -19,7 +19,6 @@ from pcapi.core.educational import validation
 from pcapi.core.educational.adage import client as adage_client
 from pcapi.core.educational.api import adage as api_adage
 from pcapi.core.educational.api import shared as api_shared
-from pcapi.core.educational.serialization.collective_booking import serialize_collective_booking
 from pcapi.core.educational.utils import get_image_from_url
 from pcapi.core.external.attributes.api import update_external_pro
 from pcapi.core.finance import api as finance_api
@@ -92,20 +91,19 @@ def get_or_create_offerer_address_from_collective_offer_location(
 
 
 def notify_educational_redactor_on_collective_offer_or_stock_edit(
-    collective_offer_id: int,
-    updated_fields: list[str],
+    collective_offer_id: int, updated_fields: list[str]
 ) -> None:
     if len(updated_fields) == 0:
         return
 
-    active_collective_bookings = repository.find_active_collective_booking_by_offer_id(collective_offer_id)
-    if active_collective_bookings is None:
+    collective_booking = repository.find_active_collective_booking_by_offer_id(collective_offer_id)
+    if collective_booking is None:
         return
 
-    data = schemas.EducationalBookingEdition(
-        **serialize_collective_booking(active_collective_bookings).dict(),
-        updatedFields=updated_fields,
+    data = schemas.EducationalBookingEdition.build_model(
+        collective_booking=collective_booking, updated_fields=updated_fields
     )
+
     try:
         adage_client.notify_offer_or_stock_edition(data)
     except exceptions.AdageException as exception:

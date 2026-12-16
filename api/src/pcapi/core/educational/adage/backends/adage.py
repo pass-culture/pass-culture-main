@@ -129,7 +129,7 @@ class AdageHttpClient(AdageClient):
 
     def notify_offer_or_stock_edition(self, data: schemas.EducationalBookingEdition) -> None:
         url = "/v1/prereservation-edit"
-        api_response = self._make_post_request(url=f"{self.base_url}{url}", data=data.json())
+        api_response = self._make_post_request(url=f"{self.base_url}{url}", data=data.model_dump_json(by_alias=True))
         self._handle_notify_response(api_response, url)
 
     def get_adage_offerer(self, siren: str) -> list[schemas.AdageCulturalPartner]:

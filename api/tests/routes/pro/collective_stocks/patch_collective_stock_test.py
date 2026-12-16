@@ -15,7 +15,6 @@ from pcapi.core.educational.models import CollectiveBookingCancellationReasons
 from pcapi.core.educational.models import CollectiveBookingStatus
 from pcapi.core.educational.models import CollectiveStock
 from pcapi.core.educational.schemas import EducationalBookingEdition
-from pcapi.core.educational.serialization.collective_booking import serialize_collective_booking
 from pcapi.core.offerers import factories as offerers_factories
 from pcapi.core.offerers import models as offerers_models
 from pcapi.core.providers import factories as providers_factories
@@ -194,9 +193,9 @@ class Return200Test:
         assert edited_stock.numberOfTeachers == 5
         assert edited_booking.confirmationLimitDate is not None
 
-        expected_payload = EducationalBookingEdition(
-            **serialize_collective_booking(edited_booking).dict(),
-            updatedFields=["price", "servicePrice", "collectiveAdditionalFees", "numberOfTickets", "numberOfTeachers"],
+        expected_payload = EducationalBookingEdition.build_model(
+            collective_booking=edited_booking,
+            updated_fields=["price", "servicePrice", "collectiveAdditionalFees", "numberOfTickets", "numberOfTeachers"],
         )
         assert testing.adage_requests[0]["sent_data"] == expected_payload
         assert testing.adage_requests[0]["url"] == "https://adage_base_url/v1/prereservation-edit"
