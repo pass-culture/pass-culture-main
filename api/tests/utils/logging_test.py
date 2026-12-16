@@ -204,7 +204,6 @@ class LogElapsedTest:
             raise ValueError()
 
         logger = logging.getLogger("testing-logger")
-        with pytest.raises(ValueError):
-            with log_elapsed(logger, "It worked!"):
-                raise_exception()
+        with pytest.raises(ValueError), log_elapsed(logger, "It worked!"):
+            raise_exception()
         assert not caplog.messages

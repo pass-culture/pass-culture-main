@@ -50,9 +50,8 @@ class RateLimitTest:
         app.redis_client.set(key, 42)
         app.redis_client.expire(key, 80)
 
-        with pytest.raises(RateLimitedError):
-            with rate_limit(name, time_window_size, max_per_time_window):
-                assert False
+        with pytest.raises(RateLimitedError), rate_limit(name, time_window_size, max_per_time_window):
+            assert False
 
         assert int(app.redis_client.get(key)) == 43
         assert app.redis_client.ttl(key) == 80

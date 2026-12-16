@@ -244,9 +244,8 @@ class ReindexOfferIdsTest:
         num_queries += 1  # last30DaysBookings
         num_queries += 1  # venues from offers
         num_queries += 1  # artists from offers
-        with assert_num_queries(num_queries):
-            with assert_no_duplicated_queries():
-                search.reindex_offer_ids(offer_ids)
+        with assert_num_queries(num_queries), assert_no_duplicated_queries():
+            search.reindex_offer_ids(offer_ids)
 
         assert set(search_testing.search_store[settings.ALGOLIA_OFFERS_INDEX_NAME]) == {
             bookable.id,

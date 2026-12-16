@@ -2665,9 +2665,8 @@ class ExtractBeneficiaryDataCommandTest(StorageFolderManager):
     def test_nominal(self, generate_pdf_mock, redis):
         redis.set(users_constants.GDPR_EXTRACT_DATA_COUNTER, "3")
         extract = users_factories.GdprUserDataExtractBeneficiaryFactory()
-        with time_machine.travel("2023-12-15 10:11:00"):
-            with assert_num_queries(self.expected_queries):
-                result = gdpr_api.extract_beneficiary_data_command()
+        with time_machine.travel("2023-12-15 10:11:00"), assert_num_queries(self.expected_queries):
+            result = gdpr_api.extract_beneficiary_data_command()
 
         db.session.refresh(extract)
         assert result == True
@@ -2681,9 +2680,8 @@ class ExtractBeneficiaryDataCommandTest(StorageFolderManager):
             dateCreated=datetime.datetime(2023, 12, 5),
         )
         redis.set(users_constants.GDPR_EXTRACT_DATA_COUNTER, "3")
-        with time_machine.travel("2023-12-15 10:11:00"):
-            with assert_num_queries(1):
-                result = gdpr_api.extract_beneficiary_data_command()
+        with time_machine.travel("2023-12-15 10:11:00"), assert_num_queries(1):
+            result = gdpr_api.extract_beneficiary_data_command()
 
         db.session.refresh(extract)
         assert result == False
@@ -2694,9 +2692,8 @@ class ExtractBeneficiaryDataCommandTest(StorageFolderManager):
 
     def test_nothing_to_process(self, redis):
         redis.set(users_constants.GDPR_EXTRACT_DATA_COUNTER, "3")
-        with time_machine.travel("2023-12-15 10:11:00"):
-            with assert_num_queries(1):
-                result = gdpr_api.extract_beneficiary_data_command()
+        with time_machine.travel("2023-12-15 10:11:00"), assert_num_queries(1):
+            result = gdpr_api.extract_beneficiary_data_command()
 
         assert result == False
         assert not redis.exists(users_constants.GDPR_EXTRACT_DATA_LOCK)
@@ -2706,9 +2703,8 @@ class ExtractBeneficiaryDataCommandTest(StorageFolderManager):
         redis.set(users_constants.GDPR_EXTRACT_DATA_LOCK, "locked", ex=123)
         redis.set(users_constants.GDPR_EXTRACT_DATA_COUNTER, "3")
         extract = users_factories.GdprUserDataExtractBeneficiaryFactory()
-        with time_machine.travel("2023-12-15 10:11:00"):
-            with assert_num_queries(0):
-                result = gdpr_api.extract_beneficiary_data_command()
+        with time_machine.travel("2023-12-15 10:11:00"), assert_num_queries(0):
+            result = gdpr_api.extract_beneficiary_data_command()
 
         db.session.refresh(extract)
         assert result == False
@@ -2721,9 +2717,8 @@ class ExtractBeneficiaryDataCommandTest(StorageFolderManager):
     def test_counter_overflow(self, redis):
         redis.set(users_constants.GDPR_EXTRACT_DATA_COUNTER, settings.GDPR_MAX_EXTRACT_PER_DAY)
         extract = users_factories.GdprUserDataExtractBeneficiaryFactory()
-        with time_machine.travel("2023-12-15 10:11:00"):
-            with assert_num_queries(0):
-                result = gdpr_api.extract_beneficiary_data_command()
+        with time_machine.travel("2023-12-15 10:11:00"), assert_num_queries(0):
+            result = gdpr_api.extract_beneficiary_data_command()
 
         db.session.refresh(extract)
         assert result == False
@@ -2737,9 +2732,8 @@ class ExtractBeneficiaryDataCommandTest(StorageFolderManager):
         extract = users_factories.GdprUserDataExtractBeneficiaryFactory()
         redis.set(users_constants.GDPR_EXTRACT_DATA_COUNTER, settings.GDPR_MAX_EXTRACT_PER_DAY)
 
-        with time_machine.travel("2023-12-15 00:01:00"):
-            with assert_num_queries(self.expected_queries):
-                result = gdpr_api.extract_beneficiary_data_command()
+        with time_machine.travel("2023-12-15 00:01:00"), assert_num_queries(self.expected_queries):
+            result = gdpr_api.extract_beneficiary_data_command()
 
         db.session.refresh(extract)
         assert result == True
@@ -2753,11 +2747,13 @@ class ExtractBeneficiaryDataCommandTest(StorageFolderManager):
         redis.set(users_constants.GDPR_EXTRACT_DATA_COUNTER, "3")
         users_factories.GdprUserDataExtractBeneficiaryFactory()
 
-        with time_machine.travel("2023-12-15 10:11:00"):
+        with (
+            time_machine.travel("2023-12-15 10:11:00"),
             # crashes before writing the log history
-            with assert_num_queries(self.expected_queries - 1):
-                with pytest.raises(ValueError):
-                    gdpr_api.extract_beneficiary_data_command()
+            assert_num_queries(self.expected_queries - 1),
+            pytest.raises(ValueError),
+        ):
+            gdpr_api.extract_beneficiary_data_command()
 
         assert not redis.exists(users_constants.GDPR_EXTRACT_DATA_LOCK)
         assert redis.get(users_constants.GDPR_EXTRACT_DATA_COUNTER) == "3"

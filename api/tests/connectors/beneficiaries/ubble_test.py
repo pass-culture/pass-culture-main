@@ -164,9 +164,8 @@ class GetContentTest:
         identification_id = "some-id"
         requests_mock.register_uri("GET", f"/identifications/{identification_id}/", status_code=401)
 
-        with caplog.at_level(logging.ERROR):
-            with pytest.raises(requests.ExternalAPIException) as exc_info:
-                ubble.get_content(identification_id)
+        with caplog.at_level(logging.ERROR), pytest.raises(requests.ExternalAPIException) as exc_info:
+            ubble.get_content(identification_id)
 
         assert len(caplog.records) == 1
         record = caplog.records[0]
@@ -181,9 +180,8 @@ class GetContentTest:
         identification_id = "some-id"
         requests_mock.register_uri("GET", f"/identifications/{identification_id}/", status_code=503)
 
-        with caplog.at_level(logging.ERROR):
-            with pytest.raises(requests.ExternalAPIException) as exc_info:
-                ubble.get_content(identification_id)
+        with caplog.at_level(logging.ERROR), pytest.raises(requests.ExternalAPIException) as exc_info:
+            ubble.get_content(identification_id)
 
         assert len(caplog.records) == 1
         record = caplog.records[0]

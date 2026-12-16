@@ -83,9 +83,8 @@ class GetMovieListTest:
         del allocine_response["movieList"]["edges"]
         requests_mock.get("https://graph-api-proxy.allocine.fr/api/query/movieList?after=", json=allocine_response)
 
-        with pytest.raises(AllocineException) as exception:
-            with caplog.at_level(logging.ERROR):
-                get_movie_list_page()
+        with pytest.raises(AllocineException) as exception, caplog.at_level(logging.ERROR):
+            get_movie_list_page()
 
         assert caplog.records[0].message == "Error extracting allocine id from movie list"
         assert str(exception.value).endswith("Allocine Id: None")
@@ -95,9 +94,8 @@ class GetMovieListTest:
         allocine_response["movieList"]["edges"][0]["node"] = None
         requests_mock.get("https://graph-api-proxy.allocine.fr/api/query/movieList?after=", json=allocine_response)
 
-        with pytest.raises(AllocineException) as exception:
-            with caplog.at_level(logging.ERROR):
-                get_movie_list_page()
+        with pytest.raises(AllocineException) as exception, caplog.at_level(logging.ERROR):
+            get_movie_list_page()
 
         assert caplog.records[0].message == "Error extracting allocine id from movie list"
         assert str(exception.value).endswith("Allocine Id: None")

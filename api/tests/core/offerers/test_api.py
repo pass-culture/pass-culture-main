@@ -5062,12 +5062,11 @@ class CancelIndividualBookingsOnVenueClosureTest:
 
         bookings_factories.BookingFactory.create_batch(3, stock__offer__venue=venue)
 
-        with caplog.at_level("INFO"):
-            with patch("pcapi.core.bookings.api._cancel_booking") as mock_cancel_booking:
-                mock_cancel_booking.side_effect = [True, Exception(), True]
+        with caplog.at_level("INFO"), patch("pcapi.core.bookings.api._cancel_booking") as mock_cancel_booking:
+            mock_cancel_booking.side_effect = [True, Exception(), True]
 
-                with atomic():
-                    offerers_api.cancel_individual_bookings_on_venue_closure(venue.id, author.id)
+            with atomic():
+                offerers_api.cancel_individual_bookings_on_venue_closure(venue.id, author.id)
 
         log_messages = [record.message for record in caplog.records]
         assert len([message for message in log_messages if message == "Cancelled booking on VENUE_CLOSED"]) == 2

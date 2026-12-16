@@ -133,9 +133,8 @@ class CatchCinemaProviderRequestTimeoutTest:
         connector.make_request.side_effect = exception_class(request=request_mock)
         client = FakeExternalBookingClientAPI(cinema_id=789, connector=connector)
 
-        with caplog.at_level(logging.WARNING):
-            with pytest.raises(TimeoutException):
-                client.book_ticket(*args_list, **kwargs_dict)
+        with caplog.at_level(logging.WARNING), pytest.raises(TimeoutException):
+            client.book_ticket(*args_list, **kwargs_dict)
 
         assert caplog.records[0].extra == expected_extra
         assert caplog.messages[0] == "Cinema Provider API Request Timeout"

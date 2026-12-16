@@ -126,12 +126,14 @@ class EmailUpdateCancellationTest:
         email_update_request = users_factories.EmailUpdateEntryFactory(user=user)
         token = _initialize_token(user, email_update_request.newEmail, app)
 
-        with pytest.raises(ValueError):
-            with patch(
+        with (
+            pytest.raises(ValueError),
+            patch(
                 "pcapi.core.users.api.suspend_account",
                 side_effect=ValueError("Something went wrong"),
-            ):
-                email_update.cancel_email_update_request(token)
+            ),
+        ):
+            email_update.cancel_email_update_request(token)
 
         # Then
         # Email history is not updated

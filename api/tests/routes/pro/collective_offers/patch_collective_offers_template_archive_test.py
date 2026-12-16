@@ -25,14 +25,16 @@ class Returns204Test:
         # When
         data = {"ids": [offer1.id, offer2.id]}
 
-        with patch(educational_testing.PATCH_CAN_CREATE_OFFER_PATH):
+        with (
+            patch(educational_testing.PATCH_CAN_CREATE_OFFER_PATH),
             # 1. authentication + user
             # 2. retrieve all collective_offer_template
             # 3. check the user can access the offerer
             # 4. update dateArchive on collective_offer
-            with assert_num_queries(4):
-                response = client.patch("/collective/offers-template/archive", json=data)
-                assert response.status_code == 204
+            assert_num_queries(4),
+        ):
+            response = client.patch("/collective/offers-template/archive", json=data)
+            assert response.status_code == 204
 
         # Then
         db.session.refresh(offer1)
@@ -84,14 +86,16 @@ class Returns204Test:
         # When
         data = {"ids": [draft_template_offer.id, other_template_offer.id]}
 
-        with patch(educational_testing.PATCH_CAN_CREATE_OFFER_PATH):
+        with (
+            patch(educational_testing.PATCH_CAN_CREATE_OFFER_PATH),
             # 1. authentication + user
             # 2. retrieve all collective_offer_template.ids to batch them in pool for update
             # 3. check the user can access the offerer
             # 4. update dateArchive on collective_offer
-            with assert_num_queries(4):
-                response = client.patch("/collective/offers-template/archive", json=data)
-                assert response.status_code == 204
+            assert_num_queries(4),
+        ):
+            response = client.patch("/collective/offers-template/archive", json=data)
+            assert response.status_code == 204
 
         # Then
         db.session.refresh(draft_template_offer)
@@ -111,15 +115,17 @@ class Returns204Test:
 
         data = {"ids": [rejected_template_offer.id, other_template_offer.id]}
 
-        with patch(educational_testing.PATCH_CAN_CREATE_OFFER_PATH):
+        with (
+            patch(educational_testing.PATCH_CAN_CREATE_OFFER_PATH),
             # 1. authentication + user
             # 2. retrieve all collective_offer_template.ids to batch them in pool for update
             # 3. check the user can access the offerer
             # 4. update dateArchive on collective_offer
             # 5. update dateArchive on collective_offer
-            with assert_num_queries(5):
-                response = client.patch("/collective/offers-template/archive", json=data)
-                assert response.status_code == 204
+            assert_num_queries(5),
+        ):
+            response = client.patch("/collective/offers-template/archive", json=data)
+            assert response.status_code == 204
 
         db.session.refresh(rejected_template_offer)
         assert rejected_template_offer.isArchived

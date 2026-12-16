@@ -25,9 +25,8 @@ def test_wrapper_logs_warning_on_failure(requests_mock, caplog):
     exception = requests.exceptions.ConnectTimeout
     requests_mock.get("https://example.com", exc=exception)
 
-    with pytest.raises(exception):
-        with caplog.at_level(logging.WARNING):
-            requests.get("https://example.com")
+    with pytest.raises(exception), caplog.at_level(logging.WARNING):
+        requests.get("https://example.com")
 
     log = caplog.records[0]
     assert log.message == "Call to external service failed with "
@@ -69,9 +68,8 @@ def test_wrapper_redacts_url(requests_mock, caplog, parameter):
     log = caplog.records[0]
     assert unquote(log.url) == f"https://example.com/success?{parameter}=[REDACTED]"
 
-    with pytest.raises(exception):
-        with caplog.at_level(logging.WARNING):
-            requests.get(f"https://example.com/failure?{parameter}=secret")
+    with pytest.raises(exception), caplog.at_level(logging.WARNING):
+        requests.get(f"https://example.com/failure?{parameter}=secret")
     log = caplog.records[-1]
     assert unquote(log.url) == f"https://example.com/failure?{parameter}=[REDACTED]"
 
@@ -91,11 +89,10 @@ def test_redact_multiple_parameters_in_url(requests_mock, caplog):
         == "https://example.com/success?recipient=[REDACTED]&nomNaissance=[REDACTED]&prenoms[]=[REDACTED]&nomUsage=[REDACTED]"
     )
 
-    with pytest.raises(exception):
-        with caplog.at_level(logging.WARNING):
-            requests.get(
-                "https://example.com/failure?recipient=secret1&nomNaissance=secret2&prenoms[]=secret3&nomUsage=secret4"
-            )
+    with pytest.raises(exception), caplog.at_level(logging.WARNING):
+        requests.get(
+            "https://example.com/failure?recipient=secret1&nomNaissance=secret2&prenoms[]=secret3&nomUsage=secret4"
+        )
     log = caplog.records[-1]
     assert (
         unquote(log.url)

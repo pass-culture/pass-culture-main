@@ -59,10 +59,12 @@ class ManageProSessionTest:
         session_mock["last_login"] = (now - timedelta(days=365)).timestamp()
         session_mock["last_api_call"] = (now - timedelta(days=365)).timestamp()
 
-        with patch("pcapi.core.users.sessions._pro.SessionManager.discard_session") as discard_session:
-            with patch("flask.session", session_mock):
-                result = _pro.manage_pro_session(user)
-                discard_session.assert_called_once()
+        with (
+            patch("pcapi.core.users.sessions._pro.SessionManager.discard_session") as discard_session,
+            patch("flask.session", session_mock),
+        ):
+            result = _pro.manage_pro_session(user)
+            discard_session.assert_called_once()
         assert result is None
 
 

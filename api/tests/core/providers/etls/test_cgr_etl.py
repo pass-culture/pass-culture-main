@@ -85,9 +85,8 @@ class CGRExtractTransformLoadProcessTest:
         )
         etl_process = CGRExtractTransformLoadProcess(venue_provider)
 
-        with caplog.at_level(logging.WARNING):
-            with pytest.raises(requests.exceptions.ConnectTimeout):
-                etl_process.execute()
+        with caplog.at_level(logging.WARNING), pytest.raises(requests.exceptions.ConnectTimeout):
+            etl_process.execute()
 
         assert len(caplog.records) >= 1
         last_record = caplog.records[-1]

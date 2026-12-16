@@ -606,12 +606,14 @@ class AutocompleteAccountCitiesTest(AutocompleteTestBase):
             mock_search_city.assert_called_once_with(limit=autocomplete.NUM_RESULTS, **expected_search_kwargs)
 
     def test_autocomplete_account_cities_returns_composite_ids(self, authenticated_client):
-        with mock.patch(
-            "pcapi.connectors.api_geo.search_city",
-            return_value=[api_geo.GeoCity(insee_code="75056", name="Paris")],
+        with (
+            mock.patch(
+                "pcapi.connectors.api_geo.search_city",
+                return_value=[api_geo.GeoCity(insee_code="75056", name="Paris")],
+            ),
+            assert_num_queries(self.expected_num_queries),
         ):
-            with assert_num_queries(self.expected_num_queries):
-                response = authenticated_client.get(url_for(self.endpoint, q="Paris"))
-                assert response.status_code == 200
+            response = authenticated_client.get(url_for(self.endpoint, q="Paris"))
+            assert response.status_code == 200
 
         assert response.json["items"] == [{"id": "75056_Paris", "text": "Paris (75)"}]

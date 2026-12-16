@@ -111,9 +111,8 @@ class EduconnectTest:
         }
         mock_saml_response.in_response_to = self.request_id
 
-        with caplog.at_level(logging.INFO):
-            with time_machine.travel("2021-10-10", tick=False):
-                response = client.post("/saml/acs", form={"SAMLResponse": "encrypted_data"})
+        with caplog.at_level(logging.INFO), time_machine.travel("2021-10-10", tick=False):
+            response = client.post("/saml/acs", form={"SAMLResponse": "encrypted_data"})
 
         assert response.status_code == 302
         assert (

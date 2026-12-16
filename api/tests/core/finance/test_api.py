@@ -3048,11 +3048,13 @@ def test_generate_invoice_file(clean_temp_files):
     # Freeze time so that we can guess the timestamp of the CSV file.
     with time_machine.travel(datetime.datetime(2023, 2, 1, 12, 34, 26)):
         path = api.generate_invoice_file(cashflow1.batch)
-    with zipfile.ZipFile(path) as zfile:
-        with zfile.open(f"invoices_{cashflow1.batch.label}_20230201_1334.csv") as csv_bytefile:
-            csv_textfile = io.TextIOWrapper(csv_bytefile)
-            reader = csv.DictReader(csv_textfile, quoting=csv.QUOTE_NONNUMERIC)
-            rows = list(reader)
+    with (
+        zipfile.ZipFile(path) as zfile,
+        zfile.open(f"invoices_{cashflow1.batch.label}_20230201_1334.csv") as csv_bytefile,
+    ):
+        csv_textfile = io.TextIOWrapper(csv_bytefile)
+        reader = csv.DictReader(csv_textfile, quoting=csv.QUOTE_NONNUMERIC)
+        rows = list(reader)
 
     assert len(rows) == 13
     assert rows[0] == {

@@ -699,10 +699,9 @@ class GetOffererTest:
 
         offerer_id = offerer.id
         client = client.with_session_auth(user_offerer.user.email)
-        with testing.assert_num_queries(self.num_queries):
-            with testing.assert_no_duplicated_queries():
-                response = client.get(f"/offerers/{offerer_id}")
-                assert response.status_code == 200
+        with testing.assert_num_queries(self.num_queries), testing.assert_no_duplicated_queries():
+            response = client.get(f"/offerers/{offerer_id}")
+            assert response.status_code == 200
 
         # closed => similar to validated then suspended
         assert response.json["isActive"] is False

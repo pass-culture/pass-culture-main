@@ -13,13 +13,17 @@ class LockTest:
         assert step == 2
 
     def test_lock_already_acquired(self):
-        with lock_utils.lock("test_lock_already_acquired", ttl=5, timeout=0):
-            with pytest.raises(lock_utils.LockError) as error:
-                with lock_utils.lock("test_lock_already_acquired", ttl=5, timeout=0):
-                    pass
+        with (
+            lock_utils.lock("test_lock_already_acquired", ttl=5, timeout=0),
+            pytest.raises(lock_utils.LockError) as error,
+            lock_utils.lock("test_lock_already_acquired", ttl=5, timeout=0),
+        ):
+            pass
         assert str(error.value) == "Failed to acquire lock: test_lock_already_acquired"
 
     def test_lock_timeout(self):
-        with lock_utils.lock("test_lock_timeout", ttl=1, timeout=2):
-            with lock_utils.lock("test_lock_timeout", ttl=5, timeout=3):
-                pass
+        with (
+            lock_utils.lock("test_lock_timeout", ttl=1, timeout=2),
+            lock_utils.lock("test_lock_timeout", ttl=5, timeout=3),
+        ):
+            pass

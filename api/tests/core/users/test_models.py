@@ -590,21 +590,19 @@ class UserLoginTest:
     # transaction lifecycle.
     @pytest.mark.usefixtures("clean_database")
     def test_empty_password_update(self):
-        with pytest.raises(sa_exc.InternalError) as exc:
-            with transaction():
-                user = users_factories.UserFactory()
-                user.password = None
-                db.session.add(user)
+        with pytest.raises(sa_exc.InternalError) as exc, transaction():
+            user = users_factories.UserFactory()
+            user.password = None
+            db.session.add(user)
 
         assert "missingLoginMethod" in str(exc.value)
         assert user.password is not None
 
     @pytest.mark.usefixtures("clean_database")
     def test_empty_password_insert(self):
-        with pytest.raises(sa_exc.InternalError) as exc:
-            with transaction():
-                new_user = user_models.User(email="test@example.com")
-                db.session.add(new_user)
+        with pytest.raises(sa_exc.InternalError) as exc, transaction():
+            new_user = user_models.User(email="test@example.com")
+            db.session.add(new_user)
 
         assert "missingLoginMethod" in str(exc.value)
         assert db.session.query(user_models.User).count() == 0

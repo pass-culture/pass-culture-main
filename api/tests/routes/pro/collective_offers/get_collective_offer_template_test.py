@@ -209,9 +209,8 @@ class Returns200Test:
 
         client = client.with_session_auth(email="user@example.com")
         offer_id = offer.id
-        with assert_num_queries(self.num_queries):
-            with testing.assert_no_duplicated_queries():
-                client.get(f"/collective/offers-template/{offer_id}")
+        with assert_num_queries(self.num_queries), testing.assert_no_duplicated_queries():
+            client.get(f"/collective/offers-template/{offer_id}")
 
 
 @pytest.mark.usefixtures("db_session")
