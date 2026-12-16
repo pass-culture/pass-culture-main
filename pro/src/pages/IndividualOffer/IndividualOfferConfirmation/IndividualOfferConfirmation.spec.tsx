@@ -126,7 +126,9 @@ describe('IndividualOfferConfirmation', () => {
       screen.getByRole('heading', { name: /Offre en cours de validation/ })
     ).toBeInTheDocument()
     expect(
-      screen.getByText(/Cette vérification pourra prendre jusqu’à 72h/)
+      screen.getByText(
+        /Cette vérification sera effectuée dans les meilleurs délais/
+      )
     ).toBeInTheDocument()
   })
 

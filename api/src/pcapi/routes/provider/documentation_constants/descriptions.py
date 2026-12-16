@@ -35,7 +35,7 @@ OFFER_STATUS_FIELD_DESCRIPTION = """
 - `DRAFT`: offer is still a draft and not yet submitted for validation. This status is not applicable to offers created via this API.\n\n
 - `EXPIRED`: offer is validated but the booking limit datetime has passed.\n\n
 - `INACTIVE`: offer is not active and cannot be booked.\n\n
-- `PENDING`: offer is pending for pass Culture rules compliance validation. This step may take up to 72 hours.\n\n
+- `PENDING`: offer is pending for pass Culture rules compliance validation. This step will be carried out as soon as possible. You will be notified by email once the offer is validated or rejected.\n\n
 - `REJECTED`: offer validation has been rejected because it is not compliant with pass Culture rules.\n\n
 - `SOLD_OUT`: offer is validated but there is no (more) stock available for booking.
 In the case of a collective offer, there is stock for only one booking.
