@@ -696,7 +696,7 @@ class BatchCollectiveOfferTemplatesValidateTest(PostEndpointHelper):
         collective_offer_template = educational_factories.CollectiveOfferTemplateFactory(
             validation=OfferValidationStatus.PENDING
         )
-        parameter_ids = f"{str(fake_offer_ids[0])}, {str(fake_offer_ids[1])}, {collective_offer_template}"
+        parameter_ids = f"{fake_offer_ids[0]}, {fake_offer_ids[1]}, {collective_offer_template}"
         response = self.post_to_endpoint(authenticated_client, form={"object_ids": parameter_ids})
         assert response.status_code == 200
         assert len(response.data) == 0
@@ -775,7 +775,7 @@ class BatchCollectiveOfferTemplatesRejectTest(PostEndpointHelper):
         collective_offer_template = educational_factories.CollectiveOfferTemplateFactory(
             validation=OfferValidationStatus.PENDING
         )
-        parameter_ids = f"{str(fake_offer_ids[0])}, {str(fake_offer_ids[1])}, {collective_offer_template}"
+        parameter_ids = f"{fake_offer_ids[0]}, {fake_offer_ids[1]}, {collective_offer_template}"
         response = self.post_to_endpoint(
             authenticated_client,
             form={
@@ -1092,7 +1092,7 @@ class BatchSetInstructorCollectiveOfferTemplatesTest(PostEndpointHelper):
         collective_offer_template = educational_factories.CollectiveOfferTemplateFactory(
             validation=OfferValidationStatus.PENDING
         )
-        parameter_ids = f"{str(fake_offer_ids[0])}, {str(fake_offer_ids[1])}, {collective_offer_template}"
+        parameter_ids = f"{fake_offer_ids[0]}, {fake_offer_ids[1]}, {collective_offer_template}"
 
         permission = db.session.query(perm_models.Permission).filter_by(name=self.needed_permission.name).one()
         role = perm_factories.RoleFactory(permissions=[permission])

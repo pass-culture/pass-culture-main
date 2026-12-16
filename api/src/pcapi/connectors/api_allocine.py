@@ -144,7 +144,7 @@ def get_movies_showtimes_from_allocine(theater_id: str) -> allocine_serializers.
     try:
         validated_response = parse_movie_showtimes(response.json(), theater_id)
     except Exception as exc:
-        raise AllocineException(f"Error validating Allocine response. Error: {str(exc)}")
+        raise AllocineException(f"Error validating Allocine response. Error: {exc}")
 
     return validated_response
 
