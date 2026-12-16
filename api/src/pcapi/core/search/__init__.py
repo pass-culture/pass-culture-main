@@ -2,6 +2,7 @@ import datetime
 import logging
 import typing
 from collections import abc
+from itertools import batched
 
 import sqlalchemy as sa
 import sqlalchemy.orm as sa_orm
@@ -1026,9 +1027,8 @@ def update_last_30_days_bookings_for_eans() -> list[offers_models.Product]:
 
     batch_size = 100
     eans = list(booking_count_by_ean.keys())
-    for batch in range(0, len(booking_count_by_ean), batch_size):
-        ean_batch = eans[batch : batch + batch_size]
-        for product in db.session.query(offers_models.Product).filter(offers_models.Product.ean.in_(ean_batch)):
+    for batch in batched(eans, batch_size):
+        for product in db.session.query(offers_models.Product).filter(offers_models.Product.ean.in_(batch)):
             assert product.ean
             ean = product.ean
             old_last_x_days_booking = product.last_30_days_booking
@@ -1053,10 +1053,8 @@ def update_last_30_days_bookings_for_movies() -> list[offers_models.Product]:
 
     batch_size = 100
     product_ids = list(booking_count_by_product.keys())
-    for start in range(0, len(product_ids), batch_size):
-        batch = db.session.query(offers_models.Product).filter(
-            offers_models.Product.id.in_(product_ids[start : start + batch_size])
-        )
+    for product_ids_batch in batched(product_ids, batch_size):
+        batch = db.session.query(offers_models.Product).filter(offers_models.Product.id.in_(product_ids_batch))
         for product in batch:
             old_last_x_days_booking = product.last_30_days_booking
             updated_last_x_days_booking = booking_count_by_product.get(product.id)

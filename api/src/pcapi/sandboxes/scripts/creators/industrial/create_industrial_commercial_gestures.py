@@ -1,5 +1,6 @@
 import datetime
 import decimal
+from itertools import batched
 
 from pcapi.core.bookings import api as bookings_api
 from pcapi.core.bookings import factories as bookings_factories
@@ -18,7 +19,6 @@ from pcapi.models import db
 from pcapi.routes.backoffice.finance import validation
 from pcapi.sandboxes.scripts.utils.helpers import log_func_duration
 from pcapi.utils import date as date_utils
-from pcapi.utils.chunks import get_chunks
 
 
 def _price_event(event: finance_models.FinanceEvent) -> None:
@@ -184,7 +184,7 @@ def _create_partial_commercial_gesture_multiple_individual_offer(
         bookings.append(booking)
 
     # Generate the commercial gestures
-    for bookings_batch in get_chunks(bookings, 2):
+    for bookings_batch in batched(bookings, 2):
         bookings = list(bookings_batch)
         amount = sum(booking.total_amount for booking in bookings) / 2
         validation.check_commercial_gesture_bookings(bookings)

@@ -6,7 +6,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
-from itertools import islice
+from itertools import batched
 from typing import Any
 
 import brevo
@@ -459,11 +459,7 @@ def add_contacts_to_list(
         # We are safe :-)
         max_emails_per_import = 200000
 
-        def chunk(it: Iterable, size: int) -> Iterable:
-            it = iter(it)
-            return iter(lambda: tuple(islice(it, size)), ())
-
-        for emails in chunk(user_emails, max_emails_per_import):
+        for emails in batched(user_emails, max_emails_per_import):
             file_body = "EMAIL\n" + "\n".join(emails)
             _send_import_request(client, brevo_list_id, iteration, len(emails), file_body)
             iteration += 1

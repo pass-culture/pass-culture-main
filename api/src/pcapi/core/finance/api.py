@@ -70,7 +70,6 @@ from pcapi.models import db
 from pcapi.routes.serialization.reimbursement_csv_serialize import ReimbursementDetails
 from pcapi.routes.serialization.reimbursement_csv_serialize import find_reimbursement_details_by_invoices
 from pcapi.utils import human_ids
-from pcapi.utils.chunks import get_chunks
 from pcapi.utils.logging import log_elapsed
 from pcapi.utils.redis import get_redis_client
 from pcapi.utils.repository import transaction
@@ -1770,7 +1769,7 @@ def _mark_free_pricings_as_invoiced() -> None:
     # Booking.status: USED -> REIMBURSED (but keep CANCELLED as is)
     with log_elapsed(logger, "Updating status of free individual bookings"):
         booking_ids = [e[1] for e in free_pricings if e[1]]
-        for chunk in get_chunks(booking_ids, 1000):
+        for chunk in itertools.batched(booking_ids, 1000):
             db.session.execute(
                 sa.text(
                     """
@@ -1995,10 +1994,7 @@ def generate_invoice_file(batch: models.CashflowBatch) -> pathlib.Path:
     bank_accounts = [i.bankAccountId for i in bank_accounts_query]
     indiv_data: list = []
     collective_data: list = []
-    chunk_size = 100
-    for i in range(0, len(bank_accounts), chunk_size):
-        bank_accounts_chunk = bank_accounts[i : i + chunk_size]
-
+    for bank_accounts_chunk in itertools.batched(bank_accounts, 100):
         indiv_query = get_data(
             db.session.query(models.Invoice)
             .join(models.Invoice.cashflows)
@@ -2278,7 +2274,7 @@ def _generate_invoice(
             .all()
         )
         booking_ids = [b[0] for b in booking_ids]
-        for chunk in get_chunks(booking_ids, 1000):
+        for chunk in itertools.batched(booking_ids, 1000):
             db.session.execute(
                 sa.text(
                     """
@@ -2671,7 +2667,7 @@ def validate_invoices(invoice_ids: list[int]) -> None:
             .all()
         )
         booking_ids = [b[0] for b in booking_ids]
-        for chunk in get_chunks(booking_ids, 1000):
+        for chunk in itertools.batched(booking_ids, 1000):
             db.session.execute(
                 sa.text(
                     """
@@ -2799,7 +2795,7 @@ def revert_invoices_validation(invoice_ids: list[int]) -> None:
             .all()
         )
         booking_ids = [b[0] for b in booking_ids]
-        for chunk in get_chunks(booking_ids, 1000):
+        for chunk in itertools.batched(booking_ids, 1000):
             db.session.execute(
                 sa.text(
                     """

@@ -1,7 +1,7 @@
 import enum
 import logging
 import typing
-from itertools import islice
+from itertools import batched
 
 import click
 
@@ -16,7 +16,6 @@ from pcapi.core.offerers import api as offerers_api
 from pcapi.core.search import staging_indexation
 from pcapi.models.feature import FeatureToggle
 from pcapi.utils.blueprint import Blueprint
-from pcapi.utils.chunks import get_chunks
 
 
 blueprint = Blueprint(__name__, __name__)
@@ -183,7 +182,7 @@ def partially_index_venues(clear: bool, batch_size: int, max_venues: int) -> Non
 
 def _reindex_all_venues(algolia_batch_size: int, max_venues: int) -> None:
     venues = offerers_api.get_venues_by_batch(max_venues)
-    for page, venue_chunk in enumerate(get_chunks(venues, algolia_batch_size), start=1):
+    for page, venue_chunk in enumerate(batched(venues, algolia_batch_size), start=1):
         venue_ids = [venue.id for venue in venue_chunk]
         search.reindex_venue_ids(venue_ids)
         logger.info("Reindex %d eligible venues from page %d", len(venue_ids), page)
@@ -215,8 +214,8 @@ def index_offers_staging(clear: bool) -> None:
     if clear:
         search.unindex_all_offers()
 
-    offer_ids_to_reindex = iter(staging_indexation.get_relevant_offers_to_index())
-    while batch := tuple(islice(offer_ids_to_reindex, 1000)):
+    offer_ids_to_reindex = staging_indexation.get_relevant_offers_to_index()
+    for batch in batched(offer_ids_to_reindex, 1000):
         search.reindex_offer_ids(batch)
 
 

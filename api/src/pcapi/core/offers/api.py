@@ -10,6 +10,7 @@ import typing
 import uuid
 from contextlib import suppress
 from functools import partial
+from itertools import batched
 
 import PIL
 import sqlalchemy as sa
@@ -74,7 +75,6 @@ from pcapi.utils import date as date_utils
 from pcapi.utils import db as db_utils
 from pcapi.utils import image_conversion
 from pcapi.utils import requests
-from pcapi.utils.chunks import get_chunks
 from pcapi.utils.custom_logic import OPERATIONS
 from pcapi.utils.date import get_naive_utc_now
 from pcapi.utils.redis import get_redis_client
@@ -509,7 +509,7 @@ def batch_update_offers(
 
     logger.info("Batch update of offers: start", extra={"updated_fields": update_fields})
 
-    for chunk in get_chunks(results, chunk_size=chunk_size):
+    for chunk in batched(results, chunk_size):
         with atomic(apply=apply):
             offer_ids: set[int] = set()
             venue_ids: set[int] = set()
@@ -2352,7 +2352,7 @@ def delete_offers_stocks_related_objects(offer_ids: typing.Collection[int]) -> N
     stock_ids_query = db.session.query(models.Stock.id).filter(models.Stock.offerId.in_(offer_ids))
     stock_ids = [row[0] for row in stock_ids_query]
 
-    for chunk in get_chunks(stock_ids, chunk_size=128):
+    for chunk in batched(stock_ids, 128):
         db.session.query(models.ActivationCode).filter(
             models.ActivationCode.stockId.in_(chunk),
             # All bookingId should be None if venue_has_bookings is False,
@@ -2456,7 +2456,7 @@ def delete_offers_and_all_related_objects(offer_ids: typing.Collection[int], off
         logger.info("delete offers and related objects: round %d, end", idx, extra=log_extra)
 
     redis_client = get_redis_client()
-    for idx, chunk in enumerate(get_chunks(offer_ids, chunk_size=offer_chunk_size)):
+    for idx, chunk in enumerate(batched(offer_ids, offer_chunk_size)):
         try:
             with atomic():
                 delete_offers_related_objects_round(idx, chunk)
@@ -2514,7 +2514,7 @@ def delete_unbookable_unbooked_old_offers(
         max_id = min_id + (max_offer_id // 10)
 
     query = repository.get_unbookable_unbooked_old_offer_ids(min_id, max_id, batch_size=query_batch_size)
-    for idx, chunk in enumerate(get_chunks(query, chunk_size=filter_batch_size)):
+    for idx, chunk in enumerate(batched(query, filter_batch_size)):
         inner_start = time.time()
 
         delete_offers_and_all_related_objects(chunk, delete_batch_size)
