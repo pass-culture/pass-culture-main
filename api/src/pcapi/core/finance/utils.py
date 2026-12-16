@@ -3,15 +3,15 @@ import datetime
 import decimal
 import enum
 import re
+from zoneinfo import ZoneInfo
 
-import pytz
 from babel import numbers
 from flask import Flask
 
 from pcapi.utils.clean_accents import clean_accents
 
 
-ACCOUNTING_TIMEZONE = pytz.timezone("Europe/Paris")
+ACCOUNTING_TIMEZONE = ZoneInfo("Europe/Paris")
 ROUNDING = decimal.ROUND_HALF_UP
 # Article D721-2, Code monétaire et financier
 # 1000 CFP = 8.38 €
@@ -115,8 +115,8 @@ def get_cutoff_as_datetime(last_day: datetime.date) -> datetime.datetime:
     CET/CEST timezone).
     """
     next_day = last_day + datetime.timedelta(days=1)
-    first_second = datetime.datetime.combine(next_day, datetime.time.min)
-    return ACCOUNTING_TIMEZONE.localize(first_second).astimezone(pytz.utc)
+    first_second = datetime.datetime.combine(next_day, datetime.time.min, tzinfo=ACCOUNTING_TIMEZONE)
+    return first_second.astimezone(datetime.UTC)
 
 
 def get_invoice_daterange(cutoff_date: datetime.datetime) -> tuple[datetime.date, datetime.date]:

@@ -7,7 +7,6 @@ from collections.abc import Iterable
 from io import StringIO
 
 import pydantic as pydantic_v2
-import pytz
 
 import pcapi.core.finance.api as finance_api
 import pcapi.core.finance.repository as finance_repository
@@ -41,7 +40,7 @@ def _get_validation_period(cutoff: datetime.datetime, is_incident: bool = False)
     """
     # `cutoff` is the _exclusive_ upper bound of the period (i.e. the
     # first second of the day after the last included day).
-    cutoff_day = pytz.utc.localize(cutoff).astimezone(finance_utils.ACCOUNTING_TIMEZONE).date()
+    cutoff_day = cutoff.replace(tzinfo=datetime.UTC).astimezone(finance_utils.ACCOUNTING_TIMEZONE).date()
     last_day = cutoff_day - datetime.timedelta(days=1)
     month = MONTHS_IN_FRENCH[last_day.month]
     if last_day.day == 15:

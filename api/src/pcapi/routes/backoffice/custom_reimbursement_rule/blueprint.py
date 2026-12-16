@@ -1,7 +1,7 @@
+from datetime import UTC
 from datetime import timedelta
 from decimal import Decimal
 
-import pytz
 import sqlalchemy as sa
 import sqlalchemy.orm as sa_orm
 from flask import flash
@@ -304,8 +304,8 @@ def get_edit_custom_reimbursement_rule_form(reimbursement_rule_id: int) -> respo
     # upper bound is exclusive, and we want to show the last day included in the date range
     end_datetime = custom_reimbursement_rule.timespan.upper
     if end_datetime:
-        end_datetime = pytz.utc.localize(end_datetime - timedelta(microseconds=1)).astimezone(
-            finance_utils.ACCOUNTING_TIMEZONE
+        end_datetime = (
+            (end_datetime - timedelta(microseconds=1)).replace(tzinfo=UTC).astimezone(finance_utils.ACCOUNTING_TIMEZONE)
         )
 
     form = custom_reimbursement_rule_forms.EditCustomReimbursementRuleForm(

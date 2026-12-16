@@ -6,7 +6,6 @@ from datetime import timedelta
 from typing import overload
 from zoneinfo import ZoneInfo
 
-import pytz
 from babel.dates import format_date
 from dateutil.parser import parserinfo
 from psycopg2.extras import NumericRange
@@ -120,11 +119,11 @@ def get_time_in_seconds_from_datetime(date_time: datetime) -> int:
     return hour_in_seconds + minute_in_seconds + seconds
 
 
-def get_day_start(dt: date, timezone: pytz.BaseTzInfo) -> datetime:
+def get_day_start(dt: date, timezone: ZoneInfo) -> datetime:
     """Return a ``datetime`` object that is the first second of the given
     ``date`` in the given timezone.
     """
-    return timezone.localize(datetime.combine(dt, time(0, 0)))
+    return datetime.combine(date=dt, time=time(0, 0), tzinfo=timezone)
 
 
 def format_time_in_second_to_human_readable(time_in_second: int) -> str | None:
@@ -181,12 +180,13 @@ def date_to_localized_datetime(date_: date | None, time_: time) -> datetime | No
     # since date and time in the backoffice are formatted to show CET times.
     if not date_:
         return None
+
     naive_utc_datetime = datetime.combine(date_, time_)
-    return pytz.timezone(METROPOLE_TIMEZONE).localize(naive_utc_datetime).astimezone(pytz.utc)
+    return naive_utc_datetime.replace(tzinfo=PARIS_TZ).astimezone(UTC)
 
 
 def datetime_to_localized_datetime(dt: datetime) -> datetime:
-    return pytz.timezone(METROPOLE_TIMEZONE).localize(dt).astimezone(pytz.utc)
+    return dt.replace(tzinfo=PARIS_TZ).astimezone(UTC)
 
 
 def to_department_midnight(dt: datetime | date, department_code: str | None) -> datetime:
