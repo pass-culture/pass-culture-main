@@ -519,7 +519,7 @@ describe('BookableOfferTimeline - step type rendering', () => {
 
       expect(
         screen.getByText(
-          /Votre offre est en cours d'instruction par notre équipe chargée du contrôle de conformité. Ce contrôle peut prendre jusqu'à 72 heures. Vous serez notifié par mail lors de sa validation ou de son refus./
+          /Votre offre est en cours d'instruction par notre équipe chargée du contrôle de conformité. Ce contrôle sera effectué dans les meilleurs délais. Vous serez notifié par mail lors de sa validation ou de son refus./
         )
       ).toBeInTheDocument()
     })

@@ -75,7 +75,7 @@ const pendingOffer = {
     <>
       <p>Nous vérifions actuellement la conformité de votre offre.</p>
       <p className={styles['text-bold']}>
-        Cette vérification pourra prendre jusqu’à 72h.
+        Cette vérification sera effectuée dans les meilleurs délais.
       </p>
       <p className={styles['text-bold']}>
         Vous ne pouvez pas effectuer de modification pour l’instant.

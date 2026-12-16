@@ -88,7 +88,7 @@ export const IndividualOfferConfirmationScreen = ({
       {isPendingOffer && (
         <p className={styles['pending-details']}>
           Nous vérifions actuellement l’éligibilité de votre offre.{' '}
-          <b>Cette vérification pourra prendre jusqu’à 72h.</b>
+          <b>Cette vérification sera effectuée dans les meilleurs délais.</b>
           <br />
           <b>Vous ne pouvez pas effectuer de modification pour l’instant.</b>
           <br />

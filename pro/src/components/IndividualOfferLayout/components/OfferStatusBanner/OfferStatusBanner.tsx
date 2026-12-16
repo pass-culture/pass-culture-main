@@ -37,8 +37,9 @@ export const OfferStatusBanner = ({ status }: OfferStatusBannerProps) => {
           title="Offre en cours de vérification"
           description={
             <>
-              La vérification d'éligibilité peut prendre jusqu'à 72h. Vous
-              recevrez un e-mail de confirmation une fois votre offre validée.{' '}
+              La vérification d'éligibilité sera effectuée dans les meilleurs
+              délais. Vous recevrez un e-mail de confirmation une fois votre
+              offre validée.{' '}
               <b>Aucune modification n'est possible pendant ce délai.</b>
             </>
           }

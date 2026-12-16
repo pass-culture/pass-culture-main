@@ -22,7 +22,8 @@ export const OfferPublicationForm = ({ maxDate }: { maxDate: string }) => {
               <TipsBanner>
                 <p>
                   Dans le cas où votre offre est en instruction par l’équipe
-                  Conformité, sa validation peut prendre jusqu’à 72h. <br />
+                  Conformité, sa validation sera effectuée dans les meilleurs
+                  délais. <br />
                   Après validation elle sera automatiquement publiée ou
                   programmée comme vous l’avez choisi.
                 </p>
