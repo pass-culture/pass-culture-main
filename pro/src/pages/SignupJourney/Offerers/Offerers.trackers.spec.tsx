@@ -9,6 +9,8 @@ import { noop } from '@/commons/utils/noop'
 import { renderWithProviders } from '@/commons/utils/renderWithProviders'
 
 import {
+  DEFAULT_ACTIVITY_VALUES,
+  DEFAULT_ADDRESS_FORM_VALUES,
   DEFAULT_DOCUMENTS_PAYLOAD,
   DEFAULT_OFFERER_FORM_VALUES,
   SignupJourneyAction,
@@ -39,15 +41,15 @@ describe('Offerers trackers', () => {
 
   beforeEach(() => {
     contextValue = {
-      activity: null,
+      setActivity: () => {},
       offerer: {
         ...DEFAULT_OFFERER_FORM_VALUES,
         name: 'Offerer Name',
         siret: '12345678933334',
       },
-      setActivity: () => {},
+      activity: DEFAULT_ACTIVITY_VALUES,
       setOfferer: () => {},
-      initialAddress: null,
+      initialAddress: DEFAULT_ADDRESS_FORM_VALUES,
       setInitialAddress: noop,
       documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
       addFiles: noop,

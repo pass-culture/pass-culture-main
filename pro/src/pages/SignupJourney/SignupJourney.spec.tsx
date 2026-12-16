@@ -9,11 +9,14 @@ import { renderWithProviders } from '@/commons/utils/renderWithProviders'
 import { SnackBarContainer } from '@/components/SnackBarContainer/SnackBarContainer'
 
 import {
+  DEFAULT_ACTIVITY_VALUES,
+  DEFAULT_ADDRESS_FORM_VALUES,
   DEFAULT_DOCUMENTS_PAYLOAD,
   DEFAULT_OFFERER_FORM_VALUES,
 } from './constants'
 import { Component as SignupJourney } from './SignupJourney'
 import {
+  type Offerer,
   SignupJourneyContext,
   type SignupJourneyContextValues,
 } from './SignupJourneyContext'
@@ -51,24 +54,26 @@ const renderOffererAuthenticationScreen = (
 
 describe('SignupJourney', () => {
   let contextValue: SignupJourneyContextValues
+  let offerer: Offerer
   beforeEach(() => {
+    offerer = {
+      ...DEFAULT_OFFERER_FORM_VALUES,
+      siret: '123 456 789 33333',
+      name: 'Test name',
+      street: '3 Rue de Valois',
+      city: 'Paris',
+      latitude: 0,
+      longitude: 0,
+      postalCode: '75001',
+      publicName: '',
+      isOpenToPublic: 'true',
+    }
     contextValue = {
-      activity: null,
-      offerer: {
-        ...DEFAULT_OFFERER_FORM_VALUES,
-        siret: '123 456 789 33333',
-        name: 'Test name',
-        street: '3 Rue de Valois',
-        city: 'Paris',
-        latitude: 0,
-        longitude: 0,
-        postalCode: '75001',
-        publicName: '',
-        isOpenToPublic: 'true',
-      },
       setActivity: () => {},
+      activity: DEFAULT_ACTIVITY_VALUES,
+      offerer,
       setOfferer: () => {},
-      initialAddress: null,
+      initialAddress: DEFAULT_ADDRESS_FORM_VALUES,
       setInitialAddress: noop,
       documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
       addFiles: noop,

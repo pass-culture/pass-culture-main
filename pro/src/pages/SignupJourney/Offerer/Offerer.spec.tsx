@@ -15,19 +15,18 @@ import { SnackBarContainer } from '@/components/SnackBarContainer/SnackBarContai
 
 import { ApiError } from 'apiClient/compat'
 import {
+  DEFAULT_ACTIVITY_VALUES,
+  DEFAULT_ADDRESS_FORM_VALUES,
   DEFAULT_DOCUMENTS_PAYLOAD,
   DEFAULT_OFFERER_FORM_VALUES,
 } from '../constants'
 import {
+  type Offerer as OffererContext,
   SignupJourneyContext,
   SignupJourneyContextProvider,
   type SignupJourneyContextValues,
 } from '../SignupJourneyContext'
-import {
-  cleanSignupJourneyStorage,
-  tryRestoreInitialAddressFromStorage,
-  tryRestoreOffererFromStorage,
-} from '../storage'
+import { cleanSignupJourneyStorage } from '../storage'
 import { Offerer } from './Offerer'
 
 const fetchMock = createFetchMock(vi)
@@ -48,18 +47,6 @@ vi.mock('../storage', async () => {
         inMemoryLocalStorage.get(LOCAL_STORAGE_KEY.NEW_STRUCTURE_ACTIVITY) ||
         null
       )
-    }),
-    tryRestoreOffererFromStorage: vi.fn(() => {
-      const offererStr = inMemoryLocalStorage.get(
-        LOCAL_STORAGE_KEY.NEW_STRUCTURE_OFFERER
-      )
-      return offererStr ? JSON.parse(offererStr) : null
-    }),
-    tryRestoreInitialAddressFromStorage: vi.fn(() => {
-      const addressStr = inMemoryLocalStorage.get(
-        LOCAL_STORAGE_KEY.NEW_STRUCTURE_OFFERER_INITIAL_ADDRESS
-      )
-      return addressStr ? JSON.parse(addressStr) : null
     }),
   }
 })
@@ -159,17 +146,22 @@ const mockSetInitialAddress = vi.fn()
 const mockSetActivity = vi.fn()
 
 describe('Offerer', () => {
+  let offerer: OffererContext | null
   let contextValue: SignupJourneyContextValues
 
   beforeEach(() => {
     inMemoryLocalStorage.clear()
 
+    offerer = DEFAULT_OFFERER_FORM_VALUES
+    mockSetOfferer.mockImplementation((newOfferer) => {
+      offerer = newOfferer
+    })
     contextValue = {
-      activity: null,
-      offerer: DEFAULT_OFFERER_FORM_VALUES,
       setActivity: mockSetActivity,
+      activity: DEFAULT_ACTIVITY_VALUES,
+      offerer: offerer ?? DEFAULT_OFFERER_FORM_VALUES,
       setOfferer: mockSetOfferer,
-      initialAddress: null,
+      initialAddress: DEFAULT_ADDRESS_FORM_VALUES,
       setInitialAddress: mockSetInitialAddress,
       documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
       addFiles: () => {},
@@ -184,28 +176,8 @@ describe('Offerer', () => {
     )
   })
 
-  describe('Restore contexts from storage', () => {
-    it('should try to restore offerer and initialAddress and reset the form when context is missing', async () => {
-      renderRealOffererScreen()
-
-      await waitFor(() => {
-        expect(tryRestoreOffererFromStorage).toHaveBeenCalled()
-        expect(tryRestoreInitialAddressFromStorage).toHaveBeenCalled()
-      })
-    })
-
-    it('should try to restore offerer and initialAddress when context equals default values', async () => {
-      renderRealOffererScreen()
-
-      await waitFor(() => {
-        expect(tryRestoreOffererFromStorage).toHaveBeenCalled()
-        expect(tryRestoreInitialAddressFromStorage).toHaveBeenCalled()
-      })
-    })
-  })
-
   it('should render component', async () => {
-    contextValue.offerer = null
+    offerer = null
     renderOffererScreen(contextValue)
 
     expect(

@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
-import { Route, Routes } from 'react-router'
+import type { ReactNode } from 'react'
 import type { SWRResponse } from 'swr'
 import { vi } from 'vitest'
 
@@ -21,16 +21,10 @@ import {
   DEFAULT_OFFERER_FORM_VALUES,
 } from '../constants'
 import {
+  type Offerer,
   SignupJourneyContext,
   type SignupJourneyContextValues,
 } from '../SignupJourneyContext'
-import {
-  cleanSignupJourneyStorage,
-  RESTORE_ERRORS,
-  tryRestoreActivityFromStorage,
-  tryRestoreInitialAddressFromStorage,
-  tryRestoreOffererFromStorage,
-} from '../storage'
 import { Activity } from './Activity'
 
 const mockLogEvent = vi.fn()
@@ -55,12 +49,6 @@ vi.mock('../storage', async () => {
 
   return {
     ...actual,
-    cleanSignupJourneyStorage: vi.fn(),
-    tryRestoreOffererFromStorage: vi.fn(),
-    tryRestoreInitialAddressFromStorage: vi.fn(),
-    tryRestoreActivityFromStorage: vi.fn(() => {
-      throw new Error(actual.RESTORE_ERRORS.NO_ACTIVITY_DATA_IN_STORAGE)
-    }),
   }
 })
 
@@ -85,58 +73,62 @@ vi.mock('@/apiClient/api', () => ({
 }))
 
 const renderActivityScreen = (contextValue: SignupJourneyContextValues) => {
-  return renderWithProviders(
-    <>
-      <SignupJourneyContext.Provider value={contextValue}>
-        <Routes>
-          <Route
-            path="/inscription/structure/identification"
-            element={<div>Authentication screen</div>}
-          />
-          <Route
-            path="/inscription/structure/activite"
-            element={<Activity />}
-          />
-          <Route
-            path="/inscription/structure/confirmation"
-            element={<div>Validation screen</div>}
-          />
-          <Route
-            path="/inscription/structure/recherche"
-            element={<div>Search screen</div>}
-          />
-        </Routes>
-      </SignupJourneyContext.Provider>
+  const withContext = (element: ReactNode) => (
+    <SignupJourneyContext.Provider value={contextValue}>
+      {element}
       <SnackBarContainer />
-    </>,
-    {
-      user: sharedCurrentUserFactory(),
-      initialRouterEntries: ['/inscription/structure/activite'],
-    }
+    </SignupJourneyContext.Provider>
   )
+
+  return renderWithProviders(<></>, {
+    user: sharedCurrentUserFactory(),
+    initialRouterEntries: ['/inscription/structure/activite'],
+    routes: [
+      {
+        path: '/inscription/structure/identification',
+        element: withContext(<div>Authentication screen</div>),
+      },
+      {
+        path: '/inscription/structure/activite',
+        element: withContext(<Activity />),
+      },
+      {
+        path: '/inscription/structure/confirmation',
+        element: withContext(<div>Validation screen</div>),
+      },
+      {
+        path: '/inscription/structure/recherche',
+        element: withContext(<div>Search screen</div>),
+      },
+    ],
+  })
 }
 
 Element.prototype.scrollIntoView = vi.fn()
 
 describe('screens:SignupJourney::Activity', () => {
+  let offerer: Offerer | null
   let contextValue: SignupJourneyContextValues
   beforeEach(() => {
     inMemoryLocalStorage.clear()
     vi.spyOn(useAnalytics, 'useAnalytics').mockReturnValue({
       logEvent: mockLogEvent,
     })
+    offerer = {
+      name: 'Offerer Name',
+      publicName: '',
+      siret: '12345678933333',
+      hasVenueWithSiret: false,
+      isDiffusible: true,
+      isOpenToPublic: 'true',
+      ...DEFAULT_ADDRESS_FORM_VALUES,
+    }
     contextValue = {
-      activity: DEFAULT_ACTIVITY_VALUES,
-      offerer: {
-        name: 'Offerer Name',
-        publicName: '',
-        siret: '12345678933333',
-        hasVenueWithSiret: false,
-        isDiffusible: true,
-        isOpenToPublic: 'true',
-        ...DEFAULT_ADDRESS_FORM_VALUES,
+      setActivity: (newActivity) => {
+        contextValue.activity = newActivity
       },
-      setActivity: () => {},
+      activity: DEFAULT_ACTIVITY_VALUES,
+      offerer: offerer ?? DEFAULT_OFFERER_FORM_VALUES,
       setOfferer: () => {},
       initialAddress,
       setInitialAddress: noop,
@@ -229,71 +221,6 @@ describe('screens:SignupJourney::Activity', () => {
         used: 'Retour',
       }
     )
-  })
-
-  describe('Restore contexts from storage', () => {
-    it('should try to restore offerer and initialAddress when context is missing', async () => {
-      const setOfferer = vi.fn()
-      const setInitialAddress = vi.fn()
-      contextValue.offerer = null
-      contextValue.setOfferer = setOfferer
-      contextValue.setInitialAddress = setInitialAddress
-
-      renderActivityScreen(contextValue)
-
-      await waitFor(() => {
-        expect(tryRestoreOffererFromStorage).toHaveBeenCalledWith(setOfferer)
-        expect(tryRestoreInitialAddressFromStorage).toHaveBeenCalledWith(
-          setInitialAddress
-        )
-      })
-    })
-
-    it('should clean storage and navigate to search when restoring offerer/address fails', async () => {
-      contextValue.offerer = DEFAULT_OFFERER_FORM_VALUES
-      vi.mocked(tryRestoreOffererFromStorage).mockImplementation(() => {
-        throw new Error('ANY_ERROR')
-      })
-
-      renderActivityScreen(contextValue)
-
-      await waitFor(() => {
-        expect(cleanSignupJourneyStorage).toHaveBeenCalled()
-        expect(screen.getByText('Search screen')).toBeInTheDocument()
-      })
-      expect(tryRestoreActivityFromStorage).not.toHaveBeenCalled()
-    })
-
-    it('should not clean storage nor navigate when no activity data exists in storage', async () => {
-      contextValue.activity = null
-      vi.mocked(tryRestoreActivityFromStorage).mockImplementation(() => {
-        throw new Error(RESTORE_ERRORS.NO_ACTIVITY_DATA_IN_STORAGE)
-      })
-
-      renderActivityScreen(contextValue)
-
-      await waitFor(() => {
-        expect(tryRestoreActivityFromStorage).toHaveBeenCalledWith(
-          contextValue.setActivity
-        )
-      })
-      expect(cleanSignupJourneyStorage).not.toHaveBeenCalled()
-      expect(screen.queryByText('Search screen')).not.toBeInTheDocument()
-    })
-
-    it('should clean storage and navigate to search when restoring activity fails with an unexpected error', async () => {
-      contextValue.activity = null
-      vi.mocked(tryRestoreActivityFromStorage).mockImplementation(() => {
-        throw new Error('ANY_OTHER_ERROR')
-      })
-
-      renderActivityScreen(contextValue)
-
-      await waitFor(() => {
-        expect(cleanSignupJourneyStorage).toHaveBeenCalled()
-        expect(screen.getByText('Search screen')).toBeInTheDocument()
-      })
-    })
   })
 
   it('should display validation screen on click next step button', async () => {

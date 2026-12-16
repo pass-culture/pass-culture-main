@@ -8,10 +8,6 @@ import { useAnalytics } from '@/app/App/analytics/firebase'
 import { Events } from '@/commons/core/FirebaseEvents/constants'
 import { GET_DATA_ERROR_MESSAGE } from '@/commons/core/shared/constants'
 import { useSnackBar } from '@/commons/hooks/useSnackBar'
-import {
-  LOCAL_STORAGE_KEY,
-  localStorageManager,
-} from '@/commons/utils/localStorageManager'
 import { unhumanizeSiret } from '@/commons/utils/siren'
 import { SIGNUP_STEP_IDS } from '@/components/SignupStepper/constants'
 import {
@@ -29,18 +25,19 @@ import {
   type Offerer as OffererType,
   useSignupJourneyContext,
 } from '../SignupJourneyContext'
-import {
-  cleanSignupJourneyStorage,
-  saveInitialAddressToStorage,
-  saveOffererToStorage,
-} from '../storage'
+import { cleanSignupJourneyStorage } from '../storage'
 
 export const Offerer = (): JSX.Element => {
   const { logEvent } = useAnalytics()
   const snackBar = useSnackBar()
   const navigate = useNavigate()
-  const { offerer, setOfferer, setActivity, setInitialAddress } =
-    useSignupJourneyContext()
+  const {
+    offerer: offererFromContext,
+    setOfferer,
+    setActivity,
+    setInitialAddress,
+  } = useSignupJourneyContext()
+  const offerer: OffererType = offererFromContext ?? DEFAULT_OFFERER_FORM_VALUES
 
   const navigateToNextStep = useCallback(
     (hasVenueWithSiret: boolean): { to: string; path: string } => {
@@ -62,20 +59,14 @@ export const Offerer = (): JSX.Element => {
   const beforeCallCheck = (formValues: SiretInputFormValues): boolean => {
     // Check here if the siret we've just submitted is the same as already stored in localStorage
     // In that case, we don't need to fetch the siret data again and we can immediately redirect the user to the next step
-    try {
-      const offererStoredData = localStorageManager.getJSON<OffererType>(
-        LOCAL_STORAGE_KEY.NEW_STRUCTURE_OFFERER
-      )
+    const storedOfferer = offerer
 
-      if (
-        offererStoredData?.siret?.trim() === formValues.siret.trim() &&
-        offererStoredData?.siren // we have a siren if we already validated the siret step (this step)
-      ) {
-        navigateToNextStep(offererStoredData.hasVenueWithSiret)
-        return false
-      }
-    } catch {
-      // Any error while reading the stored data is considered as a fallback to the normal flow
+    if (
+      storedOfferer.siret?.trim() === formValues.siret.trim() &&
+      storedOfferer.siren
+    ) {
+      navigateToNextStep(storedOfferer.hasVenueWithSiret)
+      return false
     }
     return true
   }
@@ -94,16 +85,12 @@ export const Offerer = (): JSX.Element => {
 
       // Covers when the user came BACK there after having reached the "activity" step once.
       // When back here, he decides to set ANOTHER siret, we must then clear the previous context data and storage as it's outdated
-      const offererStoredData = localStorageManager.getJSON<OffererType>(
-        LOCAL_STORAGE_KEY.NEW_STRUCTURE_OFFERER
-      )
-      if (
-        offererStoredData?.siret?.trim() !== formValues.siret.trim() &&
-        offererStoredData?.siren // we have a siren if we already validated the siret step (this step)
-      ) {
+      const previousOfferer = offerer
+      const isDifferentValidatedSiret =
+        previousOfferer.siret?.trim() !== formValues.siret.trim() &&
+        Boolean(previousOfferer.siren)
+      if (isDifferentValidatedSiret) {
         setActivity(DEFAULT_ACTIVITY_VALUES)
-        // we just need to reset offerer.isOpenToPublic, since it's used in the new offerer data below
-        delete offerer?.isOpenToPublic
         cleanSignupJourneyStorage()
       }
 
@@ -128,7 +115,6 @@ export const Offerer = (): JSX.Element => {
         'search-addressAutocomplete':
           `${addressValues?.street} ${addressValues?.postalCode} ${addressValues?.city}`.trim(),
       }
-      saveInitialAddressToStorage(initialAddressData)
       setInitialAddress(initialAddressData)
 
       const hasVenueWithSiret = venueOfOffererProvidersResponse.venues.some(
@@ -145,10 +131,11 @@ export const Offerer = (): JSX.Element => {
           venueOfOffererProvidersResponse.offererSiren ??
           offererSiretData.siren,
         isDiffusible: offererSiretData.isDiffusible,
-        isOpenToPublic: offerer?.isOpenToPublic,
+        isOpenToPublic: isDifferentValidatedSiret
+          ? undefined
+          : previousOfferer.isOpenToPublic,
       } satisfies OffererType
 
-      saveOffererToStorage(offererData)
       setOfferer(offererData)
 
       const { to } = navigateToNextStep(hasVenueWithSiret)

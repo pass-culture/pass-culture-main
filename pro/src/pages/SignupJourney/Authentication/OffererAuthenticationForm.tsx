@@ -8,6 +8,7 @@ import { ScrollToFirstHookFormErrorAfterSubmit } from '@/components/ScrollToFirs
 import { TextInput } from '@/design-system/TextInput/TextInput'
 import { AddressManual } from '@/ui-kit/form/AddressManual/AddressManual'
 
+import { DEFAULT_OFFERER_FORM_VALUES } from '../constants'
 import { useSignupJourneyContext } from '../SignupJourneyContext'
 import type { Address } from '../types'
 
@@ -22,7 +23,9 @@ export interface OffererAuthenticationFormValues extends Address {
 }
 
 export const OffererAuthenticationForm = (): JSX.Element => {
-  const { offerer, initialAddress } = useSignupJourneyContext()
+  const { offerer: offererFromContext, initialAddress } =
+    useSignupJourneyContext()
+  const offerer = offererFromContext ?? DEFAULT_OFFERER_FORM_VALUES
   const hasAllInitialAddressPart =
     initialAddress?.street && initialAddress?.postalCode && initialAddress?.city
 

@@ -4,8 +4,10 @@ import { Outlet, useLocation, useNavigate } from 'react-router'
 import { FullLayout } from '@/app/App/layouts/FullLayout/FullLayout'
 import { SignupStepper } from '@/components/SignupStepper/SignupStepper'
 
+import { DEFAULT_OFFERER_FORM_VALUES } from './constants'
 import styles from './SignupJourney.module.scss'
 import {
+  type Offerer,
   SignupJourneyContextProvider,
   useSignupJourneyContext,
 } from './SignupJourneyContext'
@@ -25,7 +27,8 @@ export const SignupJourney = () => {
 
   const location = useLocation()
   const navigate = useNavigate()
-  const { offerer, setOfferer } = useSignupJourneyContext()
+  const { offerer: offererFromContext, setOfferer } = useSignupJourneyContext()
+  const offerer: Offerer = offererFromContext ?? DEFAULT_OFFERER_FORM_VALUES
 
   useEffect(() => {
     if (!location.pathname.includes('/inscription/structure/recherche')) {

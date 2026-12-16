@@ -1,5 +1,4 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import { useEffect } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 
@@ -14,7 +13,6 @@ import { ButtonVariant } from '@/design-system/Button/types'
 
 import {
   DEFAULT_ACTIVITY_VALUES,
-  DEFAULT_ADDRESS_FORM_VALUES,
   DEFAULT_OFFERER_FORM_VALUES,
 } from '../constants'
 import commonStyles from '../SignupJourney.module.scss'
@@ -22,16 +20,7 @@ import {
   type ActivityContext,
   useSignupJourneyContext,
 } from '../SignupJourneyContext'
-import {
-  cleanSignupJourneyStorage,
-  RESTORE_ERRORS,
-  saveActivityToStorage,
-  tryRestoreActivityFromStorage,
-  tryRestoreInitialAddressFromStorage,
-  tryRestoreOffererFromStorage,
-} from '../storage'
 import { ActivityForm, type ActivityFormValues } from './ActivityForm'
-import { defaultActivityFormValues } from './constants'
 import { validationSchema } from './validationSchema'
 
 const serializeActivityContext = (
@@ -75,21 +64,21 @@ const serializeActivityFormToSubmit = (
 export const Activity = () => {
   const navigate = useNavigate()
   const {
-    activity,
     setActivity,
-    offerer,
-    setOfferer,
-    initialAddress,
-    setInitialAddress,
+    offerer: offererFromContext,
+    activity: activityFromContext,
   } = useSignupJourneyContext()
 
   const { logEvent } = useAnalytics()
   const isDocSyncEnabled = useActiveFeature('WIP_ENABLE_SIGNUP_DOCS_UPLOAD')
 
+  const activity = activityFromContext ?? DEFAULT_ACTIVITY_VALUES
+  const offerer = offererFromContext ?? DEFAULT_OFFERER_FORM_VALUES
+
   const methods = useForm<ActivityFormValues>({
-    defaultValues: activity
-      ? serializeActivityContext(activity)
-      : defaultActivityFormValues,
+    defaultValues: serializeActivityContext(
+      activity ?? DEFAULT_ACTIVITY_VALUES
+    ),
     resolver: yupResolver(
       validationSchema(offerer?.isOpenToPublic === 'false')
     ),
@@ -97,7 +86,6 @@ export const Activity = () => {
 
   const onSubmit = (formValues: ActivityFormValues) => {
     const activityFormValues = serializeActivityFormToSubmit(formValues)
-    saveActivityToStorage(activityFormValues)
     setActivity(activityFormValues)
 
     const nextStep = isDocSyncEnabled
@@ -105,55 +93,6 @@ export const Activity = () => {
       : '/inscription/structure/confirmation'
     void navigate(nextStep)
   }
-
-  useEffect(() => {
-    // Try to restore the "offerer" and "initialAddress" context from storage
-    if (
-      offerer === null ||
-      offerer === DEFAULT_OFFERER_FORM_VALUES ||
-      initialAddress === null ||
-      initialAddress === DEFAULT_ADDRESS_FORM_VALUES
-    ) {
-      try {
-        tryRestoreOffererFromStorage(setOfferer)
-        tryRestoreInitialAddressFromStorage(setInitialAddress)
-      } catch {
-        cleanSignupJourneyStorage()
-        void navigate('/inscription/structure/recherche')
-        return
-      }
-    }
-
-    // We must try to restore the "activity" context separately from above
-    // because the error handling in the catch block isn't the same
-    if (activity === null || activity === DEFAULT_ACTIVITY_VALUES) {
-      try {
-        const storedActivity = tryRestoreActivityFromStorage(setActivity)
-        methods.reset(serializeActivityContext(storedActivity))
-      } catch (error: unknown) {
-        if (
-          (error as Error).message ===
-          RESTORE_ERRORS.NO_ACTIVITY_DATA_IN_STORAGE
-        ) {
-          // It's okay here if there is no activity data in storage, as we are on activity page
-          return
-        }
-        // If this is another error, we redirect to the search page
-        cleanSignupJourneyStorage()
-        void navigate('/inscription/structure/recherche')
-        return
-      }
-    }
-  }, [
-    offerer,
-    activity,
-    setOfferer,
-    setActivity,
-    initialAddress,
-    setInitialAddress,
-    methods,
-    navigate,
-  ])
 
   return (
     <>

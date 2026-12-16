@@ -14,6 +14,7 @@ import {
 import * as storageAvailable from '@/commons/utils/storageAvailable'
 
 import {
+  DEFAULT_ACTIVITY_VALUES,
   DEFAULT_DOCUMENTS_PAYLOAD,
   DEFAULT_OFFERER_FORM_VALUES,
 } from '../constants'
@@ -118,7 +119,6 @@ describe('screens:SignupJourney::Offerers', () => {
     user = userEvent.setup()
     inMemoryLocalStorage.clear()
     contextValue = {
-      activity: null,
       offerer: {
         ...DEFAULT_OFFERER_FORM_VALUES,
         name: 'Offerer Name',
@@ -129,6 +129,7 @@ describe('screens:SignupJourney::Offerers', () => {
         siren: '123456789',
       },
       setActivity: () => {},
+      activity: DEFAULT_ACTIVITY_VALUES,
       setOfferer: () => {},
       initialAddress,
       setInitialAddress: noop,
@@ -297,7 +298,6 @@ describe('screens:SignupJourney::Offerers', () => {
 
   it('should redirect only local authority to offerer authentication on add offerer button click', async () => {
     const contextValueForLocalAuthority = {
-      activity: null,
       offerer: {
         ...DEFAULT_OFFERER_FORM_VALUES,
         name: 'Trifoulli les Oies',
@@ -305,6 +305,7 @@ describe('screens:SignupJourney::Offerers', () => {
         apeCode: '8411Z',
       },
       setActivity: () => {},
+      activity: DEFAULT_ACTIVITY_VALUES,
       setOfferer: () => {},
       initialAddress,
       setInitialAddress: noop,
@@ -333,7 +334,6 @@ describe('screens:SignupJourney::Offerers', () => {
 
   it('should display add a venue button for local authority', async () => {
     const contextValueForLocalAuthority = {
-      activity: null,
       offerer: {
         ...DEFAULT_OFFERER_FORM_VALUES,
         name: 'Trifoulli les Oies',
@@ -341,6 +341,7 @@ describe('screens:SignupJourney::Offerers', () => {
         apeCode: '8411Z',
       },
       setActivity: () => {},
+      activity: DEFAULT_ACTIVITY_VALUES,
       setOfferer: () => {},
       initialAddress,
       setInitialAddress: noop,

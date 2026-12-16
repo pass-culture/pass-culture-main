@@ -34,8 +34,11 @@ import {
   DEFAULT_OFFERER_FORM_VALUES,
 } from './constants'
 import {
+  cleanActivityStorage,
   cleanInitialAddressStorage,
+  cleanOffererStorage,
   saveActivityToStorage,
+  saveInitialAddressToStorage,
   saveOffererToStorage,
   tryRestoreActivityFromStorage,
   tryRestoreInitialAddressFromStorage,
@@ -69,9 +72,9 @@ export interface ActivityContext
 }
 
 export interface SignupJourneyContextValues {
+  initialAddress: InitialAddress | null
   activity: ActivityContext | null
   offerer: Offerer | null
-  initialAddress: InitialAddress | null
   documentsPayload: Omit<UploadEligibiliyDocumentsPayload, 'venueId'>
   setActivity: (activityFormValues: ActivityContext | null) => void
   setOfferer: (offererFormValues: Offerer | null) => void
@@ -80,9 +83,9 @@ export interface SignupJourneyContextValues {
 }
 
 export const SignupJourneyContext = createContext<SignupJourneyContextValues>({
+  initialAddress: null,
   activity: null,
   offerer: null,
-  initialAddress: null,
   documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
   setActivity: () => noop,
   setOfferer: () => noop,
@@ -172,7 +175,12 @@ function computeInitialContext(searchParams: URLSearchParams): {
   try {
     const activity = tryRestoreActivityFromStorage(noop)
     const offerer = tryRestoreOffererFromStorage(noop)
-    const address = tryRestoreInitialAddressFromStorage(noop)
+    let address: InitialAddress
+    try {
+      address = tryRestoreInitialAddressFromStorage(noop)
+    } catch {
+      address = DEFAULT_ADDRESS_FORM_VALUES
+    }
     return { activity, offerer, address }
   } catch {
     return {
@@ -192,14 +200,52 @@ export function SignupJourneyContextProvider({
   const [activity, setActivity] = useState<ActivityContext | null>(
     initialValues.activity
   )
-  const [offerer, setOfferer] = useState<Offerer | null>(initialValues.offerer)
-  const [initialAddress, setInitialAddress] = useState<InitialAddress | null>(
-    initialValues.address
-  )
 
   const [documentsPayload, setDocumentsPayload] = useState<
     Omit<UploadEligibiliyDocumentsPayload, 'venueId'>
   >(DEFAULT_DOCUMENTS_PAYLOAD)
+
+  const [offerer, setOfferer] = useState<Offerer | null>(initialValues.offerer)
+
+  const setOffererExposed = useCallback((newOfferer: Offerer | null) => {
+    if (!newOfferer) {
+      cleanOffererStorage()
+    } else {
+      saveOffererToStorage(newOfferer)
+    }
+
+    setOfferer(newOfferer)
+  }, [])
+
+  const [initialAddress, setInitialAddress] = useState<InitialAddress | null>(
+    initialValues.address
+  )
+
+  const setInitialAddressExposed = useCallback(
+    (newInitialAddress: InitialAddress | null) => {
+      if (!newInitialAddress) {
+        cleanInitialAddressStorage()
+      } else {
+        saveInitialAddressToStorage(newInitialAddress)
+      }
+
+      setInitialAddress(newInitialAddress)
+    },
+    []
+  )
+
+  const setActivityExposed = useCallback(
+    (newActivity: ActivityContext | null) => {
+      if (!newActivity) {
+        cleanActivityStorage()
+      } else {
+        saveActivityToStorage(newActivity)
+      }
+
+      setActivity(newActivity)
+    },
+    []
+  )
 
   const addFiles = useCallback(
     (files: File[], document: EligibilityDocument) => {
@@ -218,15 +264,24 @@ export function SignupJourneyContextProvider({
   const contextValue = useMemo(
     () => ({
       activity,
-      setActivity,
       offerer,
-      setOfferer,
+      setActivity: setActivityExposed,
+      setOfferer: setOffererExposed,
       initialAddress,
-      setInitialAddress,
+      setInitialAddress: setInitialAddressExposed,
       addFiles,
       documentsPayload,
     }),
-    [activity, offerer, initialAddress, documentsPayload, addFiles]
+    [
+      activity,
+      documentsPayload,
+      addFiles,
+      setActivityExposed,
+      setOffererExposed,
+      offerer,
+      initialAddress,
+      setInitialAddressExposed,
+    ]
   )
 
   return (

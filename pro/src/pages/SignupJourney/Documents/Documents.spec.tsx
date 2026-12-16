@@ -15,6 +15,7 @@ import { SnackBarContainer } from '@/components/SnackBarContainer/SnackBarContai
 
 import {
   DEFAULT_ACTIVITY_VALUES,
+  DEFAULT_ADDRESS_FORM_VALUES,
   DEFAULT_DOCUMENTS_PAYLOAD,
   DEFAULT_OFFERER_FORM_VALUES,
 } from '../constants'
@@ -33,20 +34,22 @@ vi.mock('@/apiClient/api', () => ({
 }))
 
 const addFiles = vi.fn()
+const activity = {
+  ...DEFAULT_ACTIVITY_VALUES,
+  activity: ActivityOpenToPublic.BOOKSTORE,
+  targetCustomer: Target.INDIVIDUAL_AND_EDUCATIONAL,
+}
+const offerer = {
+  ...DEFAULT_OFFERER_FORM_VALUES,
+  siret: '12345678901234',
+  isOpenToPublic: 'true',
+}
 const contextValue: SignupJourneyContextValues = {
-  activity: {
-    ...DEFAULT_ACTIVITY_VALUES,
-    activity: ActivityOpenToPublic.BOOKSTORE,
-    targetCustomer: Target.INDIVIDUAL_AND_EDUCATIONAL,
-  },
-  offerer: {
-    ...DEFAULT_OFFERER_FORM_VALUES,
-    siret: '12345678901234',
-    isOpenToPublic: 'true',
-  },
   documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
-  initialAddress: null,
+  initialAddress: DEFAULT_ADDRESS_FORM_VALUES,
+  activity,
   setActivity: noop,
+  offerer,
   setOfferer: noop,
   setInitialAddress: noop,
   addFiles,
@@ -151,8 +154,14 @@ describe('<Documents />', () => {
   )
 
   it.each([
-    { activity: null, offerer: contextValue.offerer },
-    { activity: contextValue.activity, offerer: null },
+    {
+      activity: DEFAULT_ACTIVITY_VALUES,
+      offerer: contextValue.offerer,
+    },
+    {
+      activity: contextValue.activity,
+      offerer: DEFAULT_OFFERER_FORM_VALUES,
+    },
   ])(
     'should skip simulation when activity or siret is missing',
     async (value) => {
