@@ -115,7 +115,7 @@ class ImportDSBankAccountApplicationsTest:
         latest_imports = db.session.query(LatestDmsImport).order_by(LatestDmsImport.id).all()
 
         assert latest_imports[0].id == first_import.id
-        assert latest_imports[0].isProcessing == first_import.isProcessing == False
+        assert latest_imports[0].isProcessing == first_import.isProcessing is False
 
         assert latest_imports[1].isProcessing is False
 

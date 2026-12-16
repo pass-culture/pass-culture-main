@@ -31,7 +31,7 @@ class Returns200Test:
 
         response_json = response.json
         assert response_json["id"] == offer.id
-        assert response_json["isActive"] == True
+        assert response_json["isActive"] is True
 
 
 @pytest.mark.usefixtures("db_session")

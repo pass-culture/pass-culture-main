@@ -1479,11 +1479,11 @@ def _generate_payments_file(batch: models.CashflowBatch) -> pathlib.Path:
                 models.BankAccount.label.label("bank_account_label"),
                 offerers_models.Offerer.name.label("offerer_name"),
                 sa.case(
-                    (offerers_models.Offerer.is_caledonian == True, offerers_models.Offerer.rid7),
+                    (offerers_models.Offerer.is_caledonian.is_(True), offerers_models.Offerer.rid7),
                     else_=offerers_models.Offerer.siren,
                 ).label("offerer_siren"),
                 ORIGIN_OF_CREDIT_CASE.label("origin_of_credit"),
-                sa.case((offerers_models.Offerer.is_caledonian == True, "NC"), else_=None).label("caledonian_label"),
+                sa.case((offerers_models.Offerer.is_caledonian.is_(True), "NC"), else_=None).label("caledonian_label"),
                 sa_func.sum(models.Pricing.amount).label("pricing_amount"),
             )
         )
@@ -1930,7 +1930,7 @@ def generate_invoice_file(batch: models.CashflowBatch) -> pathlib.Path:
                 models.PricingLine.category.label("pricing_line_category"),
                 ORIGIN_OF_CREDIT_CASE.label("origin_of_credit"),
                 sa.case(
-                    (offerers_models.Offerer.is_caledonian == True, "NC"),
+                    (offerers_models.Offerer.is_caledonian.is_(True), "NC"),
                     else_=None,
                 ).label("ministry"),
                 sa_func.sum(models.PricingLine.amount).label("pricing_line_amount"),

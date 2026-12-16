@@ -98,17 +98,17 @@ class BookingCanReactTest:
         booking = factories.CancelledBookingFactory(
             stock__offer=offer,
         )
-        assert booking.can_react == False
+        assert booking.can_react is False
 
         booking = factories.BookingFactory(
             stock__offer=offer,
         )
-        assert booking.can_react == False
+        assert booking.can_react is False
 
         booking = factories.ReimbursedBookingFactory(
             stock__offer=offer,
         )
-        assert booking.can_react == True
+        assert booking.can_react is True
 
 
 class BookingPopUpReactionTest:
@@ -129,7 +129,7 @@ class BookingPopUpReactionTest:
             stock__offer=offer,
             dateUsed=date_utils.get_naive_utc_now() - timedelta(seconds=60 * 24 * 3600),
         )
-        assert booking.enable_pop_up_reaction == True
+        assert booking.enable_pop_up_reaction is True
 
     @pytest.mark.parametrize(
         "subcategory_id, pop_up_enabled",
@@ -181,7 +181,7 @@ class BookingPopUpReactionTest:
             stock__offer=offer,
             dateUsed=date_utils.get_naive_utc_now() - timedelta(seconds=31 * 24 * 3600),
         )
-        assert booking.enable_pop_up_reaction == False
+        assert booking.enable_pop_up_reaction is False
 
     def test_enable_pop_up_reaction_offer_with_user_reaction(self):
         user = users_factories.BeneficiaryFactory()
@@ -194,7 +194,7 @@ class BookingPopUpReactionTest:
             stock__offer=offer,
             dateUsed=date_utils.get_naive_utc_now() - timedelta(seconds=24 * 3600),
         )
-        assert booking.enable_pop_up_reaction == False
+        assert booking.enable_pop_up_reaction is False
 
 
 class BookingIsConfirmedPropertyTest:

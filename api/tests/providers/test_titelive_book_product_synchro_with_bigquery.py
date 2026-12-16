@@ -525,7 +525,7 @@ class BigQueryTiteliveBookProductSyncTest:
         ):
             BigQueryTiteliveBookProductSync().synchronize_products(batch_size=self.BATCH_SIZE)
 
-        assert product.isGcuCompatible == True
+        assert product.isGcuCompatible is True
 
     @patch("pcapi.core.providers.titelive_bq_sync_base.GCPBackend")
     @patch("pcapi.core.providers.titelive_bq_sync_base.GCPData")
@@ -552,7 +552,7 @@ class BigQueryTiteliveBookProductSyncTest:
         ):
             BigQueryTiteliveBookProductSync().synchronize_products(batch_size=self.BATCH_SIZE)
 
-        assert product.isGcuCompatible == True
+        assert product.isGcuCompatible is True
         assert offer.validation == OfferValidationStatus.APPROVED
 
     @patch("pcapi.core.providers.titelive_bq_sync_base.GCPBackend")

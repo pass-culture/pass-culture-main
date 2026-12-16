@@ -1255,8 +1255,8 @@ class CreateChronicleTest(PostEndpointHelper):
         assert chronicle.firstName == form["first_name"]
         assert chronicle.age == int(form["age"])
         assert chronicle.city == form["city"]
-        assert chronicle.isIdentityDiffusible == True
-        assert chronicle.isSocialMediaDiffusible == True
+        assert chronicle.isIdentityDiffusible is True
+        assert chronicle.isSocialMediaDiffusible is True
         assert chronicle.content == form["content"]
         assert chronicle.productIdentifierType == chronicles_models.ChronicleProductIdentifierType.EAN
         assert chronicle.productIdentifier == form["product_identifier"]

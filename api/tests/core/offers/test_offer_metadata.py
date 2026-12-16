@@ -288,14 +288,14 @@ class OfferMetadataTest:
 
             metadata = get_metadata_from_offer(stock.offer)
 
-            assert metadata["isFamilyFriendly"] == True
+            assert metadata["isFamilyFriendly"] is True
 
         def should_not_be_family_friendly_when_book_is_forbidden_for_underage(self):
             offer = offers_factories.OfferFactory(subcategoryId=subcategories.LIVRE_PAPIER.id)
 
             metadata = get_metadata_from_offer(offer)
 
-            assert metadata["isFamilyFriendly"] == False
+            assert metadata["isFamilyFriendly"] is False
 
         def should_define_an_author(self):
             offer = offers_factories.OfferFactory(

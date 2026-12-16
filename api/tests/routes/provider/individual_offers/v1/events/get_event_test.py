@@ -179,7 +179,7 @@ class GetEventTest(PublicAPIVenueEndpointHelper):
             response = self.make_request(plain_api_key, path_params={"offer_id": offer_id})
             assert response.status_code == 200
 
-        assert response.json["hasTicket"] == True
+        assert response.json["hasTicket"] is True
 
     def test_ticket_collection_no_ticket(self):
         plain_api_key, venue_provider = self.setup_active_venue_provider()
@@ -192,7 +192,7 @@ class GetEventTest(PublicAPIVenueEndpointHelper):
             response = self.make_request(plain_api_key, path_params={"offer_id": offer_id})
             assert response.status_code == 200
 
-        assert response.json["hasTicket"] == False
+        assert response.json["hasTicket"] is False
 
     def test_get_offer_with_video(self):
         plain_api_key, venue_provider = self.setup_active_venue_provider()

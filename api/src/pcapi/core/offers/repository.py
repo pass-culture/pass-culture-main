@@ -2035,7 +2035,7 @@ def get_filtered_stocks(
         .outerjoin(offerers_models.OffererAddress.address)
         .filter(
             models.Stock.offerId == offer.id,
-            models.Stock.isSoftDeleted == False,
+            models.Stock.isSoftDeleted.is_(False),
         )
         .options(sa_orm.joinedload(models.Stock.bookings))
     )
@@ -2283,7 +2283,7 @@ def venues_have_individual_and_collective_offers(
 
 def get_offer_existing_stocks_count(offer_id: int) -> int:
     return (
-        db.session.query(models.Stock).filter_by(offerId=offer_id).filter(models.Stock.isSoftDeleted == False).count()
+        db.session.query(models.Stock).filter_by(offerId=offer_id).filter(models.Stock.isSoftDeleted.is_(False)).count()
     )
 
 

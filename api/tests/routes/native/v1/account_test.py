@@ -359,7 +359,7 @@ class AccountTest:
         with assert_num_queries(expected_num_queries):
             response = client.get("/native/v1/me")
 
-        assert response.json["needsToFillCulturalSurvey"] == True
+        assert response.json["needsToFillCulturalSurvey"] is True
 
     @pytest.mark.features(ENABLE_CULTURAL_SURVEY=True, ENABLE_NATIVE_CULTURAL_SURVEY=True)
     def test_not_eligible_user_should_not_need_to_fill_cultural_survey(self, client):
@@ -458,7 +458,7 @@ class AccountTest:
             response = client.get("/native/v1/me")
             assert response.status_code == 200, response.json
 
-        assert response.json["hasPassword"] == False
+        assert response.json["hasPassword"] is False
 
     def test_currency_pacific_franc(self, client):
         user = users_factories.UserFactory(departementCode="988", postalCode="98818")

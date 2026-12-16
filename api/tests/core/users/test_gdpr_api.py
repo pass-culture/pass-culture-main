@@ -2670,7 +2670,7 @@ class ExtractBeneficiaryDataCommandTest(StorageFolderManager):
                 result = gdpr_api.extract_beneficiary_data_command()
 
         db.session.refresh(extract)
-        assert result == True
+        assert result is True
         assert not redis.exists(users_constants.GDPR_EXTRACT_DATA_LOCK)
         assert redis.get(users_constants.GDPR_EXTRACT_DATA_COUNTER) == "4"
         assert (self.storage_folder / f"{extract.id}.zip").exists()
@@ -2686,7 +2686,7 @@ class ExtractBeneficiaryDataCommandTest(StorageFolderManager):
                 result = gdpr_api.extract_beneficiary_data_command()
 
         db.session.refresh(extract)
-        assert result == False
+        assert result is False
         assert not redis.exists(users_constants.GDPR_EXTRACT_DATA_LOCK)
         assert redis.get(users_constants.GDPR_EXTRACT_DATA_COUNTER) == "3"
         assert not (self.storage_folder / f"{extract.id}.zip").exists()
@@ -2698,7 +2698,7 @@ class ExtractBeneficiaryDataCommandTest(StorageFolderManager):
             with assert_num_queries(1):
                 result = gdpr_api.extract_beneficiary_data_command()
 
-        assert result == False
+        assert result is False
         assert not redis.exists(users_constants.GDPR_EXTRACT_DATA_LOCK)
         assert redis.get(users_constants.GDPR_EXTRACT_DATA_COUNTER) == "3"
 
@@ -2711,7 +2711,7 @@ class ExtractBeneficiaryDataCommandTest(StorageFolderManager):
                 result = gdpr_api.extract_beneficiary_data_command()
 
         db.session.refresh(extract)
-        assert result == False
+        assert result is False
         assert redis.get(users_constants.GDPR_EXTRACT_DATA_LOCK) == "locked"
         assert 0 < redis.ttl(users_constants.GDPR_EXTRACT_DATA_LOCK) <= 123
         assert redis.get(users_constants.GDPR_EXTRACT_DATA_COUNTER) == "3"
@@ -2726,7 +2726,7 @@ class ExtractBeneficiaryDataCommandTest(StorageFolderManager):
                 result = gdpr_api.extract_beneficiary_data_command()
 
         db.session.refresh(extract)
-        assert result == False
+        assert result is False
         assert not redis.exists(users_constants.GDPR_EXTRACT_DATA_LOCK)
         assert redis.get(users_constants.GDPR_EXTRACT_DATA_COUNTER) == str(settings.GDPR_MAX_EXTRACT_PER_DAY)
         assert not (self.storage_folder / f"{extract.id}.zip").exists()
@@ -2742,7 +2742,7 @@ class ExtractBeneficiaryDataCommandTest(StorageFolderManager):
                 result = gdpr_api.extract_beneficiary_data_command()
 
         db.session.refresh(extract)
-        assert result == True
+        assert result is True
         assert not redis.exists(users_constants.GDPR_EXTRACT_DATA_LOCK)
         assert redis.get(users_constants.GDPR_EXTRACT_DATA_COUNTER) == "1"
         assert (self.storage_folder / f"{extract.id}.zip").exists()

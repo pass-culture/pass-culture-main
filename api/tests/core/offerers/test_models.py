@@ -223,13 +223,13 @@ class VenueHasActiveIndividualOffersTest:
         venue = factories.VenueFactory()
         offers_factories.EventStockFactory(offer__venue=venue)
 
-        assert venue.hasActiveIndividualOffer == True
+        assert venue.hasActiveIndividualOffer is True
 
     def test_has_not_active_individual_offer_property(self):
         venue = factories.VenueFactory()
         offers_factories.EventStockFactory(offer__venue=venue, offer__isActive=False)
 
-        assert venue.hasActiveIndividualOffer == False
+        assert venue.hasActiveIndividualOffer is False
 
 
 class VenueHasAtLeastOneBookablOfferTest:

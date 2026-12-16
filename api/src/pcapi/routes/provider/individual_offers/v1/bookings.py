@@ -37,7 +37,7 @@ def _get_base_booking_query() -> sa_orm.Query[booking_models.Booking]:
         .join(offerers_models.Venue.managingOfferer)
         .join(providers_models.VenueProvider)
         .filter(providers_models.VenueProvider.providerId == current_api_key.providerId)
-        .filter(providers_models.VenueProvider.isActive == True)
+        .filter(providers_models.VenueProvider.isActive.is_(True))
         .join(offers_models.Stock)
         .join(offers_models.Offer)
         .options(
@@ -135,7 +135,7 @@ def get_bookings(
             .filter(offerers_models.Venue.id == query.venue_id)
             .join(providers_models.VenueProvider)
             .filter(providers_models.VenueProvider.providerId == current_api_key.providerId)
-            .filter(providers_models.VenueProvider.isActive == True)
+            .filter(providers_models.VenueProvider.isActive.is_(True))
             .one_or_none()
         )
 
@@ -149,7 +149,7 @@ def get_bookings(
             .join(offerers_models.Venue)
             .join(providers_models.VenueProvider)
             .filter(providers_models.VenueProvider.providerId == current_api_key.providerId)
-            .filter(providers_models.VenueProvider.isActive == True)
+            .filter(providers_models.VenueProvider.isActive.is_(True))
             .one_or_none()
         )
 

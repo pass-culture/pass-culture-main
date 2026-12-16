@@ -99,8 +99,8 @@ class Returns204Test:
             assert response.json == {"global": ["Cette action n'est pas autorisée sur cette offre"]}
 
         db.session.refresh(offer)
-        assert offer.isArchived == False
-        assert offer.isActive == True
+        assert offer.isArchived is False
+        assert offer.isActive is True
 
     def test_archive_offer_unallowed_action_on_one_offer(self, client):
         allowed_offer = factories.DraftCollectiveOfferFactory()

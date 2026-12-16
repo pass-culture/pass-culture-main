@@ -1050,8 +1050,8 @@ class GetBookingsListTest:
 
         booking_response = bookings[0]
 
-        assert booking_response["isArchivable"] == True
-        assert booking_response["stock"]["isAutomaticallyUsed"] == True
+        assert booking_response["isArchivable"] is True
+        assert booking_response["stock"]["isAutomaticallyUsed"] is True
 
     def test_get_bookings_list_raises_error_when_status_is_unknown(self, client):
         user = users_factories.BeneficiaryFactory(email=self.identifier, age=18)

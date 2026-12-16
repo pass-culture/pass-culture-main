@@ -334,7 +334,7 @@ class BatchUpdateCinemaOffersTaskTest:
         stocks = (
             db.session.query(offers_models.Stock)
             .filter(
-                offers_models.Stock.isSoftDeleted == False,
+                offers_models.Stock.isSoftDeleted.is_(False),
                 offers_models.Stock.bookingLimitDatetime >= date_utils.get_naive_utc_now(),
             )
             .all()
@@ -412,7 +412,7 @@ class BatchUpdateCinemaOffersTaskTest:
         stocks = (
             db.session.query(offers_models.Stock)
             .filter(
-                offers_models.Stock.isSoftDeleted == False,
+                offers_models.Stock.isSoftDeleted.is_(False),
                 offers_models.Stock.bookingLimitDatetime >= date_utils.get_naive_utc_now(),
             )
             .all()

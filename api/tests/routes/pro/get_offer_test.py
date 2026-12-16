@@ -378,7 +378,7 @@ class Returns200Test:
 
         data = response.json
         assert data["subcategoryId"] == "ABO_PLATEFORME_MUSIQUE"
-        assert data["hasStocks"] == True
+        assert data["hasStocks"] is True
 
     @time_machine.travel("2020-10-15 00:00:00")
     def test_should_not_return_soft_deleted_stock(self, client):
@@ -392,7 +392,7 @@ class Returns200Test:
             response = auth_client.get(f"/offers/{offer_id}")
             assert response.status_code == 200
 
-        assert response.json["hasStocks"] == False
+        assert response.json["hasStocks"] is False
         assert response.json["priceCategories"] == [
             {
                 "hasStocks": False,
@@ -432,7 +432,7 @@ class Returns200Test:
             assert response.status_code == 200
 
         assert response.json["bookingsCount"] == 2
-        assert response.json["hasStocks"] == True
+        assert response.json["hasStocks"] is True
 
     def test_offer_without_location(self, client):
         user_offerer = offerers_factories.UserOffererFactory()
