@@ -1770,6 +1770,7 @@ class NoticeRecipientType(enum.Enum):
     PRO = "Partenaire Culturel"
 
 
+# TODO (igabriele, 2026-12-15): Double-check with PM/UX (description, website?).
 class EligibilityDocument(enum.Enum):
     WEBSITE = "WEBSITE"
     RESUME_OR_PORTFOLIO = "RESUME_OR_PORTFOLIO"

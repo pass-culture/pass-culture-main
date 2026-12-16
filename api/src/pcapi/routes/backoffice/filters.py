@@ -2316,6 +2316,35 @@ def format_age_at_date(specified_datetime: datetime.datetime, user: users_models
     return ""
 
 
+def format_venue_validation_status(validation_status: offerers_models.VenueValidationStatus) -> str:
+    match validation_status:
+        case offerers_models.VenueValidationStatus.APPROVED:
+            return format_badge("Validé", "success")
+        case offerers_models.VenueValidationStatus.PENDING:
+            return format_badge("En attente", "warning")
+        case offerers_models.VenueValidationStatus.REJECTED:
+            return format_badge("Rejeté", "danger")
+        case _:
+            return validation_status.value
+
+
+def format_eligibility_document_status(status: offerers_models.EligibilityDocumentStatus) -> str:
+    match status:
+        case offerers_models.EligibilityDocumentStatus.ACCEPTED:
+            return format_badge("Conforme", "success")
+        case offerers_models.EligibilityDocumentStatus.IGNORED:
+            return format_badge("Ignoré", "secondary")
+        case offerers_models.EligibilityDocumentStatus.REFUSED:
+            return format_badge("Non conforme", "danger")
+        case offerers_models.EligibilityDocumentStatus.REQUESTED:
+            return format_badge("Relancé", "info")
+        case offerers_models.EligibilityDocumentStatus.PROVIDED:
+            # TODO (igabriele, 2026-12-15): Double-check that with PM/UX.
+            return format_badge("À valider", "warning")
+        case _:
+            return status.value
+
+
 def install_template_filters(app: Flask) -> None:
     app.jinja_env.trim_blocks = True
     app.jinja_env.lstrip_blocks = True
@@ -2462,3 +2491,5 @@ def install_template_filters(app: Flask) -> None:
     app.jinja_env.filters["format_timestamp"] = format_timestamp
     app.jinja_env.filters["format_log_severity"] = format_log_severity
     app.jinja_env.filters["format_age_at_date"] = format_age_at_date
+    app.jinja_env.filters["format_venue_validation_status"] = format_venue_validation_status
+    app.jinja_env.filters["format_eligibility_document_status"] = format_eligibility_document_status

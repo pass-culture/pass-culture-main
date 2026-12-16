@@ -1,0 +1,138 @@
+{% extends "layouts/connected.html" %}
+{% from "components/details.html" import action_bar_button %}
+{% from "components/details.html" import details_content_wrapper %}
+{% from "components/details.html" import nav_section %}
+{% from "components/description.html" import description_detail_horizontal %}
+{% import "components/clipboard.html" as clipboard %}
+{% macro venue_eligibility_document_card(label, document) %}
+  <div class="card card-body flex-row justify-content-between align-items-center mt-2 p-2">
+    <div>
+      {{ label }}<br />
+      <span class="fs-7 text-secondary">
+        {% if document %}
+          Reçu le {{ document.dateProvided | format_date_time }}
+        {% else %}
+          -
+        {% endif %}
+      </span>
+    </div>
+    {% if document %}
+      {{ document.status | format_eligibility_document_status }}
+    {% else %}
+      {{ "Manquant" | format_badge("warning") }}
+    {% endif %}
+  </div>
+{% endmacro %}
+{% block page %}
+  <div class="d-flex container-fluid h-100 p-0 overflow-y-auto">
+    <div class="col-6 px-5 pt-3">
+      <div class="vstack gap-2">
+        <div class="d-flex hstack gap-12">
+          <h1 class="title1">
+            {{ venue.name }} {{ venue.validationStatus | format_venue_validation_status }}
+          </h1>
+        </div>
+
+        <div class="btn-group align-self-start" role="group">
+          {{ action_bar_button("check-circle", "Valider") }}
+          {{ action_bar_button("hourglass-bottom", "Mettre en attente") }}
+          {{ action_bar_button("x-circle", "Rejeter") }}
+        </div>
+      </div>
+
+      {% call details_content_wrapper("venue_info") %}
+        {% call nav_section("info", "Informations partenaire culturel") %}
+          <div class="d-flex gap-1">
+            <div class="flex-grow-1">
+              {% call description_detail_horizontal("Nom") %}{{ venue.name }}{% endcall %}
+              {% call description_detail_horizontal("Catégorie juridique") %}
+                {% if siret_info %}
+                  {{ siret_info.legal_category_code | format_legal_category_code }}
+                {% else %}
+                  Indisponible
+                {% endif %}
+              {% endcall %}
+              {% if venue.siret %}
+                {% call description_detail_horizontal("SIRET") %}
+                  {{ venue.siret }}
+                  <a href="https://annuaire-entreprises.data.gouv.fr/etablissement/{{ venue.siret }}"
+                     target="_blank"
+                     rel="noreferrer noopener"
+                     data-bs-toggle="tooltip"
+                     data-bs-placement="top"
+                     data-bs-title="Visualiser dans l'Annuaire des Entreprises"
+                     class="link-primary"><i class="bi bi-box-arrow-up-right btn btn-outline-primary-subtle-bg border-0 px-2 py-1"></i></a>
+                  {{ clipboard.copy_to_clipboard(venue.siret, "Copier le SIRET du partenaire culturel") }}
+                  {% if is_invalid_siret or siret_error %}
+                    <div class="alert alert-warning" role="alert">
+                      {% if is_invalid_siret %}
+                        Le SIRET est détecté comme invalide, nous ne pouvons pas récupérer de données sur l'entreprise.
+                      {% else %}
+                        Erreur : {{ siret_error }}
+                      {% endif %}
+                    </div>
+                  {% endif %}
+                {% endcall %}
+              {% elif venue.ridet %}
+                {% call description_detail_horizontal("RIDET") %}{{ venue.ridet }}{% endcall %}
+              {% else %}
+                {% call description_detail_horizontal("SIRET") %}Sans SIRET{% endcall %}
+              {% endif %}
+              {% call description_detail_horizontal("Code NAF/APE") %}
+                {% if siret_info %}
+                  {{ siret_info.ape_code }}
+                {% else %}
+                  <span class="text-body-secondary">Indisponible</span>
+                {% endif %}
+              {% endcall %}
+              {% call description_detail_horizontal("Activité INSEE") %}
+                {% if siret_info %}
+                  {{ siret_info.ape_label }}
+                {% else %}
+                  <span class="text-body-secondary">Indisponible</span>
+                {% endif %}
+              {% endcall %}
+              {% call description_detail_horizontal("Activité principale") %}
+                {{ venue.activity | format_activity }}
+              {% endcall %}
+              {% call description_detail_horizontal("Ville") %}
+                {% if siret_info %}
+                  {{ siret_info.address.city }}
+                {% else %}
+                  <span class="text-body-secondary">Indisponible</span>
+                {% endif %}
+              {% endcall %}
+              {% call description_detail_horizontal("Site internet") %}
+                {{ venue.contact.website | placeholder_if_empty }}
+              {% endcall %}
+              {% call description_detail_horizontal("Téléphone") %}
+                {{ venue.contact.phone_number | placeholder_if_empty }}
+              {% endcall %}
+              <hr />
+              {% call description_detail_horizontal("Référent") %}
+                <a href="{{ url_for('backoffice.pro_user.get', user_id=point_of_contact.id) }}">
+                  {{ point_of_contact.firstName ~ " " ~ point_of_contact.lastName }}
+                </a>
+              {% endcall %}
+            </div>
+          </div>
+        {% endcall %}
+        {% call nav_section("info", "Documents requis pour l'inscription") %}
+          {% call description_detail_horizontal("Date d'inscription") %}
+            {{ venue.dateCreated | format_date_time }}
+          {% endcall %}
+          {{ venue_eligibility_document_card("Extrait de casier judiciaire B3", main_documents["CRIMINAL_RECORDS"]) }}
+          {{ venue_eligibility_document_card("CV / Portfolio", main_documents["RESUME_OR_PORTFOLIO"]) }}
+          {{ venue_eligibility_document_card("Diplômes", main_documents["DIPLOMAS"]) }}
+          {{ venue_eligibility_document_card("Attestation dans les métiers du son", main_documents["SOUND_DESIGN_DIPLOMAS"]) }}
+          {{ venue_eligibility_document_card("Grille tarifaire", main_documents["PRICES"]) }}
+          {{ venue_eligibility_document_card("Photos du point de vente", main_documents["SHOP_PICTURES"]) }}
+          {{ venue_eligibility_document_card("Photos et vidéos des locaux et du matériel", main_documents["SOUND_STUDIO_PICTURES"]) }}
+        {% endcall %}
+      {% endcall %}
+    </div>
+    <div class="col-6 d-flex">
+      <iframe class="flex-grow-1" src="https://example.org" />
+    </div>
+  </div>
+{% endblock page %}
