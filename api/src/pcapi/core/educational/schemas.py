@@ -3,24 +3,16 @@ import datetime
 import decimal
 import typing
 
-import pydantic as pydantic_v2
-from pydantic.v1.fields import Field
+import pydantic
 
 from pcapi.core.categories.models import EacFormat
 from pcapi.core.educational import models
 from pcapi.core.educational.utils import format_collective_additional_fee_type
-from pcapi.routes.serialization import BaseModel
 from pcapi.routes.serialization import HttpBodyModel
-from pcapi.serialization.utils import to_camel
 from pcapi.utils.date import format_into_utc_date
 
 
-class AdageBaseResponseModel(BaseModel):
-    class Config:
-        json_encoders = {datetime.datetime: format_into_utc_date}
-
-
-class AdageCulturalPartner(pydantic_v2.BaseModel):
+class AdageCulturalPartner(pydantic.BaseModel):
     id: int
     venueId: int | None = None
     siret: str | None = None
@@ -50,42 +42,19 @@ class AdageCulturalPartner(pydantic_v2.BaseModel):
     domaineIds: str | None = None
 
 
-class AdageContact(pydantic_v2.BaseModel):
+class AdageContact(pydantic.BaseModel):
     email: str | None
     phone: str | None
 
 
-class AdageRedactor(pydantic_v2.BaseModel):
+class AdageRedactor(pydantic.BaseModel):
     email: str | None
     redactorCivility: str | None
     redactorFirstName: str | None
     redactorLastName: str | None
-
-
-class Contact(AdageBaseResponseModel):
-    email: str | None
-    phone: str | None
-
-
-class Redactor(AdageBaseResponseModel):
-    email: str
-    redactorFirstName: str | None
-    redactorLastName: str | None
-    redactorCivility: str | None
 
 
 CollectiveBookingRefused = typing.Literal["REFUSED"]
-
-
-class AdditionalFeeResponse(AdageBaseResponseModel):
-    label: str
-    amount: decimal.Decimal
-
-    @classmethod
-    def build(cls, fee: models.CollectiveAdditionalFee) -> typing.Self:
-        label = fee.label if fee.label else format_collective_additional_fee_type(fee.type)
-
-        return cls(label=label, amount=fee.amount)
 
 
 class AdditionalFeeResponseV2(HttpBodyModel):
@@ -99,7 +68,7 @@ class AdditionalFeeResponseV2(HttpBodyModel):
         return cls(label=label, amount=float(fee.amount))
 
 
-def get_adage_collective_offer_address(offer: models.CollectiveOffer) -> str:
+def _get_adage_collective_offer_address(offer: models.CollectiveOffer) -> str:
     match offer.locationType:
         case models.CollectiveLocationType.SCHOOL:
             return "Dans l'établissement scolaire"
@@ -114,7 +83,7 @@ def get_adage_collective_offer_address(offer: models.CollectiveOffer) -> str:
             return offer.locationComment or ""
 
 
-def get_educational_offer_accessibility(offer: models.CollectiveOffer) -> str:
+def _get_educational_offer_accessibility(offer: models.CollectiveOffer) -> str:
     disability_compliance = []
     if offer.audioDisabilityCompliant:
         disability_compliance.append("Auditif")
@@ -147,56 +116,54 @@ def get_collective_booking_status(
     return collective_booking.status
 
 
-class EducationalBookingResponseV2(pydantic_v2.BaseModel):
-    accessibility: str = pydantic_v2.Field(description="Accessibility of the offer")
-    address: str = pydantic_v2.Field(description="Adresse of event")
-    startDatetime: datetime.datetime = pydantic_v2.Field(description="Start date of event")
-    endDatetime: datetime.datetime = pydantic_v2.Field(description="End date of event")
-    cancellationDate: datetime.datetime | None = pydantic_v2.Field(
+class EducationalBookingResponseV2(pydantic.BaseModel):
+    accessibility: str = pydantic.Field(description="Accessibility of the offer")
+    address: str = pydantic.Field(description="Adresse of event")
+    startDatetime: datetime.datetime = pydantic.Field(description="Start date of event")
+    endDatetime: datetime.datetime = pydantic.Field(description="End date of event")
+    cancellationDate: datetime.datetime | None = pydantic.Field(
         description="Date of cancellation if prebooking is cancelled"
     )
-    cancellationLimitDate: datetime.datetime | None = pydantic_v2.Field(
-        description="Limit date to cancel the prebooking"
-    )
-    confirmationDate: datetime.datetime | None = pydantic_v2.Field(
+    cancellationLimitDate: datetime.datetime | None = pydantic.Field(description="Limit date to cancel the prebooking")
+    confirmationDate: datetime.datetime | None = pydantic.Field(
         description="Date of confirmation if prebooking is confirmed"
     )
-    confirmationLimitDate: datetime.datetime = pydantic_v2.Field(description="Limit date to confirm the prebooking")
-    contact: AdageContact = pydantic_v2.Field(description="Contact of the prebooking")
+    confirmationLimitDate: datetime.datetime = pydantic.Field(description="Limit date to confirm the prebooking")
+    contact: AdageContact = pydantic.Field(description="Contact of the prebooking")
     creationDate: datetime.datetime
-    description: str | None = pydantic_v2.Field(description="Offer description")
-    additionalDetails: str | None = pydantic_v2.Field(description="Practical information on the offer")
-    durationMinutes: int | None = pydantic_v2.Field(description="Offer's duration in minutes")
-    id: int = pydantic_v2.Field(description="pass Culture's prebooking id")
-    venueName: str = pydantic_v2.Field(description="Name of cultural venue proposing the event")
-    name: str = pydantic_v2.Field(description="Name of event")
-    numberOfTickets: int = pydantic_v2.Field(description="Number of students")
-    numberOfTeachers: int = pydantic_v2.Field(description="Number of adults accompanying the students")
-    price: float = pydantic_v2.Field(description="Total price of the prebooking")
-    servicePrice: float = pydantic_v2.Field(description="Total price minus the additional fees")
-    additionalFees: list[AdditionalFeeResponseV2] = pydantic_v2.Field(
+    description: str | None = pydantic.Field(description="Offer description")
+    additionalDetails: str | None = pydantic.Field(description="Practical information on the offer")
+    durationMinutes: int | None = pydantic.Field(description="Offer's duration in minutes")
+    id: int = pydantic.Field(description="pass Culture's prebooking id")
+    venueName: str = pydantic.Field(description="Name of cultural venue proposing the event")
+    name: str = pydantic.Field(description="Name of event")
+    numberOfTickets: int = pydantic.Field(description="Number of students")
+    numberOfTeachers: int = pydantic.Field(description="Number of adults accompanying the students")
+    price: float = pydantic.Field(description="Total price of the prebooking")
+    servicePrice: float = pydantic.Field(description="Total price minus the additional fees")
+    additionalFees: list[AdditionalFeeResponseV2] = pydantic.Field(
         description="Fees related to transport, accommodation..."
     )
     redactor: AdageRedactor
-    uaiCode: str = pydantic_v2.Field(description="Educational institution UAI code", alias="UAICode")
-    yearId: int = pydantic_v2.Field(description="Shared year id")
+    uaiCode: str = pydantic.Field(description="Educational institution UAI code", alias="UAICode")
+    yearId: int = pydantic.Field(description="Shared year id")
     status: models.CollectiveBookingStatus | CollectiveBookingRefused
-    cancellationReason: models.CollectiveBookingCancellationReasons | None = pydantic_v2.Field(
+    cancellationReason: models.CollectiveBookingCancellationReasons | None = pydantic.Field(
         description="Reason when a prebooking order is cancelled"
     )
-    participants: list[str] = pydantic_v2.Field(description="List of class levels which can participate")
-    priceDetail: str | None = pydantic_v2.Field(description="Offer's stock price detail")
+    participants: list[str] = pydantic.Field(description="List of class levels which can participate")
+    priceDetail: str | None = pydantic.Field(description="Offer's stock price detail")
     venueTimezone: str
     domainIds: list[int]
     domainLabels: list[str]
     interventionArea: list[str]
-    imageCredit: str | None = pydantic_v2.Field(description="Credit for the source image")
-    imageUrl: str | None = pydantic_v2.Field(description="Url for offer image")
+    imageCredit: str | None = pydantic.Field(description="Credit for the source image")
+    imageUrl: str | None = pydantic.Field(description="Url for offer image")
     venueId: int
     offererName: str
     formats: list[EacFormat]
 
-    model_config = pydantic_v2.ConfigDict(
+    model_config = pydantic.ConfigDict(
         title="Prebooking detailed response",
         json_encoders={datetime.datetime: format_into_utc_date},
     )
@@ -210,8 +177,8 @@ class EducationalBookingResponseV2(pydantic_v2.BaseModel):
         redactor = collective_booking.educationalRedactor
 
         return cls(
-            accessibility=get_educational_offer_accessibility(offer),
-            address=get_adage_collective_offer_address(offer),
+            accessibility=_get_educational_offer_accessibility(offer),
+            address=_get_adage_collective_offer_address(offer),
             startDatetime=stock.startDatetime,
             endDatetime=stock.endDatetime,
             cancellationDate=collective_booking.cancellationDate,
@@ -255,55 +222,8 @@ class EducationalBookingResponseV2(pydantic_v2.BaseModel):
         )
 
 
-class EducationalBookingResponse(AdageBaseResponseModel):
-    accessibility: str = Field(description="Accessibility of the offer")
-    address: str = Field(description="Adresse of event")
-    startDatetime: datetime.datetime = Field(description="Start date of event")
-    endDatetime: datetime.datetime = Field(description="End date of event")
-    cancellationDate: datetime.datetime | None = Field(description="Date of cancellation if prebooking is cancelled")
-    cancellationLimitDate: datetime.datetime | None = Field(description="Limit date to cancel the prebooking")
-    confirmationDate: datetime.datetime | None = Field(description="Date of confirmation if prebooking is confirmed")
-    confirmationLimitDate: datetime.datetime = Field(description="Limit date to confirm the prebooking")
-    contact: Contact = Field(description="Contact of the prebooking")
-    creationDate: datetime.datetime
-    description: str | None = Field(description="Offer description")
-    additionalDetails: str | None = Field(description="Practical information on the offer")
-    durationMinutes: int | None = Field(description="Offer's duration in minutes")
-    id: int = Field(description="pass Culture's prebooking id")
-    venueName: str = Field(description="Name of cultural venue proposing the event")
-    name: str = Field(description="Name of event")
-    numberOfTickets: int = Field(description="Number of students")
-    numberOfTeachers: int = Field(description="Number of adults accompanying the students")
-    price: decimal.Decimal = Field(description="Total price of the prebooking")
-    servicePrice: decimal.Decimal = Field(description="Total price minus the additional fees")
-    additionalFees: list[AdditionalFeeResponse] = Field(description="Fees related to transport, accommodation...")
-    redactor: Redactor
-    UAICode: str = Field(description="Educational institution UAI code")
-    yearId: int = Field(description="Shared year id")
-    status: models.CollectiveBookingStatus | CollectiveBookingRefused
-    cancellationReason: models.CollectiveBookingCancellationReasons | None = Field(
-        description="Reason when a prebooking order is cancelled"
-    )
-    participants: list[str] = Field(description="List of class levels which can participate")
-    priceDetail: str | None = Field(description="Offer's stock price detail")
-    venueTimezone: str
-    domain_ids: list[int]
-    domain_labels: list[str]
-    interventionArea: list[str]
-    imageCredit: str | None = Field(description="Credit for the source image")
-    imageUrl: str | None = Field(description="Url for offer image")
-    venueId: int
-    offererName: str
-    formats: list[EacFormat]
-
-    class Config:
-        title = "Prebooking detailed response"
-        alias_generator = to_camel
-        allow_population_by_field_name = True
-
-
 class EducationalBookingEdition(EducationalBookingResponseV2):
-    updatedFields: list[str] = pydantic_v2.Field(description="List of fields updated")
+    updatedFields: list[str] = pydantic.Field(description="List of fields updated")
 
     # do not name this method `build` as it does not have the same signature as EducationalBookingResponseV2.build
     @classmethod
@@ -316,13 +236,26 @@ class EducationalBookingEdition(EducationalBookingResponseV2):
         )
 
 
-class AdageReimbursementNotification(EducationalBookingResponse):
+class AdageReimbursementNotification(EducationalBookingResponseV2):
     reimbursementReason: str
-    reimbursedValue: decimal.Decimal
+    reimbursedValue: float
     reimbursementDetails: str
 
+    # do not name this method `build` as it does not have the same signature as EducationalBookingResponseV2.build
+    @classmethod
+    def build_model(
+        cls, collective_booking: models.CollectiveBooking, reason: str, value: float, details: str
+    ) -> typing.Self:
+        booking_response = EducationalBookingResponseV2.build(collective_booking)
+        return cls(
+            **booking_response.model_dump(by_alias=True),
+            reimbursementReason=reason,
+            reimbursedValue=value,
+            reimbursementDetails=details,
+        )
 
-class RedactorInformation(pydantic_v2.BaseModel):
+
+class RedactorInformation(pydantic.BaseModel):
     civility: str | None
     lastname: str | None
     firstname: str | None
@@ -330,7 +263,7 @@ class RedactorInformation(pydantic_v2.BaseModel):
     uai: str
 
 
-class AdageEducationalInstitution(pydantic_v2.BaseModel):
+class AdageEducationalInstitution(pydantic.BaseModel):
     uai: str
     sigle: str
     libelle: str
@@ -342,7 +275,7 @@ class AdageEducationalInstitution(pydantic_v2.BaseModel):
     longitude: decimal.Decimal | None = None
 
 
-class AdageCollectiveOffer(pydantic_v2.BaseModel):
+class AdageCollectiveOffer(pydantic.BaseModel):
     UAICode: str
     address: str
     startDatetime: datetime.datetime
@@ -364,7 +297,7 @@ class AdageCollectiveOffer(pydantic_v2.BaseModel):
     venueTimezone: str
     redactor: AdageRedactor | None
 
-    model_config = pydantic_v2.ConfigDict(
+    model_config = pydantic.ConfigDict(
         json_encoders={datetime.datetime: format_into_utc_date},
     )
 
@@ -389,7 +322,7 @@ class AdageCollectiveOffer(pydantic_v2.BaseModel):
 
         return cls(
             UAICode=institution.institutionId,
-            address=get_adage_collective_offer_address(collective_offer),
+            address=_get_adage_collective_offer_address(collective_offer),
             startDatetime=stock.startDatetime,
             endDatetime=stock.endDatetime,
             contact=AdageContact(phone=collective_offer.contactPhone, email=collective_offer.contactEmail),
@@ -411,7 +344,7 @@ class AdageCollectiveOffer(pydantic_v2.BaseModel):
         )
 
 
-class AdageCollectiveRequest(pydantic_v2.BaseModel):
+class AdageCollectiveRequest(pydantic.BaseModel):
     redactorEmail: str
     requestPhoneNumber: str | None
     requestedDate: datetime.date | None

@@ -14,7 +14,6 @@ from pcapi.core.educational import schemas
 from pcapi.core.educational import utils
 from pcapi.core.educational import validation
 from pcapi.core.educational.adage import client as adage_client
-from pcapi.core.educational.serialization import collective_booking as collective_booking_serialize
 from pcapi.core.finance import api as finance_api
 from pcapi.core.finance import models as finance_models
 from pcapi.core.finance import repository as finance_repository
@@ -366,10 +365,10 @@ def notify_reimburse_collective_booking(collective_booking: models.CollectiveBoo
     on_commit(
         partial(
             adage_client.notify_reimburse_collective_booking,
-            data=collective_booking_serialize.serialize_reimbursement_notification(
+            data=schemas.AdageReimbursementNotification.build_model(
                 collective_booking=collective_booking,
                 reason=reason,
-                value=collective_booking.collectiveStock.price,
+                value=float(collective_booking.collectiveStock.price),
                 details="",
             ),
         ),
