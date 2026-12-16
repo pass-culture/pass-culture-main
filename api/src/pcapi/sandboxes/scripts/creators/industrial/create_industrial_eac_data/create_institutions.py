@@ -260,8 +260,8 @@ def create_institutions_with_deposits_by_period() -> list[educational_models.Edu
     # this allows us to test the second period without waiting until january 1st
     institution = next(institutions_iter)
     first_civil_year = educational_factories.get_current_educational_first_civil_year()
-    passed_period_end = date_utils.PARIS_TZ.localize(datetime.datetime(first_civil_year, 9, 4, 23, 59, 59))
-    passed_period_next_start = date_utils.PARIS_TZ.localize(datetime.datetime(first_civil_year, 9, 5))
+    passed_period_end = datetime.datetime(first_civil_year, 9, 4, 23, 59, 59, tzinfo=date_utils.PARIS_TZ)
+    passed_period_next_start = datetime.datetime(first_civil_year, 9, 5, tzinfo=date_utils.PARIS_TZ)
     deposits.extend(
         [
             educational_factories.EducationalDepositFactory.create(

@@ -1,8 +1,6 @@
 import datetime
 import logging
 
-import pytz
-
 from pcapi import settings
 from pcapi.connectors.dms import api as dms_api
 from pcapi.connectors.dms import models as dms_models
@@ -163,8 +161,10 @@ def _get_or_create_application(procedure_number: int, node: dict) -> None:
 def _convert_iso_string_to_naive_utc_datetime(date_str: str | None) -> datetime.datetime | None:
     if not date_str:
         return None
+
     date = datetime.datetime.fromisoformat(date_str)
-    return date.astimezone(pytz.utc).replace(tzinfo=None)
+
+    return date.astimezone(datetime.UTC).replace(tzinfo=None)
 
 
 def _get_previous_import(procedure_number: int) -> dms_models.LatestDmsImport | None:

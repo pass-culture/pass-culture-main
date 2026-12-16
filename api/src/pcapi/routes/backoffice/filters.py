@@ -8,6 +8,7 @@ import re
 import typing
 from urllib.parse import urlparse
 from urllib.parse import urlunparse
+from zoneinfo import ZoneInfo
 
 import psycopg2.extras
 import pytz
@@ -226,7 +227,7 @@ def format_date(
         return ""
 
     if isinstance(data, datetime.datetime):
-        tz = pytz.timezone(address.timezone) if address else date_utils.PARIS_TZ
+        tz = ZoneInfo(address.timezone) if address else date_utils.PARIS_TZ
         try:
             hours_offset = int(data.astimezone(tz).utcoffset().total_seconds() / 3600)  # type: ignore[union-attr]
         except AttributeError:

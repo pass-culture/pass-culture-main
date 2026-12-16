@@ -51,7 +51,7 @@ CUSTOM_TIMEZONES = {
     # very few events, there...
 }
 METROPOLE_TIMEZONE = "Europe/Paris"
-PARIS_TZ = pytz.timezone(METROPOLE_TIMEZONE)
+PARIS_TZ = ZoneInfo(METROPOLE_TIMEZONE)
 FRENCH_DATE_FORMAT = "%d/%m/%Y"
 
 
@@ -321,8 +321,8 @@ def convert_date_period_to_utc_datetime_period(
 
     start_datetime, end_datetime = None, None
     if start_date:
-        start_datetime = datetime.combine(start_date, time.min, tzinfo=ZoneInfo(timezone)).astimezone(pytz.utc)
+        start_datetime = datetime.combine(start_date, time.min, tzinfo=ZoneInfo(timezone)).astimezone(UTC)
     if end_date:
-        end_datetime = datetime.combine(end_date, time.max, tzinfo=ZoneInfo(timezone)).astimezone(pytz.utc)
+        end_datetime = datetime.combine(end_date, time.max, tzinfo=ZoneInfo(timezone)).astimezone(UTC)
 
     return (start_datetime, end_datetime)

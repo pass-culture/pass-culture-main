@@ -1,7 +1,6 @@
 import datetime
 import enum
 
-import pytz
 from pydantic import BaseModel as BaseModelV2
 from pydantic import HttpUrl
 from pydantic import field_validator
@@ -113,7 +112,9 @@ class UbbleContent(subscription_schemas.IdentityCheckContent):
 
     def get_registration_datetime(self) -> datetime.datetime | None:
         return (
-            self.registration_datetime.astimezone(pytz.utc).replace(tzinfo=None) if self.registration_datetime else None
+            self.registration_datetime.astimezone(datetime.UTC).replace(tzinfo=None)
+            if self.registration_datetime
+            else None
         )
 
     def get_first_name(self) -> str | None:

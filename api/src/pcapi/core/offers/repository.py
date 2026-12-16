@@ -5,9 +5,9 @@ import enum
 import logging
 import operator
 import typing
+from zoneinfo import ZoneInfo
 
 import psycopg2
-import pytz
 import sqlalchemy as sa
 import sqlalchemy.exc as sa_exc
 import sqlalchemy.orm as sa_orm
@@ -1984,11 +1984,11 @@ def get_filtered_stocks(
         dt = datetime.datetime.combine(datetime.datetime.today(), time)
 
         if offer.offererAddress:
-            timezone = pytz.timezone(offer.offererAddress.address.timezone)
+            timezone = ZoneInfo(offer.offererAddress.address.timezone)
         else:
-            timezone = pytz.timezone(venue.offererAddress.address.timezone)
+            timezone = ZoneInfo(venue.offererAddress.address.timezone)
 
-        address_time = dt.replace(tzinfo=pytz.utc).astimezone(timezone).time()
+        address_time = dt.replace(tzinfo=datetime.UTC).astimezone(timezone).time()
 
         query = query.filter(
             sa.cast(

@@ -8,7 +8,6 @@ import tempfile
 import typing
 
 import psycopg2.extras
-import pytz
 import sqlalchemy as sa
 import sqlalchemy.dialects.postgresql as sa_postgresql
 import sqlalchemy.engine as sa_engine
@@ -135,8 +134,8 @@ def make_timerange(
     bounds: str = "[)",
 ) -> psycopg2.extras.DateTimeRange:
     return psycopg2.extras.DateTimeRange(
-        lower=start.astimezone(pytz.utc).isoformat() if start else None,
-        upper=end.astimezone(pytz.utc).isoformat() if end else None,
+        lower=start.astimezone(datetime.UTC).isoformat() if start else None,
+        upper=end.astimezone(datetime.UTC).isoformat() if end else None,
         bounds=bounds,
     )
 
