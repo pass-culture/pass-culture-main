@@ -164,7 +164,7 @@ class GetProUserTest(GetEndpointHelper):
 
         content = html_parser.content_as_text(response.data)
 
-        assert f"User ID : {str(user.id)} " in content
+        assert f"User ID : {user.id} " in content
         assert user.firstName in content
         assert user.lastName.upper() in content
         assert user.email in content

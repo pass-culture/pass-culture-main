@@ -52,7 +52,7 @@ class Returns204Test:
         user = db.session.query(users_models.User).filter_by(email="pro@example.com").one()
         assert user.email == "pro@example.com"
         assert user.isEmailValidated is False
-        mocked_pipeline_exec.return_value = [f'{{"user_id": "{user.id}", "jti": "{str(uuid.uuid4())}"}}', 1]
+        mocked_pipeline_exec.return_value = [f'{{"user_id": "{user.id}", "jti": "{uuid.uuid4()}"}}', 1]
         response = client.patch(f"/users/validate_signup/{passwordless_login_token}")
         assert response.status_code == 204
         assert "Set-Cookie" in response.headers
@@ -108,7 +108,7 @@ class Returns404Test:
         user = db.session.query(users_models.User).filter_by(email="pro@example.com").one()
         assert user.email == "pro@example.com"
         assert user.isEmailValidated is False
-        mocked_pipeline_exec.return_value = [f'{{"user_id": "{user.id - 1}", "jti": "{str(uuid.uuid4())}"}}', 1]
+        mocked_pipeline_exec.return_value = [f'{{"user_id": "{user.id - 1}", "jti": "{uuid.uuid4()}"}}', 1]
         response = client.patch(f"/users/validate_signup/{passwordless_login_token}")
         assert response.status_code == 404
         assert "Set-Cookie" not in response.headers
@@ -159,7 +159,7 @@ class Returns404Test:
         assert user.isEmailValidated is False
 
         fake = token_utils.create_passwordless_login_token(user.id, ttl=timedelta(seconds=0))
-        mocked_pipeline_exec.return_value = [f'{{"user_id": "{user.id}", "jti": "{str(uuid.uuid4())}"}}', 1]
+        mocked_pipeline_exec.return_value = [f'{{"user_id": "{user.id}", "jti": "{uuid.uuid4()}"}}', 1]
         response = client.patch(f"/users/validate_signup/{fake}")
         assert response.status_code == 404
         assert "Set-Cookie" not in response.headers

@@ -51,7 +51,7 @@ def validate_generic(model: Model) -> ApiErrors:
             and column.expression.type.length  # type: ignore [attr-defined]
             and len(value) > column.expression.type.length  # type: ignore [attr-defined]
         ):
-            api_errors.add_error(key, f"Vous devez saisir moins de {str(column.expression.type.length)} caractères")  # type: ignore [attr-defined]
+            api_errors.add_error(key, f"Vous devez saisir moins de {column.expression.type.length} caractères")  # type: ignore [attr-defined]
 
         if isinstance(column.expression.type, sa.Integer) and not isinstance(value, int):  # type: ignore [attr-defined]
             api_errors.add_error(key, "doit être un entier")

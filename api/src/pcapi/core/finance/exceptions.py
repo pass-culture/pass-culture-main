@@ -102,21 +102,21 @@ class FinanceBackendException(FinanceException):
             self.body = response.request.body
         self.response = response.content
         self.response_json = response.json() if "application/json" in response.headers.get("Content-Type", "") else None
-        response_str = pprint.pformat(self.response_json) if self.response_json else self.response
+        response_str = pprint.pformat(self.response_json) if self.response_json else self.response.decode()
         if include_body:
             message = (
                 # using str() to help mypy
                 f"{message}\n"
                 f"{self.__class__.__name__}: Got status code: {self.status_code} when {self.method} url: {self.url}\n"
                 f"body: {self.body!r}\n"
-                f"response: {str(response_str)}"
+                f"response: {response_str}"
             )
         else:
             message = (
                 # using str() to help mypy
                 f"{message}\n"
                 f"{self.__class__.__name__}: Got status code: {self.status_code} when {self.method} url: {self.url}\n"
-                f"response: {str(response_str)}"
+                f"response: {response_str}"
             )
         super().__init__(message)
 

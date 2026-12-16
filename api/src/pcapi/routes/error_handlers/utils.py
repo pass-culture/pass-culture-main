@@ -12,7 +12,7 @@ def _format_statement_value(value: typing.Any) -> typing.Any:
 
     if isinstance(value, (str, datetime.date, datetime.datetime, datetime.timedelta)):
         # Add quotes to make psql recognize the value as a string
-        return f"'{str(value)}'"
+        return f"'{value}'"
 
     if isinstance(value, list):
         formatted_list = []

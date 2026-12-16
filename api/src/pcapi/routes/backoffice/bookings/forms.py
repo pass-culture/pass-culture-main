@@ -140,7 +140,7 @@ class BaseBookingListForm(FlaskForm):
                 else from_date - datetime.timedelta(days=30)
             )
             output = (
-                f"?page=1&bookingBeginningDate={str(from_date)}&bookingEndingDate={str(to_date)}&bookingStatusFilter=booked"
+                f"?page=1&bookingBeginningDate={from_date}&bookingEndingDate={to_date}&bookingStatusFilter=booked"
                 # setting 'id-structure' here allows the pc pro app to select the right venue in the user context (avoiding the /hub redirection)
                 f"&offerType=all&id-structure={self.venue.data[0]}"
             )

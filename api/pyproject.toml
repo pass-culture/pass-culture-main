@@ -195,7 +195,6 @@ ignore = [
 
   # Do we really want that ?
   "RUF012",  # mutable-class-default : Mutable class attributes should be annotated with `typing.ClassVar`
-  "RUF010",  # explicit-f-string-type-conversion : Use explicit conversion flag
   "RUF015",  # unnecessary-iterable-allocation-for-first-element : Prefer `next(iter(...))` over single element slice
 
   # This implies a choice from the code's owner
