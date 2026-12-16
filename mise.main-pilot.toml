@@ -16,7 +16,7 @@ gcloud = "594.0.1"
 gitleaks = "8.30.1"
 kubectl = "1.36.7"
 node = "24.22.1"
-pnpm = { version = "11.11.0", os = ["linux", "macos/arm64"] }
+pnpm = { version = "11.29.0", os = ["linux", "macos/arm64"] }
 # pnpm ≥ 11 ships no macOS binary for Intel chips, that's why we get it from npm instead.
 "npm:pnpm" = { version = "11.11.0", os = ["macos/x64"], minimum_release_age = "7d" }
 python = "3.13.18"
