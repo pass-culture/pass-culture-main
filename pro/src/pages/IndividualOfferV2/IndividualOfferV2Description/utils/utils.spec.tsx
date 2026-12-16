@@ -1,16 +1,16 @@
 import {
-  ArtistType,
-  DisplayableActivity,
-  type OfferExtraDataV2,
-  OfferStatus,
-  VenueState,
+    ArtistType,
+    DisplayableActivity,
+    type OfferExtraDataV2,
+    OfferStatus,
+    VenueState,
 } from '@/apiClient/v1'
 import { getIndividualOfferFactory } from '@/commons/utils/factories/individualApiFactories'
 import { makeGetVenueResponseModel } from '@/commons/utils/factories/venueFactories'
 import { DEFAULT_DETAILS_FORM_VALUES } from '@/pages/IndividualOffer/IndividualOfferDescription/components/DetailsForm/constants'
 
 import { DEFAULT_DESCRIPTION_FORM_VALUES } from './constants'
-import { getFormV2ReadOnlyFields, getInitialValuesFromOfferV2 } from './utilsV2'
+import { getFormV2ReadOnlyFields, getInitialValuesFromOfferV2 } from './utils'
 
 const venue = makeGetVenueResponseModel({ id: 1 })
 const closedVenue = makeGetVenueResponseModel({

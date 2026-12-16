@@ -1,15 +1,15 @@
 import type {
-  ArtistOfferLinkBodyModelV2,
-  FormatEnum,
-  NatureEnum,
-  PatchOfferBodyModel,
-  PostNFDOfferBodyModel,
+    ArtistOfferLinkBodyModelV2,
+    FormatEnum,
+    NatureEnum,
+    PatchOfferBodyModel,
+    PostNFDOfferBodyModel,
 } from '@/apiClient/v1'
 import { normalizeRequestBodyProps } from '@/commons/utils/normalizeRequestBodyProps'
 import { trimStringsInObject } from '@/commons/utils/trimStringsInObject'
 import { EXTRA_DATA_FORM_FIELDS } from '@/pages/IndividualOffer/IndividualOfferDescription/components/DetailsForm/constants'
 
-import type { DescriptionFormValues } from './validationSchemaV2'
+import type { DescriptionFormValues } from './validationSchema'
 
 const serializeExtraData = (formValues: DescriptionFormValues) => {
   return normalizeRequestBodyProps({

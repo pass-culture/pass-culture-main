@@ -4,15 +4,15 @@ import { ArtistType, FormatEnum, NatureEnum } from '@/apiClient/v1'
 import { EXTRA_DATA_FORM_FIELDS } from '@/pages/IndividualOffer/IndividualOfferDescription/components/DetailsForm/constants'
 
 import {
-  serializeDescriptionPatchData,
-  serializeDescriptionPostData,
+    serializeDescriptionPatchData,
+    serializeDescriptionPostData,
 } from './serializers'
 import {
-  type DescriptionFormInputValues,
-  type DescriptionFormValues,
-  getValidationError,
-  getValidationSchema,
-} from './validationSchemaV2'
+    type DescriptionFormInputValues,
+    type DescriptionFormValues,
+    getValidationError,
+    getValidationSchema,
+} from './validationSchema'
 
 const makeFormValues = (
   overrides: DescriptionFormInputValues = {}

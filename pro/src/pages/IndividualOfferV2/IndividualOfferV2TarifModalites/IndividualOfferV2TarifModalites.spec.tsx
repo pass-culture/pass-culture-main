@@ -116,6 +116,55 @@ describe('IndividualOfferV2TarifModalites', () => {
     expect(stockInput).toHaveValue(25)
   })
 
+  it('displays the price error and does not save an invalid form', async () => {
+    const user = userEvent.setup()
+    const patchOffer = vi.spyOn(api, 'patchOffer')
+    await renderIndividualOfferV2TarifModalites(false, undefined, [
+      FieldEnum.PRICE,
+      FieldEnum.STOCK,
+    ])
+
+    const price = screen.getByRole('spinbutton', { name: /Prix/ })
+    await user.clear(price)
+    await user.type(price, '301')
+    await user.tab()
+    await user.click(
+      screen.getByRole('button', { name: 'Enregistrer et continuer' })
+    )
+
+    expect(
+      await screen.findByText('Veuillez renseigner un prix inférieur à 300 €')
+    ).toBeInTheDocument()
+    expect(patchOffer).not.toHaveBeenCalled()
+  })
+
+  it('requires a price when the field is cleared', async () => {
+    const user = userEvent.setup()
+    await renderIndividualOfferV2TarifModalites(false, undefined, [
+      FieldEnum.PRICE,
+      FieldEnum.STOCK,
+    ])
+
+    await user.clear(screen.getByRole('spinbutton', { name: /Prix/ }))
+    await user.tab()
+
+    expect(await screen.findByText('Veuillez renseigner un prix')).toBeVisible()
+  })
+
+  it('displays the stock error when leaving the field', async () => {
+    const user = userEvent.setup()
+    await renderIndividualOfferV2TarifModalites()
+    const stock = screen.getByRole('spinbutton', { name: /Stock/ })
+
+    await user.clear(stock)
+    await user.type(stock, '0')
+    await user.tab()
+
+    expect(
+      await screen.findByText('Veuillez indiquer un nombre supérieur à 0')
+    ).toBeInTheDocument()
+  })
+
   it('should show fields according to offer capabilities', async () => {
     await renderIndividualOfferV2TarifModalites()
 
@@ -281,6 +330,35 @@ describe('IndividualOfferV2TarifModalites', () => {
 
     expect(await screen.findByText('Stock invalide')).toBeInTheDocument()
     expect(api.upsertOfferStocks).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['priceCategories.0.price', 'Prix invalide', /Prix/],
+    ['stocks.0.quantity', 'Stock invalide', /Stock/],
+  ])('displays the API error %s on its field', async (field, message, name) => {
+    const user = userEvent.setup()
+    vi.spyOn(api, 'patchOffer').mockResolvedValue(
+      getIndividualOfferFactory({ id: OFFER_ID })
+    )
+    vi.spyOn(api, 'upsertOfferStocks').mockRejectedValue(
+      new ApiError('', 400, 'Bad Request', {
+        [field]: [message],
+      })
+    )
+    await renderIndividualOfferV2TarifModalites(false, undefined, [
+      FieldEnum.PRICE,
+      FieldEnum.STOCK,
+    ])
+
+    await user.click(
+      screen.getByRole('button', { name: 'Enregistrer et continuer' })
+    )
+
+    expect(await screen.findByText(message)).toBeInTheDocument()
+    expect(screen.getByRole('spinbutton', { name })).toHaveAttribute(
+      'aria-invalid',
+      'true'
+    )
   })
 
   it.each([

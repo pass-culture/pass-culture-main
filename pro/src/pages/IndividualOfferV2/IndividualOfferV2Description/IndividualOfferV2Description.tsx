@@ -10,20 +10,20 @@ import { getHumanReadableApiError, isErrorAPIError } from '@/apiClient/helpers'
 import { FieldEnum } from '@/apiClient/v1'
 import { useAnalytics } from '@/app/App/analytics/firebase'
 import {
-  GET_CAPABILITIES_QUERY_KEY,
-  GET_OFFER_QUERY_KEY,
+    GET_CAPABILITIES_QUERY_KEY,
+    GET_OFFER_QUERY_KEY,
 } from '@/commons/config/swrQueryKeys'
 import { useIndividualOfferContext } from '@/commons/context/IndividualOfferContext/IndividualOfferContext'
 import { Events } from '@/commons/core/FirebaseEvents/constants'
 import {
-  INDIVIDUAL_OFFER_WIZARD_STEP_IDS,
-  OFFER_WIZARD_MODE,
+    INDIVIDUAL_OFFER_WIZARD_STEP_IDS,
+    OFFER_WIZARD_MODE,
 } from '@/commons/core/Offers/constants'
 import { getIndividualOfferImage } from '@/commons/core/Offers/utils/getIndividualOfferImage'
 import { getIndividualOfferUrl } from '@/commons/core/Offers/utils/getIndividualOfferUrl'
 import {
-  HasCapability,
-  OfferCapabilityProvider,
+    HasCapability,
+    OfferCapabilityProvider,
 } from '@/commons/core/Offers/utils/offerCapabilityContext/offerCapabilityContext'
 import { isOfferProductBasedButNotSynchronized } from '@/commons/core/Offers/utils/typology'
 import { PATCH_SUCCESS_MESSAGE } from '@/commons/core/shared/constants'
@@ -42,9 +42,9 @@ import { MandatoryInfo } from '@/components/FormLayout/FormLayoutMandatoryInfo'
 import { ScrollToFirstHookFormErrorAfterSubmit } from '@/components/ScrollToFirstErrorAfterSubmit/ScrollToFirstErrorAfterSubmit'
 import { Button } from '@/design-system/Button/Button'
 import {
-  ButtonColor,
-  ButtonVariant,
-  IconPositionEnum,
+    ButtonColor,
+    ButtonVariant,
+    IconPositionEnum,
 } from '@/design-system/Button/types'
 import { TextInput } from '@/design-system/TextInput/TextInput'
 import strokeLeftIcon from '@/icons/stroke-left.svg'
@@ -53,15 +53,15 @@ import { useIndividualOfferImageUpload } from '@/pages/IndividualOffer/commons/u
 import { getAfterSubmitPath } from '@/pages/IndividualOffer/commons/utils/getAfterSubmitPath'
 import { DEFAULT_DESCRIPTION_FORM_VALUES } from '@/pages/IndividualOfferV2/IndividualOfferV2Description/utils/constants'
 import {
-  getFormV2ReadOnlyFields,
-  getInitialValuesFromOfferV2,
-} from '@/pages/IndividualOfferV2/IndividualOfferV2Description/utils/utilsV2'
+    getFormV2ReadOnlyFields,
+    getInitialValuesFromOfferV2,
+} from '@/pages/IndividualOfferV2/IndividualOfferV2Description/utils/utils'
 import {
-  type DescriptionFormInputValues,
-  type DescriptionFormValues,
-  getValidationError,
-  getValidationSchema,
-} from '@/pages/IndividualOfferV2/IndividualOfferV2Description/utils/validationSchemaV2'
+    type DescriptionFormInputValues,
+    type DescriptionFormValues,
+    getValidationError,
+    getValidationSchema,
+} from '@/pages/IndividualOfferV2/IndividualOfferV2Description/utils/validationSchema'
 import { TextArea } from '@/ui-kit/form/TextArea/TextArea'
 import { Spinner } from '@/ui-kit/Spinner/Spinner'
 
@@ -69,9 +69,9 @@ import { IndividualOfferV2DescriptionExtraData } from './IndividualOfferV2Descri
 import { IndividualOfferV2DescriptionImage } from './IndividualOfferV2DescriptionImage/IndividualOfferV2DescriptionImage'
 import { resetOfferForNewNfd } from './resetOfferForNewNfd'
 import {
-  serializeDescriptionPatchData,
-  serializeDescriptionPostData,
-  serializeDescriptionResetPatchData,
+    serializeDescriptionPatchData,
+    serializeDescriptionPostData,
+    serializeDescriptionResetPatchData,
 } from './utils/serializers'
 
 const IndividualOfferV2Description = (): JSX.Element => {

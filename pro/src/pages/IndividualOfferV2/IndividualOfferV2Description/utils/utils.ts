@@ -1,8 +1,8 @@
 import {
-  DisplayableActivity,
-  type GetIndividualOfferResponseModelV2,
-  type GetVenueResponseModel,
-  type OfferExtraDataV2,
+    DisplayableActivity,
+    type GetIndividualOfferResponseModelV2,
+    type GetVenueResponseModel,
+    type OfferExtraDataV2,
 } from '@/apiClient/v1'
 import { isOfferDisabled } from '@/commons/core/Offers/utils/isOfferDisabled'
 import { isOfferSynchronized } from '@/commons/core/Offers/utils/typology'
@@ -11,7 +11,7 @@ import { DEFAULT_DESCRIPTION_FORM_VALUES } from '@/pages/IndividualOfferV2/Indiv
 
 import { DEFAULT_DETAILS_FORM_VALUES } from '../../../IndividualOffer/IndividualOfferDescription/components/DetailsForm/constants'
 import { getInitialArtistOfferLinks } from '../../../IndividualOffer/IndividualOfferDescription/components/DetailsForm/utils'
-import type { DescriptionFormValues } from './validationSchemaV2'
+import type { DescriptionFormValues } from './validationSchema'
 
 export function getFormV2ReadOnlyFields(
   offer: GetIndividualOfferResponseModelV2 | null,
