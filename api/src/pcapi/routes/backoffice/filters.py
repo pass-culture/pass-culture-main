@@ -11,7 +11,6 @@ from urllib.parse import urlunparse
 from zoneinfo import ZoneInfo
 
 import psycopg2.extras
-import pytz
 from flask import Flask
 from flask import url_for
 from markupsafe import Markup
@@ -283,11 +282,14 @@ def format_cutoff_date(cutoff: datetime.datetime, strformat: str = "%d/%m/%Y") -
 def format_timespan(timespan: psycopg2.extras.DateTimeRange) -> str:
     if not timespan:
         return ""
-    start = pytz.utc.localize(timespan.lower).astimezone(finance_utils.ACCOUNTING_TIMEZONE).strftime("%d/%m/%Y")
+    start = (
+        timespan.lower.replace(tzinfo=datetime.UTC).astimezone(finance_utils.ACCOUNTING_TIMEZONE).strftime("%d/%m/%Y")
+    )
     if timespan.upper:
         # upper bound is exclusive, and we want to show the last day included in the date range
         end = (
-            pytz.utc.localize(timespan.upper - datetime.timedelta(microseconds=1))
+            (timespan.upper - datetime.timedelta(microseconds=1))
+            .replace(tzinfo=datetime.UTC)
             .astimezone(finance_utils.ACCOUNTING_TIMEZONE)
             .strftime("%d/%m/%Y")
         )

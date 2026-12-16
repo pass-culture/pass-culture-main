@@ -1,7 +1,7 @@
+import datetime
 from collections import defaultdict
 from decimal import Decimal
 
-import pytz
 import sqlalchemy as sa
 import sqlalchemy.orm as sa_orm
 
@@ -339,7 +339,7 @@ def _force_close_custom_reimbursement_rules_for_venue(venue: offerers_models.Ven
     for rule in custom_reimbursement_rules:
         if rule.timespan.lower < now:
             rule.timespan = db_utils.make_timerange(
-                start=pytz.utc.localize(rule.timespan.lower),
+                start=rule.timespan.lower.replace(tzinfo=datetime.UTC),
                 end=now,
             )
             db.session.add(rule)

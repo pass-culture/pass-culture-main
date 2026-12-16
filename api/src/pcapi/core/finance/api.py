@@ -37,7 +37,6 @@ import typing
 import zipfile
 from collections import defaultdict
 
-import pytz
 import sqlalchemy as sa
 import sqlalchemy.orm as sa_orm
 import sqlalchemy.sql.functions as sa_func
@@ -519,19 +518,16 @@ def _get_revenue_period(value_date: datetime.datetime) -> tuple[datetime.datetim
     """Return a datetime (year) period for the given value date, i.e. the
     first and last seconds of the year of the ``value_date``.
     """
-    year = value_date.replace(tzinfo=pytz.utc).astimezone(utils.ACCOUNTING_TIMEZONE).year
-    first_second = utils.ACCOUNTING_TIMEZONE.localize(
-        datetime.datetime.combine(
-            datetime.date(year, 1, 1),
-            datetime.time.min,
-        )
-    ).astimezone(pytz.utc)
-    last_second = utils.ACCOUNTING_TIMEZONE.localize(
-        datetime.datetime.combine(
-            datetime.date(year, 12, 31),
-            datetime.time.max,
-        )
-    ).astimezone(pytz.utc)
+    year = value_date.replace(tzinfo=datetime.UTC).astimezone(utils.ACCOUNTING_TIMEZONE).year
+
+    first_second = datetime.datetime.combine(
+        datetime.date(year, 1, 1), datetime.time.min, tzinfo=utils.ACCOUNTING_TIMEZONE
+    ).astimezone(datetime.UTC)
+
+    last_second = datetime.datetime.combine(
+        datetime.date(year, 12, 31), datetime.time.max, tzinfo=utils.ACCOUNTING_TIMEZONE
+    ).astimezone(datetime.UTC)
+
     return first_second, last_second
 
 
@@ -1299,7 +1295,10 @@ def _get_drive_folder_name(batch: models.CashflowBatch) -> str:
 
     Looks like "2022-03 - jusqu'au 15 mars".
     """
-    last_day = pytz.utc.localize(batch.cutoff).astimezone(utils.ACCOUNTING_TIMEZONE).date() - datetime.timedelta(days=1)
+    last_day = batch.cutoff.replace(tzinfo=datetime.UTC).astimezone(
+        utils.ACCOUNTING_TIMEZONE
+    ).date() - datetime.timedelta(days=1)
+
     return (
         f"{last_day.year}-{last_day.month:02} - jusqu'au {last_day.day} {date_utils.MONTHS_IN_FRENCH[last_day.month]}"
     )
@@ -1343,7 +1342,7 @@ def _write_csv(
     row_formatter: typing.Callable[[typing.Iterable], typing.Iterable] = lambda row: row,
     compress: bool = False,
 ) -> pathlib.Path:
-    local_now = pytz.utc.localize(date_utils.get_naive_utc_now()).astimezone(utils.ACCOUNTING_TIMEZONE)
+    local_now = datetime.datetime.now(datetime.UTC).astimezone(utils.ACCOUNTING_TIMEZONE)
     filename = filename_base + local_now.strftime("_%Y%m%d_%H%M") + ".csv"
     # Store file in a dedicated directory within "/tmp". It's easier
     # to clean files in tests that way.
@@ -3073,7 +3072,7 @@ def edit_reimbursement_rule(
     # on production (where the server timezone is UTC), but it's
     # necessary for local development and tests that may be run
     # under a different timezone.
-    rule.timespan = db_utils.make_timerange(pytz.utc.localize(rule.timespan.lower), end_date)
+    rule.timespan = db_utils.make_timerange(rule.timespan.lower.replace(tzinfo=datetime.UTC), end_date)
     try:
         validation.validate_reimbursement_rule(rule, check_start_date=False)
     except exceptions.ReimbursementRuleValidationError:

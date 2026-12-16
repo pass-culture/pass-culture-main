@@ -1,7 +1,5 @@
 import datetime
 
-import pytz
-
 import pcapi.utils.date as date_utils
 from pcapi.core.categories.subcategories import ALL_SUBCATEGORIES_DICT
 from pcapi.core.offerers import models as offerers_models
@@ -53,12 +51,12 @@ def _check_reimbursement_rule_dates(
     if isinstance(start_date, str):
         start_date = datetime.datetime.fromisoformat(start_date)
     else:
-        start_date = pytz.utc.localize(start_date)
+        start_date = start_date.replace(tzinfo=datetime.UTC)
     end_date = rule.timespan.upper
     if isinstance(end_date, str):
         end_date = datetime.datetime.fromisoformat(end_date)
     elif end_date is not None:
-        end_date = pytz.utc.localize(end_date)
+        end_date = end_date.replace(tzinfo=datetime.UTC)
 
     if check_start_date and start_date < tomorrow:
         message = "Impossible d'appliquer une règle de remboursement avant le jour suivant."
