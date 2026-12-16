@@ -1,3 +1,4 @@
+import sqlalchemy as sa
 from flask import flash
 from flask import redirect
 from flask import render_template
@@ -29,7 +30,7 @@ user_profile_refresh_campaigns_blueprint = backoffice_blueprint.child_backoffice
 
 
 def _deactivate_existing_campaigns(excluded_campaign_id: int) -> list[int]:
-    filters = [users_models.UserProfileRefreshCampaign.isActive == True]
+    filters: list[sa.ColumnElement[bool]] = [users_models.UserProfileRefreshCampaign.isActive.is_(True)]
     if excluded_campaign_id is not None:
         filters.append(users_models.UserProfileRefreshCampaign.id != excluded_campaign_id)
     deactivated_campaign_ids = []

@@ -439,15 +439,15 @@ class UpdateProviderTest(PostEndpointHelper):
         assert created_provider_alert == "Les informations ont été mises à jour"
 
         updated_provider = db.session.query(providers_models.Provider).filter_by(id=provider.id).one()
-        assert updated_provider.isActive == False
-        assert venue_provider_1.isActive == False
-        assert offer_1_1.isActive == False
-        assert venue_provider_2.isActive == False
-        assert offer_2_1.isActive == False
-        assert offer_2_2.isActive == False
-        assert collective_offer_1_1.isActive == False
-        assert collective_offer_1_2.isActive == False
-        assert collective_offer_2_1.isActive == False
+        assert updated_provider.isActive is False
+        assert venue_provider_1.isActive is False
+        assert offer_1_1.isActive is False
+        assert venue_provider_2.isActive is False
+        assert offer_2_1.isActive is False
+        assert offer_2_2.isActive is False
+        assert collective_offer_1_1.isActive is False
+        assert collective_offer_1_2.isActive is False
+        assert collective_offer_2_1.isActive is False
 
 
 class CreateApiKeyButtonTest(button_helpers.ButtonHelper):

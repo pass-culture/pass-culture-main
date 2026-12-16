@@ -414,7 +414,7 @@ class PostProductByEanTest(PublicAPIVenueEndpointHelper):
         offer = db.session.query(offers_models.Offer).one()
         venue_provider = db.session.query(providers_models.VenueProvider).one()
         assert offer.lastProvider == venue_provider.provider
-        assert offer.isActive == True
+        assert offer.isActive is True
 
     def test_no_new_offer_created_if_ean_exists(self):
         """Test that no new offer is created if the ean exists either
@@ -794,7 +794,7 @@ class PostProductByEanTest(PublicAPIVenueEndpointHelper):
         offerer_address = offer.offererAddress
         assert response.status_code == 204
         assert offerer_address.addressId == address_id
-        assert offer.isActive == True
+        assert offer.isActive is True
 
     def test_create_and_update_offer(self):
         product_provider = providers_factories.ProviderFactory()

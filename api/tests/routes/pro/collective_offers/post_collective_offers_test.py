@@ -246,7 +246,7 @@ class Returns200Test:
         assert offer.offererAddress.address.city == "Paris"
         assert offer.offererAddress.address.postalCode == "75001"
         assert offer.offererAddress.address.street == "3 Rue de Valois"
-        assert offer.offererAddress.address.isManualEdition == False
+        assert offer.offererAddress.address.isManualEdition is False
         assert offer.locationType == models.CollectiveLocationType.ADDRESS
         assert offer.locationComment is None
 

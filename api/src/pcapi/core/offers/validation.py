@@ -222,7 +222,7 @@ def check_stock_price(
 
 def _get_number_of_existing_stocks(offer_id: int) -> int:
     return (
-        db.session.query(models.Stock).filter_by(offerId=offer_id).filter(models.Stock.isSoftDeleted == False).count()
+        db.session.query(models.Stock).filter_by(offerId=offer_id).filter(models.Stock.isSoftDeleted.is_(False)).count()
     )
 
 

@@ -65,7 +65,7 @@ def _get_existing_stocks_by_id(
         db.session.query(offers_models.Stock)
         .filter(
             offers_models.Stock.offerId == offer_id,
-            offers_models.Stock.isSoftDeleted == False,
+            offers_models.Stock.isSoftDeleted.is_(False),
             offers_models.Stock.id.in_([stock_payload.id for stock_payload in stocks_payload]),
         )
         .all()

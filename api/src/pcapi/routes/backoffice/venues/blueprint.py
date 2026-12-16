@@ -165,7 +165,7 @@ def _get_venues(form: forms.GetVenuesListForm) -> list[offerers_models.Venue]:
 
     # TODO(xordoquy): implement a proper fix in the soft delete library
     # +1 to check if there are more results than requested
-    return base_query.filter(offerers_models.Venue.isSoftDeleted != True).limit(form.limit.data + 1).all()
+    return base_query.filter(offerers_models.Venue.isSoftDeleted.is_(False)).limit(form.limit.data + 1).all()
 
 
 def _render_venues(venues_ids: list[int] | None = None) -> response_utils.BackofficeResponse:

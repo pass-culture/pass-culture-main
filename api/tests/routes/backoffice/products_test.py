@@ -590,7 +590,7 @@ class PostProductBlacklistTest(PostEndpointHelper):
         assert mails_testing.outbox[0]["template"] == dataclasses.asdict(
             TransactionalEmail.BOOKING_CANCELLATION_BY_PRO_TO_BENEFICIARY.value
         )
-        assert mails_testing.outbox[0]["params"]["REJECTED"] == True
+        assert mails_testing.outbox[0]["params"]["REJECTED"] is True
 
     @pytest.mark.usefixtures("clean_database")
     def test_with_bookings_finance_events_and_pricings(self, authenticated_client):

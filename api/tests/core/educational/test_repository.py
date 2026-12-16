@@ -312,21 +312,21 @@ class HasCollectiveOffersForProgramAndVenueIdsTest:
         venue_id = venue.id
 
         with assert_num_queries(1):
-            assert educational_repository.has_collective_offers_for_program_and_venue_ids("program", [venue_id]) == True
+            assert educational_repository.has_collective_offers_for_program_and_venue_ids("program", [venue_id]) is True
 
         assert (
-            educational_repository.has_collective_offers_for_program_and_venue_ids("other_program", [venue.id]) == False
+            educational_repository.has_collective_offers_for_program_and_venue_ids("other_program", [venue.id]) is False
         )
 
         assert (
-            educational_repository.has_collective_offers_for_program_and_venue_ids("program", [other_venue.id]) == False
+            educational_repository.has_collective_offers_for_program_and_venue_ids("program", [other_venue.id]) is False
         )
 
         assert (
             educational_repository.has_collective_offers_for_program_and_venue_ids(
                 "program", [venue_not_in_program_anymore.id]
             )
-            == False
+            is False
         )
 
     def test_has_collective_offers_for_program_after_leaving_program(self, app):
@@ -357,12 +357,12 @@ class HasCollectiveOffersForProgramAndVenueIdsTest:
             venue=venue_used_by_leaving_institution, institution=leaving_institution
         )
 
-        assert educational_repository.has_collective_offers_for_program_and_venue_ids("program", [venue.id]) == True
+        assert educational_repository.has_collective_offers_for_program_and_venue_ids("program", [venue.id]) is True
         assert (
             educational_repository.has_collective_offers_for_program_and_venue_ids(
                 "program", [venue_used_by_leaving_institution.id]
             )
-            == False
+            is False
         )
 
 

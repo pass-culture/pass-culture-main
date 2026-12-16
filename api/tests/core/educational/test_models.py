@@ -97,12 +97,12 @@ class CollectiveOfferIsArchiveTest:
     def test_date_archive_for_status(self, state) -> None:
         offer = factories.CollectiveOfferFactory.build(validation=state)
 
-        assert offer.isArchived == False
+        assert offer.isArchived is False
 
         offer.publicationDatetime = None
         offer.dateArchived = date_utils.get_naive_utc_now()
 
-        assert offer.isArchived == True
+        assert offer.isArchived is True
         assert offer.displayedStatus == CollectiveOfferDisplayedStatus.ARCHIVED
 
     def test_query_is_archived(self) -> None:

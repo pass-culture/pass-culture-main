@@ -51,7 +51,7 @@ def root():
     if not filename:
         abort(404)
 
-    blobstore_filename = "/gs/{}".format(filename)
+    blobstore_filename = f"/gs/{filename}"
     if random.randint(1, 1000) == 1:
         logging.info("Trying to serve url on filename %s", blobstore_filename)
     serving_url = ""
@@ -75,7 +75,7 @@ def root():
         raise Exception(f"Unable to get serving url {blobstore_filename}")
 
     if size:
-        url = "{}=s{}".format(serving_url, size)
+        url = f"{serving_url}=s{size}"
     else:
         url = serving_url
 

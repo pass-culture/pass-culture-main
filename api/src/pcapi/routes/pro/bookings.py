@@ -215,7 +215,7 @@ def get_offer_price_categories_and_schedules_by_dates(offer_id: int) -> EventDat
         .join(bookings_models.Booking)
         .filter(
             Stock.offerId == offer_id,
-            Stock.isSoftDeleted == False,
+            Stock.isSoftDeleted.is_(False),
             Stock.beginningDatetime.isnot(None),
         )
         .order_by(Stock.beginningDatetime)

@@ -92,7 +92,7 @@ def _get_booking(booking_id: int) -> models.CollectiveBooking | None:
         .join(offerers_models.Venue)
         .join(providers_models.VenueProvider)
         .filter(providers_models.VenueProvider.providerId == current_api_key.providerId)
-        .filter(providers_models.VenueProvider.isActive == True)
+        .filter(providers_models.VenueProvider.isActive.is_(True))
         .options(
             sa_orm.joinedload(models.CollectiveBooking.collectiveStock).options(
                 sa_orm.selectinload(models.CollectiveStock.collectiveAdditionalFees),

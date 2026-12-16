@@ -286,7 +286,7 @@ class Returns200Test:
         offer = db.session.query(offers_models.Offer).one()
         assert offer.offererAddress.address.city == data["location"]["city"]
         address = db.session.query(geography_models.Address).order_by(geography_models.Address.id.desc()).first()
-        assert address.isManualEdition == False
+        assert address.isManualEdition is False
         assert address.city == "Saint-Pierre-des-Corps"
 
         venue = offerers_factories.VenueFactory(managingOfferer=user_offerer_2.offerer)
@@ -335,7 +335,7 @@ class Returns200Test:
         offer = db.session.query(offers_models.Offer).order_by(Offer.id.desc()).first()
         assert offer.offererAddress.address.city == data["location"]["city"].title()
         address = db.session.query(geography_models.Address).order_by(geography_models.Address.id.desc()).first()
-        assert address.isManualEdition == True
+        assert address.isManualEdition is True
         assert address.city == data["location"]["city"].title()
 
         venue = offerers_factories.VenueFactory(managingOfferer=user_offerer_3.offerer)
@@ -386,7 +386,7 @@ class Returns200Test:
             db.session.query(geography_models.Address).filter(geography_models.Address.inseeCode == "37233").count()
             == 2
         )
-        assert offer.offererAddress.address.isManualEdition == True
+        assert offer.offererAddress.address.isManualEdition is True
         assert offer.offererAddress.address.city == data["location"]["city"].title()
 
     def test_patch_offer_with_manually_edited_oa(self, client):
@@ -974,7 +974,7 @@ class Returns200Test:
 
         # then
         assert response.status_code == 200
-        if should_send_mail == False:
+        if not should_send_mail:
             assert len(mails_testing.outbox) == 0
         else:
             assert len(mails_testing.outbox) == 3

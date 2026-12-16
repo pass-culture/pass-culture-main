@@ -369,7 +369,7 @@ class OtpMailChallengeTest(OtpMfaHelper):
         response = client.post(self.url, json={"mfaToken": self.default_token})
         assert response.status_code == 200
 
-        assert response.json["newEmailSent"] == True
+        assert response.json["newEmailSent"] is True
         assert (time.time() + 900 - 15) <= response.json["expiration"] <= (time.time() + 900)
         assert (time.time() + 60 - 15) <= response.json["nextEmailAt"] <= (time.time() + 60)
         assert response.json["retryLeft"] == 3
@@ -399,7 +399,7 @@ class OtpMailChallengeTest(OtpMfaHelper):
         response = client.post(self.url, json={"mfaToken": self.default_token})
         assert response.status_code == 200
 
-        assert response.json["newEmailSent"] == True
+        assert response.json["newEmailSent"] is True
         assert (time.time() + 900 - 15) <= response.json["expiration"] <= (time.time() + 900)
         assert (time.time() + 60 - 15) <= response.json["nextEmailAt"] <= (time.time() + 60)
         assert response.json["retryLeft"] == 1
@@ -433,7 +433,7 @@ class OtpMailChallengeTest(OtpMfaHelper):
         response = client.post(self.url, json={"mfaToken": self.default_token})
         assert response.status_code == 200
 
-        assert response.json["newEmailSent"] == False
+        assert response.json["newEmailSent"] is False
 
         token = response.json["mfaToken"]
         assert token != self.default_token

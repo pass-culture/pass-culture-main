@@ -159,10 +159,10 @@ class UpdateObjectsTest:
         assert created_offer.publicationDatetime == datetime(2023, 10, 15, tzinfo=UTC)
         assert created_offer.subcategoryId == subcategories.SEANCE_CINE.id
         assert created_offer.withdrawalDetails == venue.withdrawalDetails
-        assert created_offer.audioDisabilityCompliant == True
-        assert created_offer.mentalDisabilityCompliant == False
-        assert created_offer.motorDisabilityCompliant == True
-        assert created_offer.visualDisabilityCompliant == False
+        assert created_offer.audioDisabilityCompliant is True
+        assert created_offer.mentalDisabilityCompliant is False
+        assert created_offer.motorDisabilityCompliant is True
+        assert created_offer.visualDisabilityCompliant is False
 
     @patch("pcapi.local_providers.allocine.allocine_stocks.get_movie_poster")
     @patch("pcapi.connectors.api_allocine.get_movies_showtimes_from_allocine")
