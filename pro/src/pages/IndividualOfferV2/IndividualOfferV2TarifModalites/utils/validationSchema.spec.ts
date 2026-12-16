@@ -34,6 +34,74 @@ describe('pricing and stock validation', () => {
     }
   })
 
+  describe('booking deadline', () => {
+    const options = {
+      isCaledonian: false,
+      mode: OFFER_WIZARD_MODE.CREATION,
+      bookingsQuantity: 0,
+    }
+    const values = { offerId: 1, price: 10, quantity: null }
+
+    it.each([undefined, null, ''])(
+      'requires a date when enabled and the value is %s',
+      (bookingLimitDatetime) => {
+        const result = getValidationSchema([], options).safeParse({
+          ...values,
+          hasBookingLimit: true,
+          bookingLimitDatetime,
+        })
+
+        expect(result.success).toBe(false)
+        if (!result.success) {
+          expect(result.error.issues[0]).toMatchObject({
+            path: ['bookingLimitDatetime'],
+            message: 'Veuillez sélectionner une date',
+          })
+        }
+      }
+    )
+
+    it('accepts a date when enabled and an empty value when disabled', () => {
+      const schema = getValidationSchema([FieldEnum.BOOKING_LIMIT], options)
+
+      expect(
+        schema.safeParse({
+          ...values,
+          hasBookingLimit: true,
+          bookingLimitDatetime: '2040-04-25',
+        }).success
+      ).toBe(true)
+      expect(
+        schema.safeParse({
+          ...values,
+          hasBookingLimit: false,
+          bookingLimitDatetime: '',
+        }).success
+      ).toBe(true)
+    })
+
+    it('reports the missing date even if the price is invalid', () => {
+      const result = getValidationSchema([], options).safeParse({
+        ...values,
+        price: Number.NaN,
+        hasBookingLimit: true,
+        bookingLimitDatetime: '',
+      })
+
+      expect(result.success).toBe(false)
+      if (!result.success) {
+        expect(result.error.issues).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              path: ['bookingLimitDatetime'],
+              message: 'Veuillez sélectionner une date',
+            }),
+          ])
+        )
+      }
+    })
+  })
+
   it('accepts free offers, unlimited stock and the maximum values', () => {
     expect(validate({ price: 0, quantity: null }).success).toBe(true)
     expect(validate({ price: 300, quantity: 1_000_000 }).success).toBe(true)

@@ -41,6 +41,7 @@ describe('getInitialValues', () => {
       bookingContact: 'contact@example.com',
       bookingEmail: 'booking@example.com',
       bookingLimitDatetime: '2024-01-15',
+      hasBookingLimit: true,
       externalTicketOfficeUrl: 'https://example.com',
       id: 42,
       offerId: offer.id,
@@ -85,6 +86,7 @@ describe('getInitialValues', () => {
 
     expect(result).toMatchObject({
       bookingLimitDatetime: null,
+      hasBookingLimit: false,
       price: 0,
       quantity: null,
     })

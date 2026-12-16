@@ -197,6 +197,88 @@ describe('IndividualOfferV2TarifModalites', () => {
     expect(screen.queryByTestId('bookingLimitDatetime')).toBeNull()
   })
 
+  it('requires a date when a booking deadline is enabled, but not when disabled', async () => {
+    const user = userEvent.setup()
+    const stocks = getStocksResponseFactory({
+      stocks: [
+        getOfferStockFactory({ quantity: 5, bookingLimitDatetime: undefined }),
+      ],
+    })
+    const patchOffer = vi
+      .spyOn(api, 'patchOffer')
+      .mockResolvedValue(getIndividualOfferFactory({ id: OFFER_ID }))
+    const upsertStocks = vi
+      .spyOn(api, 'upsertOfferStocks')
+      .mockResolvedValue(stocks)
+    await renderIndividualOfferV2TarifModalites(false, stocks, [
+      FieldEnum.STOCK,
+      FieldEnum.BOOKING_LIMIT,
+    ])
+
+    await user.click(screen.getByRole('radio', { name: 'Oui' }))
+    await user.click(
+      screen.getByRole('button', { name: 'Enregistrer et continuer' })
+    )
+
+    expect(
+      await screen.findByText('Veuillez sélectionner une date')
+    ).toBeVisible()
+    expect(patchOffer).not.toHaveBeenCalled()
+    expect(upsertStocks).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole('radio', { name: 'Non' }))
+    await user.click(
+      screen.getByRole('button', { name: 'Enregistrer et continuer' })
+    )
+
+    await waitFor(() => expect(upsertStocks).toHaveBeenCalledOnce())
+    expect(upsertStocks).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({
+          stocks: [expect.objectContaining({ bookingLimitDatetime: null })],
+        }),
+      })
+    )
+  })
+
+  it('submits the selected booking deadline', async () => {
+    const user = userEvent.setup()
+    const stocks = getStocksResponseFactory({
+      stocks: [
+        getOfferStockFactory({ quantity: 5, bookingLimitDatetime: undefined }),
+      ],
+    })
+    vi.spyOn(api, 'patchOffer').mockResolvedValue(
+      getIndividualOfferFactory({ id: OFFER_ID })
+    )
+    const upsertStocks = vi
+      .spyOn(api, 'upsertOfferStocks')
+      .mockResolvedValue(stocks)
+    await renderIndividualOfferV2TarifModalites(false, stocks, [
+      FieldEnum.STOCK,
+      FieldEnum.BOOKING_LIMIT,
+    ])
+
+    await user.click(screen.getByRole('radio', { name: 'Oui' }))
+    await user.type(screen.getByTestId('bookingLimitDatetime'), '2040-04-25')
+    await user.click(
+      screen.getByRole('button', { name: 'Enregistrer et continuer' })
+    )
+
+    await waitFor(() => expect(upsertStocks).toHaveBeenCalledOnce())
+    expect(upsertStocks).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({
+          stocks: [
+            expect.objectContaining({
+              bookingLimitDatetime: '2040-04-25T21:59:59Z',
+            }),
+          ],
+        }),
+      })
+    )
+  })
+
   it('should show the notification email field and initialize it when notifications are enabled', async () => {
     const user = userEvent.setup()
     await renderIndividualOfferV2TarifModalites(

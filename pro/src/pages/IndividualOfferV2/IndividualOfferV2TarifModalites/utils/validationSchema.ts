@@ -22,6 +22,10 @@ const MANDATORY_FIELD_ERRORS: Partial<
     path: ['price'],
     message: 'Veuillez renseigner un prix',
   },
+  [FieldEnum.BOOKING_LIMIT]: {
+    path: ['bookingLimitDatetime'],
+    message: 'Veuillez sélectionner une date',
+  },
 }
 
 const getValueAtPath = (values: unknown, path: string[]): unknown =>
@@ -57,7 +61,11 @@ export const getValidationError: z.core.$ZodErrorMap = (issue) => {
 export const zCombinedSchema = zPatchOfferBodyModel
   .extend(zThingStockUpsertBodyModel.shape)
   .extend({
-    bookingLimitDatetime: z.iso.date().nullish().default(null),
+    hasBookingLimit: z.boolean().default(false),
+    bookingLimitDatetime: z
+      .union([z.literal(''), z.iso.date()])
+      .nullish()
+      .default(null),
   })
 
 type ValidationOptions = {
@@ -86,37 +94,48 @@ export const getValidationSchema = (
     ? PRICE_TABLE_ENTRY_MAX_PRICE_IN_XPF
     : PRICE_TABLE_ENTRY_MAX_PRICE_IN_EUR
 
-  return zCombinedSchema
-    .extend({
-      price: z
-        .number({ error: 'Veuillez renseigner un prix' })
-        .min(
-          0,
-          isCaledonian
-            ? 'Le prix ne peut pas être inférieur à 0F'
-            : 'Le prix ne peut pas être inferieur à 0€'
-        )
-        .refine(
-          (price) =>
-            (isCaledonian
-              ? convertEuroToPacificFranc(convertPacificFrancToEuro(price))
-              : price) <= maxPrice,
-          `Veuillez renseigner un prix inférieur à ${maxPrice} ${isCaledonian ? 'F' : '€'}`
-        ),
-      quantity: z
-        .number()
-        .min(minQuantity, minQuantityMessage)
-        .nullish()
-        .pipe(zThingStockUpsertBodyModel.shape.quantity),
-    })
-    .superRefine((values, ctx) => {
-      for (const field of mandatoryFields) {
-        const fieldError = MANDATORY_FIELD_ERRORS[field as FieldEnum]
-        if (fieldError && isEmpty(getValueAtPath(values, fieldError.path))) {
-          ctx.addIssue({ code: 'custom', ...fieldError })
-        }
+  const schema = zCombinedSchema.extend({
+    price: z
+      .number({ error: 'Veuillez renseigner un prix' })
+      .min(
+        0,
+        isCaledonian
+          ? 'Le prix ne peut pas être inférieur à 0F'
+          : 'Le prix ne peut pas être inferieur à 0€'
+      )
+      .refine(
+        (price) =>
+          (isCaledonian
+            ? convertEuroToPacificFranc(convertPacificFrancToEuro(price))
+            : price) <= maxPrice,
+        `Veuillez renseigner un prix inférieur à ${maxPrice} ${isCaledonian ? 'F' : '€'}`
+      ),
+    quantity: z
+      .number()
+      .min(minQuantity, minQuantityMessage)
+      .nullish()
+      .pipe(zThingStockUpsertBodyModel.shape.quantity),
+  })
+
+  const fieldsToValidate = new Set([
+    ...mandatoryFields,
+    FieldEnum.BOOKING_LIMIT,
+  ])
+  return [...fieldsToValidate].reduce((currentSchema, field) => {
+    const fieldError = MANDATORY_FIELD_ERRORS[field as FieldEnum]
+    if (!fieldError) {
+      return currentSchema
+    }
+    return currentSchema.refine(
+      (values) =>
+        (field === FieldEnum.BOOKING_LIMIT && !values.hasBookingLimit) ||
+        !isEmpty(getValueAtPath(values, fieldError.path)),
+      {
+        ...fieldError,
+        when: ({ value }) => typeof value === 'object' && value !== null,
       }
-    })
+    )
+  }, schema)
 }
 
 export type TarifModalitesFormInputValues = z.input<

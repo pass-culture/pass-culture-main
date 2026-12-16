@@ -90,9 +90,6 @@ const IndividualOfferV2TarifModalites = () => {
       })
     : undefined
   const [isNotify, setIsNotify] = useState(Boolean(initialValues?.bookingEmail))
-  const [hasBookingLimit, setHasBookingLimit] = useState(
-    Boolean(initialValues?.bookingLimitDatetime)
-  )
 
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -138,10 +135,10 @@ const IndividualOfferV2TarifModalites = () => {
 
     form.reset(values, { keepDirtyValues: true })
     setIsNotify(Boolean(values.bookingEmail))
-    setHasBookingLimit(Boolean(values.bookingLimitDatetime))
   }, [form.reset, getStocksQuery.data, offer, selectedPartnerVenue])
 
   const bookingLimitDatetimeField = form.register('bookingLimitDatetime')
+  const hasBookingLimit = form.watch('hasBookingLimit')
 
   const onSubmit = async (
     formValues: TarifModalitesFormValues
@@ -177,7 +174,7 @@ const IndividualOfferV2TarifModalites = () => {
             formValues,
             offer.id,
             departementCode,
-            hasBookingLimit,
+            formValues.hasBookingLimit,
             selectedPartnerVenue.isCaledonian
           ),
         }),
@@ -306,7 +303,13 @@ const IndividualOfferV2TarifModalites = () => {
                     ]}
                     checkedOption={hasBookingLimit ? 'yes' : 'no'}
                     onChange={(e) =>
-                      setHasBookingLimit(e.target.value === 'yes')
+                      form.setValue(
+                        'hasBookingLimit',
+                        e.target.value === 'yes',
+                        {
+                          shouldDirty: true,
+                        }
+                      )
                     }
                   />
                 </FormLayout.Row>

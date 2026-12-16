@@ -59,6 +59,7 @@ export function getInitialValues({
       ? convertEuroToPacificFranc(stock?.price ?? 0)
       : (stock?.price ?? 0),
     quantity: stock?.quantity ?? null,
+    hasBookingLimit: Boolean(stock?.bookingLimitDatetime),
     bookingLimitDatetime: stock?.bookingLimitDatetime
       ? format(
           getLocalDepartementDateTimeFromUtc(
