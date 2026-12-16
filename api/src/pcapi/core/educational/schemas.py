@@ -302,8 +302,18 @@ class EducationalBookingResponse(AdageBaseResponseModel):
         allow_population_by_field_name = True
 
 
-class EducationalBookingEdition(EducationalBookingResponse):
-    updatedFields: list[str] = Field(description="List of fields updated")
+class EducationalBookingEdition(EducationalBookingResponseV2):
+    updatedFields: list[str] = pydantic_v2.Field(description="List of fields updated")
+
+    # do not name this method `build` as it does not have the same signature as EducationalBookingResponseV2.build
+    @classmethod
+    def build_model(cls, collective_booking: models.CollectiveBooking, updated_fields: list[str]) -> typing.Self:
+        booking_response = EducationalBookingResponseV2.build(collective_booking)
+
+        return cls(
+            **booking_response.model_dump(by_alias=True),
+            updatedFields=updated_fields,
+        )
 
 
 class AdageReimbursementNotification(EducationalBookingResponse):

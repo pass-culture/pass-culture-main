@@ -11,7 +11,7 @@ class AdageSpyClient(AdageClient):
     def notify_prebooking(self, data: schemas.EducationalBookingResponseV2) -> None:
         testing.adage_requests.append({"url": f"{self.base_url}/v1/prereservation", "sent_data": data})
 
-    def notify_offer_or_stock_edition(self, data: schemas.EducationalBookingResponse) -> None:
+    def notify_offer_or_stock_edition(self, data: schemas.EducationalBookingEdition) -> None:
         testing.adage_requests.append({"url": f"{self.base_url}/v1/prereservation-edit", "sent_data": data})
 
     def get_adage_offerer(self, siren: str) -> list[schemas.AdageCulturalPartner]:
