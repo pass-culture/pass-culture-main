@@ -388,9 +388,9 @@ def sync_settlements(from_date: datetime.date, to_date: datetime.date) -> None:
 
                 now = date_utils.get_naive_utc_now()
                 if bank_account.statusHistory:
-                    current_status_history = [
+                    current_status_history = next(
                         history for history in bank_account.statusHistory if history.timespan.upper is None
-                    ][0]
+                    )
                     current_status_history.timespan = db_utils.make_timerange(
                         current_status_history.timespan.lower, now
                     )

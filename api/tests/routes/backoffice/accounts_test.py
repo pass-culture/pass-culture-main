@@ -6423,8 +6423,8 @@ class ListAccountTagsTest(GetEndpointHelper):
         rows = html_parser.extract_table_rows(response.data, parent_class="categories-tab-pane")
         assert len(rows) == 2
         assert {str(category1.id), str(category2.id)} == {e["ID"] for e in rows}
-        row1 = [e for e in rows if e["ID"] == str(category1.id)][0]
-        row2 = [e for e in rows if e["ID"] == str(category2.id)][0]
+        row1 = next(e for e in rows if e["ID"] == str(category1.id))
+        row2 = next(e for e in rows if e["ID"] == str(category2.id))
         assert row1["Nom"] == "tagcat1"
         assert row1["Libellé"] == "Tag catégorie 1"
         assert row2["Nom"] == "tagcat2"
@@ -6488,7 +6488,7 @@ class UpdateAccountTagTest(PostEndpointHelper):
         rows = html_parser.extract_table_rows(response.data)
         assert html_parser.count_table_rows(response.data) == 2
         assert {e["ID"] for e in rows} == {str(tag_to_edit.id), str(tag_not_to_edit.id)}
-        row1 = [e for e in rows if e["ID"] == str(tag_to_edit.id)][0]
+        row1 = next(e for e in rows if e["ID"] == str(tag_to_edit.id))
         assert row1["Nom"] == new_name
         assert row1["Libellé"] == new_label
         assert row1["Description"] == new_description
@@ -6497,7 +6497,7 @@ class UpdateAccountTagTest(PostEndpointHelper):
             category_to_add.label,
         }
 
-        row2 = [e for e in rows if e["ID"] == str(tag_not_to_edit.id)][0]
+        row2 = next(e for e in rows if e["ID"] == str(tag_not_to_edit.id))
         assert row2["Nom"] == tag_not_to_edit.name
 
     def test_update_with_wrong_data(self, authenticated_client):

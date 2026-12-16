@@ -353,11 +353,11 @@ class MovieCalendarTest:
 
         today = date_utils.default_timezone_to_local_datetime(start, "UTC").date()
         tomorrow = date_utils.default_timezone_to_local_datetime(end, "UTC").date()
-        today_screenings = [e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat()][0]
+        today_screenings = next(e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat())
         assert today_screenings == []
-        tomorrow_screenings = [e["screenings"] for e in response.json["calendar"] if e["date"] == tomorrow.isoformat()][
-            0
-        ]
+        tomorrow_screenings = next(
+            e["screenings"] for e in response.json["calendar"] if e["date"] == tomorrow.isoformat()
+        )
         assert tomorrow_screenings == []
 
     def test_screenings_are_sorted_by_distance_then_screening_day(self, client):
@@ -410,10 +410,10 @@ class MovieCalendarTest:
         tomorrow = date_utils.default_timezone_to_local_datetime(
             (date_utils.get_naive_utc_now() + timedelta(days=1)).replace(hour=12), timezone
         ).date()
-        today_screenings = [e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat()][0]
-        tomorrow_screenings = [e["screenings"] for e in response.json["calendar"] if e["date"] == tomorrow.isoformat()][
-            0
-        ]
+        today_screenings = next(e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat())
+        tomorrow_screenings = next(
+            e["screenings"] for e in response.json["calendar"] if e["date"] == tomorrow.isoformat()
+        )
         assert today_screenings[0]["dayScreenings"][0]["stockId"] == today_closest_stock.id
         assert today_screenings[1]["dayScreenings"][0]["stockId"] == today_furthest_stock.id
         assert today_screenings[2]["nextScreening"]["stockId"] == tomorrow_closest_stock.id
@@ -457,7 +457,7 @@ class MovieCalendarTest:
             assert response.status_code == 200
 
         today = date_utils.default_timezone_to_local_datetime(start, address.timezone).date()
-        today_screenings = [e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat()][0]
+        today_screenings = next(e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["stockId"] == first_stock.id
         assert today_screenings[0]["dayScreenings"][1]["stockId"] == last_stock.id
 
@@ -495,17 +495,17 @@ class MovieCalendarTest:
         tomorrow = date_utils.default_timezone_to_local_datetime(
             start + timedelta(days=1, hours=12), address.timezone
         ).date()
-        tomorrow_screenings = [e["screenings"] for e in response.json["calendar"] if e["date"] == tomorrow.isoformat()][
-            0
-        ]
+        tomorrow_screenings = next(
+            e["screenings"] for e in response.json["calendar"] if e["date"] == tomorrow.isoformat()
+        )
         assert tomorrow_screenings[0]["nextScreening"]["stockId"] == earliest_stock.id
 
         in_five_days_local = date_utils.default_timezone_to_local_datetime(
             start + timedelta(days=5, hours=12), address.timezone
         ).date()
-        in_five_days_screenings = [
+        in_five_days_screenings = next(
             e["screenings"] for e in response.json["calendar"] if e["date"] == in_five_days_local.isoformat()
-        ][0]
+        )
         assert in_five_days_screenings[0]["nextScreening"]["stockId"] == earliest_stock.id
 
     def test_screenings_are_within_around_radius(self, client):
@@ -544,7 +544,7 @@ class MovieCalendarTest:
         today = date_utils.default_timezone_to_local_datetime(
             date_utils.get_naive_utc_now().replace(hour=12), timezone
         ).date()
-        today_screenings = [e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat()][0]
+        today_screenings = next(e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat())
         assert len(today_screenings) == 1
         assert len(today_screenings[0]["dayScreenings"]) == 1
         assert today_screenings[0]["distance"] < 10_000
@@ -580,7 +580,7 @@ class MovieCalendarTest:
         today = date_utils.default_timezone_to_local_datetime(
             date_utils.get_naive_utc_now().replace(hour=12), timezone
         ).date()
-        today_screenings = [e["screenings"] for e in calendar if e["date"] == today.isoformat()][0]
+        today_screenings = next(e["screenings"] for e in calendar if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "STOCK_IS_SOLD_OUT"
         assert today_screenings[0]["nextScreening"]["bookability"] == "STOCK_IS_SOLD_OUT"
 
@@ -615,7 +615,7 @@ class MovieCalendarTest:
         today = date_utils.default_timezone_to_local_datetime(
             date_utils.get_naive_utc_now().replace(hour=12), address.timezone
         ).date()
-        today_screenings = [e["screenings"] for e in calendar if e["date"] == today.isoformat()][0]
+        today_screenings = next(e["screenings"] for e in calendar if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "STOCK_BOOKING_IS_DISABLED"
         assert today_screenings[0]["nextScreening"]["bookability"] == "STOCK_BOOKING_IS_DISABLED"
 
@@ -698,7 +698,7 @@ class MovieCalendarTest:
         ).date()
 
         assert [start_date_day.isoformat(), end_date_day.isoformat()] == [e["date"] for e in calendar]
-        today_screenings = [e for e in calendar if e["date"] == start_date_day.isoformat()][0]["screenings"]
+        today_screenings = next(e for e in calendar if e["date"] == start_date_day.isoformat())["screenings"]
         assert len(today_screenings) == 1
         today_day_screenings = today_screenings[0]["dayScreenings"]
         assert len(today_day_screenings) == 1
@@ -706,7 +706,7 @@ class MovieCalendarTest:
         assert today_day_screening["stockId"] == stock.id
         assert today_day_screening["beginningDatetime"] == tz_aware_beginning_datetime.isoformat()
 
-        tomorrow_screenings = [e for e in calendar if e["date"] == end_date_day.isoformat()][0]["screenings"]
+        tomorrow_screenings = next(e for e in calendar if e["date"] == end_date_day.isoformat())["screenings"]
         assert len(tomorrow_screenings) == 1
         tomorrow_day_screenings = tomorrow_screenings[0]["dayScreenings"]
         assert len(tomorrow_day_screenings) == 0
@@ -753,14 +753,14 @@ class MovieCalendarTest:
         ).date()
         assert [today.isoformat(), tomorrow.isoformat()] == [e["date"] for e in calendar]
 
-        today_screenings = [e for e in calendar if e["date"] == today.isoformat()][0]["screenings"]
+        today_screenings = next(e for e in calendar if e["date"] == today.isoformat())["screenings"]
         assert len(today_screenings) == 1
         today_day_screenings = today_screenings[0]["dayScreenings"]
         assert len(today_day_screenings) == 1
         today_day_screening = today_day_screenings[0]
         assert today_day_screening["stockId"] == future_stock.id
 
-        tomorrow_screenings = [e for e in calendar if e["date"] == tomorrow.isoformat()][0]["screenings"]
+        tomorrow_screenings = next(e for e in calendar if e["date"] == tomorrow.isoformat())["screenings"]
         assert len(tomorrow_screenings) == 1
         tomorrow_day_screenings = tomorrow_screenings[0]["dayScreenings"]
         assert len(tomorrow_day_screenings) == 0
@@ -942,7 +942,7 @@ class MovieCalendarForUserTest:
             assert response.status_code == 200
 
         today = date_utils.default_timezone_to_local_datetime(date_utils.get_naive_utc_now(), address.timezone).date()
-        today_screenings = [e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat()][0]
+        today_screenings = next(e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "STOCK_IS_SOLD_OUT"
 
     @pytest.mark.features(DISABLE_BOOST_EXTERNAL_BOOKINGS=True)
@@ -979,7 +979,7 @@ class MovieCalendarForUserTest:
             assert response.status_code == 200
 
         today = date_utils.default_timezone_to_local_datetime(date_utils.get_naive_utc_now(), address.timezone).date()
-        today_screenings = [e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat()][0]
+        today_screenings = next(e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "STOCK_BOOKING_IS_DISABLED"
 
     def test_when_user_cannot_book(self, client):
@@ -1012,7 +1012,7 @@ class MovieCalendarForUserTest:
             assert response.status_code == 200
 
         today = date_utils.default_timezone_to_local_datetime(date_utils.get_naive_utc_now(), address.timezone).date()
-        today_screenings = [e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat()][0]
+        today_screenings = next(e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "USER_CANNOT_BOOK"
 
     def test_when_user_has_not_enough_credit(self, client):
@@ -1047,7 +1047,7 @@ class MovieCalendarForUserTest:
             assert response.status_code == 200
 
         today = date_utils.default_timezone_to_local_datetime(date_utils.get_naive_utc_now(), address.timezone).date()
-        today_screenings = [e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat()][0]
+        today_screenings = next(e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "USER_HAS_INSUFFICIENT_CREDIT"
 
     def test_when_user_has_already_booked_offer(self, client):
@@ -1083,7 +1083,7 @@ class MovieCalendarForUserTest:
             assert response.status_code == 200
 
         today = date_utils.default_timezone_to_local_datetime(date_utils.get_naive_utc_now(), address.timezone).date()
-        today_screenings = [e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat()][0]
+        today_screenings = next(e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "USER_HAS_ALREADY_BOOKED_OFFER"
 
     def test_when_user_has_already_booked_related_offer(self, client):
@@ -1119,7 +1119,7 @@ class MovieCalendarForUserTest:
             assert response.status_code == 200
 
         today = date_utils.default_timezone_to_local_datetime(date_utils.get_naive_utc_now(), address.timezone).date()
-        today_screenings = [e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat()][0]
+        today_screenings = next(e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "USER_HAS_ALREADY_BOOKED_RELATED_OFFER"
 
     def test_bookability_finish_subscription_required(self, client):
@@ -1155,7 +1155,7 @@ class MovieCalendarForUserTest:
             assert response.status_code == 200
 
         today = date_utils.default_timezone_to_local_datetime(date_utils.get_naive_utc_now(), address.timezone).date()
-        today_screenings = [e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat()][0]
+        today_screenings = next(e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "FINISH_SUBSCRIPTION_REQUIRED"
 
     def test_bookability_user_application_still_processing(self, client):
@@ -1211,7 +1211,7 @@ class MovieCalendarForUserTest:
             assert response.status_code == 200
 
         today = date_utils.default_timezone_to_local_datetime(date_utils.get_naive_utc_now(), address.timezone).date()
-        today_screenings = [e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat()][0]
+        today_screenings = next(e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "USER_APPLICATION_STILL_PROCESSING"
 
     def test_bookability_user_application_has_error(self, client):
@@ -1268,7 +1268,7 @@ class MovieCalendarForUserTest:
             assert response.status_code == 200
 
         today = date_utils.default_timezone_to_local_datetime(date_utils.get_naive_utc_now(), address.timezone).date()
-        today_screenings = [e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat()][0]
+        today_screenings = next(e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "USER_HAS_APPLICATION_ERROR"
 
     @pytest.mark.parametrize(
@@ -1482,9 +1482,9 @@ class VenueMovieCalendarTest:
         movie_day = date_utils.default_timezone_to_local_datetime(
             beginning_datetime, venue.offererAddress.address.timezone
         ).date()
-        movie_day_screenings = [
+        movie_day_screenings = next(
             e["screenings"] for e in response.json["calendar"] if e["date"] == movie_day.isoformat()
-        ][0]
+        )
         assert movie_day_screenings[0]["dayScreenings"][0]["stockId"] == most_booked_stock.id
         assert movie_day_screenings[1]["dayScreenings"][0]["stockId"] == least_booked_stock.id
 
@@ -1511,7 +1511,7 @@ class VenueMovieCalendarTest:
             assert response.status_code == 200
 
         day = date_utils.default_timezone_to_local_datetime(tomorrow, offer.offererAddress.address.timezone).date()
-        tomorrow_screenings = [e["screenings"] for e in response.json["calendar"] if e["date"] == day.isoformat()][0]
+        tomorrow_screenings = next(e["screenings"] for e in response.json["calendar"] if e["date"] == day.isoformat())
         assert tomorrow_screenings[0]["dayScreenings"][0]["stockId"] == first_screened_stock.id
         assert tomorrow_screenings[0]["dayScreenings"][1]["stockId"] == last_screened_stock.id
 
@@ -1542,8 +1542,8 @@ class VenueMovieCalendarTest:
         in_three_days_day = date_utils.default_timezone_to_local_datetime(
             in_three_days, offer.offererAddress.address.timezone
         ).date()
-        in_two_days_screenings = [e["screenings"] for e in calendar if e["date"] == in_two_days_day.isoformat()][0]
-        in_three_days_screenings = [e["screenings"] for e in calendar if e["date"] == in_three_days_day.isoformat()][0]
+        in_two_days_screenings = next(e["screenings"] for e in calendar if e["date"] == in_two_days_day.isoformat())
+        in_three_days_screenings = next(e["screenings"] for e in calendar if e["date"] == in_three_days_day.isoformat())
         assert in_two_days_screenings[0]["nextScreening"]["stockId"] == tomorrow_stock.id
         assert in_three_days_screenings[0]["nextScreening"]["stockId"] == tomorrow_stock.id
 
@@ -1584,7 +1584,7 @@ class VenueMovieCalendarTest:
         today = date_utils.default_timezone_to_local_datetime(
             date_utils.get_naive_utc_now(), stock.offer.offererAddress.address.timezone
         ).date()
-        today_screenings = [e["screenings"] for e in calendar if e["date"] == today.isoformat()][0]
+        today_screenings = next(e["screenings"] for e in calendar if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "STOCK_IS_SOLD_OUT"
         assert today_screenings[0]["nextScreening"]["bookability"] == "STOCK_IS_SOLD_OUT"
 
@@ -1610,7 +1610,7 @@ class VenueMovieCalendarTest:
         today = date_utils.default_timezone_to_local_datetime(
             date_utils.get_naive_utc_now(), stock.offer.offererAddress.address.timezone
         ).date()
-        today_screenings = [e["screenings"] for e in calendar if e["date"] == today.isoformat()][0]
+        today_screenings = next(e["screenings"] for e in calendar if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "STOCK_BOOKING_IS_DISABLED"
         assert today_screenings[0]["nextScreening"]["bookability"] == "STOCK_BOOKING_IS_DISABLED"
 
@@ -1645,14 +1645,14 @@ class VenueMovieCalendarTest:
         start_date_day = date_utils.default_timezone_to_local_datetime(start_date, address.timezone).date()
         end_date_day = date_utils.default_timezone_to_local_datetime(end_date, address.timezone).date()
         assert [start_date_day.isoformat(), end_date_day.isoformat()] == [e["date"] for e in calendar]
-        today_screenings = [e for e in calendar if e["date"] == start_date.date().isoformat()][0]["screenings"]
+        today_screenings = next(e for e in calendar if e["date"] == start_date.date().isoformat())["screenings"]
         assert len(today_screenings) == 1
         today_day_screenings = today_screenings[0]["dayScreenings"]
         assert len(today_day_screenings) == 1
         today_day_screening = today_day_screenings[0]
         assert today_day_screening["stockId"] == stock.id
 
-        tomorrow_screenings = [e for e in calendar if e["date"] == end_date.date().isoformat()][0]["screenings"]
+        tomorrow_screenings = next(e for e in calendar if e["date"] == end_date.date().isoformat())["screenings"]
         assert len(tomorrow_screenings) == 1
         tomorrow_day_screenings = tomorrow_screenings[0]["dayScreenings"]
         assert len(tomorrow_day_screenings) == 0
@@ -1693,14 +1693,14 @@ class VenueMovieCalendarTest:
         tomorrow_date = date_utils.default_timezone_to_local_datetime(end_date, address.timezone).date()
         assert [today_date.isoformat(), tomorrow_date.isoformat()] == [e["date"] for e in calendar]
 
-        today_screenings = [e for e in calendar if e["date"] == today_date.isoformat()][0]["screenings"]
+        today_screenings = next(e for e in calendar if e["date"] == today_date.isoformat())["screenings"]
         assert len(today_screenings) == 1
         today_day_screenings = today_screenings[0]["dayScreenings"]
         assert len(today_day_screenings) == 1
         today_day_screening = today_day_screenings[0]
         assert today_day_screening["stockId"] == future_stock.id
 
-        tomorrow_screenings = [e for e in calendar if e["date"] == tomorrow_date.isoformat()][0]["screenings"]
+        tomorrow_screenings = next(e for e in calendar if e["date"] == tomorrow_date.isoformat())["screenings"]
         assert len(tomorrow_screenings) == 1
         tomorrow_day_screenings = tomorrow_screenings[0]["dayScreenings"]
         assert len(tomorrow_day_screenings) == 0
@@ -1866,7 +1866,7 @@ class VenueMovieCalendarForUserTest:
         today = date_utils.default_timezone_to_local_datetime(
             date_utils.get_naive_utc_now(), stock.offer.offererAddress.address.timezone
         ).date()
-        today_screenings = [e["screenings"] for e in calendar if e["date"] == today.isoformat()][0]
+        today_screenings = next(e["screenings"] for e in calendar if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "STOCK_IS_SOLD_OUT"
         assert today_screenings[0]["nextScreening"]["bookability"] == "STOCK_IS_SOLD_OUT"
 
@@ -1897,7 +1897,7 @@ class VenueMovieCalendarForUserTest:
         today = date_utils.default_timezone_to_local_datetime(
             date_utils.get_naive_utc_now(), stock.offer.offererAddress.address.timezone
         ).date()
-        today_screenings = [e["screenings"] for e in calendar if e["date"] == today.isoformat()][0]
+        today_screenings = next(e["screenings"] for e in calendar if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "STOCK_BOOKING_IS_DISABLED"
         assert today_screenings[0]["nextScreening"]["bookability"] == "STOCK_BOOKING_IS_DISABLED"
 
@@ -1926,7 +1926,7 @@ class VenueMovieCalendarForUserTest:
         today = date_utils.default_timezone_to_local_datetime(
             date_utils.get_naive_utc_now(), stock.offer.offererAddress.address.timezone
         ).date()
-        today_screenings = [e["screenings"] for e in calendar if e["date"] == today.isoformat()][0]
+        today_screenings = next(e["screenings"] for e in calendar if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "USER_CANNOT_BOOK"
         assert today_screenings[0]["nextScreening"]["bookability"] == "USER_CANNOT_BOOK"
 
@@ -1954,7 +1954,7 @@ class VenueMovieCalendarForUserTest:
         today = date_utils.default_timezone_to_local_datetime(
             date_utils.get_naive_utc_now(), stock.offer.offererAddress.address.timezone
         ).date()
-        today_screenings = [e["screenings"] for e in calendar if e["date"] == today.isoformat()][0]
+        today_screenings = next(e["screenings"] for e in calendar if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "FINISH_SUBSCRIPTION_REQUIRED"
 
     def test_bookability_user_application_still_processing(self, client):
@@ -2000,7 +2000,7 @@ class VenueMovieCalendarForUserTest:
         today = date_utils.default_timezone_to_local_datetime(
             date_utils.get_naive_utc_now(), stock.offer.offererAddress.address.timezone
         ).date()
-        today_screenings = [e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat()][0]
+        today_screenings = next(e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "USER_APPLICATION_STILL_PROCESSING"
 
     def test_bookability_user_application_has_error(self, client):
@@ -2046,7 +2046,7 @@ class VenueMovieCalendarForUserTest:
         today = date_utils.default_timezone_to_local_datetime(
             date_utils.get_naive_utc_now(), stock.offer.offererAddress.address.timezone
         ).date()
-        today_screenings = [e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat()][0]
+        today_screenings = next(e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "USER_HAS_APPLICATION_ERROR"
 
     def test_bookability_user_has_already_booked_offer(self, client):
@@ -2075,7 +2075,7 @@ class VenueMovieCalendarForUserTest:
         today = date_utils.default_timezone_to_local_datetime(
             date_utils.get_naive_utc_now(), stock.offer.offererAddress.address.timezone
         ).date()
-        today_screenings = [e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat()][0]
+        today_screenings = next(e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "USER_HAS_ALREADY_BOOKED_OFFER"
 
     def test_bookability_user_has_already_booked_related_offer(self, client):
@@ -2104,7 +2104,7 @@ class VenueMovieCalendarForUserTest:
         today = date_utils.default_timezone_to_local_datetime(
             date_utils.get_naive_utc_now(), stock.offer.offererAddress.address.timezone
         ).date()
-        today_screenings = [e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat()][0]
+        today_screenings = next(e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "USER_HAS_ALREADY_BOOKED_RELATED_OFFER"
 
     def test_returns_404_if_venue_not_found(self, client):
@@ -2150,14 +2150,14 @@ class VenueMovieCalendarForUserTest:
         ).date()
         assert len(calendar) == 2
         assert [start_date_day.isoformat(), end_date_day.isoformat()] == [e["date"] for e in calendar]
-        today_screenings = [e for e in calendar if e["date"] == start_date_day.isoformat()][0]["screenings"]
+        today_screenings = next(e for e in calendar if e["date"] == start_date_day.isoformat())["screenings"]
         assert len(today_screenings) == 1
         today_day_screenings = today_screenings[0]["dayScreenings"]
         assert len(today_day_screenings) == 1
         today_day_screening = today_day_screenings[0]
         assert today_day_screening["stockId"] == stock.id
 
-        tomorrow_screenings = [e for e in calendar if e["date"] == end_date_day.isoformat()][0]["screenings"]
+        tomorrow_screenings = next(e for e in calendar if e["date"] == end_date_day.isoformat())["screenings"]
         assert len(tomorrow_screenings) == 1
         tomorrow_day_screenings = tomorrow_screenings[0]["dayScreenings"]
         assert len(tomorrow_day_screenings) == 0

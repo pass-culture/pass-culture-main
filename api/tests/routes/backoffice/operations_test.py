@@ -553,8 +553,8 @@ class GetEventDetailsTest(GetEndpointHelper):
         rows = html_parser.extract_table_rows(response.data, td_text_only=False)
         assert len(rows) == 2
         assert {self._extract_user_id_from_cell(e["Candidat"]) for e in rows} == {str(user1.id), str(user2.id)}
-        tags1 = [r["Tags"] for r in rows if self._extract_user_id_from_cell(r["Candidat"]) == str(user1.id)][0]
-        tags2 = [r["Tags"] for r in rows if self._extract_user_id_from_cell(r["Candidat"]) == str(user2.id)][0]
+        tags1 = next(r["Tags"] for r in rows if self._extract_user_id_from_cell(r["Candidat"]) == str(user1.id))
+        tags2 = next(r["Tags"] for r in rows if self._extract_user_id_from_cell(r["Candidat"]) == str(user2.id))
         assert set(html_parser.extract_badges(tags1.decode())) == {"tag1", "Tag 2"}
         assert html_parser.filter_whitespaces(tags2.text) == ""
 

@@ -753,11 +753,11 @@ class ListUserProfileRefreshCampaignTest(GetEndpointWithoutPermissionHelper):
         assert len(rows) == 2
         assert {r["Id"] for r in rows} == {str(campaign1.id), str(campaign2.id)}
 
-        row1 = [r for r in rows if r["Id"] == str(campaign1.id)][0]
+        row1 = next(r for r in rows if r["Id"] == str(campaign1.id))
         assert row1["Date de référence"] == "01/01/2026 à 02h01"
         assert row1["Active"] == "Oui"
 
-        row2 = [r for r in rows if r["Id"] == str(campaign2.id)][0]
+        row2 = next(r for r in rows if r["Id"] == str(campaign2.id))
         assert row2["Date de référence"] == "01/01/2027 à 02h01"
         assert row2["Active"] == "Non"
 
@@ -879,8 +879,8 @@ class CreateUserProfileRefreshCampaignTest(PostEndpointHelper):
         assert response.status_code == 200
         campaigns = db.session.query(users_models.UserProfileRefreshCampaign).all()
         assert len(campaigns) == 2
-        new_campaign = [e for e in campaigns if e.id != existing_campaign.id][0]
-        existing_campaign = [e for e in campaigns if e.id == existing_campaign.id][0]
+        new_campaign = next(e for e in campaigns if e.id != existing_campaign.id)
+        existing_campaign = next(e for e in campaigns if e.id == existing_campaign.id)
         assert new_campaign.isActive is True
         assert existing_campaign.isActive is False
 

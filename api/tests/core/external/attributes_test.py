@@ -48,7 +48,9 @@ def test_update_pro_attributes_exception_fills_backup(mock_get_pro_attributes, a
         with pytest.raises(ValueError):
             update_pro_attributes()
 
-    email_that_failed = [record.extra["email"] for record in caplog.records if record.extra.get("email") is not None][0]
+    email_that_failed = next(
+        record.extra["email"] for record in caplog.records if record.extra.get("email") is not None
+    )
 
     assert app.redis_client.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {
         "bienvenue@example.com",

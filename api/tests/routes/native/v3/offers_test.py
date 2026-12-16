@@ -140,10 +140,10 @@ class OffersV3Test:
             expired_stock.id,
             exhausted_stock.id,
         }
-        stock1 = [e for e in response.json["stocks"] if e["id"] == bookable_stock.id][0]
-        stock2 = [e for e in response.json["stocks"] if e["id"] == another_bookable_stock.id][0]
-        stock3 = [e for e in response.json["stocks"] if e["id"] == expired_stock.id][0]
-        stock4 = [e for e in response.json["stocks"] if e["id"] == exhausted_stock.id][0]
+        stock1 = next(e for e in response.json["stocks"] if e["id"] == bookable_stock.id)
+        stock2 = next(e for e in response.json["stocks"] if e["id"] == another_bookable_stock.id)
+        stock3 = next(e for e in response.json["stocks"] if e["id"] == expired_stock.id)
+        stock4 = next(e for e in response.json["stocks"] if e["id"] == exhausted_stock.id)
         assert stock1 == {
             "id": bookable_stock.id,
             "price": 1234,

@@ -1051,7 +1051,7 @@ class UpdateVenueTest(PostEndpointHelper):
         assert len(venue.action_history) == 2
 
         # Check the venue update action
-        update_action = [action for action in venue.action_history if action.extraData["modified_info"].get("name")][0]
+        update_action = next(action for action in venue.action_history if action.extraData["modified_info"].get("name"))
         update_snapshot = update_action.extraData["modified_info"]
         assert update_snapshot["bookingEmail"]["new_info"] == data["booking_email"]
         assert update_snapshot["offererAddress.address.street"]["new_info"] == data["street"]
@@ -1066,11 +1066,11 @@ class UpdateVenueTest(PostEndpointHelper):
         # probably not asynchronously but ends up with unpredictable results.
         # Slug could be either mon-lieu-chez-acceslibre or whatever the original slug was.
         assert data["acceslibre_url"] is None
-        acceslibre_action = [
+        acceslibre_action = next(
             action
             for action in venue.action_history
             if action.extraData["modified_info"].get("accessibilityProvider.externalAccessibilityId")
-        ][0]
+        )
         acceslibre_snapshot = acceslibre_action.extraData["modified_info"]
         assert (
             acceslibre_snapshot["accessibilityProvider.externalAccessibilityId"]["new_info"]
@@ -1125,7 +1125,7 @@ class UpdateVenueTest(PostEndpointHelper):
         offerer_address = db.session.query(offerers_models.OffererAddress).one()
         assert venue.offererAddress == offerer_address
         assert len(venue.action_history) == 2
-        update_action = [action for action in venue.action_history if action.extraData["modified_info"].get("name")][0]
+        update_action = next(action for action in venue.action_history if action.extraData["modified_info"].get("name"))
         update_snapshot = update_action.extraData["modified_info"]
 
         assert update_snapshot["bookingEmail"]["new_info"] == data["booking_email"]
