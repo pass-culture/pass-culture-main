@@ -77,7 +77,7 @@ def cancel_collective_booking(booking_id: int) -> None:
     on_commit(
         partial(
             educational_api_booking.notify_redactor_that_booking_has_been_cancelled,
-            schemas.EducationalBookingResponseV2.build(booking),
+            schemas.EducationalBookingResponse.build(booking),
         ),
     )
     educational_api_booking.notify_pro_that_booking_has_been_cancelled(booking)

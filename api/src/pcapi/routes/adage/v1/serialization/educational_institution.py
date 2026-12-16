@@ -2,7 +2,7 @@ import typing
 
 import pydantic
 
-from pcapi.routes.adage.v1.serialization.collective_booking import EducationalBookingResponse
+from pcapi.routes.adage.v1.serialization.collective_booking import EducationalBookingResponseModel
 from pcapi.routes.adage.v1.serialization.educational_deposit import EducationalDepositPeriodResponse
 from pcapi.routes.serialization import HttpBodyModel
 
@@ -27,7 +27,7 @@ class EducationalInstitutionDepositResponse(HttpBodyModel):
 
 
 class EducationalInstitutionResponse(HttpBodyModel):
-    prebookings: list[EducationalBookingResponse]
+    prebookings: list[EducationalBookingResponseModel]
     deposits: list[EducationalInstitutionDepositResponse]
 
     model_config = pydantic.ConfigDict(title="School response model")
@@ -35,6 +35,6 @@ class EducationalInstitutionResponse(HttpBodyModel):
     @classmethod
     def build(cls, prebookings: list["CollectiveBooking"], deposits: list["EducationalDeposit"]) -> typing.Self:
         return cls(
-            prebookings=[EducationalBookingResponse.build(booking) for booking in prebookings],
+            prebookings=[EducationalBookingResponseModel.build(booking) for booking in prebookings],
             deposits=[EducationalInstitutionDepositResponse.build(deposit) for deposit in deposits],
         )
