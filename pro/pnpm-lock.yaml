@@ -235,8 +235,8 @@ importers:
         specifier: 1.19.14
         version: 1.19.14(@algolia/client-search@5.65.1)(algoliasearch@5.65.1)
       '@firebase/analytics':
-        specifier: 0.10.26
-        version: 0.10.26(@firebase/app@0.16.8)
+        specifier: 0.10.27
+        version: 0.10.27(@firebase/app@0.16.8)
       '@firebase/app':
         specifier: 0.16.8
         version: 0.16.8
@@ -944,8 +944,8 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@firebase/analytics@0.10.26':
-    resolution: {integrity: sha512-YHAOFUowOicn3LIc1j/xmHQV/a8avT+lZTs1gs0l87CXbiG7JOosKZiYct9nKIlpwZl+9xb9sUiw0oXl2YKTUw==}
+  '@firebase/analytics@0.10.27':
+    resolution: {integrity: sha512-RTglABwfhWoa6smZiDgjioDi5G+D7QfGU6/PMaU8BdFt6VeRMETpdJK2VluKeZwdQBU1WWgWlGWEpZHV2I369Q==}
     peerDependencies:
       '@firebase/app': 0.x
 
@@ -963,6 +963,11 @@ packages:
 
   '@firebase/installations@0.6.24':
     resolution: {integrity: sha512-Ui52ey8wHoWqkBbXRKJEKYWylI0JZogZmoLS+o8Anh1bxWtK27ZYjLla1UJAAdC5DCKLJ2qAp0VpJOjg8VOX1g==}
+    peerDependencies:
+      '@firebase/app': 0.x
+
+  '@firebase/installations@0.6.25':
+    resolution: {integrity: sha512-FY8+T2unLWEhyO3j9gdUV1/alEBjuN96jbl+KrgHXChGdgKtTdB9Imd14Ya+VXaZimi2H2gtR33fXVLPtl+UEg==}
     peerDependencies:
       '@firebase/app': 0.x
 
@@ -4919,13 +4924,13 @@ snapshots:
 
   '@exodus/bytes@1.16.0': {}
 
-  '@firebase/analytics@0.10.26(@firebase/app@0.16.8)':
+  '@firebase/analytics@0.10.27(@firebase/app@0.16.8)':
     dependencies:
       '@firebase/app': 0.16.8
-      '@firebase/component': 0.7.5
-      '@firebase/installations': 0.6.24(@firebase/app@0.16.8)
+      '@firebase/component': 0.7.6
+      '@firebase/installations': 0.6.25(@firebase/app@0.16.8)
       '@firebase/logger': 0.5.2
-      '@firebase/util': 1.15.3
+      '@firebase/util': 1.15.4
       tslib: 2.9.1
 
   '@firebase/app@0.16.8':
@@ -4951,6 +4956,14 @@ snapshots:
       '@firebase/app': 0.16.8
       '@firebase/component': 0.7.5
       '@firebase/util': 1.15.3
+      idb: 7.1.1
+      tslib: 2.9.1
+
+  '@firebase/installations@0.6.25(@firebase/app@0.16.8)':
+    dependencies:
+      '@firebase/app': 0.16.8
+      '@firebase/component': 0.7.6
+      '@firebase/util': 1.15.4
       idb: 7.1.1
       tslib: 2.9.1
 
