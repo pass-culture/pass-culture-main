@@ -99,8 +99,8 @@ class TransactionalEmail(Enum):
     UBBLE_KO_REMINDER_ID_CHECK_UNPROCESSABLE = models.Template(id_prod=823, id_not_prod=115)
 
     # MULTI-FACTOR AUTHENTICATION
-    MFA_OTP_CHALLENGE = models.Template(id_prod=1743, id_not_prod=220)
-    MFA_FAILED = models.Template(id_prod=1744, id_not_prod=221)
+    MFA_OTP_CHALLENGE = models.Template(id_prod=1743, id_not_prod=220, use_priority_queue=True)
+    MFA_FAILED = models.Template(id_prod=1744, id_not_prod=221, use_priority_queue=True)
 
     # PRO EMAIL
     BOOKING_CANCELLATION_BY_BENEFICIARY_TO_PRO = models.TemplatePro(id_prod=39, id_not_prod=38)
