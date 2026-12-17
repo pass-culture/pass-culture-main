@@ -2173,7 +2173,7 @@ requires-dist = [
     { name = "pypdf", specifier = "==7.3.0" },
     { name = "pyproj", specifier = "==3.8.0" },
     { name = "pysaml2", specifier = "==7.5.0" },
-    { name = "pyshp", specifier = "==3.1.11" },
+    { name = "pyshp", specifier = "==3.1.14" },
     { name = "python-dateutil", specifier = "==2.9.0.post0" },
     { name = "python-dotenv", specifier = "==1.2.4" },
     { name = "pytz", specifier = "==2026.6" },
@@ -2794,11 +2794,11 @@ wheels = [
 
 [[package]]
 name = "pyshp"
-version = "3.1.11"
+version = "3.1.14"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/ca/45/aad73599be35183c402d72a104c22347dc9005210556914d8f1b0b60bfb8/pyshp-3.1.11.tar.gz", hash = "sha256:0af49e3eb51479567b9ca47bcf65a914cda6bf2883807f9e38c4e73af974c164", size = 2274449, upload-time = "2026-12-01T19:02:23.165Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/50/f8/9aa90eb383625fc7044fa7d04d4633331cc774fbdc41e1bc8fb6c7061900/pyshp-3.1.14.tar.gz", hash = "sha256:a579cfbba7d3e25704d1fd47889c93c6e8f6bd08a359c231d06b6c9718042aa8", size = 2277917, upload-time = "2026-12-09T15:01:56.01Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ab/a9/5c05f15802f9d0d15718cd92b3ac2c108ea29bf9b372c599a62989dfcac5/pyshp-3.1.11-py3-none-any.whl", hash = "sha256:0271689ce4921d076ba01973b9a2838bcdbeafb8cb329049cc394d7207bae636", size = 77211, upload-time = "2026-12-01T19:02:21.774Z" },
+    { url = "https://files.pythonhosted.org/packages/55/4b/bc9d123eceb82514ef1bbe6e75cb32333384faa5e6a182e27d8ea0fd5447/pyshp-3.1.14-py3-none-any.whl", hash = "sha256:b85de9945a1a61b82ff403b3314afd63e32a8a1df9fe7174d3099f2d9a8ef37e", size = 79068, upload-time = "2026-12-09T15:01:54.626Z" },
 ]
 
 [[package]]
