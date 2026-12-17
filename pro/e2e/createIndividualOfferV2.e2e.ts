@@ -63,6 +63,10 @@ test.describe('Create individual offers with nature and format (WIP_NFD)', () =>
       /\/offre\/individuelle\/v2\/\d+\/creation\/tarifs-modalites$/
     )
     await expect(page.getByText(NATURE_FORMAT_TAG)).toBeVisible()
+    await page
+      .getByLabel(/Prix \(en €\)/)
+      .first()
+      .fill('12')
     await clickSaveAndContinue(page)
 
     await expectSummaryPage(page)
@@ -125,6 +129,10 @@ test.describe('Create individual offers with nature and format (WIP_NFD)', () =>
       page.waitForResponse(isPostOfferResponse),
       clickSaveAndContinue(page),
     ])
+    await page
+      .getByLabel(/Prix \(en €\)/)
+      .first()
+      .fill('12')
     await clickSaveAndContinue(page)
     await expectSummaryPage(page)
 

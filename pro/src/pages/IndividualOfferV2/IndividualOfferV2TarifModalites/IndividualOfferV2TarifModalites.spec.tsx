@@ -39,7 +39,12 @@ const ALL_CAPABILITIES = [
 const renderIndividualOfferV2TarifModalites = async (
   isOnboarding = false,
   stocks = getStocksResponseFactory({
-    stocks: [getOfferStockFactory({ quantity: 5 })],
+    stocks: [
+      getOfferStockFactory({
+        quantity: 5,
+        bookingLimitDatetime: undefined,
+      }),
+    ],
   }),
   capabilities: FieldEnum[] = [FieldEnum.STOCK],
   offerOverrides: Partial<GetIndividualOfferResponseModelV2> = {}
@@ -105,7 +110,12 @@ describe('IndividualOfferV2TarifModalites', () => {
     await renderIndividualOfferV2TarifModalites(
       false,
       getStocksResponseFactory({
-        stocks: [getOfferStockFactory({ quantity: 5 })],
+        stocks: [
+          getOfferStockFactory({
+            quantity: 5,
+            bookingLimitDatetime: undefined,
+          }),
+        ],
       })
     )
 
@@ -115,6 +125,16 @@ describe('IndividualOfferV2TarifModalites', () => {
     await user.type(stockInput, '25')
 
     expect(stockInput).toHaveValue(25)
+  })
+
+  it('does not prefill price when no stock exists', async () => {
+    await renderIndividualOfferV2TarifModalites(
+      false,
+      getStocksResponseFactory({ stocks: [] }),
+      [FieldEnum.PRICE, FieldEnum.STOCK]
+    )
+
+    expect(screen.getByRole('spinbutton', { name: /Prix/ })).toHaveValue(null)
   })
 
   it('displays the price error and does not save an invalid form', async () => {
@@ -519,7 +539,14 @@ describe('IndividualOfferV2TarifModalites', () => {
   it('should submit offer and stock values', async () => {
     const user = userEvent.setup()
     const stocks = getStocksResponseFactory({
-      stocks: [getOfferStockFactory({ id: 45, price: 10, quantity: 5 })],
+      stocks: [
+        getOfferStockFactory({
+          id: 45,
+          price: 10,
+          quantity: 5,
+          bookingLimitDatetime: undefined,
+        }),
+      ],
     })
     const offer = getIndividualOfferFactory({
       id: OFFER_ID,
@@ -588,7 +615,7 @@ describe('IndividualOfferV2TarifModalites', () => {
               offerId: OFFER_ID,
               price: 10,
               quantity: 25,
-              bookingLimitDatetime: '2021-09-15T21:59:59Z',
+              bookingLimitDatetime: null,
             },
           ],
         },
@@ -654,21 +681,36 @@ describe('IndividualOfferV2TarifModalites', () => {
     async ({ hasStock, changeStock, showsMessage }) => {
       const user = userEvent.setup()
       const stocks = getStocksResponseFactory({
-        stocks: hasStock ? [getOfferStockFactory({ quantity: 5 })] : [],
+        stocks: hasStock
+          ? [
+              getOfferStockFactory({
+                quantity: 5,
+                bookingLimitDatetime: undefined,
+              }),
+            ]
+          : [],
       })
       vi.spyOn(api, 'patchOffer').mockResolvedValue(
         getIndividualOfferFactory({ id: OFFER_ID })
       )
       vi.spyOn(api, 'upsertOfferStocks').mockResolvedValue(stocks)
+      const capabilities = hasStock
+        ? [FieldEnum.STOCK]
+        : [FieldEnum.PRICE, FieldEnum.STOCK]
       const { router } = await renderIndividualOfferV2TarifModalites(
         false,
-        stocks
+        stocks,
+        capabilities
       )
 
       if (changeStock) {
         const stockInput = screen.getByRole('spinbutton', { name: /Stock/ })
         await user.clear(stockInput)
         await user.type(stockInput, '25')
+      }
+
+      if (!hasStock) {
+        await user.type(screen.getByRole('spinbutton', { name: /Prix/ }), '10')
       }
 
       await user.click(
@@ -686,7 +728,12 @@ describe('IndividualOfferV2TarifModalites', () => {
   it('shows an update message when disabling an existing booking deadline', async () => {
     const user = userEvent.setup()
     const stocks = getStocksResponseFactory({
-      stocks: [getOfferStockFactory({ quantity: 5 })],
+      stocks: [
+        getOfferStockFactory({
+          quantity: 5,
+          bookingLimitDatetime: '2040-04-25T21:59:59Z',
+        }),
+      ],
     })
     vi.spyOn(api, 'patchOffer').mockResolvedValue(
       getIndividualOfferFactory({ id: OFFER_ID })
@@ -713,7 +760,12 @@ describe('IndividualOfferV2TarifModalites', () => {
   it('shows an update message when disabling existing email notifications', async () => {
     const user = userEvent.setup()
     const stocks = getStocksResponseFactory({
-      stocks: [getOfferStockFactory({ quantity: 5 })],
+      stocks: [
+        getOfferStockFactory({
+          quantity: 5,
+          bookingLimitDatetime: undefined,
+        }),
+      ],
     })
     vi.spyOn(api, 'patchOffer').mockResolvedValue(
       getIndividualOfferFactory({ id: OFFER_ID })

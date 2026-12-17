@@ -45,6 +45,10 @@ export function getInitialValues({
   })
   const location = normalizeLocation(locationValues.location)
 
+  const computeInitialPrice = venue.isCaledonian
+    ? convertEuroToPacificFranc(stock?.price ?? 0)
+    : (stock?.price ?? 0)
+
   return {
     ...locationValues,
     location,
@@ -55,9 +59,7 @@ export function getInitialValues({
     withdrawalDetails: offer.withdrawalDetails ?? venue.withdrawalDetails,
     id: stock?.id,
     offerId: offer.id,
-    price: venue.isCaledonian
-      ? convertEuroToPacificFranc(stock?.price ?? 0)
-      : (stock?.price ?? 0),
+    price: stock?.price ? computeInitialPrice : undefined,
     quantity: stock?.quantity ?? null,
     hasBookingLimit: Boolean(stock?.bookingLimitDatetime),
     bookingLimitDatetime: stock?.bookingLimitDatetime

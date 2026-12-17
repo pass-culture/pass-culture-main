@@ -87,7 +87,7 @@ describe('getInitialValues', () => {
     expect(result).toMatchObject({
       bookingLimitDatetime: null,
       hasBookingLimit: false,
-      price: 0,
+      price: undefined,
       quantity: null,
     })
   })

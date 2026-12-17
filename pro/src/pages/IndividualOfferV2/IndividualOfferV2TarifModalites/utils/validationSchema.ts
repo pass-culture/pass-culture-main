@@ -168,7 +168,10 @@ const zFormSchema = zPatchOfferBodyModel
     bookingLimitDatetime: z
       .union([z.literal(''), z.iso.date()])
       .nullish()
-      .default(null),
+      .default(null)
+      .refine((date) => !date || new Date(date) > new Date(), {
+        message: 'La date doit être dans le futur',
+      }),
   })
 
 type ValidationOptions = {
@@ -178,23 +181,27 @@ type ValidationOptions = {
   isThing: boolean
 }
 
+const DEFAULT_VALIDATION_OPTIONS: ValidationOptions = {
+  isCaledonian: false,
+  mode: OFFER_WIZARD_MODE.CREATION,
+  bookingsQuantity: 0,
+  isThing: false,
+}
+
 export const getValidationSchema = (
   mandatoryFields: string[] = [],
-  options: ValidationOptions = {
-    isCaledonian: false,
-    mode: OFFER_WIZARD_MODE.CREATION,
-    bookingsQuantity: 0,
-    isThing: false,
-  }
+  options: ValidationOptions = DEFAULT_VALIDATION_OPTIONS
 ) => {
   const { isCaledonian, mode, bookingsQuantity, isThing } = options
   const minQuantity = mode === OFFER_WIZARD_MODE.CREATION ? 1 : bookingsQuantity
+  const bookingQuantityMessage =
+    bookingsQuantity > 0
+      ? 'Veuillez indiquer un nombre supérieur ou égal au nombre de réservations'
+      : 'Doit être positif'
   const minQuantityMessage =
     mode === OFFER_WIZARD_MODE.CREATION
       ? 'Veuillez indiquer un nombre supérieur à 0'
-      : bookingsQuantity > 0
-        ? 'Veuillez indiquer un nombre supérieur ou égal au nombre de réservations'
-        : 'Doit être positif'
+      : bookingQuantityMessage
   const maxPrice = isCaledonian
     ? PRICE_TABLE_ENTRY_MAX_PRICE_IN_XPF
     : PRICE_TABLE_ENTRY_MAX_PRICE_IN_EUR
@@ -207,7 +214,7 @@ export const getValidationSchema = (
     price: z
       .number({ error: 'Veuillez renseigner un prix' })
       .min(
-        isThing ? 1 : 0,
+        isThing ? 0.01 : 0,
         isThing
           ? 'Une offre de nature Bien ne peut pas être gratuite'
           : negativePriceError

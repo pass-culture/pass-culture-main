@@ -59,6 +59,7 @@ import { PriceInput } from '@/ui-kit/form/PriceInput/PriceInput'
 import { QuantityInput } from '@/ui-kit/form/QuantityInput/QuantityInput'
 import { TextArea } from '@/ui-kit/form/TextArea/TextArea'
 
+import styles from './IndividualOfferV2TarifModalites.module.scss'
 import { serializeOffer, serializeStocks } from './utils/serializers'
 import { getInitialValues } from './utils/utils'
 import {
@@ -321,6 +322,7 @@ const IndividualOfferV2TarifModalites = () => {
                     <DatePicker
                       {...bookingLimitDatetimeField}
                       label="Dernier jour pour réserver"
+                      minDate={new Date()}
                       required
                       subTitle="Ce jour est inclus."
                       error={
@@ -340,6 +342,7 @@ const IndividualOfferV2TarifModalites = () => {
                           })
                         }
                       }}
+                      pickerClassName={styles['booking-limit']}
                     />
                   </FormLayout.Row>
                 )}
