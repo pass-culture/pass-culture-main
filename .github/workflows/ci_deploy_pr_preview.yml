@@ -351,16 +351,125 @@ jobs:
           if [ "$DEPLOY_RESULT" != "success" ]; then
             body=":x: Le déploiement de la preview de \`${SOURCE_BRANCH}\` a échoué ([voir le run](${RUN_URL}))."
           else
-            body=":rocket: Preview de \`${SOURCE_BRANCH}\` déployée ([voir le run](${RUN_URL}))."$'\n\n'
-            body+="| Service | URL |"$'\n'"| --- | --- |"$'\n'
-            body+="| Pro | ${PRO_URL} |"$'\n'
+            table="| Service | URL |"$'\n'"| --- | --- |"$'\n'
+            table+="| Pro | ${PRO_URL} |"$'\n'
             if [ "$FRONT_ONLY" = "true" ]; then
-              body+="| Back | https://backend.testing.passculture.team (testing, front uniquement) |"$'\n'
+              table+="| Back | https://backend.testing.passculture.team (testing, front uniquement) |"$'\n'
             else
-              body+="| Back | ${BACKEND_URL} |"$'\n'
-              body+="| Backoffice | ${BACKOFFICE_URL} |"$'\n'
-              body+="| Sandbox | ${SANDBOX} |"$'\n'
+              table+="| Back | ${BACKEND_URL} |"$'\n'
+              table+="| Backoffice | ${BACKOFFICE_URL} |"$'\n'
+              table+="| Sandbox | ${SANDBOX} |"$'\n'
             fi
+            body=":rocket: Preview de \`${SOURCE_BRANCH}\` déployée ([voir le run](${RUN_URL}))."$'\n\n'"${table}"
           fi
 
           gh pr comment "$PR_NUMBER" --repo "$REPO" --body "$body"
+
+          if [ "$DEPLOY_RESULT" = "success" ]; then
+            # Keep the latest preview URLs in the pull request description, in a block replaced at each successful deployment
+            block="<!-- preview-urls:start -->"$'\n'
+            block+="## 🚀 Preview"$'\n\n'
+            block+="Dernier déploiement : $(date -u +"%Y-%m-%d %H:%M") UTC ([voir le run](${RUN_URL})). Ce bloc est mis à jour automatiquement."$'\n\n'
+            block+="${table}"
+            block+="<!-- preview-urls:end -->"
+
+            if ! gh pr view "$PR_NUMBER" --repo "$REPO" --json body --jq '.body // ""' |
+              tr -d '\r' |
+              PREVIEW_BLOCK="$block" perl -0pe '
+                BEGIN { $block = $ENV{PREVIEW_BLOCK} }
+                s/<!-- preview-urls:start -->.*?<!-- preview-urls:end -->/$block/s or $_ .= "\n\n$block\n"
+              ' |
+              gh api -X PATCH "repos/${REPO}/pulls/${PR_NUMBER}" -F body=@- > /dev/null; then
+              echo "::warning::Could not update the pull request description with the preview URLs"
+            fi
+          fi
+  compute-slack-message:
+    name: Compute the Slack message announcing the preview
+    needs:
+      - deploy-preview-env-init
+      - deploy-pro-on-firebase-preview-env
+      - build-pcapi
+      - push-pcapi
+      - deploy-api
+      - ensure-preview-env-ready
+    if: always() && inputs.pr_number != '' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+    permissions:
+      pull-requests: read # to read the author of the pull request
+    runs-on: ubuntu-latest
+    outputs:
+      message: ${{ steps.compute.outputs.message }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ inputs.pr_number }}
+      SOURCE_BRANCH: ${{ inputs.source_branch }}
+      SANDBOX: ${{ inputs.sandbox }}
+      FRONT_ONLY: ${{ inputs.front-only }}
+      PRO_URL: ${{ needs.deploy-pro-on-firebase-preview-env.outputs.pro_url }}
+      BACKEND_URL: ${{ needs.deploy-preview-env-init.outputs.backend_url }}
+      BACKOFFICE_URL: ${{ needs.deploy-preview-env-init.outputs.backoffice_url }}
+    steps:
+      - name: Compute message
+        id: compute
+        run: |
+          set -euo pipefail
+
+          author=$(gh pr view "$PR_NUMBER" --repo "$REPO" --json author --jq '.author.login')
+          pr_url="https://github.com/${REPO}/pull/${PR_NUMBER}"
+
+          message=":rocket: La preview de la PR de *${author}* est prête !"$'\n\n'
+          if ticket=$(echo "$SOURCE_BRANCH" | grep -oiE 'PC-[0-9]+' | head -n 1) && [ -n "$ticket" ]; then
+            ticket=$(echo "$ticket" | tr '[:lower:]' '[:upper:]')
+            message+="*Ticket Jira* :ticket:"$'\n'"https://passculture.atlassian.net/browse/${ticket}"$'\n'
+          fi
+          message+="*Lien vers la PR* :github:"$'\n'"${pr_url}"$'\n'
+          message+="*Lien de testing* :video_game:"$'\n'"Pro : ${PRO_URL}"$'\n'
+          if [ "$FRONT_ONLY" = "true" ]; then
+            message+="Back : https://backend.testing.passculture.team (testing, front uniquement)"$'\n'
+          else
+            message+="Back : ${BACKEND_URL}"$'\n'"Backoffice : ${BACKOFFICE_URL}"$'\n'"Sandbox : ${SANDBOX}"$'\n'
+          fi
+
+          # Optional "Comment tester" section of the pull request description, up to the next heading of the same level or above
+          # (headings inside code blocks are ignored). The PR description is untrusted: Slack special characters are escaped
+          # so that it cannot trigger mentions, and only http(s) markdown links are converted.
+          instructions=$(gh pr view "$PR_NUMBER" --repo "$REPO" --json body --jq '.body // ""' |
+            tr -d '\r' |
+            perl -0pe 's/<!-- preview-urls:start -->.*?<!-- preview-urls:end -->//gs' |
+            awk '
+              /^```/ { in_code = !in_code }
+              found && !in_code && /^#+[ \t]/ { match($0, /^#+/); if (RLENGTH <= level) exit }
+              !found && !in_code && /^#+[ \t]+[Cc]omment tester/ { match($0, /^#+/); level = RLENGTH; found = 1; next }
+              found { print }
+            ' |
+            perl -CS -0pe 's/<!--.*?-->//gs; s/^\s+|\s+$//g' |
+            sed -E 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g' |
+            sed -E 's/\*\*([^*]+)\*\*/*\1*/g; s/\[([^]]+)\]\((https?:\/\/[^)]+)\)/<\2|\1>/g' |
+            perl -CS -0pe 'if (length($_) > 2500) { $_ = substr($_, 0, 2500) . "…" }')
+
+          if [ -n "$instructions" ]; then
+            message+=$'\n'"*Comment tester* :memo:"$'\n'"${instructions}"$'\n'
+          fi
+
+          delimiter="EOF_$(openssl rand -hex 16)"
+          {
+            echo "message<<${delimiter}"
+            echo "$message"
+            echo "${delimiter}"
+          } >> "$GITHUB_OUTPUT"
+
+  notify-slack:
+    name: Announce the preview on Slack
+    needs:
+      - compute-slack-message
+    # always() is required: without it, the implicit success() is false when an ancestor job was skipped (e.g. the API jobs in front-only mode)
+    if: always() && needs.compute-slack-message.result == 'success'
+    permissions:
+      contents: read
+    uses: $/.github/workflows/slack_post_message_workflow.yml
+    with:
+      message: ${{ needs.compute-slack-message.outputs.message }}
+    secrets:
+      PASSCULTURE_GITHUB_ACTION_APP_ID: ${{ secrets.PASSCULTURE_GITHUB_ACTION_APP_ID }}
+      PASSCULTURE_GITHUB_ACTION_APP_PRIVATE_KEY: ${{ secrets.PASSCULTURE_GITHUB_ACTION_APP_PRIVATE_KEY }}
+      SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
