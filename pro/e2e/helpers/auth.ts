@@ -34,6 +34,18 @@ export async function doLogin(
   await page.getByRole('textbox', { name: /adresse email/i }).fill(email)
   await page.getByRole('textbox', { name: /mot de passe/i }).fill(password)
 
+  // Arm every wait before clicking: these requests can be answered before a
+  // listener registered after the click is in place, which makes the wait time out.
+  const offerersNamesPromise = page.waitForResponse((response) =>
+    response.url().includes('/offerers/names')
+  )
+  const venuesPromise = page.waitForResponse((response) =>
+    response.url().includes('/venues')
+  )
+  // Avoid an unhandled rejection if the sign-in fails and these never resolve
+  offerersNamesPromise.catch(() => {})
+  venuesPromise.catch(() => {})
+
   const [signinResponse] = await Promise.all([
     page.waitForResponse(
       (response) =>
@@ -56,10 +68,7 @@ export async function doLogin(
     throw new Error(`Login failed: ${signinResponse.status()}`)
   }
 
-  await page.waitForResponse((response) =>
-    response.url().includes('/offerers/names')
-  )
-  await page.waitForResponse((response) => response.url().includes('/venues'))
+  await Promise.all([offerersNamesPromise, venuesPromise])
 
   await expect(page).not.toHaveURL(/\/connexion/)
   await expect(page.getByTestId('spinner')).toHaveCount(0)
