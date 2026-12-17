@@ -142,3 +142,115 @@ describe('pricing and stock validation', () => {
     }
   })
 })
+
+describe('address validation', () => {
+  const schema = getValidationSchema()
+  const location = {
+    isVenueLocation: false,
+    isManualEdition: true,
+    street: ' ',
+    postalCode: ' ',
+    city: ' ',
+    latitude: '',
+    longitude: '',
+    coords: '',
+  }
+
+  it('treats whitespace-only manual fields as empty', () => {
+    const result = schema.safeParse(
+      { offerId: 1, price: 10, location },
+      { error: getValidationError }
+    )
+
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      expect(result.error.issues).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            path: ['location', 'street'],
+            message: 'Veuillez renseigner une adresse postale',
+          }),
+          expect.objectContaining({
+            path: ['location', 'postalCode'],
+            message: 'Veuillez renseigner un code postal',
+          }),
+          expect.objectContaining({
+            path: ['location', 'city'],
+            message: 'Veuillez renseigner une ville',
+          }),
+          expect.objectContaining({
+            path: ['location', 'coords'],
+            message: 'Veuillez renseigner les coordonnées GPS',
+          }),
+        ])
+      )
+    }
+  })
+
+  it('reports the missing autocomplete address even if the price is invalid', () => {
+    const result = schema.safeParse(
+      {
+        offerId: 1,
+        price: Number.NaN,
+        location: { ...location, isManualEdition: false },
+      },
+      { error: getValidationError }
+    )
+
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      expect(result.error.issues).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            path: ['location', 'addressAutocomplete'],
+            message: 'Veuillez sélectionner une adresse parmi les suggestions',
+          }),
+        ])
+      )
+    }
+  })
+
+  it('reports the missing autocomplete address even if API fields are missing', () => {
+    const result = schema.safeParse(
+      {
+        offerId: 1,
+        price: 10,
+        location: { isVenueLocation: false, isManualEdition: false },
+      },
+      { error: getValidationError }
+    )
+
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      expect(result.error.issues).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            path: ['location', 'street'],
+            message: 'Veuillez renseigner une adresse postale',
+          }),
+          expect.objectContaining({
+            path: ['location', 'addressAutocomplete'],
+            message: 'Veuillez sélectionner une adresse parmi les suggestions',
+          }),
+        ])
+      )
+    }
+  })
+
+  it('accepts an automatic address when the manual flag is undefined', () => {
+    const result = schema.safeParse({
+      offerId: 1,
+      price: 10,
+      location: {
+        ...location,
+        isManualEdition: undefined,
+        addressAutocomplete: '1 rue de Paris',
+        street: '1 rue de Paris',
+        postalCode: '75001',
+        city: 'Paris',
+      },
+    })
+
+    expect(result.success).toBe(true)
+  })
+})

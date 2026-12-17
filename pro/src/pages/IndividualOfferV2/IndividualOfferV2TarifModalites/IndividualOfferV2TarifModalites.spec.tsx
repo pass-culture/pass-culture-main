@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { axe } from 'vitest-axe'
 
+import * as apiAdresse from '@/apiClient/adresse/apiAdresse'
 import { api } from '@/apiClient/api'
 import { ApiError } from '@/apiClient/compat'
 import {
@@ -176,6 +177,188 @@ describe('IndividualOfferV2TarifModalites', () => {
       )
     ).toBeNull()
     expect(screen.queryByLabelText(/Informations complémentaires/)).toBeNull()
+  })
+
+  it('displays an error when another address has not been selected', async () => {
+    const user = userEvent.setup()
+    const patchOffer = vi.spyOn(api, 'patchOffer')
+    await renderIndividualOfferV2TarifModalites(false, undefined, [
+      FieldEnum.STOCK,
+      FieldEnum.LOCATION,
+    ])
+
+    await user.click(screen.getByRole('radio', { name: 'À une autre adresse' }))
+    await user.click(
+      screen.getByRole('button', { name: 'Enregistrer et continuer' })
+    )
+
+    expect(
+      await screen.findByText(
+        'Veuillez sélectionner une adresse parmi les suggestions'
+      )
+    ).toBeVisible()
+    expect(patchOffer).not.toHaveBeenCalled()
+  })
+
+  it('displays French errors for missing manual address fields', async () => {
+    const user = userEvent.setup()
+    await renderIndividualOfferV2TarifModalites(false, undefined, [
+      FieldEnum.STOCK,
+      FieldEnum.LOCATION,
+    ])
+
+    await user.click(screen.getByRole('radio', { name: 'À une autre adresse' }))
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Vous ne trouvez pas votre adresse ?',
+      })
+    )
+    await user.click(
+      screen.getByRole('button', { name: 'Enregistrer et continuer' })
+    )
+
+    for (const message of [
+      'Veuillez renseigner une adresse postale',
+      'Veuillez renseigner un code postal',
+      'Veuillez renseigner une ville',
+      'Veuillez renseigner les coordonnées GPS',
+    ]) {
+      expect(await screen.findByText(message)).toBeVisible()
+    }
+  })
+
+  it('clears the address error after selecting a suggestion and saves it', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(apiAdresse, 'getDataFromAddress').mockResolvedValue([
+      {
+        address: '12 rue de Rivoli',
+        city: 'Paris',
+        id: 'address-id',
+        inseeCode: '75056',
+        latitude: 48.8566,
+        longitude: 2.3522,
+        label: '12 rue de Rivoli 75001 Paris',
+        postalCode: '75001',
+      },
+    ])
+    const patchOffer = vi
+      .spyOn(api, 'patchOffer')
+      .mockResolvedValue(getIndividualOfferFactory({ id: OFFER_ID }))
+    vi.spyOn(api, 'upsertOfferStocks').mockResolvedValue(
+      getStocksResponseFactory({ stocks: [] })
+    )
+    await renderIndividualOfferV2TarifModalites(false, undefined, [
+      FieldEnum.STOCK,
+      FieldEnum.LOCATION,
+    ])
+
+    await user.click(screen.getByRole('radio', { name: 'À une autre adresse' }))
+    await user.click(
+      screen.getByRole('button', { name: 'Enregistrer et continuer' })
+    )
+    expect(
+      await screen.findByText(
+        'Veuillez sélectionner une adresse parmi les suggestions'
+      )
+    ).toBeVisible()
+
+    await user.type(
+      screen.getByRole('combobox', { name: /Adresse postale/ }),
+      '12 rue de Rivoli'
+    )
+    await user.click(
+      await screen.findByRole('option', {
+        name: '12 rue de Rivoli 75001 Paris',
+      })
+    )
+
+    await waitFor(() =>
+      expect(
+        screen.queryByText(
+          'Veuillez sélectionner une adresse parmi les suggestions'
+        )
+      ).not.toBeInTheDocument()
+    )
+    await user.click(
+      screen.getByRole('button', { name: 'Enregistrer et continuer' })
+    )
+    await waitFor(() => expect(patchOffer).toHaveBeenCalledOnce())
+    const location = vi.mocked(patchOffer).mock.calls[0][0].body.location
+    expect(location).toMatchObject({
+      isVenueLocation: false,
+      street: '12 rue de Rivoli',
+      postalCode: '75001',
+      city: 'Paris',
+    })
+    expect(location).not.toHaveProperty('addressAutocomplete')
+    expect(location).not.toHaveProperty('coords')
+  })
+
+  it('validates and saves a manually entered address', async () => {
+    const user = userEvent.setup()
+    const patchOffer = vi
+      .spyOn(api, 'patchOffer')
+      .mockResolvedValue(getIndividualOfferFactory({ id: OFFER_ID }))
+    vi.spyOn(api, 'upsertOfferStocks').mockResolvedValue(
+      getStocksResponseFactory({ stocks: [] })
+    )
+    await renderIndividualOfferV2TarifModalites(false, undefined, [
+      FieldEnum.STOCK,
+      FieldEnum.LOCATION,
+    ])
+
+    await user.click(screen.getByRole('radio', { name: 'À une autre adresse' }))
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Vous ne trouvez pas votre adresse ?',
+      })
+    )
+    await user.type(
+      screen.getByRole('textbox', { name: /Adresse postale/ }),
+      '12 rue de Rivoli'
+    )
+    await user.type(
+      screen.getByRole('textbox', { name: /Code postal/ }),
+      '1234'
+    )
+    await user.type(screen.getByRole('textbox', { name: /Ville/ }), 'Paris')
+    await user.type(
+      screen.getByRole('textbox', { name: /Coordonnées GPS/ }),
+      'invalid'
+    )
+    await user.click(
+      screen.getByRole('button', { name: 'Enregistrer et continuer' })
+    )
+
+    expect(
+      await screen.findByText('Veuillez renseigner un code postal valide')
+    ).toBeVisible()
+    expect(
+      await screen.findByText('Veuillez respecter le format attendu')
+    ).toBeVisible()
+    expect(patchOffer).not.toHaveBeenCalled()
+
+    const postalCode = screen.getByRole('textbox', { name: /Code postal/ })
+    const coords = screen.getByRole('textbox', { name: /Coordonnées GPS/ })
+    await user.clear(postalCode)
+    await user.type(postalCode, '75001')
+    await user.clear(coords)
+    await user.type(coords, '48.8566, 2.3522')
+    await user.tab()
+    await user.click(
+      screen.getByRole('button', { name: 'Enregistrer et continuer' })
+    )
+
+    await waitFor(() => expect(patchOffer).toHaveBeenCalledOnce())
+    const location = vi.mocked(patchOffer).mock.calls[0][0].body.location
+    expect(location).toMatchObject({
+      isVenueLocation: false,
+      isManualEdition: true,
+      postalCode: '75001',
+      latitude: '48.8566',
+      longitude: '2.3522',
+    })
+    expect(location).not.toHaveProperty('coords')
   })
 
   it('should display and toggle the booking deadline date field', async () => {

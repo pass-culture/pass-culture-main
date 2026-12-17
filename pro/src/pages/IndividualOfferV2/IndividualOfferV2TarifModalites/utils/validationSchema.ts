@@ -2,6 +2,8 @@ import z from 'zod'
 
 import { FieldEnum } from '@/apiClient/v1'
 import {
+  zLocationBodyModelV2,
+  zLocationOnlyOnVenueBodyModelV2,
   zPatchOfferBodyModel,
   zThingStockUpsertBodyModel,
 } from '@/apiClient/zod/zod.gen'
@@ -10,6 +12,7 @@ import {
   convertEuroToPacificFranc,
   convertPacificFrancToEuro,
 } from '@/commons/utils/convertEuroToPacificFranc'
+import { checkCoords } from '@/commons/utils/coords'
 import {
   PRICE_TABLE_ENTRY_MAX_PRICE_IN_EUR,
   PRICE_TABLE_ENTRY_MAX_PRICE_IN_XPF,
@@ -28,6 +31,15 @@ const MANDATORY_FIELD_ERRORS: Partial<
   },
 }
 
+const ADDRESS_FIELD_ERRORS = {
+  addressAutocomplete:
+    'Veuillez sélectionner une adresse parmi les suggestions',
+  street: 'Veuillez renseigner une adresse postale',
+  postalCode: 'Veuillez renseigner un code postal',
+  city: 'Veuillez renseigner une ville',
+  coords: 'Veuillez renseigner les coordonnées GPS',
+}
+
 const getValueAtPath = (values: unknown, path: string[]): unknown =>
   path.reduce<unknown>(
     (current, key) => (current as Record<string, unknown> | null)?.[key],
@@ -40,6 +52,25 @@ const isEmpty = (value: unknown) =>
   (typeof value === 'string' && value.trim() === '')
 
 export const getValidationError: z.core.$ZodErrorMap = (issue) => {
+  if (issue.path?.[0] === 'location') {
+    const field = issue.path[1]
+    if (field === 'street' || field === 'city') {
+      if (issue.code === 'invalid_type' || issue.code === 'too_small') {
+        return ADDRESS_FIELD_ERRORS[field]
+      }
+    }
+    if (
+      field === 'postalCode' &&
+      (issue.code === 'invalid_type' ||
+        issue.code === 'too_small' ||
+        issue.code === 'too_big' ||
+        issue.code === 'invalid_format')
+    ) {
+      return isEmpty(issue.input)
+        ? ADDRESS_FIELD_ERRORS.postalCode
+        : 'Veuillez renseigner un code postal valide'
+    }
+  }
   if (issue.path?.[0] === 'quantity') {
     if (issue.code === 'too_big') {
       return 'Veuillez modifier la quantité. Celle-ci ne peut pas être supérieure à 1 million'
@@ -58,9 +89,64 @@ export const getValidationError: z.core.$ZodErrorMap = (issue) => {
   return undefined
 }
 
+const zOtherLocation = zLocationBodyModelV2
+  .extend({
+    addressAutocomplete: z.string().nullish(),
+    coords: z.string().nullish(),
+    street: z.string().trim().pipe(zLocationBodyModelV2.shape.street),
+    postalCode: z.string().trim().pipe(zLocationBodyModelV2.shape.postalCode),
+    city: z.string().trim().pipe(zLocationBodyModelV2.shape.city),
+  })
+  .superRefine(
+    (address, ctx) => {
+      if (
+        address.isManualEdition !== undefined &&
+        typeof address.isManualEdition !== 'boolean'
+      ) {
+        return
+      }
+      const field = address.isManualEdition ? 'coords' : 'addressAutocomplete'
+      const value = address[field]
+      if (isEmpty(value)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [field],
+          message: ADDRESS_FIELD_ERRORS[field],
+        })
+      } else if (
+        field === 'coords' &&
+        typeof value === 'string' &&
+        !checkCoords(value)
+      ) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['coords'],
+          message: 'Veuillez respecter le format attendu',
+        })
+      }
+    },
+    {
+      when: ({ value }) => typeof value === 'object' && value !== null,
+    }
+  )
+
 export const zCombinedSchema = zPatchOfferBodyModel
   .extend(zThingStockUpsertBodyModel.shape)
   .extend({
+    location: z
+      .discriminatedUnion('isVenueLocation', [
+        zOtherLocation,
+        zLocationOnlyOnVenueBodyModelV2,
+      ])
+      .transform((location) => {
+        if (location.isVenueLocation) {
+          return location
+        }
+        const { addressAutocomplete, coords, ...apiLocation } = location
+        return apiLocation
+      })
+      .nullish()
+      .default(null),
     hasBookingLimit: z.boolean().default(false),
     bookingLimitDatetime: z
       .union([z.literal(''), z.iso.date()])
