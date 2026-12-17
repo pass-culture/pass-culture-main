@@ -20,7 +20,6 @@ from pcapi.core.categories import subcategories
 from pcapi.core.criteria import factories as criteria_factories
 from pcapi.core.cultural_outreach import factories as cultural_outreach_factories
 from pcapi.core.cultural_outreach import models as cultural_outreach_models
-from pcapi.core.external.compliance import serialization
 from pcapi.core.finance import conf as finance_conf
 from pcapi.core.finance import factories as finance_factories
 from pcapi.core.finance import models as finance_models
@@ -158,26 +157,6 @@ class ListOffersTest(GetEndpointHelper):
             assert response.status_code == 200
 
         assert html_parser.count_table_rows(response.data) == 0
-
-    @pytest.mark.parametrize(
-        "bo_user,llm_search_expected",
-        [
-            ("legit_user", True),
-            ("read_only_bo_user", False),
-        ],
-    )
-    def test_llm_search_display_depends_on_permission(
-        self, client, legit_user, read_only_bo_user, bo_user, llm_search_expected
-    ):
-        user = locals()[bo_user]
-        client = client.with_bo_session_auth(user)
-        with assert_num_queries(self.expected_num_queries_with_no_result - 1):
-            response = client.get(url_for(self.endpoint))
-            assert response.status_code == 200
-
-        soup = html_parser.get_soup(response.data)
-        assert bool(soup.find("input", value="llm-search-container")) is llm_search_expected
-        assert bool(soup.find(id="llm-search-container")) is llm_search_expected
 
     @pytest.mark.parametrize(
         "admin_user,stock_data_expected,tag_data_expected,fraud_rules_expected,fraud_data_expected",
@@ -1823,7 +1802,7 @@ class EditOfferTest(PostEndpointHelper):
         assert response.status_code == 200
         # ensure that the row is rendered
         cells = html_parser.extract_plain_row(response.data, id=f"offer-row-{offer_to_edit.id}")
-        assert len(cells) == 28
+        assert len(cells) == 27
         i = count()
         assert cells[next(i)] == ""  # Checkbox
         assert cells[next(i)] == (  # Actions
@@ -1857,7 +1836,6 @@ class EditOfferTest(PostEndpointHelper):
         assert cells[next(i)] == "Voir toutes les offres"  # Offres du partenaire culturel
         assert cells[next(i)] == ""  # Partenaire technique
         assert cells[next(i)] == ""  # Qualification de l'action de médiation
-        assert cells[next(i)] == "-"  # Pertinence
 
 
 class GetEditOfferFormTest(GetEndpointHelper):
@@ -2268,166 +2246,6 @@ class ListAlgoliaOffersTest(GetEndpointHelper):
         )
 
 
-class ListLlmOffersTest(GetEndpointHelper):
-    endpoint = "backoffice.offer.list_llm_offers"
-    needed_permission = perm_models.Permissions.SEMANTIC_SEARCH_OFFERS
-
-    # - fetch session + user (1 query)
-    expected_num_queries_with_no_result = 1
-    # - fetch offers with joinedload including extra data (1 query)
-    # - fetch addresses (2 x selectinload: 2 queries)
-    expected_num_queries_with_results = expected_num_queries_with_no_result + 3
-
-    def test_list_offers_by_query_with_filters(self, authenticated_client):
-        offer_to_display = offers_factories.OfferFactory(name="display")
-        offers_factories.OfferFactory(name="hide")
-
-        query_args = {
-            "llm_search": "plouf",
-            "search-0-search_field": "CATEGORY",
-            "search-0-operator": "IN",
-            "search-0-category": "CARTE_JEUNES",
-            "search-1-search_field": "CREATION_DATE",
-            "search-1-operator": "EQUALS",
-            "search-1-date": "2026-01-08",
-            "search-2-search_field": "EVENT_DATE",
-            "search-2-operator": "EQUALS",
-            "search-2-date": "2026-01-16",
-            "search-3-search_field": "DEPARTMENT",
-            "search-3-operator": "IN",
-            "search-3-department": "03",
-            "search-4-search_field": "PRICE",
-            "search-4-operator": "EQUALS",
-            "search-4-price": "125.12",
-            "search-5-search_field": "SUBCATEGORY",
-            "search-5-operator": "IN",
-            "search-5-subcategory": "ABO_JEU_VIDEO",
-            "limit": 100,
-        }
-
-        search_query = serialization.SearchOffersRequest(
-            query=query_args["llm_search"],
-            filters=[
-                {
-                    "column": "offer_category_id",
-                    "operator": "in",
-                    "value": [query_args["search-0-category"]],
-                },
-                {
-                    "column": "offer_creation_date",
-                    "operator": "=",
-                    "value": query_args["search-1-date"],
-                },
-                {
-                    "column": "stock_beginning_date",
-                    "operator": "=",
-                    "value": query_args["search-2-date"],
-                },
-                {
-                    "column": "venue_department_code",
-                    "operator": "in",
-                    "value": [query_args["search-3-department"]],
-                },
-                {
-                    "column": "last_stock_price",
-                    "operator": "=",
-                    "value": float(query_args["search-4-price"]),
-                },
-                {
-                    "column": "offer_subcategory_id",
-                    "operator": "in",
-                    "value": [query_args["search-5-subcategory"]],
-                },
-            ],
-        )
-        api_response = serialization.SearchOffersResponse(
-            results=[
-                serialization.SearchOfferResponse(
-                    offer_id=offer_to_display.id,
-                    pertinence="Some witty comment from llm",
-                ),
-            ],
-        )
-
-        with patch(
-            "pcapi.core.external.compliance.backends.test.TestBackend.search_offers", return_value=api_response
-        ) as llm_mock:
-            with assert_num_queries(self.expected_num_queries_with_results):
-                response = authenticated_client.get(url_for(self.endpoint, **query_args))
-                assert response.status_code == 200
-            llm_mock.assert_called_once_with(search_query)
-
-        rows = html_parser.extract_table_rows(response.data)
-        assert len(rows) == 1
-        assert rows[0]["ID"] == str(offer_to_display.id)
-        assert rows[0]["Pertinence"] == api_response.results[0].pertinence
-
-    def test_list_offers_by_query_with_empty_answer(self, authenticated_client):
-        offers_factories.OfferFactory(name="hide")
-
-        query_args = {"llm_search": "plouf", "limit": 100}
-
-        search_query = serialization.SearchOffersRequest(
-            query=query_args["llm_search"],
-            filters=[],
-        )
-        api_response = serialization.SearchOffersResponse(
-            results=[],
-        )
-
-        with patch(
-            "pcapi.core.external.compliance.backends.test.TestBackend.search_offers", return_value=api_response
-        ) as llm_mock:
-            with assert_num_queries(self.expected_num_queries_with_no_result):
-                response = authenticated_client.get(url_for(self.endpoint, **query_args))
-                assert response.status_code == 200
-            llm_mock.assert_called_once_with(search_query)
-
-        rows = html_parser.extract_table_rows(response.data)
-        assert len(rows) == 0
-
-    def test_list_offers_by_query_with_no_answer(self, authenticated_client):
-        offers_factories.OfferFactory(name="hide")
-
-        query_args = {"llm_search": "plouf", "limit": 100}
-
-        search_query = serialization.SearchOffersRequest(
-            query=query_args["llm_search"],
-            filters=[],
-        )
-
-        with patch(
-            "pcapi.core.external.compliance.backends.test.TestBackend.search_offers", return_value=None
-        ) as llm_mock:
-            with assert_num_queries(self.expected_num_queries_with_no_result):
-                response = authenticated_client.get(url_for(self.endpoint, **query_args))
-                assert response.status_code == 200
-            llm_mock.assert_called_once_with(search_query)
-
-        rows = html_parser.extract_table_rows(response.data)
-        assert len(rows) == 0
-
-    def test_list_offers_by_query_with_empty_prompt(self, authenticated_client):
-        offers_factories.OfferFactory(name="hide")
-
-        query_args = {"llm_search": "", "limit": 100}
-
-        api_response = serialization.SearchOffersResponse(
-            results=[],
-        )
-
-        with patch(
-            "pcapi.core.external.compliance.backends.test.TestBackend.search_offers", return_value=api_response
-        ) as llm_mock:
-            with assert_num_queries(self.expected_num_queries_with_no_result):
-                response = authenticated_client.get(url_for(self.endpoint, **query_args))
-                assert response.status_code == 200
-            llm_mock.assert_not_called()
-
-        rows = html_parser.extract_table_rows(response.data)
-        assert len(rows) == 0
-
-
 class ValidateOfferTest(PostEndpointHelper):
     endpoint = "backoffice.offer.validate_offer"
     endpoint_kwargs = {"offer_id": 1}
@@ -2464,7 +2282,7 @@ class ValidateOfferTest(PostEndpointHelper):
         assert response.status_code == 200
         # ensure that the row is rendered
         cells = html_parser.extract_plain_row(response.data, id=f"offer-row-{offer_to_validate.id}")
-        assert len(cells) == 28
+        assert len(cells) == 27
         i = count()
         assert cells[next(i)] == ""  # Checkbox
         assert cells[next(i)] == (  # Actions
@@ -2495,7 +2313,6 @@ class ValidateOfferTest(PostEndpointHelper):
         assert cells[next(i)] == "Voir toutes les offres"  # Offres du partenaire culturel
         assert cells[next(i)] == ""  # Partenaire technique
         assert cells[next(i)] == ""  # Qualification de l'action de médiation
-        assert cells[next(i)] == "-"  # Pertinence
 
         db.session.refresh(offer_to_validate)
         assert offer_to_validate.isActive is True
@@ -2564,7 +2381,7 @@ class QualifyCulturalOutreachTest(PostEndpointHelper):
         assert response.status_code == 200
         # ensure that the row is rendered
         cells = html_parser.extract_plain_row(response.data, id=f"offer-row-{offer.id}")
-        assert len(cells) == 28
+        assert len(cells) == 27
         i = count()
         assert cells[next(i)] == ""  # Checkbox
         assert cells[next(i)] == (  # Actions
@@ -2595,7 +2412,6 @@ class QualifyCulturalOutreachTest(PostEndpointHelper):
         assert cells[next(i)] == "Voir toutes les offres"  # Offres du partenaire culturel
         assert cells[next(i)] == ""  # Partenaire technique
         assert cells[next(i)] == "Qualifiée"  # Qualification de l'action de médiation
-        assert cells[next(i)] == "-"  # Pertinence
 
         db.session.refresh(offer)
         assert offer.culturalOutreach.status is cultural_outreach_models.CulturalOutreachStatus.QUALIFIED
@@ -2722,7 +2538,7 @@ class DisqualifyCulturalOutreachTest(PostEndpointHelper):
         assert response.status_code == 200
         # ensure that the row is rendered
         cells = html_parser.extract_plain_row(response.data, id=f"offer-row-{offer.id}")
-        assert len(cells) == 28
+        assert len(cells) == 27
         i = count()
         assert cells[next(i)] == ""  # Checkbox
         assert cells[next(i)] == (  # Actions
@@ -2753,7 +2569,6 @@ class DisqualifyCulturalOutreachTest(PostEndpointHelper):
         assert cells[next(i)] == "Voir toutes les offres"  # Offres du partenaire culturel
         assert cells[next(i)] == ""  # Partenaire technique
         assert cells[next(i)] == "Disqualifiée"  # Disqualification de l'action de médiation
-        assert cells[next(i)] == "-"  # Pertinence
 
         db.session.refresh(offer)
         assert offer.culturalOutreach.status is cultural_outreach_models.CulturalOutreachStatus.DISQUALIFIED
@@ -2878,7 +2693,7 @@ class PendingOfferTest(PostEndpointHelper):
         assert response.status_code == 200
         # ensure that the row is rendered
         cells = html_parser.extract_plain_row(response.data, id=f"offer-row-{offer_to_validate.id}")
-        assert len(cells) == 28
+        assert len(cells) == 27
         i = count()
         assert cells[next(i)] == ""  # Checkbox
         assert cells[next(i)] == (  # Actions
@@ -2909,7 +2724,6 @@ class PendingOfferTest(PostEndpointHelper):
         assert cells[next(i)] == "Voir toutes les offres"  # Offres du partenaire culturel
         assert cells[next(i)] == ""  # Partenaire technique
         assert cells[next(i)] == ""  # Qualification de l'action de médiation
-        assert cells[next(i)] == "-"  # Pertinence
 
         db.session.refresh(offer_to_validate)
         assert offer_to_validate.validation == offers_models.OfferValidationStatus.PENDING
@@ -2985,7 +2799,7 @@ class RejectOfferTest(PostEndpointHelper):
         assert response.status_code == 200
         # ensure that the row is rendered
         cells = html_parser.extract_plain_row(response.data, id=f"offer-row-{offer_to_reject.id}")
-        assert len(cells) == 28
+        assert len(cells) == 27
         i = count()
         assert cells[next(i)] == ""  # Checkbox
         assert cells[next(i)] == (  # Actions
@@ -3016,7 +2830,6 @@ class RejectOfferTest(PostEndpointHelper):
         assert cells[next(i)] == "Voir toutes les offres"  # Offres du partenaire culturel
         assert cells[next(i)] == ""  # Partenaire technique
         assert cells[next(i)] == ""  # Qualification de l'action de médiation
-        assert cells[next(i)] == "-"  # Pertinence
 
         assert offer_to_reject.isActive is False
         assert offer_to_reject.validation == offers_models.OfferValidationStatus.REJECTED
@@ -4292,7 +4105,7 @@ class ActivateOfferTest(PostEndpointHelper):
         assert response.status_code == 200
         # ensure that the row is rendered
         cells = html_parser.extract_plain_row(response.data, id=f"offer-row-{offer_to_activate.id}")
-        assert len(cells) == 28
+        assert len(cells) == 27
         i = count()
         assert cells[next(i)] == ""  # Checkbox
         assert cells[next(i)] == (  # Actions
@@ -4323,7 +4136,6 @@ class ActivateOfferTest(PostEndpointHelper):
         assert cells[next(i)] == "Voir toutes les offres"  # Offres du partenaire culturel
         assert cells[next(i)] == ""  # Partenaire technique
         assert cells[next(i)] == ""  # Qualification de l'action de médiation
-        assert cells[next(i)] == "-"  # Pertinence
 
         db.session.refresh(offer_to_activate)
         assert offer_to_activate.isActive is True
@@ -4387,7 +4199,7 @@ class DeactivateOfferTest(PostEndpointHelper):
         assert response.status_code == 200
         # ensure that the row is rendered
         cells = html_parser.extract_plain_row(response.data, id=f"offer-row-{offer_to_deactivate.id}")
-        assert len(cells) == 28
+        assert len(cells) == 27
         i = count()
         assert cells[next(i)] == ""  # Checkbox
         assert cells[next(i)] == (  # Actions
@@ -4418,7 +4230,6 @@ class DeactivateOfferTest(PostEndpointHelper):
         assert cells[next(i)] == "Voir toutes les offres"  # Offres du partenaire culturel
         assert cells[next(i)] == ""  # Partenaire technique
         assert cells[next(i)] == ""  # Qualification de l'action de médiation
-        assert cells[next(i)] == "-"  # Pertinence
 
         db.session.refresh(offer_to_deactivate)
         assert offer_to_deactivate.isActive is False

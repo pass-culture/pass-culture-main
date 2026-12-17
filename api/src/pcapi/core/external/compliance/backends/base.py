@@ -14,6 +14,3 @@ class BaseBackend:
         Returned tuple: score and list of rejection reason codes
         """
         raise NotImplementedError()
-
-    def search_offers(self, payload: serialization.SearchOffersRequest) -> serialization.SearchOffersResponse | None:
-        raise NotImplementedError()
