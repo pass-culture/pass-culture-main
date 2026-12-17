@@ -1,6 +1,7 @@
 import datetime
 
 import pytest
+import sqlalchemy as sa
 import time_machine
 from sqlalchemy import exc as sa_exc
 
@@ -1141,3 +1142,27 @@ class AccessibilityFeaturesTest:
             ]
             for item in _enum
         }
+
+
+class ScreeningTest:
+    def test_video_format_round_trip(self):
+        stock = factories.EventStockFactory()
+        db.session.add(
+            models.Screening(
+                stock=stock,
+                language=offers_constants.LanguageFeatures.VF,
+                videoFormat=offers_constants.VideoFeatures.THREE_D,
+                accessibility=[offers_constants.AccessibilityFeatures.AD_CINE_ACCESS],
+                specialEventType=offers_constants.SpecialEventFeatures.PLEIN_AIR,
+            )
+        )
+        db.session.flush()
+        db.session.expire_all()
+
+        screening = db.session.query(models.Screening).one()
+        assert screening.language == offers_constants.LanguageFeatures.VF
+        assert screening.videoFormat == offers_constants.VideoFeatures.THREE_D
+        assert screening.accessibility == [offers_constants.AccessibilityFeatures.AD_CINE_ACCESS]
+        assert screening.specialEventType == offers_constants.SpecialEventFeatures.PLEIN_AIR
+        raw_video_format = db.session.execute(sa.text('SELECT "videoFormat" FROM screening')).scalar_one()
+        assert raw_video_format == "3D"
