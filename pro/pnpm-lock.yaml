@@ -286,8 +286,8 @@ importers:
         specifier: 3.5.1
         version: 3.5.1
       downshift:
-        specifier: 9.5.0
-        version: 9.5.0(react@19.3.1)
+        specifier: 9.5.3
+        version: 9.5.3(react@19.3.1)
       libphonenumber-js:
         specifier: 1.13.18
         version: 1.13.18
@@ -645,8 +645,8 @@ packages:
     engines: {node: '>=6.0.0'}
     hasBin: true
 
-  '@babel/runtime@7.29.14':
-    resolution: {integrity: sha512-Y5tqevQaUAZhhj82BpYMNC1ssvLQTVAfwKdm8iy8qwmhvC2/CpcAu8OC+QEtjM7pMk7knx83u1Qj8gzkicyelw==}
+  '@babel/runtime@7.29.17':
+    resolution: {integrity: sha512-CvlZdpED5dsu21yK0DfpXksJWt1zeW09lY49hp7P9cA5Qedx/QkwEs1PfluSJjijH9i94oT9LmtgGWlPY8ISzw==}
     engines: {node: '>=6.9.0'}
 
   '@babel/runtime@7.29.7':
@@ -1426,9 +1426,6 @@ packages:
 
   '@oxc-project/types@0.156.0':
     resolution: {integrity: sha512-1Duyg48TdJNdyhEB8Xn1L36bT9Pv6GUtlKjHxOys8xkaF/rQq3XJE+bAurSK/AgIz5mGFsb77cn9Pb20+WCScw==}
-
-  '@oxc-project/types@0.160.0':
-    resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
 
   '@oxc-project/types@0.161.0':
     resolution: {integrity: sha512-9vJdwWhmlmA/bqykS4fdREI7aDvCjoYucXAB8ARsIZWFLx/1NeNXhTPgQab6ZuDp99exJXBlY1mY/oJf7rXYqg==}
@@ -2826,9 +2823,8 @@ packages:
   compare-versions@6.1.1:
     resolution: {integrity: sha512-4hm4VPpIecmlg59CHXnRDnqGplJFrbLG4aFEl5vl6cK1u76ws3LLvX7ikFnTDl5vo39sjWD6AaDPYodJp/NNHg==}
 
-  compute-scroll-into-view@3.2.0:
-    resolution: {integrity: sha512-XoIY5SQr8LvsgdyucinWuP34RJ4mjTjJMLUoP7rRD/HyxxVMfjtjL7biNiuPFz1QoduEV54p/XMVdjiHzNSMgg==}
-    engines: {node: '>=26'}
+  compute-scroll-into-view@3.2.2:
+    resolution: {integrity: sha512-X+jf3y2j3TbtxA3fq3/kBNiSnD1QlIChiIQdAc2Yo1LtOc0yjO1TzgxWJf8PwtKPGgSvSfWUlVvrb7vGx1eYWA==}
 
   confbox@0.2.4:
     resolution: {integrity: sha512-ysOGlgTFbN2/Y6Cg3Iye8YKulHw+R2fNXHrgSmXISQdMnomY6eNDprVdW9R5xBguEqI954+S6709UyiO7B+6OQ==}
@@ -2979,8 +2975,8 @@ packages:
     engines: {node: '>=12'}
     hasBin: true
 
-  downshift@9.5.0:
-    resolution: {integrity: sha512-3a7DhJgV9qS30gALEXs/bS0O1MzvtUHHBrhtaNIHLp6dYE0S5e9wr26KAMzcuqWUW8JlltUR0THg4Ys3AmFs9Q==}
+  downshift@9.5.3:
+    resolution: {integrity: sha512-3cQw2OEQ9QcFGyvz+EM6jjVZhn8CXVcjn3XEN8kJJTrN68xnggGBfx6EDBeWvgJQ079Q+Q5nS/ypQAzf1IfUCQ==}
     peerDependencies:
       react: '>=16.12.0'
 
@@ -4693,7 +4689,7 @@ snapshots:
     dependencies:
       '@babel/types': 7.29.17
 
-  '@babel/runtime@7.29.14': {}
+  '@babel/runtime@7.29.17': {}
 
   '@babel/runtime@7.29.7': {}
 
@@ -5257,8 +5253,6 @@ snapshots:
   '@oxc-project/types@0.127.0': {}
 
   '@oxc-project/types@0.156.0': {}
-
-  '@oxc-project/types@0.160.0': {}
 
   '@oxc-project/types@0.161.0': {}
 
@@ -6441,7 +6435,7 @@ snapshots:
 
   compare-versions@6.1.1: {}
 
-  compute-scroll-into-view@3.2.0: {}
+  compute-scroll-into-view@3.2.2: {}
 
   confbox@0.2.4: {}
 
@@ -6564,10 +6558,10 @@ snapshots:
 
   dotenv@18.0.10: {}
 
-  downshift@9.5.0(react@19.3.1):
+  downshift@9.5.3(react@19.3.1):
     dependencies:
-      '@babel/runtime': 7.29.14
-      compute-scroll-into-view: 3.2.0
+      '@babel/runtime': 7.29.17
+      compute-scroll-into-view: 3.2.2
       prop-types: 15.8.1
       react: 19.3.1
       react-is: 18.3.1
