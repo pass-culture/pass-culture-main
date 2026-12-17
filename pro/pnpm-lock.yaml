@@ -260,7 +260,7 @@ importers:
         version: 11.25.0
       '@sentry/react':
         specifier: 11.25.0
-        version: 11.25.0(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        version: 11.25.0(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@zootools/email-spell-checker':
         specifier: 1.13.0
         version: 1.13.0
@@ -328,8 +328,8 @@ importers:
         specifier: 9.3.1
         version: 9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1)
       react-router:
-        specifier: 8.5.3
-        version: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 8.5.4
+        version: 8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       swr:
         specifier: 2.5.1
         version: 2.5.1(react@19.3.1)
@@ -435,7 +435,7 @@ importers:
         version: 10.6.10(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1)
       storybook-addon-remix-react-router:
         specifier: 7.0.1
-        version: 7.0.1(react-dom@19.3.1(react@19.3.1))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(storybook@10.6.10(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1))
+        version: 7.0.1(react-dom@19.3.1(react@19.3.1))(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(storybook@10.6.10(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1))
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -3823,8 +3823,8 @@ packages:
       '@types/react':
         optional: true
 
-  react-router@8.5.3:
-    resolution: {integrity: sha512-oPYDMFH4CFeJ8n2dKvKHPAByYQhEikuvUf6OruNMuxgrq2hvZn7jz0cO/IdFW//EH1a/Vcwi84v405B2Q/gxTw==}
+  react-router@8.5.4:
+    resolution: {integrity: sha512-3ZBpdF373JnGSbLLCleX0lLtBlazee2wglvSiyA1R0WARYs/hXHgWpkvkPBaysDYXnAYtRoaOsZtrwAV5SrQlQ==}
     engines: {node: '>=22.22.0'}
     peerDependencies:
       '@types/react': '>=19.2.0'
@@ -5862,14 +5862,14 @@ snapshots:
     dependencies:
       '@sentry/core': 11.25.0
 
-  '@sentry/react@11.25.0(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@sentry/react@11.25.0(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@sentry/browser': 11.25.0
       '@sentry/conventions': 0.38.0
       '@sentry/core': 11.25.0
       react: 19.3.1
     optionalDependencies:
-      react-router: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react-router: 8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
   '@sentry/replay-canvas@11.25.0':
     dependencies:
@@ -7477,7 +7477,7 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.3
 
-  react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@remix-run/route-pattern': 0.22.1
       cookie-es: 3.1.1
@@ -7666,12 +7666,12 @@ snapshots:
 
   std-env@4.3.0: {}
 
-  storybook-addon-remix-react-router@7.0.1(react-dom@19.3.1(react@19.3.1))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(storybook@10.6.10(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1)):
+  storybook-addon-remix-react-router@7.0.1(react-dom@19.3.1(react@19.3.1))(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(storybook@10.6.10(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1)):
     dependencies:
       '@mjackson/form-data-parser': 0.4.0
       compare-versions: 6.1.1
       react-inspector: 9.0.0(react@19.3.1)
-      react-router: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react-router: 8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       storybook: 10.6.10(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1)
     optionalDependencies:
       react: 19.3.1
