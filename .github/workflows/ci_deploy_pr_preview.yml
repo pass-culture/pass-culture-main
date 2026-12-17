@@ -41,6 +41,30 @@ env:
   PASSDIRECTOR_VERSION: v0.7.2
 
 jobs:
+  comment-deployment-started:
+    name: Comment the start of the deployment on the pull request
+    if: inputs.pr_number != ''
+    permissions:
+      pull-requests: write # to comment on the pull request
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ inputs.pr_number }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      SOURCE_BRANCH: ${{ inputs.source_branch }}
+    steps:
+      # The comment is deleted by the last job, which posts a new one so that the subscribers are notified
+      - name: Comment
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+
+          body="<!-- preview-deployment-in-progress -->"$'\n'
+          body+=":hourglass_flowing_sand: Déploiement de la preview de \`${SOURCE_BRANCH}\` en cours ([voir le run](${RUN_URL}))."
+
+          gh pr comment "$PR_NUMBER" --repo "$REPO" --body "$body"
+
   deploy-preview-env-init:
     name: Init
     permissions:
@@ -289,6 +313,7 @@ jobs:
   comment-on-pull-request:
     name: Comment the result on the pull request
     needs:
+      - comment-deployment-started
       - deploy-preview-env-init
       - deploy-pro-on-firebase-preview-env
       - build-pcapi
@@ -316,11 +341,18 @@ jobs:
         run: |
           set -euo pipefail
 
+          # Remove the "in progress" comments, then post the result in a new comment to notify the subscribers
+          gh api --paginate "repos/${REPO}/issues/${PR_NUMBER}/comments" \
+            --jq '.[] | select(.body | startswith("<!-- preview-deployment-in-progress -->")) | .id' |
+            while read -r comment_id; do
+              gh api -X DELETE "repos/${REPO}/issues/comments/${comment_id}" > /dev/null || true
+            done
+
           if [ "$DEPLOY_RESULT" != "success" ]; then
             body=":x: Le déploiement de la preview de \`${SOURCE_BRANCH}\` a échoué ([voir le run](${RUN_URL}))."
           else
             body=":rocket: Preview de \`${SOURCE_BRANCH}\` déployée ([voir le run](${RUN_URL}))."$'\n\n'
-            body+="| | |"$'\n'"| --- | --- |"$'\n'
+            body+="| Service | URL |"$'\n'"| --- | --- |"$'\n'
             body+="| Pro | ${PRO_URL} |"$'\n'
             if [ "$FRONT_ONLY" = "true" ]; then
               body+="| Back | https://backend.testing.passculture.team (testing, front uniquement) |"$'\n'
