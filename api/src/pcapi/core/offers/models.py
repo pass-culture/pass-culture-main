@@ -649,18 +649,20 @@ class Screening(PcObject, Model):
     stock: sa_orm.Mapped[Stock] = sa_orm.relationship("Stock", foreign_keys=[stockId], back_populates="screening")
 
     language: sa_orm.Mapped[offers_constants.LanguageFeatures | None] = sa_orm.mapped_column(
-        db_utils.MagicEnum(offers_constants.LanguageFeatures), nullable=True
+        db_utils.MagicEnum(offers_constants.LanguageFeatures, use_values=True), nullable=True
     )
     videoFormat: sa_orm.Mapped[offers_constants.VideoFeatures | None] = sa_orm.mapped_column(
-        db_utils.MagicEnum(offers_constants.VideoFeatures), nullable=True
+        db_utils.MagicEnum(offers_constants.VideoFeatures, use_values=True), nullable=True
     )
     accessibility: sa_orm.Mapped[list[offers_constants.AccessibilityFeatures]] = sa_orm.mapped_column(
-        sa_mutable.MutableList.as_mutable(postgresql.ARRAY(db_utils.MagicEnum(offers_constants.AccessibilityFeatures))),
+        sa_mutable.MutableList.as_mutable(
+            postgresql.ARRAY(db_utils.MagicEnum(offers_constants.AccessibilityFeatures, use_values=True))
+        ),
         nullable=False,
         default=[],
     )
     specialEventType: sa_orm.Mapped[offers_constants.SpecialEventFeatures | None] = sa_orm.mapped_column(
-        db_utils.MagicEnum(offers_constants.SpecialEventFeatures),
+        db_utils.MagicEnum(offers_constants.SpecialEventFeatures, use_values=True),
         nullable=True,
     )
 
