@@ -14,7 +14,3 @@ class TestBackend(BaseBackend):
     ) -> serialization.CompliancePredictionOutput | None:
         logger.info("A request to Compliance API would be sent to get the score of the offer.")
         return None
-
-    def search_offers(self, payload: serialization.SearchOffersRequest) -> serialization.SearchOffersResponse | None:
-        logger.info("A request to Compliance API would be sent to search offers with llm.")
-        return None

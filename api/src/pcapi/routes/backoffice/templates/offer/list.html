@@ -20,29 +20,9 @@
       "algolia-search", page=="algolia"
     ),
   ] %}
-  {% if has_permission("SEMANTIC_SEARCH_OFFERS") %}
-    {% set search_options = search_options + [
-      (
-        'Recherche sémantique <i class="bi bi-stars"></i>',
-        "Recherchez des offres via une phrase, thématique ou question.",
-        "llm-search-container",
-        page=="llm"
-      ),
-    ] %}
-  {% endif %}
   {{ display_selector("form-selector-individual-offer", search_options, (100 / search_options|length)|int|string + '%', "mb-4") }}
   {{ build_advanced_filters_form(advanced_form, advanced_dst, "advanced-search") }}
   {{ build_advanced_filters_form(algolia_form, algolia_dst, "algolia-search") }}
-  {% if has_permission("SEMANTIC_SEARCH_OFFERS") %}
-    <div id="llm-search-container">
-      <span class="fs-7">Décrivez ce que vous cherchez :</span>
-      <ol class="mb-4 ps-4 fs-7">
-        <li>Écrivez votre requête.</li>
-        <li>Vous pouvez l’affiner grâce aux filtres (prix, date, département, catégorie…).</li>
-      </ol>
-      {{ build_advanced_filters_form(llm_form, llm_dst, "llm-search") }}
-    </div>
-  {% endif %}
 {% endblock %}
 {% set table_id = "offers-table" %}
 {% block table_header %}
@@ -116,10 +96,6 @@
       data-pc-column-name="Toutes les offres du partenaire culturel">Offres du partenaire culturel</th>
   <th scope="col">Partenaire technique</th>
   <th scope="col">Action de médiation</th>
-  <th scope="col"
-      {%+ if page!="llm" %} data-pc-display-column="false" class="d-none" {% endif +%}
-      data-bs-toggle="tooltip"
-      data-bs-title="Pertinence générée par IA.">Pertinence</th>
 {% endblock %}
 {% block table_body %}
   {% include "offer/list_rows.html" %}
@@ -254,8 +230,6 @@
     {% set origin = "AllOffers" %}
   {% elif page=="algolia" %}
     {% set origin = "BookableOffers" %}
-  {% elif page=="llm" %}
-    {% set origin = "SemanticSearch" %}
   {% else %}
     {% set origin = "unknown" %}
   {% endif %}

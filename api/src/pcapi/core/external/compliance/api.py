@@ -31,10 +31,6 @@ def _get_backend() -> Backend:
     return BACKEND_BY_KEY[settings.COMPLIANCE_BACKEND]()
 
 
-def search_offers(payload: serialization.SearchOffersRequest) -> serialization.SearchOffersResponse | None:
-    return _get_backend().search_offers(payload)
-
-
 def update_offer_compliance_score(offer: offers_models.Offer, is_primary: bool) -> None:
     payload = _get_payload_for_compliance_api(offer)
     if is_primary:

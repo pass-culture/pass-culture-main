@@ -32,17 +32,3 @@ class ComplianceValidationStatusPredictionOutput(BaseModelV2):
 
 class CompliancePredictionOutput(ComplianceScorePredictionOutput, ComplianceValidationStatusPredictionOutput):
     pass
-
-
-class SearchOffersRequest(BaseModelV2):
-    query: str
-    filters: list[dict]
-
-
-class SearchOfferResponse(BaseModelV2):
-    offer_id: int
-    pertinence: str
-
-
-class SearchOffersResponse(BaseModelV2):
-    results: list[SearchOfferResponse]

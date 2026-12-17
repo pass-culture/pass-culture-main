@@ -27,16 +27,6 @@ class ComplianceBackend(BaseBackend):
 
         return None
 
-    def search_offers(self, payload: serialization.SearchOffersRequest) -> serialization.SearchOffersResponse | None:
-        data = self._post(
-            route="/latest/search_edito/search",
-            payload=payload.model_dump(),
-        )
-        if data:
-            return serialization.SearchOffersResponse.model_validate(data)
-
-        return None
-
     def _post(self, route: str, payload: dict) -> dict | None:
         target_service_account = settings.SA_API_COMPLIANCE_IAP
         if not target_service_account:
