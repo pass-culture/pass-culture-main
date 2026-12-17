@@ -453,13 +453,54 @@ def get_offers_details(offer_ids: list[int]) -> sa_orm.Query[models.Offer]:
     )
 
 
-def get_nearby_bookable_screenings_from_product(
+def get_nearby_bookable_screenings_from_product_using_algolia(
     product: models.Product,
     latitude: float,
     longitude: float,
     around_radius: int,
     from_datetime: datetime.datetime,
     to_datetime: datetime.datetime,
+) -> list[dict[str, typing.Any]]:
+    from pcapi.core.search import search_offer_ids
+
+    extra_data = product.extraData or {}
+    facet_filters: list[str] = []
+    if allocine_id := extra_data.get("allocineId"):
+        facet_filters.append(f"offer.allocineId:{allocine_id}")
+    elif visa := extra_data.get("visa"):
+        facet_filters.append(f"offer.visa:{visa}")
+
+    offer_ids = search_offer_ids(
+        count=50,
+        facetFilters=facet_filters,
+        aroundLatLng=f"{latitude},{longitude}",
+        aroundRadius=around_radius,
+    )
+
+    if not offer_ids:
+        return []
+
+    stock_ids = db.session.scalars(
+        sa.select(models.Stock.id)
+        .select_from(models.Stock)
+        .join(models.Offer)
+        .where(
+            models.Offer.id.in_(offer_ids),
+            models.Offer.isPublished.is_(True),
+            models.Stock.beginningDatetime >= from_datetime,
+            models.Stock.beginningDatetime < to_datetime,
+        )
+    ).all()
+
+    return _get_screenings_from_stock_ids(
+        longitude=longitude,
+        latitude=latitude,
+        stock_ids=stock_ids,
+    )
+
+
+def _get_screenings_from_stock_ids(
+    longitude: float, latitude: float, stock_ids: typing.Sequence[int]
 ) -> list[dict[str, typing.Any]]:
     OfferOA = sa_orm.aliased(offerers_models.OffererAddress, name="stock_oa")
     OfferAddress = sa_orm.aliased(geography_models.Address, name="stock_address")
@@ -475,24 +516,6 @@ def get_nearby_bookable_screenings_from_product(
             sa.cast(OfferAddress.latitude, sa.DOUBLE_PRECISION),
         ),
         Geography(None),
-    )
-
-    # In the _where_ clause, in `ST_DWithin` filter, `False` is the value for parameter `use_spheroid`,
-    # see the doc here: https://postgis.net/docs/ST_DWithin.html.
-    # It cannot be a keyword argument since kwargs, except special ones, are not taken into account by `ST_DWithin`.
-    stock_ids = db.session.scalars(
-        sa.select(models.Stock.id)
-        .select_from(OfferAddress)
-        .join(OfferOA)
-        .join(models.Offer)
-        .join(models.Stock)
-        .where(
-            ST_DWithin(offer_location, request_location, around_radius, False),
-            models.Offer.productId == product.id,
-            models.Offer.isPublished.is_(True),
-            models.Stock.beginningDatetime >= from_datetime,
-            models.Stock.beginningDatetime < to_datetime,
-        )
     )
 
     result_objects_query = (
@@ -533,6 +556,49 @@ def get_nearby_bookable_screenings_from_product(
 
     result = db.session.execute(result_objects_query).mappings()
     return [dict(**row) for row in result]
+
+
+def get_nearby_bookable_screenings_from_product_using_db(
+    product: models.Product,
+    latitude: float,
+    longitude: float,
+    around_radius: int,
+    from_datetime: datetime.datetime,
+    to_datetime: datetime.datetime,
+) -> list[dict[str, typing.Any]]:
+    OfferOA = sa_orm.aliased(offerers_models.OffererAddress, name="stock_oa")
+    OfferAddress = sa_orm.aliased(geography_models.Address, name="stock_address")
+
+    request_location = sa.cast(
+        ST_MakePoint(longitude, latitude), Geography(None)
+    )  # `None` is used not to have to specify SRID
+    offer_location = sa.cast(
+        ST_MakePoint(
+            sa.cast(OfferAddress.longitude, sa.DOUBLE_PRECISION),
+            sa.cast(OfferAddress.latitude, sa.DOUBLE_PRECISION),
+        ),
+        Geography(None),
+    )
+
+    # In the _where_ clause, in `ST_DWithin` filter, `False` is the value for parameter `use_spheroid`,
+    # see the doc here: https://postgis.net/docs/ST_DWithin.html.
+    # It cannot be a keyword argument since kwargs, except special ones, are not taken into account by `ST_DWithin`.
+    stock_ids = db.session.scalars(
+        sa.select(models.Stock.id)
+        .select_from(OfferAddress)
+        .join(OfferOA)
+        .join(models.Offer)
+        .join(models.Stock)
+        .where(
+            ST_DWithin(offer_location, request_location, around_radius, False),
+            models.Offer.productId == product.id,
+            models.Offer.isPublished.is_(True),
+            models.Stock.beginningDatetime >= from_datetime,
+            models.Stock.beginningDatetime < to_datetime,
+        )
+    ).all()
+
+    return _get_screenings_from_stock_ids(longitude=longitude, latitude=latitude, stock_ids=stock_ids)
 
 
 def get_bookable_screenings_from_venue(

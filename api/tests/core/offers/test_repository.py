@@ -28,6 +28,89 @@ from pcapi.utils import date as date_utils
 from pcapi.utils.date import utc_datetime_to_department_timezone
 
 
+@pytest.mark.usefixtures("db_session")
+class GetNearbyBookableScreeningsFromProductTest:
+    @pytest.mark.parametrize(
+        "extra_data,facet",
+        [
+            ({"allocineId": 12345, "visa": "67890"}, "offer.allocineId:12345"),
+            ({"visa": "67890"}, "offer.visa:67890"),
+        ],
+    )
+    def test_algolia_screenings_are_filtered_and_include_stock_data(self, extra_data, facet):
+        product = factories.ProductFactory(subcategoryId=subcategories.SEANCE_CINE.id, extraData=extra_data)
+        address = geography_factories.AddressFactory(latitude=48.85, longitude=2.35)
+        start = date_utils.get_naive_utc_now().replace(microsecond=0) + datetime.timedelta(days=1)
+        end = start + datetime.timedelta(days=1)
+        first = factories.EventStockFactory(
+            offer__product=product,
+            offer__venue__offererAddress__address=address,
+            beginningDatetime=start,
+            price=12,
+        )
+        sold_out = factories.EventStockFactory(
+            offer=first.offer,
+            beginningDatetime=end - datetime.timedelta(seconds=1),
+            quantity=1,
+            dnBookedQuantity=1,
+        )
+        factories.EventStockFactory(offer=first.offer, beginningDatetime=start - datetime.timedelta(seconds=1))
+        factories.EventStockFactory(offer=first.offer, beginningDatetime=end)
+        factories.EventStockFactory(offer__product=product, beginningDatetime=start)
+        unpublished = factories.EventStockFactory(
+            offer__product=product, offer__publicationDatetime=None, beginningDatetime=start
+        )
+
+        with patch("pcapi.core.search.search_offer_ids", return_value=[first.offer.id, unpublished.offer.id]) as search:
+            screenings = repository.get_nearby_bookable_screenings_from_product_using_algolia(
+                product, 48.85, 2.35, 10_000, start, end
+            )
+
+        search.assert_called_once_with(count=50, facetFilters=[facet], aroundLatLng="48.85,2.35", aroundRadius=10_000)
+        assert {screening["stock_id"] for screening in screenings} == {first.id, sold_out.id}
+        first_row = next(screening for screening in screenings if screening["stock_id"] == first.id)
+        assert first_row["offer_id"] == first.offer.id
+        assert first_row["beginning_datetime"] == start
+        assert first_row["price"] == first.price
+        assert first_row["venue_id"] == first.offer.venueId
+        assert first_row["city"] == address.city
+        assert first_row["distance"] == pytest.approx(0)
+        sold_out_row = next(screening for screening in screenings if screening["stock_id"] == sold_out.id)
+        assert sold_out_row["is_sold_out"]
+
+    def test_no_algolia_results_returns_no_screenings(self):
+        product = factories.ProductFactory(subcategoryId=subcategories.SEANCE_CINE.id, extraData={"allocineId": 12345})
+        start = date_utils.get_naive_utc_now()
+        factories.EventStockFactory(offer__product=product, beginningDatetime=start)
+
+        with patch("pcapi.core.search.search_offer_ids", return_value=[]):
+            screenings = repository.get_nearby_bookable_screenings_from_product_using_algolia(
+                product, 48.85, 2.35, 10_000, start, start + datetime.timedelta(days=1)
+            )
+
+        assert screenings == []
+
+    @pytest.mark.features(WIP_MOVIE_CALENDAR_FROM_ALGOLIA=False)
+    def test_database_path_filters_by_product_and_distance(self):
+        product = factories.ProductFactory(subcategoryId=subcategories.SEANCE_CINE.id)
+        near = geography_factories.AddressFactory(latitude=48.85, longitude=2.35)
+        far = geography_factories.AddressFactory(latitude=48.0, longitude=2.35)
+        start = date_utils.get_naive_utc_now().replace(microsecond=0) + datetime.timedelta(days=1)
+        stock = factories.EventStockFactory(
+            offer__product=product, offer__venue__offererAddress__address=near, beginningDatetime=start
+        )
+        factories.EventStockFactory(
+            offer__product=product, offer__venue__offererAddress__address=far, beginningDatetime=start
+        )
+        factories.EventStockFactory(offer__venue__offererAddress__address=near, beginningDatetime=start)
+
+        screenings = repository.get_nearby_bookable_screenings_from_product_using_db(
+            product, 48.85, 2.35, 10_000, start, start + datetime.timedelta(days=1)
+        )
+
+        assert [screening["stock_id"] for screening in screenings] == [stock.id]
+
+
 class GetCappedOffersForFiltersTest:
     @pytest.mark.usefixtures("db_session")
     def test_perf_offers_capped_to_max_offers_count(self):

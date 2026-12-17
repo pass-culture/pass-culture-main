@@ -9,6 +9,7 @@ from pcapi.core.subscription import api as subscription_api
 from pcapi.core.users import api as users_api
 from pcapi.core.users.young_status import Eligible
 from pcapi.models import db
+from pcapi.models.feature import FeatureToggle
 from pcapi.models.utils import first_or_404
 from pcapi.routes.native.security import authenticated_and_active_user_required
 from pcapi.serialization.decorator import spectree_serialize
@@ -31,14 +32,14 @@ def get_movie_screenings(query: serializers.MovieScreeningsRequest) -> serialize
 
     product = first_or_404(product_query)
 
-    results = repository.get_nearby_bookable_screenings_from_product(
-        product,
-        query.latitude,
-        query.longitude,
-        query.around_radius,
-        query.from_datetime,
-        query.to_datetime,
-    )
+    if FeatureToggle.WIP_MOVIE_CALENDAR_FROM_ALGOLIA.is_active():
+        results = repository.get_nearby_bookable_screenings_from_product_using_algolia(
+            product, query.latitude, query.longitude, query.around_radius, query.from_datetime, query.to_datetime
+        )
+    else:
+        results = repository.get_nearby_bookable_screenings_from_product_using_db(
+            product, query.latitude, query.longitude, query.around_radius, query.from_datetime, query.to_datetime
+        )
 
     return serializers.MovieCalendarResponse.from_raw_screenings(
         [
@@ -82,14 +83,14 @@ def get_movie_screenings_for_user(query: serializers.MovieScreeningsRequest) -> 
         raise BadRequest()  # shoud not happen
 
     product = first_or_404(product_query)
-    results = repository.get_nearby_bookable_screenings_from_product(
-        product,
-        query.latitude,
-        query.longitude,
-        query.around_radius,
-        query.from_datetime,
-        query.to_datetime,
-    )
+    if FeatureToggle.WIP_MOVIE_CALENDAR_FROM_ALGOLIA.is_active():
+        results = repository.get_nearby_bookable_screenings_from_product_using_algolia(
+            product, query.latitude, query.longitude, query.around_radius, query.from_datetime, query.to_datetime
+        )
+    else:
+        results = repository.get_nearby_bookable_screenings_from_product_using_db(
+            product, query.latitude, query.longitude, query.around_radius, query.from_datetime, query.to_datetime
+        )
 
     user_bookings = (
         bookings_repository.get_bookings_from_deposit(current_user.deposit.id) if current_user.deposit else []

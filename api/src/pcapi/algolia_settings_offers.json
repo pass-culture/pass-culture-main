@@ -33,6 +33,7 @@
         "filterOnly(artists.id)",
         "searchable(artists.name)",
         "filterOnly(offer.allocineId)",
+        "filterOnly(offer.visa)",
         "searchable(offer.artist)",
         "offer.bookMacroSection",
         "filterOnly(offer.category)",
