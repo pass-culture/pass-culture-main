@@ -2862,9 +2862,7 @@ class ValidateOffererTest(ActivateOffererHelper):
     def test_validate_offerer(self, legit_user, authenticated_client, review_all_offers, confidence_level):
         user_offerer = offerers_factories.UserNotValidatedOffererFactory()
         offerer = user_offerer.offerer
-        venues = offerers_factories.VenueFactory.create_batch(
-            2, managingOfferer=offerer, validationStatus=offerers_models.VenueValidationStatus.PENDING
-        )
+        venues = offerers_factories.PendingVenueFactory.create_batch(2, managingOfferer=offerer)
 
         response = self.post_to_endpoint(
             authenticated_client,
@@ -3022,9 +3020,7 @@ class RejectOffererTest(DeactivateOffererHelper):
         user = users_factories.NonAttachedProFactory()
         offerer = offerers_factories.NewOffererFactory()
         user_offerer = offerers_factories.UserOffererFactory(user=user, offerer=offerer)
-        venue = offerers_factories.VenueFactory(
-            managingOfferer=offerer, validationStatus=offerers_models.VenueValidationStatus.PENDING
-        )
+        venue = offerers_factories.PendingVenueFactory(managingOfferer=offerer)
         form = {"rejection_reason": "ELIGIBILITY"}
 
         response = self.post_to_endpoint(authenticated_client, offerer_id=offerer.id, form=form)
@@ -3174,9 +3170,7 @@ class SetOffererPendingTest(DeactivateOffererHelper):
     def test_set_offerer_pending(self, legit_user, authenticated_client, offerer_tags):
         non_homologation_tag = offerers_factories.OffererTagFactory(name="Tag conservé")
         offerer = offerers_factories.NewOffererFactory(tags=[non_homologation_tag, offerer_tags[0], offerer_tags[1]])
-        venue = offerers_factories.VenueFactory(
-            managingOfferer=offerer, validationStatus=offerers_models.VenueValidationStatus.REJECTED
-        )
+        venue = offerers_factories.RejectedVenueFactory(managingOfferer=offerer)
 
         response = self.post_to_endpoint(
             authenticated_client,
@@ -4103,12 +4097,7 @@ class BatchOffererValidateTest(PostEndpointHelper):
     )
     def test_batch_set_offerer_validate(self, legit_user, authenticated_client, review_all_offers, confidence_level):
         _offerers = offerers_factories.NewOffererFactory.create_batch(3)
-        venues = [
-            offerers_factories.VenueFactory(
-                managingOfferer=offerer, validationStatus=offerers_models.VenueValidationStatus.PENDING
-            )
-            for offerer in _offerers
-        ]
+        venues = [offerers_factories.PendingVenueFactory(managingOfferer=offerer) for offerer in _offerers]
         parameter_ids = ",".join(str(offerer.id) for offerer in _offerers)
 
         response = self.post_to_endpoint(

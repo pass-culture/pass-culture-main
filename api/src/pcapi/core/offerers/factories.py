@@ -193,6 +193,21 @@ class CaledonianVenueFactory(VenueFactory):
     )
 
 
+class PendingVenueFactory(VenueFactory):
+    validationStatus = models.VenueValidationStatus.PENDING
+    managingOfferer = factory.SubFactory(NewOffererFactory)
+
+
+class PendingCaledonianVenueFactory(VenueFactory):
+    validationStatus = models.VenueValidationStatus.PENDING
+    managingOfferer = factory.SubFactory(NotValidatedCaledonianOffererFactory)
+
+
+class RejectedVenueFactory(VenueFactory):
+    validationStatus = models.VenueValidationStatus.REJECTED
+    managingOfferer = factory.SubFactory(RejectedOffererFactory)
+
+
 class CollectiveVenueFactory(VenueFactory):
     venueTypeCode = models.VenueTypeCode.PERFORMING_ARTS
 
