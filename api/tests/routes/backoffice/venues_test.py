@@ -551,9 +551,11 @@ class GetVenueTest(GetEndpointHelper):
             response = authenticated_client.get(url)
             assert response.status_code == 200
 
+        badges = html_parser.extract(response.data, tag="span", class_="badge")
+        assert "Validé" in badges
+        assert "Fermé" in badges
+
         response_text = html_parser.content_as_text(response.data)
-        assert "Entité juridique fermée" in response_text
-        assert "Partenaire culturel fermé" in response_text
         assert "Fermer le partenaire culturel" not in response_text
 
     def test_get_closed_venue_with_active_offerer(self, authenticated_client):
@@ -565,7 +567,8 @@ class GetVenueTest(GetEndpointHelper):
             assert response.status_code == 200
 
         badges = html_parser.extract(response.data, tag="span", class_="badge")
-        assert "Partenaire culturel fermé" in badges
+        assert "Validé" in badges
+        assert "Fermé" in badges
         assert "Suspendu" not in badges
 
         response_text = html_parser.content_as_text(response.data)
