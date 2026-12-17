@@ -45,12 +45,7 @@ import {
 } from '../constants'
 import commonStyles from '../SignupJourney.module.scss'
 import { useSignupJourneyContext } from '../SignupJourneyContext'
-import {
-  cleanSignupJourneyStorage,
-  tryRestoreActivityFromStorage,
-  tryRestoreInitialAddressFromStorage,
-  tryRestoreOffererFromStorage,
-} from '../storage'
+import { cleanSignupJourneyStorage } from '../storage'
 import styles from './Validation.module.scss'
 
 export const Validation = (): JSX.Element | undefined => {
@@ -61,14 +56,7 @@ export const Validation = (): JSX.Element | undefined => {
   const currentUser = useAppSelector(ensureCurrentUser)
   const isDocSyncEnabled = useActiveFeature('WIP_ENABLE_SIGNUP_DOCS_UPLOAD')
 
-  const {
-    activity,
-    setActivity,
-    offerer,
-    setOfferer,
-    initialAddress,
-    setInitialAddress,
-  } = useSignupJourneyContext()
+  const { activity, offerer, initialAddress } = useSignupJourneyContext()
   useInitReCaptcha()
 
   const dispatch = useAppDispatch()
@@ -80,6 +68,7 @@ export const Validation = (): JSX.Element | undefined => {
   }[activity?.targetCustomer ?? Target.INDIVIDUAL]
 
   useEffect(() => {
+    // We ensure that the previous steps went well
     if (
       offerer === null ||
       offerer === DEFAULT_OFFERER_FORM_VALUES ||
@@ -88,25 +77,10 @@ export const Validation = (): JSX.Element | undefined => {
       initialAddress === null ||
       initialAddress === DEFAULT_ADDRESS_FORM_VALUES
     ) {
-      try {
-        tryRestoreOffererFromStorage(setOfferer)
-        tryRestoreInitialAddressFromStorage(setInitialAddress)
-        tryRestoreActivityFromStorage(setActivity)
-      } catch {
-        cleanSignupJourneyStorage()
-        void navigate('/inscription/structure/recherche')
-        return
-      }
+      cleanSignupJourneyStorage()
+      void navigate('/inscription/structure/recherche')
     }
-  }, [
-    offerer,
-    activity,
-    setOfferer,
-    setActivity,
-    initialAddress,
-    setInitialAddress,
-    navigate,
-  ])
+  }, [offerer, activity, initialAddress, navigate])
 
   if (!activity?.activity || offerer === null) {
     return

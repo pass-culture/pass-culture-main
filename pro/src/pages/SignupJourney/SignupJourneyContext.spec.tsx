@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, renderHook, screen } from '@testing-library/react'
+import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -14,14 +15,18 @@ import {
 import {
   DEFAULT_ACTIVITY_VALUES,
   DEFAULT_ADDRESS_FORM_VALUES,
+  DEFAULT_OFFERER_FORM_VALUES,
 } from './constants'
 import {
   SignupJourneyContextProvider,
   useSignupJourneyContext,
 } from './SignupJourneyContext'
 import {
+  cleanActivityStorage,
   cleanInitialAddressStorage,
+  cleanOffererStorage,
   saveActivityToStorage,
+  saveInitialAddressToStorage,
   saveOffererToStorage,
   tryRestoreActivityFromStorage,
   tryRestoreInitialAddressFromStorage,
@@ -30,8 +35,11 @@ import {
 
 vi.mock('./storage', () => ({
   saveActivityToStorage: vi.fn(),
+  saveInitialAddressToStorage: vi.fn(),
   saveOffererToStorage: vi.fn(),
+  cleanActivityStorage: vi.fn(),
   cleanInitialAddressStorage: vi.fn(),
+  cleanOffererStorage: vi.fn(),
   tryRestoreActivityFromStorage: vi.fn(),
   tryRestoreInitialAddressFromStorage: vi.fn(),
   tryRestoreOffererFromStorage: vi.fn(),
@@ -217,5 +225,77 @@ describe('SignupJourneyContextProvider - Scenario 3: Complete Fallback', () => {
     expect(saveOffererToStorage).not.toHaveBeenCalled()
     expect(cleanInitialAddressStorage).not.toHaveBeenCalled()
     expect(resetSimulatorStorage).not.toHaveBeenCalled()
+  })
+})
+
+describe('SignupJourneyContextProvider - setters', () => {
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <MemoryRouter>
+      <SignupJourneyContextProvider>{children}</SignupJourneyContextProvider>
+    </MemoryRouter>
+  )
+
+  it('updates and clears activity in state and storage', () => {
+    const { result } = renderHook(useSignupJourneyContext, { wrapper })
+    const activity = {
+      ...DEFAULT_ACTIVITY_VALUES,
+      targetCustomer: Target.EDUCATIONAL,
+    }
+
+    act(() => result.current.setActivity(activity))
+
+    expect(result.current.activity).toEqual(activity)
+    expect(saveActivityToStorage).toHaveBeenCalledExactlyOnceWith(activity)
+    expect(cleanActivityStorage).not.toHaveBeenCalled()
+
+    act(() => result.current.setActivity(DEFAULT_ACTIVITY_VALUES))
+
+    expect(result.current.activity).toEqual(DEFAULT_ACTIVITY_VALUES)
+    expect(saveActivityToStorage).toHaveBeenLastCalledWith(
+      DEFAULT_ACTIVITY_VALUES
+    )
+
+    act(() => result.current.setActivity(null))
+
+    expect(result.current.activity).toBeNull()
+    expect(cleanActivityStorage).toHaveBeenCalledExactlyOnceWith()
+    expect(cleanOffererStorage).not.toHaveBeenCalled()
+    expect(cleanInitialAddressStorage).not.toHaveBeenCalled()
+  })
+
+  it('updates and clears offerer in state and storage', () => {
+    const { result } = renderHook(useSignupJourneyContext, { wrapper })
+    const offerer = { ...DEFAULT_OFFERER_FORM_VALUES, siret: '12345678933333' }
+
+    act(() => result.current.setOfferer(offerer))
+
+    expect(result.current.offerer).toEqual(offerer)
+    expect(saveOffererToStorage).toHaveBeenCalledExactlyOnceWith(offerer)
+    expect(cleanOffererStorage).not.toHaveBeenCalled()
+
+    act(() => result.current.setOfferer(null))
+
+    expect(result.current.offerer).toBeNull()
+    expect(cleanOffererStorage).toHaveBeenCalledExactlyOnceWith()
+    expect(cleanActivityStorage).not.toHaveBeenCalled()
+    expect(cleanInitialAddressStorage).not.toHaveBeenCalled()
+  })
+
+  it('updates and clears initial address in state and storage', () => {
+    const { result } = renderHook(useSignupJourneyContext, { wrapper })
+    const address = { ...DEFAULT_ADDRESS_FORM_VALUES, city: 'Paris' }
+
+    act(() => result.current.setInitialAddress(address))
+
+    expect(result.current.initialAddress).toEqual(address)
+    expect(saveInitialAddressToStorage).toHaveBeenCalledExactlyOnceWith(address)
+    expect(cleanInitialAddressStorage).not.toHaveBeenCalled()
+
+    act(() => result.current.setInitialAddress(null))
+
+    expect(result.current.initialAddress).toBeNull()
+    expect(cleanInitialAddressStorage).toHaveBeenCalledExactlyOnceWith()
+    expect(cleanActivityStorage).not.toHaveBeenCalled()
+    expect(cleanOffererStorage).not.toHaveBeenCalled()
   })
 })

@@ -21,11 +21,7 @@ import {
   SignupJourneyContextProvider,
   type SignupJourneyContextValues,
 } from '../SignupJourneyContext'
-import {
-  cleanSignupJourneyStorage,
-  tryRestoreInitialAddressFromStorage,
-  tryRestoreOffererFromStorage,
-} from '../storage'
+import { cleanSignupJourneyStorage } from '../storage'
 import { Offerer } from './Offerer'
 
 const fetchMock = createFetchMock(vi)
@@ -180,26 +176,6 @@ describe('Offerer', () => {
     vi.spyOn(api, 'getStructureData').mockResolvedValue(
       structureDataBodyModelFactory()
     )
-  })
-
-  describe('Restore contexts from storage', () => {
-    it('should try to restore offerer and initialAddress and reset the form when context is missing', async () => {
-      renderRealOffererScreen()
-
-      await waitFor(() => {
-        expect(tryRestoreOffererFromStorage).toHaveBeenCalled()
-        expect(tryRestoreInitialAddressFromStorage).toHaveBeenCalled()
-      })
-    })
-
-    it('should try to restore offerer and initialAddress when context equals default values', async () => {
-      renderRealOffererScreen()
-
-      await waitFor(() => {
-        expect(tryRestoreOffererFromStorage).toHaveBeenCalled()
-        expect(tryRestoreInitialAddressFromStorage).toHaveBeenCalled()
-      })
-    })
   })
 
   it('should render component', async () => {
@@ -573,6 +549,10 @@ describe('Offerer', () => {
       })
     )
     inMemoryLocalStorage.set(LOCAL_STORAGE_KEY.NEW_STRUCTURE_ACTIVITY, 'MUSEE')
+    inMemoryLocalStorage.set(
+      LOCAL_STORAGE_KEY.NEW_STRUCTURE_OFFERER_INITIAL_ADDRESS,
+      JSON.stringify({ city: 'Ancienne adresse' })
+    )
 
     vi.spyOn(api, 'getVenuesOfOffererFromSiret').mockResolvedValue({
       offererName: 'Tom Waits',
@@ -596,6 +576,15 @@ describe('Offerer', () => {
     )
     expect(newOfferer?.siret).toEqual('12345678933333')
     expect(newOfferer?.isOpenToPublic).toBeUndefined()
+    expect(
+      JSON.parse(
+        inMemoryLocalStorage.get(
+          LOCAL_STORAGE_KEY.NEW_STRUCTURE_OFFERER_INITIAL_ADDRESS
+        ) || '{}'
+      )
+    ).toEqual(
+      expect.objectContaining({ city: 'Paris', street: '4 rue Carnot' })
+    )
   })
 
   it('should NOT clean storage when submitting a different siret if no siren is stored', async () => {

@@ -6,6 +6,7 @@ import { api } from '@/apiClient/api'
 import type { VenueOfOffererFromSiretResponseModel } from '@/apiClient/v1'
 import * as useSnackBar from '@/commons/hooks/useSnackBar'
 import { sharedCurrentUserFactory } from '@/commons/utils/factories/storeFactories'
+import { LOCAL_STORAGE_KEY } from '@/commons/utils/localStorageManager'
 import { noop } from '@/commons/utils/noop'
 import {
   type RenderWithProvidersOptions,
@@ -13,7 +14,10 @@ import {
 } from '@/commons/utils/renderWithProviders'
 import * as storageAvailable from '@/commons/utils/storageAvailable'
 
-import { DEFAULT_OFFERER_FORM_VALUES } from '../constants'
+import {
+  DEFAULT_ADDRESS_FORM_VALUES,
+  DEFAULT_OFFERER_FORM_VALUES,
+} from '../constants'
 import {
   SignupJourneyContext,
   type SignupJourneyContextValues,
@@ -169,6 +173,59 @@ describe('screens:SignupJourney::Offerers', () => {
       offererSiren: '123456789',
       venues,
     })
+  })
+
+  it.each([
+    ['offerer is null', { offerer: null }],
+    ['offerer is default', { offerer: DEFAULT_OFFERER_FORM_VALUES }],
+    ['address is null', { initialAddress: null }],
+    ['address is default', { initialAddress: DEFAULT_ADDRESS_FORM_VALUES }],
+  ])('cleans storage and redirects to search when %s', async (_name, value) => {
+    inMemoryLocalStorage.set(LOCAL_STORAGE_KEY.NEW_STRUCTURE_OFFERER, 'offerer')
+    inMemoryLocalStorage.set(
+      LOCAL_STORAGE_KEY.NEW_STRUCTURE_OFFERER_INITIAL_ADDRESS,
+      'address'
+    )
+    inMemoryLocalStorage.set(
+      LOCAL_STORAGE_KEY.NEW_STRUCTURE_ACTIVITY,
+      'activity'
+    )
+    inMemoryLocalStorage.set('unrelated', 'keep')
+
+    renderWithProviders(null, {
+      user: sharedCurrentUserFactory(),
+      initialRouterEntries: ['/inscription/structure/rattachement'],
+      routes: [
+        {
+          path: '/inscription/structure/recherche',
+          element: <div>Offerer screen</div>,
+        },
+        {
+          path: '/inscription/structure/rattachement',
+          element: (
+            <SignupJourneyContext.Provider
+              value={{ ...contextValue, ...value }}
+            >
+              <Offerers />
+            </SignupJourneyContext.Provider>
+          ),
+        },
+      ],
+    })
+
+    expect(await screen.findByText('Offerer screen')).toBeInTheDocument()
+    expect(
+      inMemoryLocalStorage.has(LOCAL_STORAGE_KEY.NEW_STRUCTURE_OFFERER)
+    ).toBe(false)
+    expect(
+      inMemoryLocalStorage.has(
+        LOCAL_STORAGE_KEY.NEW_STRUCTURE_OFFERER_INITIAL_ADDRESS
+      )
+    ).toBe(false)
+    expect(
+      inMemoryLocalStorage.has(LOCAL_STORAGE_KEY.NEW_STRUCTURE_ACTIVITY)
+    ).toBe(false)
+    expect(inMemoryLocalStorage.get('unrelated')).toBe('keep')
   })
 
   it('should render component', async () => {
