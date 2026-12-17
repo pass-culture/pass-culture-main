@@ -43,7 +43,7 @@
     "@algolia/autocomplete-preset-algolia": "1.19.14",
     "@firebase/analytics": "0.10.27",
     "@firebase/app": "0.16.8",
-    "@firebase/remote-config": "0.10.0",
+    "@firebase/remote-config": "0.10.1",
     "@hookform/resolvers": "7.0.13",
     "@pass-culture/design-system": "0.14.1",
     "@radix-ui/react-dropdown-menu": "2.2.4",
