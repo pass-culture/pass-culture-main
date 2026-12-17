@@ -13,7 +13,7 @@ dependencies = [
   "algoliasearch==4.53.1",
   "authlib==1.9.11",
   "babel==2.19.0",
-  "bcrypt ==5.0.0",
+  "bcrypt==5.1.0",
   "beautifulsoup4==4.15.0",
   "boto3==1.44.5",
   "brevo-python==5.1.0",
