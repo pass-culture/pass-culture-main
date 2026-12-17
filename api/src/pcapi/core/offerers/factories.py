@@ -198,7 +198,7 @@ class PendingVenueFactory(VenueFactory):
     managingOfferer = factory.SubFactory(NewOffererFactory)
 
 
-class PendingCaledonianVenueFactory(VenueFactory):
+class PendingCaledonianVenueFactory(CaledonianVenueFactory):
     validationStatus = models.VenueValidationStatus.PENDING
     managingOfferer = factory.SubFactory(NotValidatedCaledonianOffererFactory)
 

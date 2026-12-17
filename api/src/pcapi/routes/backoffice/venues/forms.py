@@ -420,9 +420,47 @@ class VenueValidationListForm(utils.PCForm):
                 siren_utils.SIREN_LENGTH,
                 siren_utils.RIDET_LENGTH,
                 siren_utils.SIRET_LENGTH,
-                12,  # Démarche Numérique
+                offerers_constants.DN_TOKEN_LENGTH,
             ):
                 raise wtforms.validators.ValidationError(
                     "Le nombre de chiffres ne correspond pas à un SIREN, SIRET, RIDET, code postal, département ou ID DN CB"
                 )
         return q
+
+
+class OptionalCommentForm(FlaskForm):
+    comment = fields.PCOptCommentField("Commentaire interne (optionnel)")
+
+
+class VenueValidationForm(OptionalCommentForm):
+    review_all_offers = fields.PCSwitchBooleanField("Revue manuelle de toutes les offres")
+
+
+class BatchVenueValidationForm(empty_forms.BatchForm, VenueValidationForm):
+    pass
+
+
+class VenueRejectionForm(OptionalCommentForm):
+    rejection_reason = fields.PCSelectField(
+        "Raison du rejet",
+        choices=utils.choices_from_enum(
+            offerers_models.OffererRejectionReason, filters.format_offerer_rejection_reason
+        ),
+    )
+
+
+class BatchVenueRejectionForm(empty_forms.BatchForm, VenueRejectionForm):
+    pass
+
+
+class CommentAndTagVenueForm(OptionalCommentForm):
+    tags = fields.PCQuerySelectMultipleField(
+        "Tags Homologation",
+        query_factory=tags_utils.get_validation_tags_query,
+        get_pk=lambda tag: tag.id,
+        get_label=lambda tag: tag.label or tag.name,
+    )
+
+
+class BatchCommentAndTagVenueForm(empty_forms.BatchForm, CommentAndTagVenueForm):
+    pass

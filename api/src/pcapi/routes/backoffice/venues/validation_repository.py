@@ -16,6 +16,7 @@ from pcapi.core.geography import models as geography_models
 from pcapi.core.history import constants as history_constants
 from pcapi.core.history import models as history_models
 from pcapi.core.offerers import api as offerers_api
+from pcapi.core.offerers import constants as offerers_constants
 from pcapi.core.offerers import models as offerers_models
 from pcapi.core.users import models as users_models
 from pcapi.models import db
@@ -67,7 +68,7 @@ def list_venues_to_validate(
     regions: list[str] | None = None,
     tags: list[offerers_models.OffererTag] | None = None,
     status: list[offerers_models.VenueValidationStatus] | None = None,
-    ae_documents_received: list[bool] | None = None,
+    ae_documents_received: list[str] | None = None,
     last_instructor_ids: list[int] | None = None,
     dms_adage_status: list[GraphQLApplicationStates] | None = None,
     from_datetime: datetime | None = None,
@@ -266,7 +267,6 @@ def list_venues_to_validate(
         department_codes: list[str] = []
         for region in regions:
             department_codes += get_department_codes_for_region(region)
-        # At least one managed with SIRET venue in selected regions
         query = query.filter(_build_address_filter(geography_models.Address.departmentCode.in_(department_codes)))
 
     if q:
@@ -275,7 +275,7 @@ def list_venues_to_validate(
         if string_utils.is_numeric(sanitized_q):
             num_digits = len(sanitized_q)
             # for dmsToken containing digits only
-            if num_digits == 12:
+            if num_digits == offerers_constants.DN_TOKEN_LENGTH:
                 query = query.filter(offerers_models.Venue.dmsToken == sanitized_q)
             elif num_digits == siren_utils.SIREN_LENGTH:
                 query = query.filter(offerers_models.Offerer.siren == sanitized_q)
@@ -317,7 +317,7 @@ def list_venues_to_validate(
                 )
             )
 
-    if venues_id:
+    if venues_id is not None:
         query = query.filter(offerers_models.Venue.id.in_(venues_id))
 
     return query.distinct()

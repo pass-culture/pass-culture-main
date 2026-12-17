@@ -1,7 +1,7 @@
 {% macro build_venue_badges(venue, has_fraudulent_booking) %}
   {% call badges_container() %}
     {{ "Partenaire culturel" | format_badge("primary") }}
-    {{ venue | format_venue_status_badge }}
+    {{ venue | format_venue_validation_status_badge }}
     {{ venue.state | format_venue_state_badge }}
     {% if not venue.managingOfferer.isActive %}{{ "Suspendu" | format_badge("danger") }}{% endif %}
     {{ build_fraudulent_booking_badge(has_fraudulent_booking, "Réservations frauduleuses") }}

@@ -1266,7 +1266,7 @@ def format_offerer_status_badge(offerer: offerers_models.Offerer) -> str:
     return ""
 
 
-def format_venue_status_badge(venue: offerers_models.Venue) -> str:
+def format_venue_validation_status_badge(venue: offerers_models.Venue) -> str:
     match venue.validationStatus:
         case offerers_models.VenueValidationStatus.PENDING:
             return format_badge("En attente", "warning")
@@ -2377,7 +2377,7 @@ def install_template_filters(app: Flask) -> None:
     app.jinja_env.filters["format_offer_subcategory"] = format_offer_subcategory
     app.jinja_env.filters["format_offerer_rejection_reason"] = format_offerer_rejection_reason
     app.jinja_env.filters["format_offerer_status_badge"] = format_offerer_status_badge
-    app.jinja_env.filters["format_venue_status_badge"] = format_venue_status_badge
+    app.jinja_env.filters["format_venue_validation_status_badge"] = format_venue_validation_status_badge
     app.jinja_env.filters["format_collective_offer_formats"] = format_collective_offer_formats
     app.jinja_env.filters["format_subcategories"] = format_subcategories
     app.jinja_env.filters["format_collective_offer_rejection_reason"] = format_collective_offer_rejection_reason

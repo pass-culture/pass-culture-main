@@ -115,7 +115,7 @@ def _apply_query_filters(
         if string_utils.is_numeric(sanitized_q):
             num_digits = len(sanitized_q)
             # for dmsToken containing digits only
-            if num_digits == 12:
+            if num_digits == offerers_constants.DN_TOKEN_LENGTH:
                 query, is_venue_table_joined = _join_venue(query, is_venue_table_joined)
                 query = query.filter(offerers_models.Venue.dmsToken == sanitized_q)
             elif num_digits == siren_utils.SIREN_LENGTH:

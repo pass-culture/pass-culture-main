@@ -6,6 +6,7 @@ from flask_wtf import FlaskForm
 from wtforms import fields as wtforms_fields
 
 from pcapi.connectors.dms.models import GraphQLApplicationStates
+from pcapi.core.offerers import constants as offerers_constants
 from pcapi.core.offerers import models as offerers_models
 from pcapi.models.validation_status_mixin import ValidationStatus
 from pcapi.routes.backoffice import filters
@@ -132,7 +133,7 @@ class OffererValidationListForm(utils.PCForm):
                 5,  # postal code
                 siren_utils.RID7_LENGTH,
                 siren_utils.SIREN_LENGTH,
-                12,  # Démarche Numérique
+                offerers_constants.DN_TOKEN_LENGTH,
             ):
                 raise wtforms.validators.ValidationError(
                     "Le nombre de chiffres ne correspond pas à un SIREN, RID7, code postal, département ou ID DN CB"

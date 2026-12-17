@@ -277,3 +277,5 @@ HOMOLOGATION_TAG_CATEGORY_NAME = "homologation"
 TOP_ACTEUR_TAG_NAME = "top-acteur"
 CLOSED_OFFERER_TAG_NAME = "siren-caduc"
 JE_VEUX_AIDER_GOUV_BASE_URL = "jeveuxaider.gouv.fr"
+
+DN_TOKEN_LENGTH = 12
