@@ -19,10 +19,16 @@ import {
   OFFER_WIZARD_MODE,
 } from '@/commons/core/Offers/constants'
 import { getIndividualOfferUrl } from '@/commons/core/Offers/utils/getIndividualOfferUrl'
+import { isOfferDisabled } from '@/commons/core/Offers/utils/isOfferDisabled'
+import { isOfferSynchronizedViaAllocine } from '@/commons/core/Offers/utils/isOfferSynchronizedViaAllocine'
 import {
   HasCapability,
   OfferCapabilityProvider,
 } from '@/commons/core/Offers/utils/offerCapabilityContext/offerCapabilityContext'
+import {
+  isOfferAllocineSynchronized,
+  isOfferSynchronized,
+} from '@/commons/core/Offers/utils/typology'
 import { PATCH_SUCCESS_MESSAGE } from '@/commons/core/shared/constants'
 import { assertOrFrontendError } from '@/commons/errors/assertOrFrontendError'
 import { useAppSelector } from '@/commons/hooks/useAppSelector'
@@ -36,6 +42,7 @@ import {
 } from '@/commons/store/user/selectors'
 import { getDepartmentCode } from '@/commons/utils/getDepartmentCode'
 import { toNumberOrNull } from '@/commons/utils/toNumberOrNull'
+import { withVenueHelpers } from '@/commons/utils/withVenueHelpers'
 import { ActionsBarSticky } from '@/components/ActionsBarSticky/ActionsBarSticky'
 import { FormLayout } from '@/components/FormLayout/FormLayout'
 import { MandatoryInfo } from '@/components/FormLayout/FormLayoutMandatoryInfo'
@@ -78,6 +85,8 @@ const IndividualOfferV2TarifModalites = () => {
   const snackBar = useSnackBar()
   const hasSavedOfferRef = useRef(false)
   const { logEvent } = useAnalytics()
+  const isClosed = withVenueHelpers(selectedPartnerVenue).isClosed
+  const { hasPublishedOfferWithSameEan } = useIndividualOfferContext()
 
   const getStocksQuery = useSWR(
     offer ? [GET_STOCKS_QUERY_KEY, offer.id] : null,
@@ -228,6 +237,15 @@ const IndividualOfferV2TarifModalites = () => {
     return
   }
 
+  const isOfferDisabledOrSynchronized =
+    isOfferDisabled(offer) || isOfferSynchronized(offer) || isClosed
+  const areAllFieldsDisabled =
+    isOfferDisabled(offer) || hasPublishedOfferWithSameEan || isClosed
+  const areAllFieldsDisabledButQuantity =
+    !areAllFieldsDisabled &&
+    isOfferSynchronized(offer) &&
+    !isOfferSynchronizedViaAllocine(offer)
+
   return (
     <OfferCapabilityProvider capabilities={offer.capabilities}>
       <FormProvider {...form}>
@@ -242,7 +260,9 @@ const IndividualOfferV2TarifModalites = () => {
                       valueAsNumber: true,
                     })}
                     value={form.watch('price')}
-                    disabled={false}
+                    disabled={
+                      areAllFieldsDisabled || areAllFieldsDisabledButQuantity
+                    }
                     error={form.formState.errors.price?.message}
                     label="Prix"
                     currency={isCaledonian ? 'XPF' : 'EUR'}
@@ -252,7 +272,7 @@ const IndividualOfferV2TarifModalites = () => {
                 </HasCapability>
                 <HasCapability name={FieldEnum.STOCK}>
                   <QuantityInput
-                    disabled={false}
+                    disabled={areAllFieldsDisabled}
                     error={form.formState.errors?.quantity?.message}
                     label="Stock"
                     min={
@@ -292,7 +312,9 @@ const IndividualOfferV2TarifModalites = () => {
                     name="hasBookingLimit"
                     variant="detailed"
                     display="horizontal"
-                    disabled={false}
+                    disabled={
+                      areAllFieldsDisabled || areAllFieldsDisabledButQuantity
+                    }
                     sizing="hug"
                     options={[
                       {
@@ -353,7 +375,10 @@ const IndividualOfferV2TarifModalites = () => {
                     {...form.register('withdrawalDetails')}
                     label="Informations complémentaires à communiquer aux jeunes après qu’ils aient effectué une réservation "
                     maxLength={500}
-                    disabled={false}
+                    disabled={
+                      isOfferDisabledOrSynchronized &&
+                      !isOfferAllocineSynchronized(offer)
+                    }
                     required={offer.mandatoryFields.includes(
                       FieldEnum.COMPLEMENTARY_INFO
                     )}
@@ -387,7 +412,7 @@ const IndividualOfferV2TarifModalites = () => {
                     {...form.register('externalTicketOfficeUrl')}
                     label="URL de votre site ou billetterie"
                     type="url"
-                    disabled={false}
+                    disabled={isOfferDisabled(offer) || isClosed}
                     description="Format : https://exemple.com"
                     error={
                       form.formState.errors.externalTicketOfficeUrl?.message
@@ -405,7 +430,7 @@ const IndividualOfferV2TarifModalites = () => {
                   <Checkbox
                     label="Être notifié par email des réservations"
                     checked={isNotify}
-                    disabled={false}
+                    disabled={isOfferDisabledOrSynchronized}
                     onChange={(e) => {
                       if (e.target.checked && !form.watch('bookingEmail')) {
                         form.setValue(
@@ -426,7 +451,7 @@ const IndividualOfferV2TarifModalites = () => {
                       type="email"
                       label="Email auquel envoyer les notifications"
                       maxCharactersCount={90}
-                      disabled={false}
+                      disabled={isOfferDisabledOrSynchronized}
                       description="Format : email@exemple.com"
                       required
                       requiredIndicator="explicit"

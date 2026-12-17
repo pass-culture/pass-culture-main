@@ -8,6 +8,8 @@ import { ApiError } from '@/apiClient/compat'
 import {
   FieldEnum,
   type GetIndividualOfferResponseModelV2,
+  OfferStatus,
+  VenueState,
 } from '@/apiClient/v1'
 import * as useAnalytics from '@/app/App/analytics/firebase'
 import { IndividualOfferContext } from '@/commons/context/IndividualOfferContext/IndividualOfferContext'
@@ -47,7 +49,11 @@ const renderIndividualOfferV2TarifModalites = async (
     ],
   }),
   capabilities: FieldEnum[] = [FieldEnum.STOCK],
-  offerOverrides: Partial<GetIndividualOfferResponseModelV2> = {}
+  offerOverrides: Partial<GetIndividualOfferResponseModelV2> = {},
+  {
+    hasPublishedOfferWithSameEan = false,
+    isVenueClosed = false,
+  }: { hasPublishedOfferWithSameEan?: boolean; isVenueClosed?: boolean } = {}
 ) => {
   const baseUrl = isOnboarding ? '/onboarding' : ''
 
@@ -62,7 +68,10 @@ const renderIndividualOfferV2TarifModalites = async (
     storeOverrides: {
       user: {
         currentUser: sharedCurrentUserFactory(),
-        selectedPartnerVenue: makeGetVenueResponseModel({ id: 1 }),
+        selectedPartnerVenue: makeGetVenueResponseModel({
+          id: 1,
+          state: isVenueClosed ? VenueState.CLOSED : null,
+        }),
       },
     },
     initialRouterEntries: [
@@ -73,7 +82,10 @@ const renderIndividualOfferV2TarifModalites = async (
         path: `${baseUrl}/offre/individuelle/v2/:offerId/creation/tarifs-modalites`,
         element: (
           <IndividualOfferContext.Provider
-            value={individualOfferContextValuesFactory({ offer })}
+            value={individualOfferContextValuesFactory({
+              offer,
+              hasPublishedOfferWithSameEan,
+            })}
           >
             <IndividualOfferV2TarifModalites />
           </IndividualOfferContext.Provider>
@@ -862,5 +874,176 @@ describe('IndividualOfferV2TarifModalites', () => {
       Events.UPDATED_BOOKING_LIMIT_DATE,
       expect.objectContaining({ bookingLimitDatetime: '2020-12-15' })
     )
+  })
+  describe('disabled fields', () => {
+    const DISABLEABLE_CAPABILITIES = [
+      FieldEnum.PRICE,
+      FieldEnum.STOCK,
+      FieldEnum.BOOKING_LIMIT,
+      FieldEnum.COMPLEMENTARY_INFO,
+      FieldEnum.NO_CREDIT_LINK,
+      FieldEnum.EMAIL_NOTIFICATION,
+    ]
+
+    const getFields = () => ({
+      price: screen.getByRole('spinbutton', { name: /Prix/ }),
+      stock: screen.getByRole('spinbutton', { name: /Stock/ }),
+      bookingLimitRadios: [
+        screen.getByRole('radio', { name: 'Oui' }),
+        screen.getByRole('radio', { name: 'Non' }),
+      ],
+      withdrawalDetails: screen.getByRole('textbox', {
+        name: /Informations complémentaires/,
+      }),
+      externalTicketOfficeUrl: screen.getByRole('textbox', {
+        name: /URL de votre site ou billetterie/,
+      }),
+      notificationCheckbox: screen.getByRole('checkbox', {
+        name: 'Être notifié par email des réservations',
+      }),
+      bookingEmail: screen.getByRole('textbox', {
+        name: /Email auquel envoyer les notifications/,
+      }),
+    })
+
+    const expectDisabled = (element: HTMLElement, isDisabled: boolean) =>
+      isDisabled
+        ? expect(element).toBeDisabled()
+        : expect(element).toBeEnabled()
+
+    it.each([
+      {
+        description: 'nothing prevents edition',
+        offerOverrides: {},
+        options: {},
+        expected: {
+          price: false,
+          stock: false,
+          bookingLimit: false,
+          withdrawalDetails: false,
+          externalTicketOfficeUrl: false,
+          notification: false,
+        },
+      },
+      {
+        description: 'the offer is pending',
+        offerOverrides: { status: OfferStatus.PENDING },
+        options: {},
+        expected: {
+          price: true,
+          stock: true,
+          bookingLimit: true,
+          withdrawalDetails: true,
+          externalTicketOfficeUrl: true,
+          notification: true,
+        },
+      },
+      {
+        description: 'the offer is rejected',
+        offerOverrides: { status: OfferStatus.REJECTED },
+        options: {},
+        expected: {
+          price: true,
+          stock: true,
+          bookingLimit: true,
+          withdrawalDetails: true,
+          externalTicketOfficeUrl: true,
+          notification: true,
+        },
+      },
+      {
+        description: 'the venue is closed',
+        offerOverrides: {},
+        options: { isVenueClosed: true },
+        expected: {
+          price: true,
+          stock: true,
+          bookingLimit: true,
+          withdrawalDetails: true,
+          externalTicketOfficeUrl: true,
+          notification: true,
+        },
+      },
+      {
+        description: 'another published offer shares the same EAN',
+        offerOverrides: {},
+        options: { hasPublishedOfferWithSameEan: true },
+        expected: {
+          price: true,
+          stock: true,
+          bookingLimit: true,
+          withdrawalDetails: false,
+          externalTicketOfficeUrl: false,
+          notification: false,
+        },
+      },
+      {
+        description: 'the offer is synchronized (non Allociné)',
+        offerOverrides: { lastProvider: { name: 'SomeOtherProvider' } },
+        options: {},
+        expected: {
+          price: true,
+          stock: false,
+          bookingLimit: true,
+          withdrawalDetails: true,
+          externalTicketOfficeUrl: false,
+          notification: true,
+        },
+      },
+      {
+        description: 'the offer is synchronized via Allociné',
+        offerOverrides: { lastProvider: { name: 'Allociné' } },
+        options: {},
+        expected: {
+          price: false,
+          stock: false,
+          bookingLimit: false,
+          withdrawalDetails: false,
+          externalTicketOfficeUrl: false,
+          notification: true,
+        },
+      },
+    ])(
+      'should disable the expected fields when $description',
+      async ({ offerOverrides, options, expected }) => {
+        await renderIndividualOfferV2TarifModalites(
+          false,
+          undefined,
+          DISABLEABLE_CAPABILITIES,
+          { bookingEmail: 'contact@example.com', ...offerOverrides },
+          options
+        )
+
+        const fields = getFields()
+        expectDisabled(fields.price, expected.price)
+        expectDisabled(fields.stock, expected.stock)
+        for (const radio of fields.bookingLimitRadios) {
+          expectDisabled(radio, expected.bookingLimit)
+        }
+        expectDisabled(fields.withdrawalDetails, expected.withdrawalDetails)
+        expectDisabled(
+          fields.externalTicketOfficeUrl,
+          expected.externalTicketOfficeUrl
+        )
+        expectDisabled(fields.notificationCheckbox, expected.notification)
+        expectDisabled(fields.bookingEmail, expected.notification)
+      }
+    )
+
+    it('should allow editing the quantity when the offer is synchronized (non Allociné)', async () => {
+      const user = userEvent.setup()
+      await renderIndividualOfferV2TarifModalites(
+        false,
+        undefined,
+        DISABLEABLE_CAPABILITIES,
+        { lastProvider: { name: 'SomeOtherProvider' } }
+      )
+
+      const stockInput = screen.getByRole('spinbutton', { name: /Stock/ })
+      await user.clear(stockInput)
+      await user.type(stockInput, '9')
+
+      expect(stockInput).toHaveValue(9)
+    })
   })
 })
