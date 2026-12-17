@@ -158,8 +158,8 @@ def spectree_serialize(
                 try:
                     body_params = flask.request.get_json()
                 except UnsupportedMediaType:
-                    # TODO (jcicurel-pass, 2026-12-07): check whether the warning logs do happen in prod
-                    logger.warning("Unexpected error in spectree_serialize", exc_info=True)
+                    # TODO (jcicurel-pass, 2026-12-07): check in which case the error logs happen in prod
+                    logger.exception("Unexpected error in spectree_serialize")
                     return flask.make_response(
                         'Please send a "Content-Type: application/json" HTTP header',
                         400,
@@ -168,7 +168,7 @@ def spectree_serialize(
                     # Since pydantic validator is applied before this method and use a silent json parser,
                     # the only case we should end here is with an PATCH/POST with no validator for body params
                     # or a GET request with a invalid body.
-                    logger.warning("Unexpected error in spectree_serialize", exc_info=True)
+                    logger.exception("Unexpected error in spectree_serialize")
                     raise
 
                 try:
@@ -178,7 +178,7 @@ def spectree_serialize(
                     # not send the correct HTTP header. Otherwise, the
                     # validation error would have been caught by the
                     # `before` handler in `api.validate()` decorator.
-                    logger.warning("Unexpected error in spectree_serialize", exc_info=True)
+                    logger.exception("Unexpected error in spectree_serialize")
                     return flask.make_response(
                         'Please send a "Content-Type: application/json" HTTP header',
                         400,
@@ -195,7 +195,7 @@ def spectree_serialize(
                 try:
                     kwargs["form"] = form_in_kwargs(**_fill_form())
                 except (pydantic.v1.ValidationError, pydantic.ValidationError):
-                    logger.warning("Unexpected error in spectree_serialize", exc_info=True)
+                    logger.exception("Unexpected error in spectree_serialize")
                     return flask.make_response(
                         'Please send a "Content-Type: application/x-www-form-urlencoded" HTTP header', 400
                     )
