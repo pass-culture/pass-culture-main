@@ -108,7 +108,7 @@ test.describe('Create individual offers with nature and format (WIP_NFD)', () =>
       /\/offre\/individuelle\/v2\/\d+\/creation\/publication$/
     )
     await expect(
-      page.getByText('Cette étape est en cours de construction.')
+      page.getByText('Quand votre offre doit-elle être publiée ?')
     ).toBeVisible()
 
     await page.getByRole('button', { name: 'Étape précédente' }).click()
