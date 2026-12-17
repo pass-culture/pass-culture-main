@@ -6,7 +6,7 @@ import useSWR, { mutate } from 'swr'
 
 import { api } from '@/apiClient/api'
 import { isErrorAPIError, serializeApiErrors } from '@/apiClient/helpers'
-import { FieldEnum } from '@/apiClient/v1'
+import { FieldEnum, NatureEnum } from '@/apiClient/v1'
 import { useAnalytics } from '@/app/App/analytics/firebase'
 import {
   GET_OFFER_QUERY_KEY,
@@ -117,6 +117,7 @@ const IndividualOfferV2TarifModalites = () => {
         isCaledonian: Boolean(isCaledonian),
         mode,
         bookingsQuantity: getStocksQuery.data?.stocks[0]?.bookingsQuantity ?? 0,
+        isThing: offer?.nature === NatureEnum.BIEN
       }),
       { error: getValidationError }
     ),

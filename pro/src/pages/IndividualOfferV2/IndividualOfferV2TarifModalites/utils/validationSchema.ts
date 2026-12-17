@@ -158,6 +158,7 @@ type ValidationOptions = {
   isCaledonian: boolean
   mode: OFFER_WIZARD_MODE
   bookingsQuantity: number
+  isThing: boolean
 }
 
 export const getValidationSchema = (
@@ -166,9 +167,10 @@ export const getValidationSchema = (
     isCaledonian: false,
     mode: OFFER_WIZARD_MODE.CREATION,
     bookingsQuantity: 0,
+    isThing: false
   }
 ) => {
-  const { isCaledonian, mode, bookingsQuantity } = options
+  const { isCaledonian, mode, bookingsQuantity, isThing } = options
   const minQuantity = mode === OFFER_WIZARD_MODE.CREATION ? 1 : bookingsQuantity
   const minQuantityMessage =
     mode === OFFER_WIZARD_MODE.CREATION
@@ -180,14 +182,16 @@ export const getValidationSchema = (
     ? PRICE_TABLE_ENTRY_MAX_PRICE_IN_XPF
     : PRICE_TABLE_ENTRY_MAX_PRICE_IN_EUR
 
+  const negativePriceError = isCaledonian
+    ? 'Le prix ne peut pas être inférieur à 0F'
+    : 'Le prix ne peut pas être inferieur à 0€'
+
   const schema = zCombinedSchema.extend({
     price: z
       .number({ error: 'Veuillez renseigner un prix' })
       .min(
-        0,
-        isCaledonian
-          ? 'Le prix ne peut pas être inférieur à 0F'
-          : 'Le prix ne peut pas être inferieur à 0€'
+        isThing ? 1 : 0,
+        isThing ? 'Une offre de nature Bien ne peut pas être gratuite' : negativePriceError
       )
       .refine(
         (price) =>
