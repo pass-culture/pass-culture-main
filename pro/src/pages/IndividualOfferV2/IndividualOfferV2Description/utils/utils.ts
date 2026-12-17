@@ -1,8 +1,8 @@
 import {
-    DisplayableActivity,
-    type GetIndividualOfferResponseModelV2,
-    type GetVenueResponseModel,
-    type OfferExtraDataV2,
+  DisplayableActivity,
+  type GetIndividualOfferResponseModelV2,
+  type GetVenueResponseModel,
+  type OfferExtraDataV2,
 } from '@/apiClient/v1'
 import { isOfferDisabled } from '@/commons/core/Offers/utils/isOfferDisabled'
 import { isOfferSynchronized } from '@/commons/core/Offers/utils/typology'

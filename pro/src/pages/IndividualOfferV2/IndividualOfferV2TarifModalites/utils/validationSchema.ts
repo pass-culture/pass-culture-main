@@ -40,6 +40,12 @@ const ADDRESS_FIELD_ERRORS = {
   coords: 'Veuillez renseigner les coordonnées GPS',
 }
 
+const QUANTITY_FIELD_ERRORS = {
+  too_big:
+    'Veuillez modifier la quantité. Celle-ci ne peut pas être supérieure à 1 million',
+  invalid_type: 'Doit être un nombre',
+}
+
 const getValueAtPath = (values: unknown, path: string[]): unknown =>
   path.reduce<unknown>(
     (current, key) => (current as Record<string, unknown> | null)?.[key],
@@ -72,11 +78,8 @@ export const getValidationError: z.core.$ZodErrorMap = (issue) => {
     }
   }
   if (issue.path?.[0] === 'quantity') {
-    if (issue.code === 'too_big') {
-      return 'Veuillez modifier la quantité. Celle-ci ne peut pas être supérieure à 1 million'
-    }
-    if (issue.code === 'invalid_type') {
-      return 'Doit être un nombre'
+    if (issue.code === 'too_big' || issue.code === 'invalid_type') {
+      return QUANTITY_FIELD_ERRORS[issue.code]
     }
   }
   if (issue.code === 'invalid_format') {
@@ -130,8 +133,22 @@ const zOtherLocation = zLocationBodyModelV2
     }
   )
 
-export const zCombinedSchema = zPatchOfferBodyModel
-  .extend(zThingStockUpsertBodyModel.shape)
+const zFormSchema = zPatchOfferBodyModel
+  .pick({
+    bookingContact: true,
+    bookingEmail: true,
+    externalTicketOfficeUrl: true,
+    url: true,
+    withdrawalDetails: true,
+  })
+  .extend(
+    zThingStockUpsertBodyModel.pick({
+      id: true,
+      offerId: true,
+      price: true,
+      quantity: true,
+    }).shape
+  )
   .extend({
     location: z
       .discriminatedUnion('isVenueLocation', [
@@ -167,7 +184,7 @@ export const getValidationSchema = (
     isCaledonian: false,
     mode: OFFER_WIZARD_MODE.CREATION,
     bookingsQuantity: 0,
-    isThing: false
+    isThing: false,
   }
 ) => {
   const { isCaledonian, mode, bookingsQuantity, isThing } = options
@@ -186,12 +203,14 @@ export const getValidationSchema = (
     ? 'Le prix ne peut pas être inférieur à 0F'
     : 'Le prix ne peut pas être inferieur à 0€'
 
-  const schema = zCombinedSchema.extend({
+  const schema = zFormSchema.extend({
     price: z
       .number({ error: 'Veuillez renseigner un prix' })
       .min(
         isThing ? 1 : 0,
-        isThing ? 'Une offre de nature Bien ne peut pas être gratuite' : negativePriceError
+        isThing
+          ? 'Une offre de nature Bien ne peut pas être gratuite'
+          : negativePriceError
       )
       .refine(
         (price) =>

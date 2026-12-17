@@ -96,7 +96,9 @@ describe('QuantityInput', () => {
     const onChange = vi.fn()
     renderQuantityInput({ label: LABELS.input, onChange, value: 0 })
 
-    const input = screen.getByRole('spinbutton', { name: LABELS.input })
+    const input = screen.getByRole<HTMLInputElement>('spinbutton', {
+      name: LABELS.input,
+    })
     const checkbox = screen.getByRole('checkbox', { name: LABELS.checkbox })
 
     // Typing "0." in a number input reports an empty value with badInput.

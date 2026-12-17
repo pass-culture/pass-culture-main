@@ -1,9 +1,9 @@
 import {
-    ArtistType,
-    DisplayableActivity,
-    type OfferExtraDataV2,
-    OfferStatus,
-    VenueState,
+  ArtistType,
+  DisplayableActivity,
+  type OfferExtraDataV2,
+  OfferStatus,
+  VenueState,
 } from '@/apiClient/v1'
 import { getIndividualOfferFactory } from '@/commons/utils/factories/individualApiFactories'
 import { makeGetVenueResponseModel } from '@/commons/utils/factories/venueFactories'

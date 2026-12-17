@@ -166,6 +166,25 @@ describe('IndividualOfferV2TarifModalites', () => {
     ).toBeInTheDocument()
   })
 
+  it('clears the stock error when selecting unlimited', async () => {
+    const user = userEvent.setup()
+    await renderIndividualOfferV2TarifModalites()
+    const stock = screen.getByRole('spinbutton', { name: /Stock/ })
+    const message =
+      'Veuillez modifier la quantité. Celle-ci ne peut pas être supérieure à 1 million'
+
+    await user.clear(stock)
+    await user.type(stock, '1000001')
+    await user.tab()
+    expect(await screen.findByText(message)).toBeVisible()
+
+    await user.click(screen.getByRole('checkbox', { name: 'Illimité' }))
+
+    await waitFor(() =>
+      expect(screen.queryByText(message)).not.toBeInTheDocument()
+    )
+  })
+
   it('should show fields according to offer capabilities', async () => {
     await renderIndividualOfferV2TarifModalites()
 

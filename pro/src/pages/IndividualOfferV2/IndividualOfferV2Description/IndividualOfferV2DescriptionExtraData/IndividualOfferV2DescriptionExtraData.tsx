@@ -3,8 +3,8 @@ import { useFieldArray, useFormContext } from 'react-hook-form'
 
 import { ArtistType, FieldEnum } from '@/apiClient/v1'
 import {
-    HasCapability,
-    OfferCapabilityProvider,
+  HasCapability,
+  OfferCapabilityProvider,
 } from '@/commons/core/Offers/utils/offerCapabilityContext/offerCapabilityContext'
 import { useMusicTypes } from '@/commons/hooks/useMusicTypes'
 import { FormLayout } from '@/components/FormLayout/FormLayout'

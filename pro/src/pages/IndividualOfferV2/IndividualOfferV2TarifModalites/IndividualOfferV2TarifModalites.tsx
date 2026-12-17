@@ -117,7 +117,7 @@ const IndividualOfferV2TarifModalites = () => {
         isCaledonian: Boolean(isCaledonian),
         mode,
         bookingsQuantity: getStocksQuery.data?.stocks[0]?.bookingsQuantity ?? 0,
-        isThing: offer?.nature === NatureEnum.BIEN
+        isThing: offer?.nature === NatureEnum.BIEN,
       }),
       { error: getValidationError }
     ),
@@ -266,6 +266,7 @@ const IndividualOfferV2TarifModalites = () => {
                         toNumberOrNull(e.target.value),
                         {
                           shouldDirty: true,
+                          shouldValidate: e.target.value === '',
                         }
                       )
                     }

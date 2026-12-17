@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react'
+import type React from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { Checkbox } from '@/design-system/Checkbox/Checkbox'
 import {
@@ -97,7 +98,10 @@ export const QuantityInput = ({
     if (event.target.validity.badInput) {
       return
     }
-    if (event.target.value && /[,.]/.test(event.target.value) || event.target.validity.badInput) {
+    if (
+      (event.target.value && /[,.]/.test(event.target.value)) ||
+      event.target.validity.badInput
+    ) {
       event.target.value = event.target.value.split('.')[0].split(',')[0]
     }
     onChange?.(event)

@@ -1,9 +1,9 @@
 import type {
-    ArtistOfferLinkBodyModelV2,
-    FormatEnum,
-    NatureEnum,
-    PatchOfferBodyModel,
-    PostNFDOfferBodyModel,
+  ArtistOfferLinkBodyModelV2,
+  FormatEnum,
+  NatureEnum,
+  PatchOfferBodyModel,
+  PostNFDOfferBodyModel,
 } from '@/apiClient/v1'
 import { normalizeRequestBodyProps } from '@/commons/utils/normalizeRequestBodyProps'
 import { trimStringsInObject } from '@/commons/utils/trimStringsInObject'

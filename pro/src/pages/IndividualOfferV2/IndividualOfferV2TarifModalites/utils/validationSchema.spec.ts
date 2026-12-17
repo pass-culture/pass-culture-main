@@ -10,6 +10,7 @@ describe('pricing and stock validation', () => {
       isCaledonian: false,
       mode: OFFER_WIZARD_MODE.CREATION,
       bookingsQuantity: 0,
+      isThing: false,
     }
   ) =>
     getValidationSchema([FieldEnum.PRICE, FieldEnum.STOCK], options).safeParse(
@@ -18,10 +19,13 @@ describe('pricing and stock validation', () => {
     )
 
   it.each([
+    [{ price: undefined }, 'Veuillez renseigner un prix'],
     [{ price: Number.NaN }, 'Veuillez renseigner un prix'],
     [{ price: -1 }, 'Le prix ne peut pas être inferieur à 0€'],
     [{ price: 301 }, 'Veuillez renseigner un prix inférieur à 300 €'],
     [{ quantity: 0 }, 'Veuillez indiquer un nombre supérieur à 0'],
+    [{ quantity: Number.NaN }, 'Doit être un nombre'],
+    [{ quantity: 1.5 }, 'Doit être un nombre'],
     [
       { quantity: 1_000_001 },
       'Veuillez modifier la quantité. Celle-ci ne peut pas être supérieure à 1 million',
@@ -34,11 +38,37 @@ describe('pricing and stock validation', () => {
     }
   })
 
+  it.each([
+    { mandatoryFields: [], expectsRequiredError: false },
+    { mandatoryFields: [FieldEnum.PRICE], expectsRequiredError: true },
+  ])(
+    'applies the required price rule according to mandatoryFields: $mandatoryFields',
+    ({ mandatoryFields, expectsRequiredError }) => {
+      const result = getValidationSchema(mandatoryFields).safeParse({
+        offerId: 1,
+        price: undefined,
+      })
+
+      expect(result.success).toBe(false)
+      if (!result.success) {
+        expect(
+          result.error.issues.some(
+            (issue) =>
+              issue.code === 'custom' &&
+              issue.path[0] === 'price' &&
+              issue.message === 'Veuillez renseigner un prix'
+          )
+        ).toBe(expectsRequiredError)
+      }
+    }
+  )
+
   describe('booking deadline', () => {
     const options = {
       isCaledonian: false,
       mode: OFFER_WIZARD_MODE.CREATION,
       bookingsQuantity: 0,
+      isThing: false,
     }
     const values = { offerId: 1, price: 10, quantity: null }
 
@@ -102,9 +132,28 @@ describe('pricing and stock validation', () => {
     })
   })
 
-  it('accepts free offers, unlimited stock and the maximum values', () => {
+  it('accepts free offers for non-things offers, unlimited stock and the maximum values', () => {
     expect(validate({ price: 0, quantity: null }).success).toBe(true)
     expect(validate({ price: 300, quantity: 1_000_000 }).success).toBe(true)
+  })
+
+  it('does not accept free offers for things offers', () => {
+    const options = {
+      isCaledonian: false,
+      mode: OFFER_WIZARD_MODE.CREATION,
+      bookingsQuantity: 0,
+      isThing: true,
+    }
+    const values = { offerId: 1, price: 0, quantity: 12 }
+    const result = getValidationSchema([], options).safeParse({
+      ...values,
+    })
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      expect(result.error.issues[0].message).toBe(
+        'Une offre de nature Bien ne peut pas être gratuite'
+      )
+    }
   })
 
   it('validates the maximum in Pacific francs', () => {
@@ -112,6 +161,7 @@ describe('pricing and stock validation', () => {
       isCaledonian: true,
       mode: OFFER_WIZARD_MODE.CREATION,
       bookingsQuantity: 0,
+      isThing: false,
     }
     expect(validate({ price: 23_865 }, options).success).toBe(true)
     const result = validate({ price: 23_870 }, options)
@@ -128,6 +178,7 @@ describe('pricing and stock validation', () => {
       isCaledonian: false,
       mode: OFFER_WIZARD_MODE.EDITION,
       bookingsQuantity: 0,
+      isThing: false,
     }
     expect(validate({ quantity: 0 }, options).success).toBe(true)
     const result = validate(
