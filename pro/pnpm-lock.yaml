@@ -232,8 +232,8 @@ importers:
         specifier: 1.19.13
         version: 1.19.13(@algolia/client-search@5.65.1)(algoliasearch@5.65.1)(search-insights@2.17.3)
       '@algolia/autocomplete-preset-algolia':
-        specifier: 1.19.13
-        version: 1.19.13(@algolia/client-search@5.65.1)(algoliasearch@5.65.1)
+        specifier: 1.19.14
+        version: 1.19.14(@algolia/client-search@5.65.1)(algoliasearch@5.65.1)
       '@firebase/analytics':
         specifier: 0.10.26
         version: 0.10.26(@firebase/app@0.16.8)
@@ -505,6 +505,12 @@ packages:
 
   '@algolia/autocomplete-preset-algolia@1.19.13':
     resolution: {integrity: sha512-3rDPV1uXqTINidc/GGqKYHwzhq1NOOKb4/+KMFMZQy61W21PUlFeCewTgcJr1NtWkZhs4t98EWrLnr1xGWtV1g==}
+    peerDependencies:
+      '@algolia/client-search': '>= 4.9.1 < 6'
+      algoliasearch: '>= 4.9.1 < 6'
+
+  '@algolia/autocomplete-preset-algolia@1.19.14':
+    resolution: {integrity: sha512-LzL/gM1XfVpAXtNI/VEzmeRaDwpL0e9Nggh0Zjug3JKmDRIiyi6Q2Dyw2bLjPaRaRPe/qimXZp6hrgs6MzqPTQ==}
     peerDependencies:
       '@algolia/client-search': '>= 4.9.1 < 6'
       algoliasearch: '>= 4.9.1 < 6'
@@ -4511,6 +4517,12 @@ snapshots:
   '@algolia/autocomplete-preset-algolia@1.19.13(@algolia/client-search@5.65.1)(algoliasearch@5.65.1)':
     dependencies:
       '@algolia/autocomplete-shared': 1.19.13(@algolia/client-search@5.65.1)(algoliasearch@5.65.1)
+      '@algolia/client-search': 5.65.1
+      algoliasearch: 5.65.1
+
+  '@algolia/autocomplete-preset-algolia@1.19.14(@algolia/client-search@5.65.1)(algoliasearch@5.65.1)':
+    dependencies:
+      '@algolia/autocomplete-shared': 1.19.14(@algolia/client-search@5.65.1)(algoliasearch@5.65.1)
       '@algolia/client-search': 5.65.1
       algoliasearch: 5.65.1
 
