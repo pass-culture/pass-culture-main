@@ -8,7 +8,9 @@ import {
   FieldEnum,
   type GetIndividualOfferResponseModelV2,
 } from '@/apiClient/v1'
+import * as useAnalytics from '@/app/App/analytics/firebase'
 import { IndividualOfferContext } from '@/commons/context/IndividualOfferContext/IndividualOfferContext'
+import { Events } from '@/commons/core/FirebaseEvents/constants'
 import {
   getIndividualOfferFactory,
   getOfferStockFactory,
@@ -418,4 +420,33 @@ describe('IndividualOfferV2TarifModalites', () => {
       )
     }
   )
+
+  it('should log an event when the limit date is updated', async () => {
+    const user = userEvent.setup()
+    const mockLogEvent = vi.fn()
+    vi.spyOn(useAnalytics, 'useAnalytics').mockImplementation(() => ({
+      logEvent: mockLogEvent,
+    }))
+
+    await renderIndividualOfferV2TarifModalites(
+      false,
+      getStocksResponseFactory({
+        stocks: [getOfferStockFactory({ bookingLimitDatetime: undefined })],
+      }),
+      ALL_CAPABILITIES
+    )
+
+    await user.click(screen.getByRole('radio', { name: 'Oui' }))
+
+    const bookingLimitInput = screen.getByLabelText(
+      /Dernier jour pour réserver/
+    )
+    await user.type(bookingLimitInput, '2020-12-15')
+    await user.tab()
+
+    expect(mockLogEvent).toHaveBeenCalledWith(
+      Events.UPDATED_BOOKING_LIMIT_DATE,
+      expect.objectContaining({ bookingLimitDatetime: '2020-12-15' })
+    )
+  })
 })
