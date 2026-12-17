@@ -1,8 +1,8 @@
 {% macro build_venue_badges(venue, has_fraudulent_booking) %}
   {% call badges_container() %}
     {{ "Partenaire culturel" | format_badge("primary") }}
-    {% if venue.managingOfferer.isClosed %}{{ "Entité juridique fermée" | format_badge("danger") }}{% endif %}
-    {% if venue.is_closed %}{{ "Partenaire culturel fermé" | format_badge("danger") }}{% endif %}
+    {{ venue | format_venue_status_badge }}
+    {{ venue.state | format_venue_state_badge }}
     {% if not venue.managingOfferer.isActive %}{{ "Suspendu" | format_badge("danger") }}{% endif %}
     {{ build_fraudulent_booking_badge(has_fraudulent_booking, "Réservations frauduleuses") }}
     {{ build_reimboursement_supspended_badge(venue.isReimbursementSuspended) }}
