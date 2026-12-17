@@ -236,13 +236,13 @@ importers:
         version: 1.19.13(@algolia/client-search@5.65.1)(algoliasearch@5.65.1)
       '@firebase/analytics':
         specifier: 0.10.26
-        version: 0.10.26(@firebase/app@0.16.7)
+        version: 0.10.26(@firebase/app@0.16.8)
       '@firebase/app':
-        specifier: 0.16.7
-        version: 0.16.7
+        specifier: 0.16.8
+        version: 0.16.8
       '@firebase/remote-config':
         specifier: 0.10.0
-        version: 0.10.0(@firebase/app@0.16.7)
+        version: 0.10.0(@firebase/app@0.16.8)
       '@hookform/resolvers':
         specifier: 7.0.10
         version: 7.0.10(@standard-schema/spec@1.1.0)(ajv@8.20.0)(react-hook-form@7.91.0(@types/react@19.3.3)(react@19.3.1))(yup@1.7.1)(zod@4.6.7)
@@ -937,13 +937,17 @@ packages:
     peerDependencies:
       '@firebase/app': 0.x
 
-  '@firebase/app@0.16.7':
-    resolution: {integrity: sha512-XytLYWMxaONsP81WtCB7rhSD5gjjXTYKP3Cz6+NhQKXKL4sLXlHafBPsxnWSvK8o9bokuUoWCLnABCGU6/SJ3A==}
+  '@firebase/app@0.16.8':
+    resolution: {integrity: sha512-S2FpkaySmG+sUTJ93c8GwySfUOKSLaHJVuQokWHoZmH3qrQQKvWk3A3lYfKu7ytpBbsppNB/+WbJDzOvaoGKlA==}
     engines: {node: '>=24.12.0'}
 
   '@firebase/component@0.7.5':
     resolution: {integrity: sha512-vuFDcL91Q+2ZuBJkyOh86T4q0B4ffNTDjc/A38tybO56odQABxRTFLTIowCWqAKeIcgo37GowWMVgFF73gD8Qw==}
     engines: {node: '>=20.0.0'}
+
+  '@firebase/component@0.7.6':
+    resolution: {integrity: sha512-M9+ay4ux2loCZdhZtzTiQZCuP3TSfJRQ4jBKRUj5iPZyJj7Rxch/9PL2DijRV8142Ma8fpdo7tu0Bh1IGtDi5w==}
+    engines: {node: '>=24.12.0'}
 
   '@firebase/installations@0.6.24':
     resolution: {integrity: sha512-Ui52ey8wHoWqkBbXRKJEKYWylI0JZogZmoLS+o8Anh1bxWtK27ZYjLla1UJAAdC5DCKLJ2qAp0VpJOjg8VOX1g==}
@@ -962,6 +966,10 @@ packages:
   '@firebase/util@1.15.3':
     resolution: {integrity: sha512-c/z/gaIlaaLZEuGbE6sLUuJ61tskg1JghvhcNQzW948ASBinbVBBRnZTC4b4yt4LaEtJQkYlyzqLHcutFwEIvA==}
     engines: {node: '>=20.0.0'}
+
+  '@firebase/util@1.15.4':
+    resolution: {integrity: sha512-gH8uzWK4Iar/utbiSDqYTaCFVI9rGDGgbGt6eebInKmobQ+jm5aWvDPsFG8YJ9aP+rk/gOYNWa7XFSTS1+aXbA==}
+    engines: {node: '>=24.12.0'}
 
   '@floating-ui/core@1.8.0':
     resolution: {integrity: sha512-0CIZ5itps/8x7BG8dEIhs53BvCUH2PCoogtakwRTut+Arm58sJooJ0AuZhLw2HJYIR5cMLNPBSS728sPho2khQ==}
@@ -4888,20 +4896,20 @@ snapshots:
 
   '@exodus/bytes@1.16.0': {}
 
-  '@firebase/analytics@0.10.26(@firebase/app@0.16.7)':
+  '@firebase/analytics@0.10.26(@firebase/app@0.16.8)':
     dependencies:
-      '@firebase/app': 0.16.7
+      '@firebase/app': 0.16.8
       '@firebase/component': 0.7.5
-      '@firebase/installations': 0.6.24(@firebase/app@0.16.7)
+      '@firebase/installations': 0.6.24(@firebase/app@0.16.8)
       '@firebase/logger': 0.5.2
       '@firebase/util': 1.15.3
       tslib: 2.9.1
 
-  '@firebase/app@0.16.7':
+  '@firebase/app@0.16.8':
     dependencies:
-      '@firebase/component': 0.7.5
+      '@firebase/component': 0.7.6
       '@firebase/logger': 0.5.2
-      '@firebase/util': 1.15.3
+      '@firebase/util': 1.15.4
       idb: 7.1.1
       tslib: 2.9.1
 
@@ -4910,9 +4918,14 @@ snapshots:
       '@firebase/util': 1.15.3
       tslib: 2.9.1
 
-  '@firebase/installations@0.6.24(@firebase/app@0.16.7)':
+  '@firebase/component@0.7.6':
     dependencies:
-      '@firebase/app': 0.16.7
+      '@firebase/util': 1.15.4
+      tslib: 2.9.1
+
+  '@firebase/installations@0.6.24(@firebase/app@0.16.8)':
+    dependencies:
+      '@firebase/app': 0.16.8
       '@firebase/component': 0.7.5
       '@firebase/util': 1.15.3
       idb: 7.1.1
@@ -4922,16 +4935,20 @@ snapshots:
     dependencies:
       tslib: 2.9.1
 
-  '@firebase/remote-config@0.10.0(@firebase/app@0.16.7)':
+  '@firebase/remote-config@0.10.0(@firebase/app@0.16.8)':
     dependencies:
-      '@firebase/app': 0.16.7
+      '@firebase/app': 0.16.8
       '@firebase/component': 0.7.5
-      '@firebase/installations': 0.6.24(@firebase/app@0.16.7)
+      '@firebase/installations': 0.6.24(@firebase/app@0.16.8)
       '@firebase/logger': 0.5.2
       '@firebase/util': 1.15.3
       tslib: 2.9.1
 
   '@firebase/util@1.15.3':
+    dependencies:
+      tslib: 2.9.1
+
+  '@firebase/util@1.15.4':
     dependencies:
       tslib: 2.9.1
 
