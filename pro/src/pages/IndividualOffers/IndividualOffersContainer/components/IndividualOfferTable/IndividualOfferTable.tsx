@@ -42,13 +42,34 @@ export const IndividualOfferTable = ({
   const isNFDEnabled = useActiveFeature('WIP_NFD')
   const selectedPartnerVenue = useAppSelector(ensureSelectedPartnerVenue)
   const isClosed = withVenueHelpers(selectedPartnerVenue).isClosed
-  const [nextPageCursor, setNextPageCursor] = useState<string | null>(null)
+  const [nextPageCursor, setNextPageCursor] = useState<
+    string | undefined | null
+  >(undefined)
   const [selectedOfferIds, setSelectedOfferIds] = useState<
     Set<string | number>
   >(new Set())
   const [loadedOffers, setLoadedOffers] = useState<
     ThingOfferResponseModel[] | EventOfferResponseModel[] | undefined
   >()
+
+  // Identifies the search (everything but the pagination cursor) so that
+  // the loaded pages are dropped whenever the search changes, even if the
+  // new results are already in the SWR cache.
+  const searchKey = searchOffersQueryAndKey({
+    nameOrEan,
+    venueId: selectedPartnerVenue?.id,
+    isThing,
+    sortType,
+    status: offerStatus,
+    searchFilters,
+  }).key.join('|')
+  const [previousSearchKey, setPreviousSearchKey] = useState(searchKey)
+
+  if (searchKey !== previousSearchKey) {
+    setLoadedOffers(undefined)
+    setNextPageCursor(undefined)
+    setPreviousSearchKey(searchKey)
+  }
 
   const { key, query } = searchOffersQueryAndKey({
     nameOrEan,

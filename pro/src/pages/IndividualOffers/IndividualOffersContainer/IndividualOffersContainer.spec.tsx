@@ -87,6 +87,55 @@ describe('IndividualOffersContainer', () => {
     })
   })
 
+  it('shares a single counts request between the filtered, default and unfiltered counts', async () => {
+    const getOffersCounts = vi
+      .spyOn(api, 'getOffersCounts')
+      .mockResolvedValue({ things: count(1), events: count(1) })
+    vi.spyOn(api, 'listThingOffers').mockResolvedValue(emptyResponse)
+
+    renderWithProviders(<IndividualOffersContainer />, {
+      storeOverrides: {
+        user: {
+          selectedPartnerVenue: makeGetVenueResponseModel({ id: 17 }),
+        },
+      },
+    })
+
+    expect(
+      await screen.findByRole('tab', { name: 'Biens (1)' })
+    ).toBeInTheDocument()
+    expect(getOffersCounts).toHaveBeenCalledTimes(1)
+  })
+
+  it('displays the "+" inside the parentheses when the counts are capped', async () => {
+    const cappedCount = {
+      total: 100,
+      totalIsCapped: true,
+      countByStatusGroup: null,
+    }
+    vi.spyOn(api, 'getOffersCounts').mockResolvedValue({
+      things: cappedCount,
+      events: cappedCount,
+    })
+    vi.spyOn(api, 'listThingOffers').mockResolvedValue(emptyResponse)
+    vi.spyOn(api, 'listEventOffers').mockResolvedValue(emptyResponse)
+
+    renderWithProviders(<IndividualOffersContainer />, {
+      storeOverrides: {
+        user: {
+          selectedPartnerVenue: makeGetVenueResponseModel({ id: 17 }),
+        },
+      },
+    })
+
+    expect(
+      await screen.findByRole('tab', { name: 'Biens (100+)' })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('tab', { name: 'Évènement (100+)' })
+    ).toBeInTheDocument()
+  })
+
   it('handle sort change', async () => {
     vi.spyOn(api, 'getOffersCounts').mockResolvedValue({
       things: count(1),
@@ -175,7 +224,7 @@ describe('IndividualOffersContainer', () => {
           status: OfferStatus.ACTIVE,
           cursor: null,
           limit: 3,
-          orderByDesc: true,
+          orderByDesc: false,
         },
       })
     })

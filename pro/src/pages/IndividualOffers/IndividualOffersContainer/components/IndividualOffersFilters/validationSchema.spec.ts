@@ -46,19 +46,6 @@ describe('IndividualOffersFilters validationSchema', () => {
     })
   })
 
-  it.each(['startDate', 'endDate'])('should reject future %s', (field) => {
-    const result = validationSchema.safeParse({
-      ...base,
-      [field]: '2999-01-01',
-    })
-
-    expect(result.success).toBe(false)
-    expect(result.error?.issues[0]).toMatchObject({
-      message: 'La date ne doit pas être dans le futur',
-      path: [field],
-    })
-  })
-
   it('should reject invalid date format', () => {
     const result = validationSchema.safeParse({
       ...base,

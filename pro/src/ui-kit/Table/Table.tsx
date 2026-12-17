@@ -335,7 +335,9 @@ export function Table<
               subtitle={noResult.subtitle}
               resetMessage={noResult.resetMessage}
               resetFilters={noResult.onFilterReset}
-              hasNoResult={!noData.hasNoData && !sortedData.length}
+              hasNoResult={
+                !isLoading && !noData.hasNoData && !sortedData.length
+              }
             />
 
             {sortedData.map((row, index) => {
