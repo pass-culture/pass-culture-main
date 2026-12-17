@@ -114,7 +114,7 @@ class atomic:
         return False
 
     # decorator part
-    def __call__(self, func: typing.Callable) -> typing.Callable:
+    def __call__[**P, R](self, func: typing.Callable[P, R]) -> typing.Callable[P, R]:
         @functools.wraps(func)
         def wrapper(*args, **kwargs):  # type: ignore[no-untyped-def]
             with atomic(apply=self.__apply):
