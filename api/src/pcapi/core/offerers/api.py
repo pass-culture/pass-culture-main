@@ -1185,14 +1185,23 @@ def remove_pro_role_and_add_non_attached_pro_role(users: list[users_models.User]
             sa_orm.joinedload(users_models.User.UserOfferers)
             .load_only(models.UserOfferer.validationStatus)
             .joinedload(models.UserOfferer.offerer)
-            .load_only(models.Offerer.validationStatus),
+            .load_only(models.Offerer.validationStatus)
+            .joinedload(models.Offerer.managedVenues)
+            .load_only(models.Venue.validationStatus, models.Venue.state, models.Venue.isSoftDeleted),
         )
         .all()
     )
 
     for user_with_offerers in users_with_offerers:
         if not any(
-            user_offerer.isValidated and user_offerer.offerer.isValidated
+            user_offerer.isValidated
+            and user_offerer.offerer.isValidated
+            and any(
+                venue.validationStatus == models.VenueValidationStatus.APPROVED
+                and not venue.is_closed
+                and not venue.isSoftDeleted
+                for venue in user_offerer.offerer.managedVenues
+            )
             for user_offerer in user_with_offerers.UserOfferers
         ):
             user_with_offerers.add_non_attached_pro_role()

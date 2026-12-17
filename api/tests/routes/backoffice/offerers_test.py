@@ -3085,7 +3085,10 @@ class RejectOffererTest(DeactivateOffererHelper):
 
     def test_reject_offerer_keep_pro_role(self, authenticated_client):
         user = users_factories.ProFactory()
-        offerers_factories.UserOffererFactory(user=user)  # already validated
+        offerers_factories.UserOffererFactory(  # already validated
+            user=user,
+            offerer=offerers_factories.VenueFactory().managingOfferer,
+        )
         offerer = offerers_factories.NewOffererFactory()
         offerers_factories.UserOffererFactory(user=user, offerer=offerer)  # deleted when rejected
         form = {"rejection_reason": "ELIGIBILITY"}
@@ -3224,7 +3227,10 @@ class SetOffererPendingTest(DeactivateOffererHelper):
 
     def test_set_offerer_pending_keep_pro_role(self, authenticated_client):
         user = users_factories.ProFactory()
-        offerers_factories.UserOffererFactory(user=user)  # already validated
+        offerers_factories.UserOffererFactory(  # already validated
+            user=user,
+            offerer=offerers_factories.VenueFactory().managingOfferer,
+        )
         offerer = offerers_factories.NewOffererFactory()
         offerers_factories.UserOffererFactory(user=user, offerer=offerer)  # deleted when rejected
 
@@ -3850,7 +3856,7 @@ class SetOffererAttachmentPendingTest(PostEndpointHelper):
         assert cells[2] == str(user_offerer.user.id)
 
     def test_set_offerer_attachment_pending_keep_pro_role(self, authenticated_client):
-        user = offerers_factories.UserOffererFactory().user  # already validated
+        user = offerers_factories.UserOffererFactory(offerer=offerers_factories.VenueFactory().managingOfferer).user
         user_offerer = offerers_factories.NewUserOffererFactory(user=user)
 
         response = self.post_to_endpoint(authenticated_client, user_offerer_id=user_offerer.id)

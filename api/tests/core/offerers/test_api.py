@@ -1559,7 +1559,8 @@ class RejectOffererAttachementTest:
     def test_pro_role_is_not_removed_from_user(self):
         # Given
         admin = users_factories.AdminFactory()
-        validated_user_offerer = offerers_factories.UserOffererFactory()
+        venue = offerers_factories.VenueFactory()
+        validated_user_offerer = offerers_factories.UserOffererFactory(offerer=venue.managingOfferer)
         user_offerer = offerers_factories.NewUserOffererFactory(user=validated_user_offerer.user)
 
         # When
@@ -1630,7 +1631,8 @@ class DeleteOffererAttachementTest:
     def test_pro_role_is_not_removed_from_user(self):
         # Given
         admin = users_factories.AdminFactory()
-        validated_user_offerer = offerers_factories.UserOffererFactory()
+        venue = offerers_factories.VenueFactory()
+        validated_user_offerer = offerers_factories.UserOffererFactory(offerer=venue.managingOfferer)
         user_offerer = offerers_factories.NewUserOffererFactory(user=validated_user_offerer.user)
 
         # When
@@ -1789,7 +1791,8 @@ class RejectOffererTest:
     def test_pro_role_is_not_removed_from_user(self):
         # Given
         admin = users_factories.AdminFactory()
-        validated_user_offerer = offerers_factories.UserOffererFactory()
+        venue = offerers_factories.VenueFactory()
+        validated_user_offerer = offerers_factories.UserOffererFactory(offerer=venue.managingOfferer)
         user_offerer = offerers_factories.UserNotValidatedOffererFactory(user=validated_user_offerer.user)
 
         # When
@@ -1897,9 +1900,10 @@ class CloseOffererTest:
 
     def test_pro_role_is_not_removed_from_user(self):
         admin = users_factories.AdminFactory()
-        user_offerer = offerers_factories.UserOffererFactory()
-        offerer = user_offerer.offerer
-        other_user_offerer = offerers_factories.UserOffererFactory(user=user_offerer.user)
+        offerer = offerers_factories.VenueFactory().managingOfferer
+        user_offerer = offerers_factories.UserOffererFactory(offerer=offerer)
+        other_offerer = offerers_factories.VenueFactory().managingOfferer
+        other_user_offerer = offerers_factories.UserOffererFactory(user=user_offerer.user, offerer=other_offerer)
 
         offerers_api.close_offerer(offerer, closure_date=datetime.date(2025, 3, 7), author_user=admin)
 
