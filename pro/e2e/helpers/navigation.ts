@@ -4,7 +4,7 @@ export async function navigateToAdministrationSpace(page: Page) {
   await page.getByRole('link', { name: /Espace administration/ }).click()
 
   await expect(page).toHaveURL(
-    /\/administration\/gestion-financiere(\/justificatifs)?($|\?.*)/
+    /\/administration\/gestion-financiere(\/(justificatifs|virements))?($|\?.*)/
   )
   await expect(
     page.getByRole('heading', { level: 1, name: 'Gestion financière' })
