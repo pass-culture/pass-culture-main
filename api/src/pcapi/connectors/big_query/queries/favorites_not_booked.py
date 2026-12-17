@@ -1,9 +1,9 @@
 import typing
+from itertools import batched
 
 import pydantic
 
 from pcapi import settings
-from pcapi.utils import chunks
 
 from .base import BaseQuery
 from .base import RowIterator
@@ -33,5 +33,9 @@ class FavoritesNotBooked(BaseQuery):
 
     def execute(self, page_size: int = 1_000, **parameters: typing.Any) -> RowIterator:
         for row in super().execute(page_size):
-            for chunk in chunks.get_chunks(row.user_ids, page_size):
-                yield FavoritesNotBookedModel(offer_id=row.offer_id, offer_name=row.offer_name, user_ids=chunk)
+            for chunk in batched(row.user_ids, page_size):
+                yield FavoritesNotBookedModel(
+                    offer_id=row.offer_id,
+                    offer_name=row.offer_name,
+                    user_ids=list(chunk),
+                )

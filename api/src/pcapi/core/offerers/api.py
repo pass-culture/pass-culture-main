@@ -709,19 +709,14 @@ def _delete_objects_linked_to_venue(venue_id: int) -> dict:
     # delete offers and their dependencies
     packed_offers_id = db.session.query(offers_models.Offer.id).filter(offers_models.Offer.venueId == venue_id).all()
     offers_id = [i for (i,) in packed_offers_id]  # an iterable are not enough here we really need a list in memory
-    offer_index = 0
-    while offers_id_chunk := offers_id[offer_index : offer_index + STEP]:
-        offer_index += STEP
+    for offers_id_chunk in itertools.batched(offers_id, STEP):
         offer_ids_to_delete["individual_offer_ids_to_delete"].extend(offers_id_chunk)
 
         packed_stocks_id = (
             db.session.query(offers_models.Stock.id).filter(offers_models.Stock.offerId.in_(offers_id_chunk)).all()
         )
         stocks_id = [i for (i,) in packed_stocks_id]  # an iterable are not enough here we really need a list in memory
-        stock_index = 0
-        while stocks_id_chunk := stocks_id[stock_index : stock_index + STEP]:
-            stock_index += STEP
-
+        for stocks_id_chunk in itertools.batched(stocks_id, STEP):
             db.session.query(offers_models.ActivationCode).filter(
                 offers_models.ActivationCode.stockId.in_(stocks_id_chunk),
                 # All bookingId should be None if venue_has_bookings is False, keep condition to get an exception otherwise
@@ -759,9 +754,7 @@ def _delete_objects_linked_to_venue(venue_id: int) -> dict:
         educational_models.CollectiveOffer.venueId == venue_id
     )
     collective_offers_id = [i for (i,) in packed_collective_offers_id]
-    collective_offer_index = 0
-    while collective_offers_id_chunk := collective_offers_id[collective_offer_index : collective_offer_index + STEP]:
-        collective_offer_index += STEP
+    for collective_offers_id_chunk in itertools.batched(collective_offers_id, STEP):
         offer_ids_to_delete["collective_offer_ids_to_delete"].extend(collective_offers_id_chunk)
         db.session.query(educational_models.CollectiveStock).filter(
             educational_models.CollectiveStock.collectiveOfferId.in_(collective_offers_id_chunk)
@@ -775,11 +768,7 @@ def _delete_objects_linked_to_venue(venue_id: int) -> dict:
         educational_models.CollectiveOfferTemplate.venueId == venue_id
     )
     collective_offer_templates_id = [i for (i,) in packed_collective_offer_templates_id]
-    collective_offer_template_index = 0
-    while collective_offer_templates_id_chunk := collective_offer_templates_id[
-        collective_offer_template_index : collective_offer_template_index + STEP
-    ]:
-        collective_offer_template_index += STEP
+    for collective_offer_templates_id_chunk in itertools.batched(collective_offer_templates_id, STEP):
         offer_ids_to_delete["collective_offer_template_ids_to_delete"].extend(collective_offer_templates_id_chunk)
         db.session.query(educational_models.CollectiveOffer).filter(
             educational_models.CollectiveOffer.templateId.in_(collective_offer_templates_id_chunk)

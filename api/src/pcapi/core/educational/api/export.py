@@ -5,6 +5,7 @@ import decimal
 import enum
 import io
 import typing
+from itertools import batched
 
 import sqlalchemy.orm as sa_orm
 import xlsxwriter
@@ -162,7 +163,6 @@ def _get_collective_offer_export_data(
 def _get_query_with_loading_for_export(
     collective_offers_query: sa_orm.Query[models.CollectiveOffer],
 ) -> typing.Iterator[models.CollectiveOffer]:
-    CHUNK_SIZE = 1000
     all_ids = [
         c.id
         for c in collective_offers_query.with_entities(models.CollectiveOffer.id).order_by(
@@ -170,9 +170,7 @@ def _get_query_with_loading_for_export(
         )
     ]
 
-    start = 0
-    while ids := all_ids[start : start + CHUNK_SIZE]:
-        start += CHUNK_SIZE
+    for ids in batched(all_ids, 1000):
         yield from (
             collective_offers_query.filter(
                 models.CollectiveOffer.id.in_(ids),

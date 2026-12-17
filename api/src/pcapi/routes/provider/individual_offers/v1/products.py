@@ -2,6 +2,7 @@ import copy
 import logging
 from datetime import UTC
 from datetime import datetime
+from itertools import batched
 
 import sqlalchemy as sa
 import sqlalchemy.orm as sa_orm
@@ -32,7 +33,6 @@ from pcapi.routes.provider.services.authentication import api_key_required
 from pcapi.routes.provider.services.authentication import current_api_key
 from pcapi.serialization.decorator import spectree_serialize
 from pcapi.serialization.spec_tree import ExtendResponse as SpectreeResponse
-from pcapi.utils import chunks as chunks_utils
 from pcapi.utils import image_conversion
 from pcapi.utils.transaction_manager import atomic
 
@@ -300,8 +300,7 @@ def post_product_offer_by_ean(body: products_serializers.ProductsOfferByEanCreat
         address_id = address.id
         address_label = body.location.address_label
 
-    chunk_size = settings.PUBLIC_API_EAN_PRODUCTS_BATCH_SIZE
-    for products in chunks_utils.get_chunks(body.products, chunk_size=chunk_size):
+    for products in batched(body.products, settings.PUBLIC_API_EAN_PRODUCTS_BATCH_SIZE):
         offers_metrics.create_offer_requests_counter.labels(
             origin="provider_product_offer_by_ean",
             provider_id=current_api_key.provider.id,
@@ -312,7 +311,7 @@ def post_product_offer_by_ean(body: products_serializers.ProductsOfferByEanCreat
         ).inc(len(products))
 
         payload = offers_schemas.CreateOrUpdateEANOffersRequest(
-            serialized_products_stocks=_serialize_products_from_body(products),
+            serialized_products_stocks=_serialize_products_from_body(list(products)),
             venue_id=venue.id,
             provider_id=current_api_key.provider.id,
             address_id=address_id,
