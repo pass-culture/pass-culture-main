@@ -38,13 +38,22 @@ export const IndividualOfferTable = ({
 }: IndividualOfferTableProps): JSX.Element | null => {
   const selectedPartnerVenue = useAppSelector(ensureSelectedPartnerVenue)
   const isClosed = withVenueHelpers(selectedPartnerVenue).isClosed
-  const [nextPageCursor, setNextPageCursor] = useState<string | null>(null)
+  const [nextPageCursor, setNextPageCursor] = useState<
+    string | undefined | null
+  >(undefined)
   const [selectedOfferIds, setSelectedOfferIds] = useState<
     Set<string | number>
   >(new Set())
   const [loadedOffers, setLoadedOffers] = useState<
     ThingOfferResponseModel[] | EventOfferResponseModel[] | undefined
   >()
+  const [previousSort, setPreviousSort] = useState<SortTypes>(sortType)
+
+  if (sortType !== previousSort) {
+    setLoadedOffers(undefined)
+    setNextPageCursor(undefined)
+    setPreviousSort(sortType)
+  }
 
   const { key, query } = searchOffersQueryAndKey({
     nameOrEan,

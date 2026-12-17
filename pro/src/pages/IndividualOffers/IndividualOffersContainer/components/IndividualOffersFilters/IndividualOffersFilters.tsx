@@ -19,6 +19,10 @@ type IndividualOffersFiltersProps = {
   initialFilters?: FormFilters
 }
 
+export type FormFiltersAsRecord = Record<
+  keyof FormFilters,
+  boolean | undefined | string
+>
 export type FormFilters = {
   physical: boolean
   digital: boolean
@@ -37,6 +41,9 @@ export const DEFAULT_SEARCH_FILTERS: FormFilters = {
   endDate: undefined,
 }
 
+export const DEFAULT_SEARCH_FILTERS_AS_RECORD: FormFiltersAsRecord =
+  DEFAULT_SEARCH_FILTERS as FormFiltersAsRecord
+
 export const IndividualOffersFilters = ({
   isThing,
   onClose,
@@ -46,6 +53,9 @@ export const IndividualOffersFilters = ({
     resolver: zodResolver(validationSchema),
     defaultValues: DEFAULT_SEARCH_FILTERS,
     values: initialFilters,
+    resetOptions: {
+      keepDefaultValues: true,
+    },
     mode: 'onChange',
   })
 
@@ -74,7 +84,7 @@ export const IndividualOffersFilters = ({
           icon={fullRefreshIcon}
           disabled={!methods.formState.isDirty}
           onClick={() => {
-            methods.reset()
+            onClose(DEFAULT_SEARCH_FILTERS)
           }}
         />
       }
@@ -137,9 +147,12 @@ export const IndividualOffersFilters = ({
                 <DatePicker
                   {...methods.register('startDate')}
                   label={'Date de début'}
-                  maxDate={new Date()}
+                  maxDate={
+                    methods.watch('endDate')
+                      ? new Date(methods.watch('endDate') ?? '')
+                      : undefined
+                  }
                   error={methods.formState.errors.startDate?.message}
-                  required
                 />
                 <DatePicker
                   {...methods.register('endDate')}
@@ -149,9 +162,7 @@ export const IndividualOffersFilters = ({
                       ? new Date(methods.watch('startDate') ?? '')
                       : undefined
                   }
-                  maxDate={new Date()}
                   error={methods.formState.errors.endDate?.message}
-                  required
                 />
               </FormLayout.Row>
             </>

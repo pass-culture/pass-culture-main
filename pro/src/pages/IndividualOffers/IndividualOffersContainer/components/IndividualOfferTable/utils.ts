@@ -24,7 +24,7 @@ const searchOffersQuery = ({
   status,
   searchFilters,
   sortType,
-  nextCursor = null,
+  nextCursor,
 }: {
   nameOrEan: string | null
   isThing: boolean
@@ -39,7 +39,7 @@ const searchOffersQuery = ({
       venueId,
       status,
       cursor: nextCursor ?? null,
-      limit: nextCursor ? 10 : 3,
+      limit: nextCursor === undefined ? 3 : 10,
       orderByDesc: sortType === 'sort_desc',
     },
   }

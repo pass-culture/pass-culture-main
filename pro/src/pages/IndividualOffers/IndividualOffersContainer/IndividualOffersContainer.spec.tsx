@@ -175,7 +175,7 @@ describe('IndividualOffersContainer', () => {
           status: OfferStatus.ACTIVE,
           cursor: null,
           limit: 3,
-          orderByDesc: true,
+          orderByDesc: false,
         },
       })
     })
