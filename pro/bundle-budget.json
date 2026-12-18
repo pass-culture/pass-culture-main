@@ -1,0 +1,6 @@
+{
+  "initialJs": { "maxKb": 1135, "maxGzipKb": 365 },
+  "initialCss": { "maxKb": 90, "maxGzipKb": 15 },
+  "svgTotalKb": 2100,
+  "largestAssetKb": 750
+}

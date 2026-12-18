@@ -235,6 +235,23 @@ Nous utilisons **Playwright** pour Les tests E2E. Ils sont disponibles dans le s
 
 Plus d'informations sur les tests E2E [ici](./e2e/README.md)
 
+## Budget de taille du bundle
+
+La CI (job `Bundle size budget`) construit le front puis vérifie, avec `scripts/checkBundleBudget.js`, que la taille du build respecte les budgets de `bundle-budget.json` :
+
+- le JS et le CSS **initiaux** (ceux référencés par `index.html`, en Ko bruts et gzip) ;
+- la taille totale des fichiers SVG ;
+- la taille du plus gros fichier de `assets/`.
+
+```bash
+pnpm build
+pnpm check:bundle-budget
+```
+
+- Si un budget est dépassé, le job échoue : allègez le bundle (chargement paresseux, assets plus légers) ou, si l'augmentation est voulue, relevez le budget dans `bundle-budget.json` dans la même PR.
+- Quand une taille passe nettement sous son budget (plus de 20 %), le script le signale : baissez le budget pour ne pas perdre le gain.
+- Pour voir ce qui pèse dans un build : `pnpm build` génère aussi `bundleStats.html` (visualiseur, ignoré par git).
+
 ## Storybook
 
 Les composants d'interface de l'application Pro sont regroupés dans un **Storybook** accessible en ligne.
