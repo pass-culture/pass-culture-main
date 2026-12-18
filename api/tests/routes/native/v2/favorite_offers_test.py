@@ -1,4 +1,5 @@
 import concurrent.futures
+import threading
 import time
 from datetime import UTC
 from datetime import datetime
@@ -532,48 +533,49 @@ class CreateFavoriteTest:
         offer_id = offer.id
         client_with_user = client.with_token(user)
 
+        thread_data = threading.local()
+
+        def slow_get_favorites(*args, **kwargs):
+            time.sleep(thread_data.position % 2)
+            # return the mocked function's return value
+            return mock.DEFAULT
+
         def add_to_favorite(position):
+            thread_data.position = position
+            # Use the app context in the new thread
+            app.app_context().push()
 
-            def slow_get_favorites(*args, **kwargs):
-                time.sleep(position % 2)
-                # return the mocked function's return value
-                return mock.DEFAULT
+            # Allow lock_timeout to be sure that the db transaction is waiting while another transaction is inserting the same row
+            db.session.execute(sa.text("SET LOCAL lock_timeout='3s'"))
+            try:
+                response = client_with_user.post(FAVORITES_BASE_URL, json={"offerId": offer_id})
+            finally:
+                db.session.execute(sa.text(f"SET LOCAL lock_timeout='{settings.DATABASE_LOCK_TIMEOUT}'"))
 
-            with (
-                mock.patch("pcapi.routes.native.v2.favorites.update_external_user") as update_external_user_mock,
-                mock.patch(
-                    "pcapi.routes.native.v2.favorites.track_offer_added_to_favorites_event",
-                ) as track_offer_added_to_favorites_event_mock,
-                mock.patch(
-                    "pcapi.routes.native.v2.favorites.get_favorite_offers_for", wraps=get_favorite_offers_for
-                ) as get_favorites_for_mock,
-            ):
-                # Use the app context in the new thread
-                app.app_context().push()
+            return response.status_code
+
+        # Patch once in the main thread: patching inside each thread interleaves the patch/unpatch
+        # calls and can leave the module attributes mocked for the following tests
+        with (
+            mock.patch("pcapi.routes.native.v2.favorites.update_external_user") as update_external_user_mock,
+            mock.patch(
+                "pcapi.routes.native.v2.favorites.track_offer_added_to_favorites_event",
+            ) as track_offer_added_to_favorites_event_mock,
+            mock.patch(
+                "pcapi.routes.native.v2.favorites.get_favorite_offers_for",
+                wraps=get_favorite_offers_for,
                 # Simulate a slow db transaction so we can get the race condition
-                get_favorites_for_mock.side_effect = slow_get_favorites
-
-                # Allow lock_timeout to be sure that the db transaction is waiting while another transaction is inserting the same row
-                db.session.execute(sa.text("SET LOCAL lock_timeout='3s'"))
-                try:
-                    response = client_with_user.post(FAVORITES_BASE_URL, json={"offerId": offer_id})
-                finally:
-                    db.session.execute(sa.text(f"SET LOCAL lock_timeout='{settings.DATABASE_LOCK_TIMEOUT}'"))
-
-            return (
-                response.status_code,
-                update_external_user_mock.call_count,
-                track_offer_added_to_favorites_event_mock.call_count,
-            )
-
-        with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
-            futures = []
-            for i in range(3):
-                futures.append(executor.submit(add_to_favorite, i))
-            results = [future.result() for future in futures]
+                side_effect=slow_get_favorites,
+            ),
+        ):
+            with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
+                futures = [executor.submit(add_to_favorite, i) for i in range(3)]
+                results = [future.result() for future in futures]
 
         # all returned status codes should be == 200. update_external_user and track_offer_added_to_favorites_event should be called once
-        assert set(results) == {(200, 1, 1), (200, 0, 0)}
+        assert results == [200, 200, 200]
+        assert update_external_user_mock.call_count == 1
+        assert track_offer_added_to_favorites_event_mock.call_count == 1
         assert (
             db.session.query(FavoriteOffer)
             .filter(FavoriteOffer.offerId == offer_id, FavoriteOffer.userId == user.id)
