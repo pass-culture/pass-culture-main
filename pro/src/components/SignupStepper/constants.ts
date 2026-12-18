@@ -4,6 +4,7 @@ export enum SIGNUP_STEP_IDS {
   STRUCTURE_ATTACHEMENT = 'structure-attachement',
   STRUCTURE_IDENTIFICATION = 'identification',
   ACTIVITY = 'activite',
+  DOCUMENTS = 'documents',
   VALIDATION = 'confirmation',
   COMPLETED = 'completed',
 }

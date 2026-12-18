@@ -42,6 +42,8 @@ describe('ConfirmedAttachment trackers', () => {
       setOfferer: () => {},
       initialAddress: null,
       setInitialAddress: noop,
+      documents: {},
+      setDocument: noop,
     }
     vi.spyOn(useAnalytics, 'useAnalytics').mockImplementation(() => ({
       logEvent: mockLogEvent,

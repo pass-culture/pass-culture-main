@@ -131,6 +131,8 @@ describe('OffererAuthenticationForm', () => {
       setOfferer: () => {},
       initialAddress: null,
       setInitialAddress: noop,
+      documents: {},
+      setDocument: noop,
     }
   })
 

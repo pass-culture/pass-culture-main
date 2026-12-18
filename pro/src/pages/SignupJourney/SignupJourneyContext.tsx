@@ -1,10 +1,17 @@
 import type React from 'react'
-import { createContext, useContext, useMemo, useState } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+} from 'react'
 import { useSearchParams } from 'react-router'
 
 import {
   type ActivityNotOpenToPublic,
   type ActivityOpenToPublic,
+  type EligibilityDocument,
   Target,
   TargetAudience,
 } from '@/apiClient/v1'
@@ -63,18 +70,22 @@ export interface SignupJourneyContextValues {
   activity: ActivityContext | null
   offerer: Offerer | null
   initialAddress: InitialAddress | null
+  documents: Partial<Record<EligibilityDocument, File[]>>
   setActivity: (activityFormValues: ActivityContext | null) => void
   setOfferer: (offererFormValues: Offerer | null) => void
   setInitialAddress: (address: InitialAddress | null) => void
+  setDocument: (document: EligibilityDocument, files: File[]) => void
 }
 
 export const SignupJourneyContext = createContext<SignupJourneyContextValues>({
   activity: null,
   offerer: null,
   initialAddress: null,
+  documents: {},
   setActivity: () => noop,
   setOfferer: () => noop,
   setInitialAddress: () => noop,
+  setDocument: () => noop,
 })
 
 export const useSignupJourneyContext = () => {
@@ -184,6 +195,20 @@ export function SignupJourneyContextProvider({
     initialValues.address
   )
 
+  const [documents, setDocuments] = useState<
+    Partial<Record<EligibilityDocument, File[]>>
+  >({})
+
+  const setDocument = useCallback(
+    (documentType: EligibilityDocument, files: File[]) => {
+      setDocuments((previousDocPayload) => ({
+        ...previousDocPayload,
+        [documentType]: files,
+      }))
+    },
+    []
+  )
+
   const contextValue = useMemo(
     () => ({
       activity,
@@ -192,8 +217,10 @@ export function SignupJourneyContextProvider({
       setOfferer,
       initialAddress,
       setInitialAddress,
+      setDocument,
+      documents,
     }),
-    [activity, offerer, initialAddress]
+    [activity, offerer, initialAddress, documents, setDocument]
   )
 
   return (

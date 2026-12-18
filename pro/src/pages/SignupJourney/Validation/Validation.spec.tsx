@@ -137,6 +137,8 @@ describe('ValidationScreen', () => {
       setOfferer: () => {},
       initialAddress,
       setInitialAddress: noop,
+      documents: {},
+      setDocument: noop,
     }
     initializeUserMock.mockReset()
   })
@@ -289,6 +291,8 @@ describe('ValidationScreen', () => {
         setOfferer: () => {},
         initialAddress,
         setInitialAddress: noop,
+        documents: {},
+        setDocument: noop,
       }
     })
 
@@ -337,6 +341,8 @@ describe('ValidationScreen', () => {
         setOfferer: () => {},
         initialAddress,
         setInitialAddress: noop,
+        documents: {},
+        setDocument: noop,
       }
       initializeUserMock.mockReturnValue(createMockInitializeUserPromise())
     })
@@ -559,6 +565,8 @@ describe('ValidationScreen', () => {
         setOfferer: () => {},
         initialAddress,
         setInitialAddress: noop,
+        documents: {},
+        setDocument: noop,
       }
     })
 
@@ -610,6 +618,8 @@ describe('ValidationScreen', () => {
         setOfferer: () => {},
         initialAddress,
         setInitialAddress: noop,
+        documents: {},
+        setDocument: noop,
       }
     })
 

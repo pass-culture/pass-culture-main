@@ -67,6 +67,8 @@ describe('SignupJourney', () => {
       setOfferer: () => {},
       initialAddress: null,
       setInitialAddress: noop,
+      documents: {},
+      setDocument: noop,
     }
   })
   it('should render without accessibility violations', async () => {

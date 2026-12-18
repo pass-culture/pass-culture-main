@@ -129,6 +129,8 @@ describe('screens:SignupJourney::Offerers', () => {
       setOfferer: () => {},
       initialAddress,
       setInitialAddress: noop,
+      documents: {},
+      setDocument: noop,
     }
 
     venues = [
@@ -303,6 +305,8 @@ describe('screens:SignupJourney::Offerers', () => {
       setOfferer: () => {},
       initialAddress,
       setInitialAddress: noop,
+      documents: {},
+      setDocument: noop,
     }
 
     await renderOfferersScreen(contextValueForLocalAuthority)
@@ -337,6 +341,8 @@ describe('screens:SignupJourney::Offerers', () => {
       setOfferer: () => {},
       initialAddress,
       setInitialAddress: noop,
+      documents: {},
+      setDocument: noop,
     }
 
     await renderOfferersScreen(contextValueForLocalAuthority)

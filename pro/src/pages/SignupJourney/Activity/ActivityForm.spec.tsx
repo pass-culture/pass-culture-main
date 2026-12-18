@@ -69,6 +69,8 @@ describe('screens:SignupJourney::ActivityForm', () => {
       setOfferer: () => {},
       initialAddress: null,
       setInitialAddress: noop,
+      documents: {},
+      setDocument: noop,
     }
     useSWRMock.mockReturnValue({
       isLoading: false,

@@ -181,6 +181,8 @@ describe('screens:SignupJourney::OffererAuthentication', () => {
       setOfferer: () => {},
       initialAddress,
       setInitialAddress: noop,
+      documents: {},
+      setDocument: noop,
     }
   })
 
@@ -421,6 +423,8 @@ describe('screens:SignupJourney::OffererAuthentication', () => {
       setOfferer: () => {},
       initialAddress,
       setInitialAddress: noop,
+      documents: {},
+      setDocument: noop,
     }
 
     it('should render the not diffusible callout', async () => {

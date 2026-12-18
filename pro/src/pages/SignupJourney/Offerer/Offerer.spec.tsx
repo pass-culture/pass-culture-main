@@ -10,6 +10,7 @@ import * as getSiretData from '@/commons/core/Venue/utils/getSiretData'
 import { sharedCurrentUserFactory } from '@/commons/utils/factories/storeFactories'
 import { structureDataBodyModelFactory } from '@/commons/utils/factories/userOfferersFactories'
 import { LOCAL_STORAGE_KEY } from '@/commons/utils/localStorageManager'
+import { noop } from '@/commons/utils/noop'
 import { renderWithProviders } from '@/commons/utils/renderWithProviders'
 import { SnackBarContainer } from '@/components/SnackBarContainer/SnackBarContainer'
 
@@ -168,6 +169,8 @@ describe('Offerer', () => {
       setOfferer: mockSetOfferer,
       initialAddress: null,
       setInitialAddress: mockSetInitialAddress,
+      documents: {},
+      setDocument: noop,
     }
 
     vi.spyOn(api, 'getVenuesOfOffererFromSiret').mockResolvedValue({

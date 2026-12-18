@@ -1,11 +1,12 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import { useCallback, useEffect } from 'react'
+import { useEffect } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 
 import { Target } from '@/apiClient/v1'
 import { useAnalytics } from '@/app/App/analytics/firebase'
 import { Events } from '@/commons/core/FirebaseEvents/constants'
+import { useActiveFeature } from '@/commons/hooks/useActiveFeature'
 import { FormLayout } from '@/components/FormLayout/FormLayout'
 import { SIGNUP_STEP_IDS } from '@/components/SignupStepper/constants'
 import { Button } from '@/design-system/Button/Button'
@@ -83,6 +84,7 @@ export const Activity = () => {
   } = useSignupJourneyContext()
 
   const { logEvent } = useAnalytics()
+  const isDocSyncEnabled = useActiveFeature('WIP_ENABLE_SIGNUP_DOCS_UPLOAD')
 
   const methods = useForm<ActivityFormValues>({
     defaultValues: activity
@@ -98,12 +100,11 @@ export const Activity = () => {
     saveActivityToStorage(activityFormValues)
     setActivity(activityFormValues)
 
-    void navigate('/inscription/structure/confirmation')
+    const nextStep = isDocSyncEnabled
+      ? '/inscription/structure/documents'
+      : '/inscription/structure/confirmation'
+    void navigate(nextStep)
   }
-
-  const handlePreviousStep = useCallback(() => {
-    void navigate('/inscription/structure/identification')
-  }, [navigate])
 
   useEffect(() => {
     // Try to restore the "offerer" and "initialAddress" context from storage
@@ -172,7 +173,8 @@ export const Activity = () => {
 
             <div className={commonStyles['next-actions']}>
               <Button
-                type="button"
+                as="router-link"
+                to="/inscription/structure/identification"
                 label="Retour"
                 variant={ButtonVariant.SECONDARY}
                 onClick={() => {
@@ -181,7 +183,6 @@ export const Activity = () => {
                     to: SIGNUP_STEP_IDS.STRUCTURE_IDENTIFICATION,
                     used: 'Retour',
                   })
-                  handlePreviousStep()
                 }}
                 disabled={methods.formState.isSubmitting}
               />
@@ -191,7 +192,9 @@ export const Activity = () => {
                 onClick={() => {
                   logEvent(Events.CLICKED_ONBOARDING_FORM_NAVIGATION, {
                     from: location.pathname,
-                    to: SIGNUP_STEP_IDS.VALIDATION,
+                    to: isDocSyncEnabled
+                      ? SIGNUP_STEP_IDS.DOCUMENTS
+                      : SIGNUP_STEP_IDS.VALIDATION,
                     used: 'Continuer',
                   })
                 }}

@@ -45,6 +45,8 @@ describe('Offerers trackers', () => {
       setOfferer: () => {},
       initialAddress: null,
       setInitialAddress: noop,
+      documents: {},
+      setDocument: noop,
     }
 
     vi.spyOn(api, 'getVenuesOfOffererFromSiret').mockResolvedValue({

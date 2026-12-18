@@ -6,17 +6,21 @@ import { renderWithProviders } from '@/commons/utils/renderWithProviders'
 
 import { ConfirmedAttachment } from './ConfirmedAttachment'
 
-const mockNavigate = vi.fn()
-vi.mock('react-router', async () => {
-  return {
-    ...(await vi.importActual('react-router')),
-    useNavigate: () => mockNavigate,
-  }
-})
+vi.mock('@/app/AppRouter/utils/getUserDefaultPath', () => ({
+  getUserDefaultPath: vi.fn(() => '/accueil'),
+}))
 
 const renderConfirmedAttachmentScreen = () => {
-  return renderWithProviders(<ConfirmedAttachment />, {
+  return renderWithProviders(null, {
     user: sharedCurrentUserFactory(),
+    initialRouterEntries: ['/inscription/structure/rattachement-en-cours'],
+    routes: [
+      {
+        path: '/inscription/structure/rattachement-en-cours',
+        element: <ConfirmedAttachment />,
+      },
+      { path: '/accueil', element: <div>Accueil</div> },
+    ],
   })
 }
 
@@ -27,13 +31,13 @@ describe('screens:SignupJourney::ConfirmedAttachment', () => {
     expect(screen.getByText('Votre demande a été envoyée')).toBeVisible()
   })
 
-  it('should redirect user on offerer page on continue button click', async () => {
+  it('should navigate to the user default path on continue button click', async () => {
     renderConfirmedAttachmentScreen()
 
-    await userEvent.click(screen.getByText('Accéder à mon espace'))
+    await userEvent.click(
+      screen.getByRole('link', { name: 'Accéder à mon espace' })
+    )
 
-    // getUserDefaultPath uses `rootStore.getState()` and it isn't overridden.
-    // Thus, we only check if navigate is called
-    expect(mockNavigate).toHaveBeenCalled()
+    expect(screen.getByText('Accueil')).toBeVisible()
   })
 })
