@@ -50,7 +50,7 @@ export const OFFER_STATUS_PROPERTIES: Record<
   [OfferStatus.INACTIVE]: {
     variant: TagVariant.DEFAULT,
     icon: fullHideIcon,
-    label: 'en pause',
+    label: 'désactivée',
   },
   [OfferStatus.SCHEDULED]: {
     variant: TagVariant.WARNING,

@@ -29,7 +29,7 @@ describe('OfferPublicationEditionTags', () => {
       }),
     })
 
-    expect(screen.getByText('en pause')).toBeInTheDocument()
+    expect(screen.getByText('désactivée')).toBeInTheDocument()
   })
 
   it('should render the "publiée" tag if the offer is active', () => {
