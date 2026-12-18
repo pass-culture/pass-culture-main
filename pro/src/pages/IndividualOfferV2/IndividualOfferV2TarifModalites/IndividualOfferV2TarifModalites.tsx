@@ -39,7 +39,6 @@ import { toNumberOrNull } from '@/commons/utils/toNumberOrNull'
 import { withVenueHelpers } from '@/commons/utils/withVenueHelpers'
 import { ActionsBarSticky } from '@/components/ActionsBarSticky/ActionsBarSticky'
 import { FormLayout } from '@/components/FormLayout/FormLayout'
-import { MandatoryInfo } from '@/components/FormLayout/FormLayoutMandatoryInfo'
 import { Banner, BannerVariants } from '@/design-system/Banner/Banner'
 import { Button } from '@/design-system/Button/Button'
 import {
@@ -250,7 +249,7 @@ const IndividualOfferV2TarifModalites = () => {
       <FormProvider {...form}>
         <form onSubmit={navigationGuardedSubmitHandler}>
           <FormLayout>
-            <MandatoryInfo />
+            <FormLayout.MandatoryInfo />
             <FormLayout.Section title="Tarifs et stocks">
               <FormLayout.Row inline mdSpaceAfter>
                 <HasCapability name={FieldEnum.PRICE}>

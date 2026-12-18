@@ -37,7 +37,6 @@ import { ensureSelectedPartnerVenue } from '@/commons/store/user/selectors'
 import { withVenueHelpers } from '@/commons/utils/withVenueHelpers'
 import { ActionsBarSticky } from '@/components/ActionsBarSticky/ActionsBarSticky'
 import { FormLayout } from '@/components/FormLayout/FormLayout'
-import { MandatoryInfo } from '@/components/FormLayout/FormLayoutMandatoryInfo'
 import { ScrollToFirstHookFormErrorAfterSubmit } from '@/components/ScrollToFirstErrorAfterSubmit/ScrollToFirstErrorAfterSubmit'
 import { Button } from '@/design-system/Button/Button'
 import {
@@ -320,7 +319,7 @@ const IndividualOfferV2Description = (): JSX.Element => {
       <FormProvider {...form}>
         <form onSubmit={navigationGuardedSubmitHandler}>
           <ScrollToFirstHookFormErrorAfterSubmit />
-          <MandatoryInfo />
+          <FormLayout.MandatoryInfo />
           <FormLayout>
             <FormLayout.Section title="À propos de votre offre">
               <HasCapability name={FieldEnum.TITLE_BIEN}>
