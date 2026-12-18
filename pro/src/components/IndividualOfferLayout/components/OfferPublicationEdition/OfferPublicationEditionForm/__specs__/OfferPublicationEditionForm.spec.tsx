@@ -45,7 +45,7 @@ describe('OfferPublicationEditionForm', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByRole('button', { name: 'Mettre en pause l’offre' })
+        screen.getByRole('button', { name: 'Désactiver l’offre' })
       ).toBeInTheDocument()
     })
   })

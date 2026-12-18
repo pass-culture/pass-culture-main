@@ -81,7 +81,7 @@ export function OfferPublicationEditionForm({
         <div className={styles['form-content']}>
           <div className={styles['toggle']}>
             <Toggle
-              label="Mettre en pause l’offre"
+              label="Désactiver l’offre"
               labelPosition="right"
               isActiveByDefault={isPaused}
               handleClick={() => {

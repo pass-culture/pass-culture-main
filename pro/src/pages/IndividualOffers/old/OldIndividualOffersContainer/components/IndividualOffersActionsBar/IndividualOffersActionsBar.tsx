@@ -76,7 +76,7 @@ const updateIndividualOffersStatus = async (
     venueId: apiFilters.venueId,
     offererAddressId: apiFilters.offererAddressId,
   }
-  const deactivationWording = 'la mise en pause'
+  const deactivationWording = 'la désactivation'
   if (areAllOffersSelected) {
     //  Bulk edit if all editable offers are selected
     try {
