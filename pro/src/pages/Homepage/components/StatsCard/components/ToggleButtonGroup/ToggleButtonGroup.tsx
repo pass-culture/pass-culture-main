@@ -5,7 +5,7 @@ import fullCheckIcon from '@/icons/full-check.svg'
 
 import styles from './ToggleButtonGroup.module.scss'
 
-type ToggleSideProps = {
+export type ToggleElementProps = {
   id: string
   label: string
   icon?: string
@@ -16,99 +16,79 @@ type ToggleSideProps = {
 }
 
 export interface ToggleButtonGroupProps {
-  left: ToggleSideProps
-  right: ToggleSideProps
-  selected: 'left' | 'right'
+  items: ToggleElementProps[]
+  initialSelectedId: string
 }
 
 export const ToggleButtonGroup = ({
-  left,
-  right,
-  selected,
+  items,
+  initialSelectedId,
 }: ToggleButtonGroupProps) => {
-  const [activeState, setActiveState] = useState(
-    selected === 'left' ? left.id : right.id
-  )
+  const [selectedId, setSelectedId] = useState(initialSelectedId)
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
-    let nextSelected: ToggleSideProps | null = null
+    let nextSelectedIndex: number | null = null
+    const selectedIndex = items.findIndex((item) => item.id === selectedId)
 
     switch (event.key) {
       case 'ArrowRight':
       case 'End':
-        nextSelected = right
+        nextSelectedIndex =
+          selectedIndex + 1 > items.length ? selectedIndex : selectedIndex + 1
         break
       case 'ArrowLeft':
       case 'Home':
-        nextSelected = left
+        nextSelectedIndex =
+          selectedIndex - 1 >= 0 ? selectedIndex - 1 : selectedIndex
+
         break
       default:
         return
     }
 
+    const nextSelected = items[nextSelectedIndex]
     event.preventDefault()
     if (nextSelected) {
       nextSelected.handleClick?.()
-      setActiveState(nextSelected.id)
+      setSelectedId(nextSelected.id)
     }
   }
 
   return (
     <div className={styles['btn-group']} role="tablist">
-      <button
-        id={left.id}
-        type="button"
-        role="tab"
-        aria-controls={left.controls}
-        aria-selected={activeState === left.id}
-        onClick={() => {
-          if (activeState === right.id) {
-            setActiveState(left.id)
-            left.handleClick?.()
-          }
-        }}
-        onKeyDown={handleKeyDown}
-        className={styles['btn-group-btn']}
-      >
-        {activeState === left.id && (
-          <Icon icon={fullCheckIcon} className={styles['btn-group-btn-icon']} />
-        )}
-        {left.icon && (
-          <Icon
-            icon={left.icon}
-            iconAlt={left.iconAlt}
-            className={styles['btn-group-btn-icon']}
-          />
-        )}
-        <p>{left.label}</p>
-      </button>
-      <button
-        id={right.id}
-        role="tab"
-        aria-controls={right.controls}
-        aria-selected={activeState === right.id}
-        type="button"
-        onClick={() => {
-          if (activeState === left.id) {
-            setActiveState(right.id)
-            right.handleClick?.()
-          }
-        }}
-        onKeyDown={handleKeyDown}
-        className={styles['btn-group-btn']}
-      >
-        {activeState === right.id && (
-          <Icon icon={fullCheckIcon} className={styles['btn-group-btn-icon']} />
-        )}
-        {right.icon && (
-          <Icon
-            icon={right.icon}
-            iconAlt={right.iconAlt}
-            className={styles['btn-group-btn-icon']}
-          />
-        )}
-        <p>{right.label}</p>
-      </button>
+      {items.map((item) => (
+        <button
+          id={item.id}
+          key={item.id}
+          type="button"
+          role="tab"
+          aria-controls={item.controls}
+          aria-selected={selectedId === item.id}
+          onClick={() => {
+            if (selectedId !== item.id) {
+              setSelectedId(item.id)
+              item.handleClick?.()
+            }
+          }}
+          onKeyDown={handleKeyDown}
+          className={styles['btn-group-btn']}
+        >
+          {selectedId === item.id && (
+            <Icon
+              icon={fullCheckIcon}
+              className={styles['btn-group-btn-icon']}
+            />
+          )}
+          {item.icon && (
+            <Icon
+              icon={item.icon}
+              iconAlt={item.iconAlt}
+              className={styles['btn-group-btn-icon']}
+            />
+          )}
+          <p>{item.label}</p>
+        </button>
+      ))}
     </div>
   )
 }
