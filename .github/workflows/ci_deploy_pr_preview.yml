@@ -468,6 +468,8 @@ jobs:
       contents: read
     uses: $/.github/workflows/slack_post_message_workflow.yml
     with:
+      # Falls back to the default CI channel until SLACK_PREVIEW_CHANNEL_ID is defined
+      channel: ${{ vars.SLACK_PREVIEW_CHANNEL_ID || vars.SLACK_CI_NOTIFICATIONS_CHANNEL_ID }}
       message: ${{ needs.compute-slack-message.outputs.message }}
     secrets:
       PASSCULTURE_GITHUB_ACTION_APP_ID: ${{ secrets.PASSCULTURE_GITHUB_ACTION_APP_ID }}
