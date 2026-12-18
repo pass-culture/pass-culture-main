@@ -54,7 +54,7 @@ describe('IndividualOffersContainer', () => {
     ).toBeInTheDocument()
     expect(getOffersCounts).toHaveBeenCalledWith({ query: { venueId: 17 } })
 
-    await user.click(screen.getByRole('button', { name: 'En attente' }))
+    await user.click(screen.getByRole('tab', { name: 'En attente' }))
     expect(
       await screen.findByText("Aucune offre en attente pour l'instant")
     ).toBeInTheDocument()
@@ -72,7 +72,7 @@ describe('IndividualOffersContainer', () => {
       })
     })
 
-    await user.click(screen.getByRole('button', { name: 'Archivées' }))
+    await user.click(screen.getByRole('tab', { name: 'Archivées' }))
     expect(
       await screen.findByText("Aucune offre archivée pour l'instant")
     ).toBeInTheDocument()
