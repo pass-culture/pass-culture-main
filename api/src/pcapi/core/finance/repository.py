@@ -2,7 +2,6 @@ import datetime
 import logging
 import typing
 
-import pytz
 import sqlalchemy as sa
 import sqlalchemy.orm as sa_orm
 import sqlalchemy.sql.functions as sa_func
@@ -567,7 +566,7 @@ def get_bank_account_with_current_venues_links(offerer_id: int, bank_account_id:
 
 
 def convert_to_datetime(date: datetime.date) -> datetime.datetime:
-    return date_utils.get_day_start(date, utils.ACCOUNTING_TIMEZONE).astimezone(pytz.utc)
+    return date_utils.get_day_start(date, utils.ACCOUNTING_TIMEZONE).astimezone(datetime.UTC)
 
 
 def get_invoices_query(

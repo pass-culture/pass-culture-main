@@ -3,7 +3,6 @@ import enum
 import typing
 
 import pydantic
-import pytz
 import sqlalchemy as sa
 from sqlalchemy import orm as sa_orm
 from sqlalchemy.dialects import postgresql
@@ -25,7 +24,7 @@ class LatestDmsImport(PcObject, Model):
 def to_naive_utc(value: datetime.datetime | None) -> datetime.datetime | None:
     if value is None:
         return None
-    return value.astimezone(pytz.utc).replace(tzinfo=None)
+    return value.astimezone(datetime.UTC).replace(tzinfo=None)
 
 
 class DmsApplicationStates(enum.Enum):

@@ -5,7 +5,6 @@ from datetime import datetime
 from datetime import timedelta
 
 import jwt
-import pytz
 from psycopg2.extras import DateTimeRange
 
 from pcapi.core.educational import exceptions
@@ -188,8 +187,9 @@ def get_educational_year_first_period_bounds(educational_year: models.Educationa
     period_start = educational_year.beginningDate
 
     # Set the time to 23:59:59 Paris time to be consistent with educational year expirationDate
-    naive_end = datetime(year=period_start.year, month=12, day=31, hour=23, minute=59, second=59)
-    aware_end = pytz.timezone(date_utils.METROPOLE_TIMEZONE).localize(naive_end)
+    aware_end = datetime(
+        year=period_start.year, month=12, day=31, hour=23, minute=59, second=59, tzinfo=date_utils.PARIS_TZ
+    )
     # Return a naive datetime representing UTC to be consistent with period_start
     period_end = date_utils.to_naive_utc_datetime(aware_end)
 
@@ -198,8 +198,7 @@ def get_educational_year_first_period_bounds(educational_year: models.Educationa
 
 def get_educational_year_second_period_bounds(educational_year: models.EducationalYear) -> tuple[datetime, datetime]:
     # Set the time to 00:00:00 Paris time to be consistent with educational year beginningDate
-    naive_start = datetime(year=educational_year.beginningDate.year + 1, month=1, day=1)
-    aware_start = pytz.timezone(date_utils.METROPOLE_TIMEZONE).localize(naive_start)
+    aware_start = datetime(year=educational_year.beginningDate.year + 1, month=1, day=1, tzinfo=date_utils.PARIS_TZ)
     # Return a naive datetime representing UTC to be consistent with period_start
     period_start = date_utils.to_naive_utc_datetime(aware_start)
 

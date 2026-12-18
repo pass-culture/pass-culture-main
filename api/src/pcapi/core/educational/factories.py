@@ -3,7 +3,6 @@ import re
 import typing
 
 import factory
-import pytz
 from dateutil.relativedelta import relativedelta
 
 from pcapi.core.categories.models import EacFormat
@@ -271,15 +270,13 @@ def _get_next_educational_year_adage_id() -> str:
 
 
 def _get_educational_year_start(civil_year: int) -> datetime.datetime:
-    naive_start = datetime.datetime(year=civil_year, month=9, day=1)
-    aware_start = pytz.timezone(date_utils.METROPOLE_TIMEZONE).localize(naive_start)
-    return date_utils.to_naive_utc_datetime(aware_start)
+    start = datetime.datetime(year=civil_year, month=9, day=1, tzinfo=date_utils.PARIS_TZ)
+    return date_utils.to_naive_utc_datetime(start)
 
 
 def _get_educational_year_end(civil_year: int) -> datetime.datetime:
-    naive_end = datetime.datetime(year=civil_year, month=8, day=31, hour=23, minute=59, second=59)
-    aware_end = pytz.timezone(date_utils.METROPOLE_TIMEZONE).localize(naive_end)
-    return date_utils.to_naive_utc_datetime(aware_end)
+    end = datetime.datetime(year=civil_year, month=8, day=31, hour=23, minute=59, second=59, tzinfo=date_utils.PARIS_TZ)
+    return date_utils.to_naive_utc_datetime(end)
 
 
 class EducationalCurrentYearFactory(EducationalYearFactory):

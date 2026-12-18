@@ -9,7 +9,6 @@ from urllib import parse
 import flask
 import pydantic as pydantic_v2
 import pydantic.v1 as pydantic_v1
-import pytz
 from pydantic.v1 import validator
 from pydantic_core import PydanticCustomError
 
@@ -155,7 +154,7 @@ def as_utc_without_timezone(d: datetime.datetime) -> datetime.datetime:
     # this function might add an offset when converting to UTC.
 
     try:
-        return d.astimezone(pytz.utc).replace(tzinfo=None)
+        return d.astimezone(datetime.UTC).replace(tzinfo=None)
     except (ValueError, OverflowError):
         # the conversion goes beyond the years supported by `datetime` (1 to 9999): use the closest bound
         return datetime.datetime.max if d.year == datetime.MAXYEAR else datetime.datetime.min

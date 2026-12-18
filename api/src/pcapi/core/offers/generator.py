@@ -1,8 +1,8 @@
 import datetime
 import decimal
+from zoneinfo import ZoneInfo
 
 import faker
-import pytz
 
 from pcapi.core import search
 from pcapi.core.categories import subcategories
@@ -110,7 +110,7 @@ def _create_cinema_offer(
     }
 
     for daydelta in future_day_delta:
-        day = datetime.datetime.now(pytz.timezone(timezone)).replace(
+        day = datetime.datetime.now(ZoneInfo(timezone)).replace(
             hour=0, minute=0, second=0, microsecond=0
         ) + datetime.timedelta(days=daydelta)
         for hour in (9, 15, 18) if (daydelta % 2) else (14, 19):
