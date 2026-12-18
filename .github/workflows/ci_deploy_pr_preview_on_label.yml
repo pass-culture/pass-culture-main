@@ -32,8 +32,6 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-      # TEMP-TEST: REVERT BEFORE MERGE
-      HEAD_REF: ${{ github.event.pull_request.head.ref }}
       PR_NUMBER: ${{ github.event.pull_request.number }}
       SOURCE_BRANCH: ${{ github.event.pull_request.head.ref }}
       SENDER: ${{ github.event.sender.login }}
@@ -67,9 +65,10 @@ jobs:
               ;;
           esac
 
+          # TEMP-TEST: REVERT BEFORE MERGE (--ref was "$DEFAULT_BRANCH")
           gh workflow run ci_deploy_pr_preview.yml \
             --repo "$REPO" \
-            --ref "$HEAD_REF" \
+            --ref PC-45039-deploy-preview-post-slack \
             -f source_branch="$SOURCE_BRANCH" \
             -f sandbox="$sandbox" \
             -f front-only="$front_only" \
