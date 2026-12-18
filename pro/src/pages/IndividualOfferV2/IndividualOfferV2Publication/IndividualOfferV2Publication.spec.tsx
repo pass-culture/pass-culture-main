@@ -80,7 +80,7 @@ const renderPublication = ({
         element: <h2>Récapitulatif</h2>,
       },
       {
-        path: '/offre/individuelle/:offerId/creation/confirmation',
+        path: '/offre/individuelle/v2/:offerId/creation/confirmation',
         element: <h2>Confirmation</h2>,
       },
     ],
@@ -174,7 +174,7 @@ describe('<IndividualOfferV2Publication />', () => {
       path: { venue_id: VENUE_ID },
     })
     expect(router.state.location.pathname).toBe(
-      `/offre/individuelle/${OFFER_ID}/creation/confirmation`
+      `/offre/individuelle/v2/${OFFER_ID}/creation/confirmation`
     )
   })
 

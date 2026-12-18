@@ -94,4 +94,15 @@ export const routesIndividualOfferV2: CustomRouteGroup['children'] = [
     },
     loader: withUserPermissions(mustBeOnboardedWithSelectedPartnerVenue),
   },
+  {
+    path: ':offerId/creation/confirmation',
+    lazy: () =>
+      import(
+        '@/pages/IndividualOffer/IndividualOfferConfirmation/IndividualOfferConfirmation'
+      ),
+    handle: {
+      title: 'Confirmation - Offre individuelle publiée',
+    },
+    loader: withUserPermissions(mustBeOnboardedWithSelectedPartnerVenue),
+  },
 ]

@@ -70,12 +70,11 @@ const IndividualOfferV2Publication = () => {
       })
   )
 
-  // TODO (cmoinier) using old confirmation URL for now, new page in next ticket
   const offerConfirmationStepUrl = isOnboarding
     ? '/accueil'
     : getIndividualOfferUrl({
         offerId: offer.id,
-        step: INDIVIDUAL_OFFER_WIZARD_STEP_IDS.CONFIRMATION,
+        step: INDIVIDUAL_OFFER_WIZARD_STEP_IDS.CONFIRMATION_V2,
         mode: OFFER_WIZARD_MODE.CREATION,
         isOnboarding,
       })
