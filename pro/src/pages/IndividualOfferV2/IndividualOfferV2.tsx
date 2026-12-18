@@ -47,47 +47,54 @@ export const IndividualOfferV2 = () => {
   const isSummary = useMatch(
     '/offre/individuelle/v2/:offerId/creation/recapitulatif'
   )
+  const isConfirmation = useMatch(
+    '/offre/individuelle/v2/:offerId/creation/confirmation'
+  )
 
   return (
     <IndividualOfferContextProvider>
       <FullLayout>
         <div className={styles['content-wrapper']}>
-          <div className={styles['header']}>
-            <h1 className={styles['title']}>Créer une offre</h1>
-            <NatureFormatTag />
-          </div>
-          <div className={styles['stepper-wrapper']}>
-            <Stepper
-              activeStep={pathname.split('/').pop() ?? ''}
-              steps={[
-                {
-                  id: 'nature-format-domaine',
-                  label: 'Nature et format',
-                  url: `${offerPathPrefix}/creation/nature-format-domaine`,
-                },
-                {
-                  id: 'description',
-                  label: 'Description',
-                  url: `${offerPathPrefix}/creation/description`,
-                },
-                {
-                  id: 'tarifs-modalites',
-                  label: 'Tarif et modalités',
-                  url: `${offerPathPrefix}/creation/tarifs-modalites`,
-                },
-                {
-                  id: 'recapitulatif',
-                  label: 'Récapitulatif',
-                  url: `${offerPathPrefix}/creation/recapitulatif`,
-                },
-                {
-                  id: 'publication',
-                  label: 'Publication',
-                  url: `${offerPathPrefix}/creation/publication`,
-                },
-              ]}
-            />
-          </div>
+          {!isConfirmation && (
+            <>
+              <div className={styles['header']}>
+                <h1 className={styles['title']}>Créer une offre</h1>
+                <NatureFormatTag />
+              </div>
+              <div className={styles['stepper-wrapper']}>
+                <Stepper
+                  activeStep={pathname.split('/').pop() ?? ''}
+                  steps={[
+                    {
+                      id: 'nature-format-domaine',
+                      label: 'Nature et format',
+                      url: `${offerPathPrefix}/creation/nature-format-domaine`,
+                    },
+                    {
+                      id: 'description',
+                      label: 'Description',
+                      url: `${offerPathPrefix}/creation/description`,
+                    },
+                    {
+                      id: 'tarifs-modalites',
+                      label: 'Tarif et modalités',
+                      url: `${offerPathPrefix}/creation/tarifs-modalites`,
+                    },
+                    {
+                      id: 'recapitulatif',
+                      label: 'Récapitulatif',
+                      url: `${offerPathPrefix}/creation/recapitulatif`,
+                    },
+                    {
+                      id: 'publication',
+                      label: 'Publication',
+                      url: `${offerPathPrefix}/creation/publication`,
+                    },
+                  ]}
+                />
+              </div>
+            </>
+          )}
           <div
             className={cn(styles['content'], {
               [styles['content-wide']]: isSummary,

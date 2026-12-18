@@ -111,8 +111,23 @@ test.describe('Create individual offers with nature and format (WIP_NFD)', () =>
       page.getByText('Quand votre offre doit-elle être publiée ?')
     ).toBeVisible()
 
-    await page.getByRole('button', { name: 'Étape précédente' }).click()
-    await expectSummaryPage(page)
+    await page.getByRole('button', { name: 'Publier' }).click()
+    await page
+      .getByRole('dialog', {
+        name: 'Félicitations, vous avez créé votre offre !',
+      })
+      .getByRole('button', { name: 'Plus tard' })
+      .click()
+
+    await expect(page).toHaveURL(
+      /\/offre\/individuelle\/v2\/\d+\/creation\/confirmation$/
+    )
+    await expect(
+      page.getByRole('heading', {
+        name: 'Votre offre a été publiée avec succès',
+        exact: true,
+      })
+    ).toBeVisible()
   })
 
   test('I should be able to edit the description from the summary', async ({

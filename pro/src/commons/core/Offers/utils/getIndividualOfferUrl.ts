@@ -75,6 +75,10 @@ const routes = {
     [OFFER_WIZARD_MODE.CREATION]: `/offre/individuelle/v2/:offerId/creation/recapitulatif`,
     [OFFER_WIZARD_MODE.EDITION]: ``,
   },
+  [INDIVIDUAL_OFFER_WIZARD_STEP_IDS.CONFIRMATION_V2]: {
+    [OFFER_WIZARD_MODE.CREATION]: `/offre/individuelle/v2/:offerId/creation/confirmation`,
+    [OFFER_WIZARD_MODE.EDITION]: ``,
+  },
 }
 
 export const getIndividualOfferPath = ({
