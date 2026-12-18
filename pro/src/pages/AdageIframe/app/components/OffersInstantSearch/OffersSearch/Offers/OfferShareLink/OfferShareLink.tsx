@@ -34,6 +34,8 @@ Bonjour, \n\nJe partage avec vous l’offre pass Culture “${offer.name}”. \n
   return (
     <Button
       as="a"
+      opensInNewTab
+      iconAlt=""
       variant={ButtonVariant.SECONDARY}
       color={ButtonColor.BRAND}
       to={`mailto:?subject=Partage d’offre sur ADAGE - ${encodeURIComponent(offer.name)}&body=${encodeURIComponent(mailBody)}`}

@@ -56,6 +56,14 @@ describe('OfferShareLink', () => {
     expect(shareLink).toContain('mailto')
   })
 
+  it('should open the mail client outside of the iframe', () => {
+    renderOfferShareLink(defaultProps)
+
+    const shareLink = screen.getByRole('link', { name: /Partager par email/i })
+
+    expect(shareLink).toHaveAttribute('target', '_blank')
+  })
+
   it('should log a tracking event when clicking the share button', async () => {
     const logSpy = vi.spyOn(apiAdage, 'logTrackingCtaShare')
     renderOfferShareLink(defaultProps)
