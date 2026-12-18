@@ -44,6 +44,8 @@ export const Button = forwardRef<
       /***** Link props *****/
       opensInNewTab = false,
       to = '',
+      badge,
+      badgeAlt,
       ...props
     }: ButtonProps,
     ref
@@ -95,6 +97,14 @@ export const Button = forwardRef<
         {iconPosition === IconPositionEnum.LEFT && iconElement}
         {isLoading && <Spinner />}
         {label && iconElement && iconPosition === IconPositionEnum.LEFT}
+        {badge && (
+          <span aria-hidden={!!badgeAlt} className={styles['btn-badge']}>
+            {badge}
+          </span>
+        )}
+        {badgeAlt && (
+          <span className={styles['btn-badge-alt']}>{badgeAlt}</span>
+        )}
         {label && <span className={styles['btn-label']}>{label}</span>}
         {label && iconElement && iconPosition === IconPositionEnum.RIGHT}
         {iconPosition === IconPositionEnum.RIGHT && iconElement}

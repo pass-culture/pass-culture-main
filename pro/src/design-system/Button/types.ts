@@ -91,6 +91,14 @@ interface ButtonBaseProps {
    * The color of the icon, when it must differ from the label color
    */
   iconColor?: ButtonIconColor
+  /**
+   * A badge to display on the button
+   */
+  badge?: string
+  /**
+   * An alternative text for the badge
+   */
+  badgeAlt?: string
 }
 
 /**

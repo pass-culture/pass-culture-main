@@ -21,6 +21,7 @@ import {
   type GetOfferVenueResponseModelV2,
   type GetStocksResponseModel,
   type GetVenueResponseModel,
+  type ListEventOffersResponseModel,
   type ListOffersOfferResponseModel,
   type ListOffersStockResponseModel,
   type ListThingOffersResponseModel,
@@ -616,7 +617,17 @@ export const listThingOffersResponseModel = (
 ): ListThingOffersResponseModel => ({
   offers: [thingOfferResponseModel()],
   nextCursor: '123',
-  total: 1,
   totalIsCapped: false,
   ...overrides,
+  total: overrides.offers ? overrides.offers.length : 1,
+})
+
+export const listEventOffersResponseModel = (
+  overrides: Partial<ListEventOffersResponseModel> = {}
+): ListEventOffersResponseModel => ({
+  offers: [eventOfferResponseModel()],
+  nextCursor: '123',
+  totalIsCapped: false,
+  ...overrides,
+  total: overrides.offers ? overrides.offers.length : 1,
 })

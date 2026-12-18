@@ -1,9 +1,11 @@
-import { GET_THING_OFFER_QUERY_KEY } from 'commons/config/swrQueryKeys'
 import { useAppSelector } from 'commons/hooks/useAppSelector'
 import { ensureSelectedPartnerVenue } from 'commons/store/user/selectors'
 import { withVenueHelpers } from 'commons/utils/withVenueHelpers'
 import strokeNoBooking from 'icons/stroke-no-booking.svg'
 import { getIndividualOfferColumns } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferColumns/IndividualOfferColumns'
+import type { FormFilters } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOffersFilters/IndividualOffersFilters'
+import { searchOffersQueryAndKey } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferTable/utils'
+import type { SortTypes } from 'pages/IndividualOffers/IndividualOffersContainer/IndividualOffersContainer'
 import { useState } from 'react'
 import useSWR from 'swr'
 import { Accordion } from 'ui-kit/Accordion/Accordion'
@@ -11,41 +13,59 @@ import { Table, TableVariant } from 'ui-kit/Table/Table'
 
 import {
   type EventOfferResponseModel,
-  type ListEventOffersResponseModel,
-  type ListThingOffersResponseModel,
   OfferStatus,
   type ThingOfferResponseModel,
 } from '@/apiClient/v1'
+
+import { api } from 'apiClient/api'
 
 export type IndividualOfferTableProps = {
   label: string
   isThing: boolean
   offerStatus: OfferStatus
-  doApiCall: (
-    cusror: string | null
-  ) => Promise<ListThingOffersResponseModel | ListEventOffersResponseModel>
+  sortType: SortTypes
+  searchFilters: FormFilters
+  nameOrEan: string | null
 }
 
 export const IndividualOfferTable = ({
+  nameOrEan,
   label,
   isThing,
   offerStatus,
-  doApiCall,
+  sortType,
+  searchFilters,
 }: IndividualOfferTableProps): JSX.Element | null => {
   const selectedPartnerVenue = useAppSelector(ensureSelectedPartnerVenue)
   const isClosed = withVenueHelpers(selectedPartnerVenue).isClosed
-  const [nextPageCursor, setNextPageCursor] = useState<string | null>(null)
+  const [nextPageCursor, setNextPageCursor] = useState<
+    string | undefined | null
+  >(undefined)
   const [selectedOfferIds, setSelectedOfferIds] = useState<
     Set<string | number>
   >(new Set())
   const [loadedOffers, setLoadedOffers] = useState<
     ThingOfferResponseModel[] | EventOfferResponseModel[] | undefined
   >()
+  const [previousSort, setPreviousSort] = useState<SortTypes>(sortType)
 
-  const { data: offers, isLoading } = useSWR(
-    [GET_THING_OFFER_QUERY_KEY, isThing, offerStatus, nextPageCursor],
-    () => doApiCall(nextPageCursor)
-  )
+  if (sortType !== previousSort) {
+    setLoadedOffers(undefined)
+    setNextPageCursor(undefined)
+    setPreviousSort(sortType)
+  }
+
+  const { key, query } = searchOffersQueryAndKey({
+    nameOrEan,
+    venueId: selectedPartnerVenue?.id,
+    isThing,
+    sortType,
+    status: offerStatus,
+    searchFilters,
+    nextCursor: nextPageCursor,
+  })
+  const apiCall = isThing ? api.listThingOffers : api.listEventOffers
+  const { data: offers, isLoading } = useSWR(key, () => apiCall(query))
 
   if (offers?.total === 0) {
     return null

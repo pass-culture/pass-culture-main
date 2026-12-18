@@ -4,12 +4,16 @@ import {
   listThingOffersResponseModel,
   thingOfferResponseModel,
 } from 'commons/utils/factories/individualApiFactories'
+import {
+  DEFAULT_SEARCH_FILTERS,
+  type FormFilters,
+} from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOffersFilters/IndividualOffersFilters'
 import { PendingOffersTables } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferTable/PendingOffersTables'
 import { PublishedOffersTables } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferTable/PublishedOffersTables'
 import { axe } from 'vitest-axe'
 
 import { api } from '@/apiClient/api'
-import { type ListThingOffersResponseModel, OfferStatus } from '@/apiClient/v1'
+import { OfferStatus } from '@/apiClient/v1'
 import { makeGetVenueResponseModel } from '@/commons/utils/factories/venueFactories'
 import { renderWithProviders } from '@/commons/utils/renderWithProviders'
 
@@ -17,15 +21,17 @@ import { ArchivedOffersTables } from './ArchivedOffersTables'
 import { IndividualOfferTable } from './IndividualOfferTable'
 
 const renderTable = (
-  doApiCall: (cursor: string | null) => Promise<ListThingOffersResponseModel>,
-  offerStatus: OfferStatus
+  offerStatus: OfferStatus,
+  searchFilters: FormFilters = DEFAULT_SEARCH_FILTERS
 ) =>
   renderWithProviders(
     <IndividualOfferTable
+      nameOrEan={null}
       label="Offers"
       isThing
       offerStatus={offerStatus}
-      doApiCall={doApiCall}
+      searchFilters={searchFilters}
+      sortType="sort_desc"
     />,
     {
       storeOverrides: {
@@ -38,18 +44,16 @@ const renderTable = (
 
 describe('IndividualOfferTable', () => {
   it('should render without accessibility violations', async () => {
-    const doApiCall = vi
-      .fn<(cursor: string | null) => Promise<ListThingOffersResponseModel>>()
-      .mockResolvedValueOnce(
-        listThingOffersResponseModel({
-          offers: [thingOfferResponseModel({ id: 1, name: 'First offer' })],
-          nextCursor: 'next-page',
-        })
-      )
+    const listOffers = vi.spyOn(api, 'listThingOffers').mockResolvedValueOnce(
+      listThingOffersResponseModel({
+        offers: [thingOfferResponseModel({ id: 1, name: 'First offer' })],
+        nextCursor: 'next-page',
+      })
+    )
 
-    const { container } = renderTable(doApiCall, OfferStatus.ACTIVE)
+    const { container } = renderTable(OfferStatus.ACTIVE)
 
-    expect(doApiCall).toHaveBeenCalled()
+    expect(listOffers).toHaveBeenCalled()
     expect(
       await screen.findByRole('link', { name: 'First offer' })
     ).toBeInTheDocument()
@@ -58,8 +62,8 @@ describe('IndividualOfferTable', () => {
   })
 
   it('appends cursor results and stops when the response has no next cursor', async () => {
-    const doApiCall = vi
-      .fn<(cursor: string | null) => Promise<ListThingOffersResponseModel>>()
+    const listOffers = vi
+      .spyOn(api, 'listThingOffers')
       .mockResolvedValueOnce(
         listThingOffersResponseModel({
           offers: [thingOfferResponseModel({ id: 1, name: 'First offer' })],
@@ -74,7 +78,7 @@ describe('IndividualOfferTable', () => {
       )
     const user = userEvent.setup()
 
-    renderTable(doApiCall, OfferStatus.ACTIVE)
+    renderTable(OfferStatus.ACTIVE)
 
     expect(
       await screen.findByRole('link', { name: 'First offer' })
@@ -88,12 +92,28 @@ describe('IndividualOfferTable', () => {
       screen.getByRole('link', { name: 'First offer' })
     ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Voir plus' })).toBeNull()
-    expect(doApiCall).toHaveBeenNthCalledWith(1, null)
-    expect(doApiCall).toHaveBeenNthCalledWith(2, 'next-page')
+    expect(listOffers).toHaveBeenNthCalledWith(1, {
+      query: {
+        cursor: null,
+        limit: 3,
+        orderByDesc: true,
+        status: 'ACTIVE',
+        venueId: 1,
+      },
+    })
+    expect(listOffers).toHaveBeenNthCalledWith(2, {
+      query: {
+        cursor: 'next-page',
+        limit: 10,
+        orderByDesc: true,
+        status: 'ACTIVE',
+        venueId: 1,
+      },
+    })
   })
 
   it('does not render a table when there are no offers', async () => {
-    const doApiCall = vi.fn().mockResolvedValueOnce(
+    const listOffers = vi.spyOn(api, 'listThingOffers').mockResolvedValueOnce(
       listThingOffersResponseModel({
         offers: [],
         nextCursor: undefined,
@@ -101,9 +121,19 @@ describe('IndividualOfferTable', () => {
       })
     )
 
-    renderTable(doApiCall, OfferStatus.ACTIVE)
+    renderTable(OfferStatus.ACTIVE)
 
-    await waitFor(() => expect(doApiCall).toHaveBeenCalledWith(null))
+    await waitFor(() =>
+      expect(listOffers).toHaveBeenCalledWith({
+        query: {
+          cursor: null,
+          limit: 3,
+          orderByDesc: true,
+          status: 'ACTIVE',
+          venueId: 1,
+        },
+      })
+    )
     expect(screen.queryByRole('button', { name: 'Offers' })).toBeNull()
   })
 })
@@ -125,17 +155,27 @@ describe('TypedOffersTables', () => {
         .spyOn(api, 'listThingOffers')
         .mockResolvedValue(emptyResponse)
 
-      renderWithProviders(<ArchivedOffersTables isThing counts={counts} />, {
-        storeOverrides: {
-          user: {
-            selectedPartnerVenue: makeGetVenueResponseModel({ id: 17 }),
+      renderWithProviders(
+        <ArchivedOffersTables
+          nameOrEan={null}
+          isThing
+          counts={counts}
+          sortType="sort_desc"
+          searchFilters={DEFAULT_SEARCH_FILTERS}
+        />,
+        {
+          storeOverrides: {
+            user: {
+              selectedPartnerVenue: makeGetVenueResponseModel({ id: 17 }),
+            },
           },
-        },
-      })
+        }
+      )
 
       expect(
         await screen.findByText("Aucune offre archivée pour l'instant")
       ).toBeInTheDocument()
+      expect(listOffers).toHaveBeenCalledTimes(3)
       await waitFor(() => {
         expect(listOffers).toHaveBeenCalledWith({
           query: {
@@ -143,6 +183,7 @@ describe('TypedOffersTables', () => {
             status: OfferStatus.EXPIRED,
             cursor: null,
             limit: 3,
+            orderByDesc: true,
           },
         })
         expect(listOffers).toHaveBeenCalledWith({
@@ -151,6 +192,7 @@ describe('TypedOffersTables', () => {
             status: OfferStatus.INACTIVE,
             cursor: null,
             limit: 3,
+            orderByDesc: true,
           },
         })
         expect(listOffers).toHaveBeenCalledWith({
@@ -159,6 +201,7 @@ describe('TypedOffersTables', () => {
             status: OfferStatus.REJECTED,
             cursor: null,
             limit: 3,
+            orderByDesc: true,
           },
         })
       })
@@ -174,7 +217,13 @@ describe('TypedOffersTables', () => {
         .mockResolvedValue(emptyResponse)
 
       renderWithProviders(
-        <PendingOffersTables isThing={false} counts={counts} />,
+        <PendingOffersTables
+          nameOrEan={null}
+          isThing={false}
+          counts={counts}
+          sortType="sort_desc"
+          searchFilters={DEFAULT_SEARCH_FILTERS}
+        />,
         {
           storeOverrides: {
             user: {
@@ -194,6 +243,7 @@ describe('TypedOffersTables', () => {
             status: OfferStatus.SCHEDULED,
             cursor: null,
             limit: 3,
+            orderByDesc: true,
           },
         })
         expect(listOffers).toHaveBeenCalledWith({
@@ -202,6 +252,7 @@ describe('TypedOffersTables', () => {
             status: OfferStatus.DRAFT,
             cursor: null,
             limit: 3,
+            orderByDesc: true,
           },
         })
         expect(listOffers).toHaveBeenCalledWith({
@@ -210,6 +261,7 @@ describe('TypedOffersTables', () => {
             status: OfferStatus.PENDING,
             cursor: null,
             limit: 3,
+            orderByDesc: true,
           },
         })
       })
@@ -224,13 +276,22 @@ describe('TypedOffersTables', () => {
         .spyOn(api, 'listThingOffers')
         .mockResolvedValue(emptyResponse)
 
-      renderWithProviders(<PublishedOffersTables isThing counts={counts} />, {
-        storeOverrides: {
-          user: {
-            selectedPartnerVenue: makeGetVenueResponseModel({ id: 17 }),
+      renderWithProviders(
+        <PublishedOffersTables
+          nameOrEan={null}
+          isThing
+          counts={counts}
+          sortType="sort_desc"
+          searchFilters={DEFAULT_SEARCH_FILTERS}
+        />,
+        {
+          storeOverrides: {
+            user: {
+              selectedPartnerVenue: makeGetVenueResponseModel({ id: 17 }),
+            },
           },
-        },
-      })
+        }
+      )
 
       expect(
         await screen.findByText("Aucune offre publiée pour l'instant")
@@ -242,6 +303,7 @@ describe('TypedOffersTables', () => {
             status: OfferStatus.SOLD_OUT,
             cursor: null,
             limit: 3,
+            orderByDesc: true,
           },
         })
         expect(listOffers).toHaveBeenCalledWith({
@@ -250,6 +312,7 @@ describe('TypedOffersTables', () => {
             status: OfferStatus.ACTIVE,
             cursor: null,
             limit: 3,
+            orderByDesc: true,
           },
         })
       })

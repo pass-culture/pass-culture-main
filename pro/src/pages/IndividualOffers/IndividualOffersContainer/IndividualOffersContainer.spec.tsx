@@ -1,5 +1,11 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import {
+  eventOfferResponseModel,
+  listEventOffersResponseModel,
+  listThingOffersResponseModel,
+  thingOfferResponseModel,
+} from 'commons/utils/factories/individualApiFactories'
 
 import { api } from '@/apiClient/api'
 import { OfferStatus } from '@/apiClient/v1'
@@ -53,7 +59,7 @@ describe('IndividualOffersContainer', () => {
       await screen.findByText("Aucune offre en attente pour l'instant")
     ).toBeInTheDocument()
 
-    await user.click(screen.getByRole('tab', { name: 'Évènement' }))
+    await user.click(screen.getByRole('tab', { name: 'Évènement (1)' }))
     await waitFor(() => {
       expect(listEventOffers).toHaveBeenCalledWith({
         query: {
@@ -61,6 +67,7 @@ describe('IndividualOffersContainer', () => {
           status: OfferStatus.SCHEDULED,
           cursor: null,
           limit: 3,
+          orderByDesc: false,
         },
       })
     })
@@ -75,8 +82,128 @@ describe('IndividualOffersContainer', () => {
         status: OfferStatus.SOLD_OUT,
         cursor: null,
         limit: 3,
+        orderByDesc: false,
       },
     })
+  })
+
+  it('handle sort change', async () => {
+    vi.spyOn(api, 'getOffersCounts').mockResolvedValue({
+      things: count(1),
+      events: count(1),
+    })
+    const listThingOffers = vi
+      .spyOn(api, 'listThingOffers')
+      .mockResolvedValueOnce(emptyResponse) // Soldout call
+      .mockResolvedValueOnce(
+        listThingOffersResponseModel({
+          offers: [thingOfferResponseModel({ id: 1, name: 'thing 1' })],
+        })
+      )
+      .mockResolvedValueOnce(emptyResponse) // soldout call after sort change
+      .mockResolvedValueOnce(
+        listThingOffersResponseModel({
+          offers: [thingOfferResponseModel({ id: 2, name: 'thing 2' })],
+        })
+      )
+    const listEventOffers = vi
+      .spyOn(api, 'listEventOffers')
+      .mockResolvedValueOnce(emptyResponse)
+      .mockResolvedValueOnce(
+        listEventOffersResponseModel({
+          offers: [eventOfferResponseModel({ id: 1, name: 'event 2' })],
+        })
+      )
+      .mockResolvedValueOnce(emptyResponse)
+      .mockResolvedValueOnce(
+        listEventOffersResponseModel({
+          offers: [eventOfferResponseModel({ id: 2, name: 'event 1' })],
+        })
+      )
+    const user = userEvent.setup()
+
+    renderWithProviders(<IndividualOffersContainer />, {
+      storeOverrides: {
+        user: {
+          selectedPartnerVenue: makeGetVenueResponseModel({ id: 17 }),
+        },
+      },
+    })
+
+    await waitFor(() => {
+      expect(listThingOffers).toHaveBeenCalledWith({
+        query: {
+          venueId: 17,
+          status: OfferStatus.ACTIVE,
+          cursor: null,
+          limit: 3,
+          orderByDesc: false,
+        },
+      })
+    })
+
+    expect(
+      await within((await screen.findAllByTestId('table-row'))[0]).findByRole(
+        'link',
+        { name: /thing 1/ }
+      )
+    ).toBeVisible()
+    await user.click(screen.getByRole('button', { name: /Trier/ }))
+    await waitFor(() => {
+      expect(listThingOffers).toHaveBeenCalledWith({
+        query: {
+          venueId: 17,
+          status: OfferStatus.ACTIVE,
+          cursor: null,
+          limit: 3,
+          orderByDesc: true,
+        },
+      })
+    })
+    expect(
+      await within((await screen.findAllByTestId('table-row'))[0]).findByRole(
+        'link',
+        { name: /thing 2/ }
+      )
+    ).toBeVisible()
+
+    await user.click(screen.getByRole('tab', { name: 'Évènement (1)' }))
+    await waitFor(() => {
+      expect(listEventOffers).toHaveBeenCalledWith({
+        query: {
+          venueId: 17,
+          status: OfferStatus.ACTIVE,
+          cursor: null,
+          limit: 3,
+          orderByDesc: false,
+        },
+      })
+    })
+    expect(
+      await within((await screen.findAllByTestId('table-row'))[0]).findByRole(
+        'link',
+        { name: /event 2/ }
+      )
+    ).toBeVisible()
+    await user.click(screen.getByRole('button', { name: /Trier/ }))
+    await waitFor(() => {
+      expect(listEventOffers).toHaveBeenCalledWith({
+        query: {
+          venueId: 17,
+          status: OfferStatus.ACTIVE,
+          cursor: null,
+          limit: 3,
+          orderByDesc: true,
+        },
+      })
+    })
+    expect(await screen.findAllByRole('link', { name: /event 1/ })).toBeTruthy()
+    expect(
+      await within((await screen.findAllByTestId('table-row'))[0]).findByRole(
+        'link',
+        { name: /event 1/ }
+      )
+    ).toBeVisible()
   })
 
   it('shows the page-level empty state when neither category has offers', async () => {
