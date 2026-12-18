@@ -18,6 +18,7 @@ from pcapi import settings
 from pcapi.core import token as token_utils
 from pcapi.core.achievements import models as achievements_models
 from pcapi.core.achievements.factories import AchievementFactory
+from pcapi.core.auth import factories as auth_factories
 from pcapi.core.bookings import factories as booking_factories
 from pcapi.core.bookings.factories import BookingFactory
 from pcapi.core.bookings.factories import CancelledBookingFactory
@@ -448,7 +449,7 @@ class AccountTest:
         assert response.json["needsToFillCulturalSurvey"] is True
 
     def test_user_without_password(self, client):
-        sso = users_factories.SingleSignOnFactory()
+        sso = auth_factories.SingleSignOnFactory()
         user = sso.user
         user.password = None
 

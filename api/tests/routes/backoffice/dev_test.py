@@ -6,6 +6,7 @@ from dateutil.relativedelta import relativedelta
 from flask import url_for
 
 from pcapi import settings
+from pcapi.core.auth import factories as auth_factories
 from pcapi.core.offers import factories as offers_factories
 from pcapi.core.offers import models as offers_models
 from pcapi.core.users import factories as users_factories
@@ -236,7 +237,7 @@ class UserDeletionPostRouteTest(post_endpoint_helper.PostEndpointWithoutPermissi
 
     def test_user_deletion(self, authenticated_client):
         user = users_factories.UserFactory()
-        users_factories.SingleSignOnFactory(user=user)
+        auth_factories.SingleSignOnFactory(user=user)
         users_factories.TrustedDeviceFactory(user=user)
         users_factories.LoginDeviceHistoryFactory(user=user)
         users_factories.GdprUserAnonymizationFactory(user=user)
