@@ -16,6 +16,7 @@ class MenuItem:
     permissions: list[str] | None = None
     url_kwargs_getter: typing.Callable | None = None
     settings: list[str] | None = None
+    feature: str | None = None
 
     @property
     def is_available(self) -> bool:
@@ -28,6 +29,9 @@ class MenuItem:
 
         for setting in self.settings or []:
             conditions.append(extra_funcs.get_setting(setting))
+
+        if self.feature:
+            conditions.append(extra_funcs.is_feature_active(self.feature))
 
         # If no conditions then return True as there is no check for the menu item
         return all(conditions)
@@ -106,6 +110,12 @@ MENU_SECTIONS = [
                 label="Entités juridiques à valider",
                 url_name="backoffice.validation.list_offerers_to_validate",
                 permissions=["READ_PRO_ENTITY"],
+            ),
+            MenuItem(
+                label="Partenaires culturels à valider",
+                url_name="backoffice.venues_validation.list_venues_to_validate",
+                permissions=["READ_PRO_ENTITY"],
+                feature="WIP_VALIDATE_VENUES",
             ),
             MenuItem(
                 label="Rattachements à valider",

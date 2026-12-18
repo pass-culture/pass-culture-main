@@ -1,0 +1,103 @@
+{% import "components/links.html" as links with context %}
+{% macro build_venue_validation_toggle_extra_row_button(venue_id, dn_venues) %}
+  {% if dn_venues %}
+    <button class="btn btn-sm {{ 'btn-outline-success' if 'accepte' in dn_venues | map(attribute='state') else 'btn-outline-danger' }} pc-btn-chevron-toggle"
+            data-bs-toggle="collapse"
+            data-bs-target=".pc-venue-validation-{{ venue_id }}">
+      <i class="bi bi-chevron-down"></i>
+    </button>
+  {% endif %}
+{% endmacro %}
+{% macro build_venue_validation_extra_row(venue_id, dn_venues) %}
+  {% if dn_venues %}
+    <tr class="collapse accordion-collapse pc-venue-validation-{{ venue_id }}">
+      <td colspan="100%">
+        <div class="row">
+          <div class="col-6">
+            <div class="card shadow-sm p-4 mx-2">
+              {% for dn_venue in dn_venues %}
+                {% if dn_venue.state %}
+                  <ul>
+                    <li>{{ ("Nom : " + dn_venue.name) if dn_venue.name else "Dossier sans partenaire culturel" }}</li>
+                    <li>SIRET : {{ dn_venue.siret }}</li>
+                    <li>Statut du dossier DN ADAGE : {{ dn_venue.state | format_dms_status }}</li>
+                    <li>Date de dernière modification : {{ dn_venue.lastChangeDate | format_string_to_date_time }}</li>
+                  </ul>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </td>
+    </tr>
+  {% endif %}
+{% endmacro %}
+{% set has_validate_permission = has_permission("VALIDATE_OFFERER") %}
+{% set has_read_ae_permission = has_validate_permission or has_permission("READ_PRO_AE_INFO") %}
+{% for item in items %}
+  {% set venue = item.Venue %}
+  <tr id="venue-row-{{ venue.id }}">
+    {% if has_validate_permission %}
+      <td>
+        <input type="checkbox"
+               class="form-check-input"
+               name="pc-table-multi-select-check-{{ venue.id }}"
+               data-id="{{ venue.id }}" />
+      </td>
+    {% endif %}
+    <td>
+      <div class="d-flex">
+        {% if has_validate_permission %}
+          <div class="dropdown">
+            <button type="button"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                    class="btn p-0 btn-outline-primary-subtle-bg border-0 px-2 py-1">
+              <i class="bi bi-three-dots-vertical"></i>
+            </button>
+            <ul class="dropdown-menu">
+              <li class="dropdown-item p-0">
+                <a class="btn btn-sm d-block w-100 text-start px-3"
+                   data-bs-toggle="modal"
+                   data-bs-target="#validate-modal-{{ venue.id }}">Valider</a>
+              </li>
+              <li class="dropdown-item p-0">
+                <a class="btn btn-sm d-block w-100 text-start px-3"
+                   data-bs-toggle="modal"
+                   data-bs-target="#reject-modal-{{ venue.id }}">Rejeter</a>
+              </li>
+              <li class="dropdown-item p-0">
+                <a class="btn btn-sm d-block w-100 text-start px-3"
+                   data-bs-toggle="modal"
+                   data-bs-target="#pending-modal-{{ venue.id }}">Mettre en attente</a>
+              </li>
+            </ul>
+          </div>
+        {% endif %}
+        {{ build_venue_validation_toggle_extra_row_button(venue.id, item.dn_venues) }}
+      </div>
+    </td>
+    <td>{{ venue.id }}</td>
+    <td>{{ links.build_venue_name_to_details_link(venue) }}</td>
+    <td>{{ venue | format_venue_status_badge }} {{ venue.state | format_venue_state_badge }}</td>
+    <td>{{ item.tags | map(attribute="label") | format_as_badges }}</td>
+    <td>{{ venue.dateCreated | format_date }}</td>
+    <td>
+      {% set individual_subscription = venue.managingOfferer.individualSubscription %}
+      {% if individual_subscription and individual_subscription.isEmailSent %}
+        {% if has_read_ae_permission %}
+          <a href="{{ url_for('backoffice.offerer.get', offerer_id=venue.managingOfferer.id, active_tab='subscription') }}"
+             title="Parcours auto-entrepreneur">
+        {% endif %}
+        {{ (individual_subscription.isCriminalRecordReceived and individual_subscription.isExperienceReceived) | format_bool_badge }}
+        {% if has_read_ae_permission %}</a>{% endif %}
+      {% endif %}
+    </td>
+    <td>{{ item.last_comment | empty_string_if_null | nl2br }}</td>
+    <td>{{ links.build_siret_to_external_link(venue) }}</td>
+    <td>{{ (item.creator_email) | empty_string_if_null }}</td>
+    <td>{{ links.build_pro_user_name_to_details_link(item.creator_id, item.creator_name) }}</td>
+    <td>{{ venue.offererAddress.address.city }}</td>
+  </tr>
+  {{ build_venue_validation_extra_row(venue.id, item.dn_venues) }}
+{% endfor %}
