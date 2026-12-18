@@ -3,6 +3,7 @@ import pytest
 from pcapi.connectors.acceslibre import ExpectedFieldsEnum as acceslibre_enum
 from pcapi.core.educational import factories as educational_factories
 from pcapi.core.offerers import factories as offerers_factories
+from pcapi.core.offerers import models as offerers_models
 from pcapi.core.offerers.schemas import VenueTypeCode
 from pcapi.core.testing import assert_num_queries
 
@@ -237,6 +238,15 @@ class GetVenueTest:
 
     def test_get_non_permanent_venue(self, client):
         venue = offerers_factories.VenueFactory(isPermanent=False)
+        venue_id = venue.id
+        with assert_num_queries(1):  # venue
+            response = client.get(f"/native/v2/venue/{venue_id}")
+            assert response.status_code == 404
+
+    def test_get_closed_venue(self, client):
+        venue = offerers_factories.VenueFactory(
+            isPermanent=True, isOpenToPublic=True, state=offerers_models.VenueState.CLOSED
+        )
         venue_id = venue.id
         with assert_num_queries(1):  # venue
             response = client.get(f"/native/v2/venue/{venue_id}")
