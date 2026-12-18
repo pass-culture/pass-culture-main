@@ -2,9 +2,12 @@ from flask_login import current_user
 
 from pcapi.core.artist.exceptions import ArtistNotFound
 from pcapi.core.external.attributes.api import update_external_user
+from pcapi.core.external.batch.trigger_events import track_artist_added_to_favorites_event
 from pcapi.core.external.batch.trigger_events import track_offer_added_to_favorites_event
+from pcapi.core.external.batch.trigger_events import track_venue_added_to_favorites_event
 from pcapi.core.favorites import api
 from pcapi.core.favorites import exceptions as favorites_exceptions
+from pcapi.core.favorites import models as favorites_models
 from pcapi.core.favorites.api import set_artist_as_favorite
 from pcapi.core.favorites.api import set_offer_as_favorite
 from pcapi.core.favorites.repository import get_favorite_artists_for
@@ -112,14 +115,20 @@ def get_favorite_artists() -> serializers.PaginatedResponse[serializers.Favorite
 @authenticated_and_active_user_required
 @spectree_serialize(response_model=serializers.FavoriteArtistResponse, on_error_statuses=[400], api=blueprint.api)
 def create_favorite_artist(body: serializers.FavoriteArtistRequest) -> serializers.FavoriteArtistResponse:
+    new_favorite: favorites_models.FavoriteArtist | None = None
+
     try:
-        set_artist_as_favorite(current_user, body.artist_id)
+        new_favorite = set_artist_as_favorite(current_user, body.artist_id)
     except favorites_exceptions.AlreadyAsFavorite:
         pass
     except favorites_exceptions.MaxFavoritesReached as e:
         raise ApiErrors({"code": "MAX_FAVORITES_REACHED"}) from e
     except ArtistNotFound as e:
         raise resource_not_found_error() from e
+
+    if new_favorite:
+        update_external_user(current_user)
+        track_artist_added_to_favorites_event(current_user.id, new_favorite.artist)
 
     favorite_data = get_favorite_artists_for(current_user, artist_id=body.artist_id)[0]
 
@@ -165,14 +174,20 @@ def get_favorite_venues() -> serializers.PaginatedResponse[serializers.FavoriteV
 @authenticated_and_active_user_required
 @spectree_serialize(response_model=serializers.FavoriteVenueResponse, on_error_statuses=[400], api=blueprint.api)
 def create_favorite_venue(body: serializers.FavoriteVenueRequest) -> serializers.FavoriteVenueResponse:
+    new_favorite: favorites_models.FavoriteVenue | None = None
+
     try:
-        api.set_venue_as_favorite(current_user, body.venue_id)
+        new_favorite = api.set_venue_as_favorite(current_user, body.venue_id)
     except favorites_exceptions.AlreadyAsFavorite:
         pass
     except favorites_exceptions.MaxFavoritesReached as e:
         raise ApiErrors({"code": "MAX_FAVORITES_REACHED"}) from e
     except VenueNotFoundException as e:
         raise resource_not_found_error() from e
+
+    if new_favorite:
+        update_external_user(current_user)
+        track_venue_added_to_favorites_event(current_user.id, new_favorite.venue)
 
     favorite_data = get_favorite_venues_for(current_user, venue_id=body.venue_id)
 
