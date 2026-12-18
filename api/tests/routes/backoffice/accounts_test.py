@@ -1,8 +1,10 @@
 import dataclasses
 import datetime
 import decimal
+import json
 import os
 import re
+import urllib
 from unittest.mock import MagicMock
 from unittest.mock import patch
 
@@ -14,7 +16,6 @@ from flask import url_for
 
 from pcapi import settings as pcapi_settings
 from pcapi.connectors.dms import models as dms_models
-from pcapi.core import token as token_utils
 from pcapi.core.bookings import factories as bookings_factories
 from pcapi.core.bookings import models as bookings_models
 from pcapi.core.categories import subcategories
@@ -2581,7 +2582,7 @@ class ResendValidationEmailTest(PostEndpointHelper):
     endpoint_kwargs = {"user_id": 1}
     needed_permission = perm_models.Permissions.MANAGE_PUBLIC_ACCOUNT
 
-    def test_resend_validation_email(self, authenticated_client):
+    def test_resend_validation_email(self, authenticated_client, redis):
         user = users_factories.UserFactory(isEmailValidated=False)
         response = self.post_to_endpoint(authenticated_client, user_id=user.id)
 
@@ -2591,14 +2592,17 @@ class ResendValidationEmailTest(PostEndpointHelper):
         updated_user: users_models.User = db.session.query(users_models.User).filter_by(id=user.id).one()
         assert updated_user.isEmailValidated is False
 
-        # check that a new token has been generated
-        assert token_utils.Token.token_exists(token_utils.TokenType.SIGNUP_EMAIL_CONFIRMATION, user.id)
-
         # check that email is sent
         assert len(mails_testing.outbox) == 1
         assert mails_testing.outbox[0]["To"] == user.email
         assert mails_testing.outbox[0]["template"] == TransactionalEmail.EMAIL_CONFIRMATION.value.__dict__
-        assert "token" in mails_testing.outbox[0]["params"]["CONFIRMATION_LINK"]
+
+        email_confirmation_link = mails_testing.outbox[0]["params"]["CONFIRMATION_LINK"]
+        assert email_confirmation_link
+
+        # check that a new token has been generated
+        token = urllib.parse.parse_qs(urllib.parse.urlparse(email_confirmation_link).query)["token"][0]
+        assert json.loads(redis.get(f"pcapi:token:email_validation:{token}")) == {"user_id": user.id}
 
     @pytest.mark.parametrize("user_factory", [users_factories.AdminFactory, users_factories.ProFactory])
     def test_no_email_sent_if_admin_pro(self, authenticated_client, user_factory):

@@ -230,8 +230,8 @@ def _get_token_key(token_type: TokenType, token: str) -> str:
     return f"pcapi:token:{token_type.value}:{token}"
 
 
-def _get_unique_key(token_type: TokenType, unique_suffix: str) -> str:
-    return f"pcapi:token:{token_type.value}:last:{unique_suffix}"
+def _get_uniqueness_key(token_type: TokenType, uniqueness_key: str) -> str:
+    return f"pcapi:token:{token_type.value}:last:{uniqueness_key}"
 
 
 def create_token(
@@ -240,7 +240,7 @@ def create_token(
     *,
     ttl: timedelta | int = 0,
     at: datetime | int = 0,
-    unique_suffix: str | None = None,
+    uniqueness_key: str | None = None,
 ) -> str:
     """
     Create a single use secure token that emphasis on security over any other concerns
@@ -277,19 +277,25 @@ def create_token(
     raw_data = json.dumps(data or {})
     key = _get_token_key(token_type, token)
 
-    if unique_suffix is not None:
-        unique_key = _get_unique_key(token_type, unique_suffix)
-        get_redis_client().set(unique_key, token, **expiration)  # type: ignore [arg-type]
+    if uniqueness_key is not None:
+        last_valid_key = _get_uniqueness_key(token_type, uniqueness_key)
+        get_redis_client().set(last_valid_key, token, **expiration)  # type: ignore [arg-type]
 
     get_redis_client().set(key, raw_data, **expiration)  # type: ignore [arg-type]
     return token
 
 
-def load_token(token_type: TokenType, token: str, unique_suffix: str | None = None) -> dict:
+def load_token(
+    token_type: TokenType,
+    token: str,
+    *,
+    uniqueness_key: str | None = None,
+    uniqueness_key_from: str | None = None,
+) -> dict:
     """
     Retrieve a token's content and delete it.
 
-    unique_suffix only loads the last token for a given (token_type, unique_suffix) tuple
+    uniqueness_key only loads the last token for a given (token_type, uniqueness_key) tuple
 
     raises `InvalidToken` if the token is not found in redis
     """
@@ -298,12 +304,12 @@ def load_token(token_type: TokenType, token: str, unique_suffix: str | None = No
 
     redis_client = get_redis_client()
     key = _get_token_key(token_type, token)
-    if not unique_suffix:
+    if not uniqueness_key:
         raw_data = redis_client.getdel(key)
     else:
-        unique_key = _get_unique_key(token_type, unique_suffix)
+        last_valid_key = _get_uniqueness_key(token_type, uniqueness_key)
         with redis_client.pipeline(transaction=True) as pipeline:
-            pipeline.get(unique_key)
+            pipeline.get(last_valid_key)
             pipeline.getdel(key)
 
             last_valid_token, raw_data = pipeline.execute()
@@ -311,14 +317,41 @@ def load_token(token_type: TokenType, token: str, unique_suffix: str | None = No
         if token != last_valid_token:
             raw_data = None
         else:
-            redis_client.delete(unique_key)
+            redis_client.delete(last_valid_key)
 
     if not raw_data:
         # add robustness against timing attacks
         time.sleep(random.random())
         raise users_exceptions.InvalidToken()
 
-    return json.loads(raw_data)
+    dict_data = json.loads(raw_data)
+
+    if not uniqueness_key and uniqueness_key_from:
+        last_valid_key = _get_uniqueness_key(token_type, str(dict_data[uniqueness_key_from]))
+        if token != redis_client.get(last_valid_key):
+            raise users_exceptions.InvalidToken()
+        else:
+            redis_client.delete(last_valid_key)
+
+    return dict_data
+
+
+def get_last_valid_token(token_type: TokenType, unique_suffix: str) -> str | None:
+    uniqueness_key = _get_uniqueness_key(token_type, unique_suffix)
+    last_valid_token = get_redis_client().get(uniqueness_key)
+    if not last_valid_token:
+        return None
+
+    return str(last_valid_token)
+
+
+def get_last_valid_token_ttl(token_type: TokenType, unique_suffix: str) -> datetime | None:
+    uniqueness_key = _get_uniqueness_key(token_type, unique_suffix)
+    ttl = get_redis_client().ttl(uniqueness_key)
+    if ttl < 0:
+        # -2 if doesn't exist, -1 if no expiration
+        return None
+    return date_utils.get_naive_utc_now() + timedelta(seconds=ttl)
 
 
 PASSWORDLESS_REDIS_KEY_TEMPLATE = "pcapi:token:%(type_)s:%(key_suffix)s"
