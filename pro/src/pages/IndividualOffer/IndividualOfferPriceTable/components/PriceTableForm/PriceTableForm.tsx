@@ -6,9 +6,6 @@ import { useAnalytics } from '@/app/App/analytics/firebase'
 import { useIndividualOfferContext } from '@/commons/context/IndividualOfferContext/IndividualOfferContext'
 import { Events } from '@/commons/core/FirebaseEvents/constants'
 import { OFFER_WIZARD_MODE } from '@/commons/core/Offers/constants'
-import { isOfferDisabled } from '@/commons/core/Offers/utils/isOfferDisabled'
-import { isOfferSynchronized } from '@/commons/core/Offers/utils/isOfferSynchronized'
-import { isOfferSynchronizedViaAllocine } from '@/commons/core/Offers/utils/isOfferSynchronizedViaAllocine'
 import { assertOrFrontendError } from '@/commons/errors/assertOrFrontendError'
 import { useAppSelector } from '@/commons/hooks/useAppSelector'
 import { ensureSelectedPartnerVenue } from '@/commons/store/user/selectors'
@@ -27,6 +24,10 @@ import fullCodeIcon from '@/icons/full-code.svg'
 import fulleMoreIcon from '@/icons/full-more.svg'
 import fullTrashIcon from '@/icons/full-trash.svg'
 import { ActivationCodeFormDialog } from '@/pages/IndividualOffer/IndividualOfferPriceTable/components/PriceTableForm/ActivationCodeFormDialog/ActivationCodeFormDialog'
+import {
+  disableAllFields,
+  disableAllFieldsButQuantity,
+} from '@/pages/IndividualOfferV2/commons/utils/offerSynchroStatus'
 import { DatePicker } from '@/ui-kit/form/DatePicker/DatePicker'
 import { PriceInput } from '@/ui-kit/form/PriceInput/PriceInput'
 import { QuantityInput } from '@/ui-kit/form/QuantityInput/QuantityInput'
@@ -86,12 +87,15 @@ export const PriceTableForm = ({
     null
   )
 
-  const areAllFieldsDisabled =
-    isOfferDisabled(offer) || hasPublishedOfferWithSameEan || isClosed
-  const areAllFieldsDisabledButQuantity =
-    !areAllFieldsDisabled &&
-    isOfferSynchronized(offer) &&
-    !isOfferSynchronizedViaAllocine(offer)
+  const areAllFieldsDisabled = disableAllFields(
+    offer,
+    hasPublishedOfferWithSameEan,
+    isClosed
+  )
+  const areAllFieldsDisabledButQuantity = disableAllFieldsButQuantity(
+    offer,
+    areAllFieldsDisabled
+  )
   const isEventOfferInEditionMode =
     offer.isEvent && mode === OFFER_WIZARD_MODE.EDITION
 

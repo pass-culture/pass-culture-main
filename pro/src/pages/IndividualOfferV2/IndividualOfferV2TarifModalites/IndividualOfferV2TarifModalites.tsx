@@ -20,15 +20,10 @@ import {
 } from '@/commons/core/Offers/constants'
 import { getIndividualOfferUrl } from '@/commons/core/Offers/utils/getIndividualOfferUrl'
 import { isOfferDisabled } from '@/commons/core/Offers/utils/isOfferDisabled'
-import { isOfferSynchronizedViaAllocine } from '@/commons/core/Offers/utils/isOfferSynchronizedViaAllocine'
 import {
   HasCapability,
   OfferCapabilityProvider,
 } from '@/commons/core/Offers/utils/offerCapabilityContext/offerCapabilityContext'
-import {
-  isOfferAllocineSynchronized,
-  isOfferSynchronized,
-} from '@/commons/core/Offers/utils/typology'
 import { PATCH_SUCCESS_MESSAGE } from '@/commons/core/shared/constants'
 import { assertOrFrontendError } from '@/commons/errors/assertOrFrontendError'
 import { useAppSelector } from '@/commons/hooks/useAppSelector'
@@ -61,6 +56,12 @@ import strokeRightIcon from '@/icons/stroke-right.svg'
 import { getAfterSubmitPath } from '@/pages/IndividualOffer/commons/utils/getAfterSubmitPath'
 import { PhysicalLocationSubform } from '@/pages/IndividualOffer/IndividualOfferLocation/components/LocationForm/PhysicalLocationSubform/PhysicalLocationSubform'
 import { FAILED_PATCH_OFFER_USER_MESSAGE } from '@/pages/IndividualOffer/IndividualOfferPriceTable/commons/constants'
+import {
+  disableAllFields,
+  disableAllFieldsButQuantity,
+  isOfferAllocineSynchronized,
+  offerDisabledOrSynchro,
+} from '@/pages/IndividualOfferV2/commons/utils/offerSynchroStatus'
 import { DatePicker } from '@/ui-kit/form/DatePicker/DatePicker'
 import { PriceInput } from '@/ui-kit/form/PriceInput/PriceInput'
 import { QuantityInput } from '@/ui-kit/form/QuantityInput/QuantityInput'
@@ -237,14 +238,16 @@ const IndividualOfferV2TarifModalites = () => {
     return
   }
 
-  const isOfferDisabledOrSynchronized =
-    isOfferDisabled(offer) || isOfferSynchronized(offer) || isClosed
-  const areAllFieldsDisabled =
-    isOfferDisabled(offer) || hasPublishedOfferWithSameEan || isClosed
-  const areAllFieldsDisabledButQuantity =
-    !areAllFieldsDisabled &&
-    isOfferSynchronized(offer) &&
-    !isOfferSynchronizedViaAllocine(offer)
+  const isOfferDisabledOrSynchronized = offerDisabledOrSynchro(offer, isClosed)
+  const areAllFieldsDisabled = disableAllFields(
+    offer,
+    hasPublishedOfferWithSameEan,
+    isClosed
+  )
+  const areAllFieldsDisabledButQuantity = disableAllFieldsButQuantity(
+    offer,
+    areAllFieldsDisabled
+  )
 
   return (
     <OfferCapabilityProvider capabilities={offer.capabilities}>

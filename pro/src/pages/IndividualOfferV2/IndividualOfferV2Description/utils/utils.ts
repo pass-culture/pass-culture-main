@@ -5,8 +5,8 @@ import {
   type OfferExtraDataV2,
 } from '@/apiClient/v1'
 import { isOfferDisabled } from '@/commons/core/Offers/utils/isOfferDisabled'
-import { isOfferSynchronized } from '@/commons/core/Offers/utils/typology'
 import { withVenueHelpers } from '@/commons/utils/withVenueHelpers'
+import { isOfferSynchronized } from '@/pages/IndividualOfferV2/commons/utils/offerSynchroStatus'
 import { DEFAULT_DESCRIPTION_FORM_VALUES } from '@/pages/IndividualOfferV2/IndividualOfferV2Description/utils/constants'
 
 import { DEFAULT_DETAILS_FORM_VALUES } from '../../../IndividualOffer/IndividualOfferDescription/components/DetailsForm/constants'

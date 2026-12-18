@@ -8,10 +8,6 @@ import type {
 } from '@/apiClient/v1'
 import { OFFER_WIZARD_MODE } from '@/commons/core/Offers/constants'
 import { isOfferDisabled } from '@/commons/core/Offers/utils/isOfferDisabled'
-import {
-  isOfferAllocineSynchronized,
-  isOfferSynchronized,
-} from '@/commons/core/Offers/utils/typology'
 import { useAppSelector } from '@/commons/hooks/useAppSelector'
 import { useIsCaledonian } from '@/commons/hooks/useIsCaledonian'
 import { useSnackBar } from '@/commons/hooks/useSnackBar'
@@ -31,6 +27,10 @@ import fullEditIcon from '@/icons/full-edit.svg'
 import fullTrashIcon from '@/icons/full-trash.svg'
 import strokeWarningIcon from '@/icons/stroke-warning.svg'
 import { getPriceCategoryName } from '@/pages/IndividualOffer/commons/getPriceCategoryOptions'
+import {
+  isOfferAllocineSynchronized,
+  isOfferSynchronized,
+} from '@/pages/IndividualOfferV2/commons/utils/offerSynchroStatus'
 import { type Column, Table, TableVariant } from '@/ui-kit/Table/Table'
 
 import type { StocksTableFilters } from '../form/types'

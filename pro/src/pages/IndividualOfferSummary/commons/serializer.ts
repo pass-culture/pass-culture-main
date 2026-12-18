@@ -6,7 +6,7 @@ import {
   type SubcategoryResponseModel,
 } from '@/apiClient/v1'
 import { showOptionsTree } from '@/commons/core/Offers/categoriesSubTypes'
-import { isOfferProductBasedButNotSynchronized } from '@/commons/core/Offers/utils/typology'
+import { isOfferProductBasedButNotSynchronized } from '@/pages/IndividualOfferV2/commons/utils/offerSynchroStatus'
 
 function stringifyArtist(
   artistOfferLinks: GetIndividualOfferResponseModelV2['artistOfferLinks'],

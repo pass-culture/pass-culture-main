@@ -9,12 +9,12 @@ import {
 } from '@/apiClient/v1'
 import { showOptionsTree } from '@/commons/core/Offers/categoriesSubTypes'
 import { isOfferDisabled } from '@/commons/core/Offers/utils/isOfferDisabled'
-import { isOfferSynchronized } from '@/commons/core/Offers/utils/typology'
 import type { AccessibilityFormValues } from '@/commons/core/shared/types'
 import type { SelectOption } from '@/commons/custom_types/form'
 import { assertOrFrontendError } from '@/commons/errors/assertOrFrontendError'
 import { getAccessibilityInfoFromVenue } from '@/commons/utils/getAccessibilityInfoFromVenue'
 import { withVenueHelpers } from '@/commons/utils/withVenueHelpers'
+import { isOfferSynchronized } from '@/pages/IndividualOfferV2/commons/utils/offerSynchroStatus'
 
 import { DEFAULT_DETAILS_FORM_VALUES } from './constants'
 import { deSerializeDurationMinutes } from './serializers'

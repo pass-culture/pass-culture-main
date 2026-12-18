@@ -4,10 +4,10 @@ import type {
   ThingStocksBulkUpsertBodyModel,
   ThingStockUpsertBodyModel,
 } from '@/apiClient/v1'
-import { isOfferSynchronized } from '@/commons/core/Offers/utils/typology'
 import { convertPacificFrancToEuro } from '@/commons/utils/convertEuroToPacificFranc'
 import { trimStringsInObject } from '@/commons/utils/trimStringsInObject'
 import { toBookingLimitDatetime } from '@/pages/IndividualOffer/IndividualOfferPriceTable/commons/utils/toBookingLimitDatetime'
+import { isOfferSynchronized } from '@/pages/IndividualOfferV2/commons/utils/offerSynchroStatus'
 
 export type StockFormValues = Pick<
   ThingStockUpsertBodyModel,

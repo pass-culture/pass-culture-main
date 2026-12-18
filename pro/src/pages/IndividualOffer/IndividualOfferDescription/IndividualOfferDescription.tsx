@@ -11,16 +11,16 @@ import {
   OFFER_WIZARD_MODE,
 } from '@/commons/core/Offers/constants'
 import { getIndividualOfferImage } from '@/commons/core/Offers/utils/getIndividualOfferImage'
-import {
-  isOfferProductBasedButNotSynchronized,
-  isOfferSynchronized,
-} from '@/commons/core/Offers/utils/typology'
 import { useActiveFeature } from '@/commons/hooks/useActiveFeature'
 import { useAppSelector } from '@/commons/hooks/useAppSelector'
 import { useOfferWizardMode } from '@/commons/hooks/useOfferWizardMode'
 import { ensureSelectedPartnerVenue } from '@/commons/store/user/selectors'
 import { FormLayout } from '@/components/FormLayout/FormLayout'
 import { IndividualOfferLayout } from '@/components/IndividualOfferLayout/IndividualOfferLayout'
+import {
+  isOfferProductBasedButNotSynchronized,
+  isOfferSynchronized,
+} from '@/pages/IndividualOfferV2/commons/utils/offerSynchroStatus'
 
 import { useIndividualOfferImageUpload } from '../commons/useIndividualOfferImageUpload'
 import { ProductBanner } from '../components/ProductBanner/ProductBanner'
