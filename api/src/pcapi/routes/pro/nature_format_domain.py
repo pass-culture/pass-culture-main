@@ -7,6 +7,7 @@ from pcapi.routes.serialization.capabilities import GetCapabilitiesResponseModel
 from pcapi.routes.serialization.nature_format_domain_serialize import NatureFormatDomainListResponseModel
 from pcapi.routes.serialization.nature_format_domain_serialize import NatureFormatDomainResponseModel
 from pcapi.serialization.decorator import spectree_serialize
+from pcapi.utils.http_cache import revalidate_with_etag
 from pcapi.utils.transaction_manager import atomic
 
 from . import blueprint
@@ -14,6 +15,7 @@ from . import blueprint
 
 @pro_blueprint.route("/nature-format-domain", methods=["GET"])
 @login_required
+@revalidate_with_etag
 @spectree_serialize(
     api=blueprint.pro_schema,
     response_model=NatureFormatDomainListResponseModel,
