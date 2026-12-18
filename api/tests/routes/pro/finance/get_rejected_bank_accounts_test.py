@@ -7,6 +7,7 @@ from pcapi.core.finance import factories
 from pcapi.core.finance import models
 from pcapi.core.offerers import factories as offerers_factories
 from pcapi.core.users import factories as users_factories
+from pcapi.models import db
 from pcapi.models.api_errors import OBJECT_NOT_FOUND_ERROR_MESSAGE
 from pcapi.utils.date import get_naive_utc_now
 
@@ -33,6 +34,7 @@ class GetRejectedBankAccountsTest:
         user_offerer = offerers_factories.UserOffererFactory()
         venue_1 = offerers_factories.VenueFactory(managingOfferer=user_offerer.offerer, pricing_point="self")
         venue_2 = offerers_factories.VenueFactory(managingOfferer=user_offerer.offerer, pricing_point="self")
+        venue_3 = offerers_factories.VenueFactory(managingOfferer=user_offerer.offerer, pricing_point="self")
 
         # one valid bank account with an executed settlement -> will not appear in the result
         bank_account_ok = factories.BankAccountFactory(offerer=user_offerer.offerer)
@@ -44,15 +46,18 @@ class GetRejectedBankAccountsTest:
         bank_account = factories.BankAccountFactory(
             offerer=user_offerer.offerer, label="Compte 1", status=models.BankAccountApplicationStatus.REFUSED
         )
+        for venue in (venue_1, venue_2, venue_3):
+            offerers_factories.VenueBankAccountLinkFactory(
+                venue=venue,
+                bankAccount=bank_account,
+                timespan=[now - datetime.timedelta(days=365), now - datetime.timedelta(days=5)],
+            )
+
+        # add another inactive link to check that venue_1 does not appear twice in the result
         offerers_factories.VenueBankAccountLinkFactory(
             venue=venue_1,
             bankAccount=bank_account,
-            timespan=[now - datetime.timedelta(days=365), now - datetime.timedelta(days=5)],
-        )
-        offerers_factories.VenueBankAccountLinkFactory(
-            venue=venue_2,
-            bankAccount=bank_account,
-            timespan=[now - datetime.timedelta(days=365), now - datetime.timedelta(days=5)],
+            timespan=[now - datetime.timedelta(days=5), now - datetime.timedelta(days=4)],
         )
 
         # the batch occurred 5 days ago and the settlement is rejected, in sync with the bank account status
@@ -66,12 +71,16 @@ class GetRejectedBankAccountsTest:
             invoices=[invoice],
         )
 
-        # venue_2 is then linked to a valid bank account -> it will not appear in the response "detachedVenues"
+        # venue_2 is then linked to a valid bank account -> it will not appear in "detachedVenues"
         offerers_factories.VenueBankAccountLinkFactory(
             venue=venue_2,
             bankAccount=bank_account_ok,
             timespan=[now - datetime.timedelta(days=4), None],
         )
+
+        # venue_3 is soft-deleted -> it will not appear in "detachedVenues"
+        venue_3.isSoftDeleted = True
+        db.session.commit()
 
         client = client.with_session_auth(user_offerer.user.email)
         offerer_id = user_offerer.offerer.id
