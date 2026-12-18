@@ -22,33 +22,36 @@ interface GetIndividualOfferColumnsProps {
   isThing: boolean
   offerStatus: OfferStatus
   isReadOnly?: boolean
+  onOfferRemoved?: () => void
 }
 export function getIndividualOfferColumns({
   isThing,
   offerStatus,
   isReadOnly = false,
+  onOfferRemoved,
 }: GetIndividualOfferColumnsProps): Column<
   ThingOfferResponseModel | EventOfferResponseModel
 >[] {
+  const getOfferLink = (offerId: number) =>
+    getIndividualOfferUrl({
+      offerId,
+      mode:
+        offerStatus === OfferStatus.DRAFT
+          ? OFFER_WIZARD_MODE.CREATION
+          : OFFER_WIZARD_MODE.EDITION,
+      step:
+        offerStatus === OfferStatus.DRAFT
+          ? INDIVIDUAL_OFFER_WIZARD_STEP_IDS.DESCRIPTION
+          : INDIVIDUAL_OFFER_WIZARD_STEP_IDS.EXPOSURE,
+    })
+
   const columns: Column<ThingOfferResponseModel | EventOfferResponseModel>[] = [
     {
       id: 'name',
       label: 'Nom de l’offre',
-      render: (offer: ThingOfferResponseModel | EventOfferResponseModel) => {
-        const offerLink = getIndividualOfferUrl({
-          offerId: offer.id,
-          mode:
-            offerStatus === OfferStatus.DRAFT
-              ? OFFER_WIZARD_MODE.CREATION
-              : OFFER_WIZARD_MODE.EDITION,
-          step:
-            offerStatus === OfferStatus.DRAFT
-              ? INDIVIDUAL_OFFER_WIZARD_STEP_IDS.DESCRIPTION
-              : INDIVIDUAL_OFFER_WIZARD_STEP_IDS.EXPOSURE,
-        })
-
-        return <OfferNameCell offer={offer} offerLink={offerLink} />
-      },
+      render: (offer: ThingOfferResponseModel | EventOfferResponseModel) => (
+        <OfferNameCell offer={offer} offerLink={getOfferLink(offer.id)} />
+      ),
     },
     !isThing
       ? {
@@ -122,17 +125,6 @@ export function getIndividualOfferColumns({
       label: 'Actions',
       centerHeader: true,
       render: (offer) => {
-        const offerLink = getIndividualOfferUrl({
-          offerId: offer.id,
-          mode:
-            offerStatus === OfferStatus.DRAFT
-              ? OFFER_WIZARD_MODE.CREATION
-              : OFFER_WIZARD_MODE.EDITION,
-          step:
-            offerStatus === OfferStatus.DRAFT
-              ? INDIVIDUAL_OFFER_WIZARD_STEP_IDS.DESCRIPTION
-              : INDIVIDUAL_OFFER_WIZARD_STEP_IDS.EXPOSURE,
-        })
         const editionStockLink = getIndividualOfferUrl({
           offerId: offer.id,
           mode: OFFER_WIZARD_MODE.EDITION,
@@ -147,8 +139,9 @@ export function getIndividualOfferColumns({
             isThing={isThing}
             offerStatus={offerStatus}
             isHeadline={offer.isHeadlineOffer}
-            editionOfferLink={offerLink}
+            editionOfferLink={getOfferLink(offer.id)}
             editionStockLink={editionStockLink}
+            onOfferRemoved={onOfferRemoved}
           />
         )
       },

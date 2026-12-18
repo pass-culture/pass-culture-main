@@ -1,11 +1,15 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import * as useSnackBar from 'commons/hooks/useSnackBar'
 import { FORMAT_DD_MM_YYYY } from 'commons/utils/date'
 import {
   eventOfferResponseModel,
+  getIndividualOfferFactory,
   thingOfferResponseModel,
 } from 'commons/utils/factories/individualApiFactories'
 import { format } from 'date-fns'
 
+import { api } from '@/apiClient/api'
 import type {
   EventOfferResponseModel,
   ThingOfferResponseModel,
@@ -24,12 +28,15 @@ vi.mock('@/app/App/analytics/firebase', () => ({
 const renderOffer = (
   offer: ThingOfferResponseModel | EventOfferResponseModel,
   isThing: boolean,
-  offerStatus: OfferStatus = OfferStatus.ACTIVE
+  offerStatus: OfferStatus = OfferStatus.ACTIVE,
+  isReadOnly = true,
+  onOfferRemoved?: () => void
 ) => {
   const columns = getIndividualOfferColumns({
     isThing,
     offerStatus,
-    isReadOnly: true,
+    isReadOnly,
+    onOfferRemoved,
   })
 
   return renderWithProviders(
@@ -52,7 +59,9 @@ const renderOffer = (
 }
 
 describe('getIndividualOfferColumns', () => {
-  it('shows thing columns, formatted values, and an edition link', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it('should show thing columns, formatted values, and an edition link', () => {
     const offer = thingOfferResponseModel({ remainingQuantity: 12345 })
 
     renderOffer(offer, true)
@@ -72,7 +81,7 @@ describe('getIndividualOfferColumns', () => {
     ).toEqual(['name', 'stocks', 'bookingsCount'])
   })
 
-  it('shows event location, date and unlimited stock', () => {
+  it('should show event location, date and unlimited stock', () => {
     renderOffer(eventOfferResponseModel(), false)
 
     expect(screen.getByText('-')).toBeInTheDocument()
@@ -89,7 +98,7 @@ describe('getIndividualOfferColumns', () => {
     ).toBeInTheDocument()
   })
 
-  it('shows event dates', () => {
+  it('should show event dates', () => {
     renderOffer(
       { ...eventOfferResponseModel(), lastBeginningDate: '2027-11-27' },
       false
@@ -99,7 +108,7 @@ describe('getIndividualOfferColumns', () => {
     expect(screen.getByText(expectedDateStr)).toBeInTheDocument()
   })
 
-  it('links draft offers to creation and omits actions in read-only mode', () => {
+  it('should link draft offers to creation and omit actions in read-only mode', () => {
     renderOffer(thingOfferResponseModel(), true, OfferStatus.DRAFT)
 
     expect(screen.getByRole('link', { name: 'Thing offer' })).toHaveAttribute(
@@ -119,5 +128,489 @@ describe('getIndividualOfferColumns', () => {
         isReadOnly: true,
       }).map(({ id }) => id)
     ).not.toContain('actions')
+  })
+
+  it.each([
+    [OfferStatus.ACTIVE, 'Accéder aux stocks'],
+    [OfferStatus.SOLD_OUT, 'Ajouter du stock'],
+  ])(
+    'should show the designed actions for a %s thing offer',
+    async (status, stockLabel) => {
+      const user = userEvent.setup()
+      renderOffer(thingOfferResponseModel(), true, status, false)
+
+      await user.click(screen.getByRole('button', { name: 'Voir les actions' }))
+
+      expect(
+        screen.getAllByRole('menuitem').map((item) => item.textContent)
+      ).toEqual(['Modifier l’offre', stockLabel, 'Désactiver l’offre'])
+      expect(
+        screen.getByRole('menuitem', { name: 'Modifier l’offre' })
+      ).toHaveAttribute('href', expect.stringContaining('/visibilite'))
+      expect(
+        screen.getByRole('menuitem', { name: stockLabel })
+      ).toHaveAttribute('href', expect.stringContaining('/edition/tarifs'))
+    }
+  )
+
+  it.each([
+    [OfferStatus.ACTIVE, 'Accéder aux stocks'],
+    [OfferStatus.PUBLISHED, 'Accéder aux stocks'],
+  ])(
+    'should show the designed actions for a %s event offer',
+    async (status, stockLabel) => {
+      const user = userEvent.setup()
+      renderOffer(eventOfferResponseModel(), false, status, false)
+
+      expect(
+        screen.getByRole('button', { name: 'Mettre à la une' })
+      ).toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'Voir les actions' }))
+
+      expect(
+        screen.getAllByRole('menuitem').map((item) => item.textContent)
+      ).toEqual([
+        'Modifier l’offre',
+        stockLabel,
+        'Lier à un temps fort',
+        'Désactiver l’offre',
+      ])
+      expect(
+        screen.getByRole('menuitem', { name: 'Modifier l’offre' })
+      ).toHaveAttribute('href', expect.stringContaining('/visibilite'))
+      expect(
+        screen.getByRole('menuitem', { name: stockLabel })
+      ).toHaveAttribute('href', expect.stringContaining('/edition/horaires'))
+    }
+  )
+
+  it.each(['Annuler', 'Valider la sélection'])(
+    'should open the highlight modal with the event’s existing selection and handle %s',
+    async (action) => {
+      const offer = eventOfferResponseModel()
+      const updatedOffer = getIndividualOfferFactory({
+        id: offer.id,
+        highlightRequests: [{ id: 1, name: 'Temps fort existant' }],
+      })
+      const getOffer = vi.spyOn(api, 'getOffer').mockResolvedValue(updatedOffer)
+      const postHighlight = vi
+        .spyOn(api, 'postHighlightRequestOffer')
+        .mockResolvedValue(updatedOffer)
+      vi.spyOn(api, 'getVenue').mockResolvedValue(
+        makeGetVenueResponseModel({ id: updatedOffer.venue.id })
+      )
+      vi.spyOn(api, 'getHighlights').mockResolvedValue([
+        {
+          id: 1,
+          name: 'Temps fort existant',
+          description: 'Description du temps fort',
+          availabilityDatespan: ['2026-12-01', '2027-01-31'],
+          highlightDatespan: ['2027-01-01', '2027-01-31'],
+          communicationDate: '2026-12-15',
+          mediationUrl: '',
+        },
+      ])
+      const user = userEvent.setup()
+      renderOffer(offer, false, OfferStatus.ACTIVE, false)
+
+      await user.click(screen.getByRole('button', { name: 'Voir les actions' }))
+      await user.click(
+        screen.getByRole('menuitem', { name: 'Lier à un temps fort' })
+      )
+
+      expect(getOffer).toHaveBeenCalledWith({ path: { offer_id: offer.id } })
+      expect(
+        await screen.findByRole('heading', { name: 'Choisir un temps fort' })
+      ).toBeInTheDocument()
+      expect(
+        await screen.findByRole('checkbox', { name: /Temps fort existant/ })
+      ).toBeChecked()
+      await user.click(screen.getByRole('button', { name: action }))
+      await waitFor(() =>
+        expect(
+          screen.queryByRole('heading', { name: 'Choisir un temps fort' })
+        ).not.toBeInTheDocument()
+      )
+      if (action === 'Valider la sélection') {
+        expect(postHighlight).toHaveBeenCalledWith({
+          path: { offer_id: offer.id },
+          body: { highlightIds: [1] },
+        })
+      } else {
+        expect(postHighlight).not.toHaveBeenCalled()
+      }
+    }
+  )
+
+  it('should report a highlight loading failure without opening an empty selection', async () => {
+    vi.spyOn(api, 'getOffer').mockRejectedValue(new Error('Failed'))
+    const error = vi.fn()
+    vi.spyOn(useSnackBar, 'useSnackBar').mockReturnValue({
+      success: vi.fn(),
+      error,
+    })
+    const user = userEvent.setup()
+    renderOffer(eventOfferResponseModel(), false, OfferStatus.ACTIVE, false)
+
+    await user.click(screen.getByRole('button', { name: 'Voir les actions' }))
+    await user.click(
+      screen.getByRole('menuitem', { name: 'Lier à un temps fort' })
+    )
+
+    await waitFor(() =>
+      expect(error).toHaveBeenCalledWith(
+        'Une erreur est survenue lors du chargement des temps forts de l’offre'
+      )
+    )
+    expect(
+      screen.queryByRole('heading', { name: 'Choisir un temps fort' })
+    ).not.toBeInTheDocument()
+  })
+
+  it.each([OfferStatus.ACTIVE, OfferStatus.PUBLISHED, OfferStatus.SCHEDULED])(
+    'should deactivate a %s event offer after confirmation',
+    async (status) => {
+      const patch = vi.spyOn(api, 'patchOffersActiveStatus').mockResolvedValue()
+      const onOfferRemoved = vi.fn()
+      const offer = eventOfferResponseModel()
+      const user = userEvent.setup()
+      renderOffer(offer, false, status, false, onOfferRemoved)
+
+      await user.click(screen.getByRole('button', { name: 'Voir les actions' }))
+      await user.click(
+        screen.getByRole('menuitem', { name: 'Désactiver l’offre' })
+      )
+      expect(patch).not.toHaveBeenCalled()
+      await user.click(
+        screen.getByRole('button', { name: 'Désactiver l’offre' })
+      )
+
+      await waitFor(() =>
+        expect(patch).toHaveBeenCalledWith({
+          body: { ids: [offer.id], isActive: false },
+        })
+      )
+      expect(onOfferRemoved).toHaveBeenCalledOnce()
+    }
+  )
+
+  it.each([
+    [OfferStatus.SCHEDULED, 'Désactiver l’offre', '/visibilite', true],
+    [OfferStatus.DRAFT, 'Supprimer l’offre', '/creation/description', true],
+    [OfferStatus.SCHEDULED, 'Désactiver l’offre', '/visibilite', false],
+    [OfferStatus.DRAFT, 'Supprimer l’offre', '/creation/description', false],
+  ])(
+    'should show the designed actions for a %s offer with %s linking to %s (isThing: %s)',
+    async (status, action, link, isThing) => {
+      const user = userEvent.setup()
+      renderOffer(
+        isThing ? thingOfferResponseModel() : eventOfferResponseModel(),
+        isThing,
+        status,
+        false
+      )
+
+      expect(
+        screen.queryByRole('button', { name: 'Mettre à la une' })
+      ).not.toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'Voir les actions' }))
+
+      expect(
+        screen.getAllByRole('menuitem').map((item) => item.textContent)
+      ).toEqual(['Modifier l’offre', action])
+      expect(
+        screen.getByRole('menuitem', { name: 'Modifier l’offre' })
+      ).toHaveAttribute('href', expect.stringContaining(link))
+    }
+  )
+
+  it.each([
+    [OfferStatus.PENDING, true],
+    [OfferStatus.REJECTED, true],
+    [OfferStatus.PENDING, false],
+    [OfferStatus.REJECTED, false],
+  ])(
+    'should show only an eye link for a %s offer (isThing: %s)',
+    (status, isThing) => {
+      const offer = isThing
+        ? thingOfferResponseModel()
+        : eventOfferResponseModel()
+      renderOffer(offer, isThing, status, false)
+
+      expect(
+        screen.getByRole('link', { name: 'Voir l’offre' })
+      ).toHaveAttribute('href', `/offre/individuelle/${offer.id}/visibilite`)
+      expect(
+        screen.queryByRole('button', { name: 'Mettre à la une' })
+      ).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: 'Voir les actions' })
+      ).not.toBeInTheDocument()
+    }
+  )
+
+  it.each([true, false])(
+    'should show the specific actions for an expired offer (isThing: %s)',
+    async (isThing) => {
+      const user = userEvent.setup()
+      renderOffer(
+        isThing ? thingOfferResponseModel() : eventOfferResponseModel(),
+        isThing,
+        OfferStatus.EXPIRED,
+        false
+      )
+
+      expect(
+        screen.queryByRole('button', { name: 'Mettre à la une' })
+      ).not.toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'Voir les actions' }))
+
+      expect(
+        screen.getAllByRole('menuitem').map((item) => item.textContent)
+      ).toEqual(['Modifier l’offre', 'Modifier la date limite'])
+      expect(
+        screen.getByRole('menuitem', { name: 'Modifier l’offre' })
+      ).toHaveAttribute('href', expect.stringContaining('/visibilite'))
+      expect(
+        screen.getByRole('menuitem', { name: 'Modifier la date limite' })
+      ).toHaveAttribute(
+        'href',
+        expect.stringContaining(
+          isThing ? '/edition/tarifs' : '/edition/horaires'
+        )
+      )
+    }
+  )
+
+  it.each([true, false])(
+    'should publish an inactive offer from its actions menu (isThing: %s)',
+    async (isThing) => {
+      const patch = vi.spyOn(api, 'patchOffersActiveStatus').mockResolvedValue()
+      const onOfferRemoved = vi.fn()
+      const user = userEvent.setup()
+      const offer = isThing
+        ? thingOfferResponseModel()
+        : eventOfferResponseModel()
+      renderOffer(offer, isThing, OfferStatus.INACTIVE, false, onOfferRemoved)
+
+      expect(
+        screen.queryByRole('button', { name: 'Mettre à la une' })
+      ).not.toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'Voir les actions' }))
+
+      expect(
+        screen.getAllByRole('menuitem').map((item) => item.textContent)
+      ).toEqual(['Modifier l’offre', 'Publier l’offre'])
+      await user.click(
+        screen.getByRole('menuitem', { name: 'Publier l’offre' })
+      )
+
+      await waitFor(() =>
+        expect(patch).toHaveBeenCalledWith({
+          body: { ids: [offer.id], isActive: true },
+        })
+      )
+      expect(onOfferRemoved).toHaveBeenCalledOnce()
+    }
+  )
+
+  it.each([
+    [OfferStatus.PUBLISHED, true, 'Stocks', '/edition/tarifs'],
+    [OfferStatus.SOLD_OUT, false, 'Dates et capacités', '/edition/horaires'],
+  ])(
+    'should preserve the existing %s menu (isThing: %s)',
+    async (status, isThing, stockLabel, stockLink) => {
+      const user = userEvent.setup()
+      renderOffer(
+        isThing ? thingOfferResponseModel() : eventOfferResponseModel(),
+        isThing,
+        status,
+        false
+      )
+
+      await user.click(screen.getByRole('button', { name: 'Voir les actions' }))
+
+      expect(
+        screen.getAllByRole('menuitem').map((item) => item.textContent)
+      ).toEqual(['Voir l’offre', stockLabel])
+      expect(
+        screen.getByRole('menuitem', { name: stockLabel })
+      ).toHaveAttribute('href', expect.stringContaining(stockLink))
+    }
+  )
+
+  it('should report publication failures without refreshing the offer', async () => {
+    vi.spyOn(api, 'patchOffersActiveStatus').mockRejectedValue(
+      new Error('Failed')
+    )
+    const error = vi.fn()
+    const success = vi.fn()
+    vi.spyOn(useSnackBar, 'useSnackBar').mockReturnValue({ success, error })
+    const onOfferRemoved = vi.fn()
+    const user = userEvent.setup()
+    renderOffer(
+      thingOfferResponseModel(),
+      true,
+      OfferStatus.INACTIVE,
+      false,
+      onOfferRemoved
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Voir les actions' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Publier l’offre' }))
+
+    await waitFor(() =>
+      expect(error).toHaveBeenCalledWith(
+        'Une erreur est survenue lors de l’activation de l’offre'
+      )
+    )
+    expect(success).not.toHaveBeenCalled()
+    expect(onOfferRemoved).not.toHaveBeenCalled()
+  })
+
+  it('should deactivate a scheduled thing offer after confirmation', async () => {
+    const patch = vi.spyOn(api, 'patchOffersActiveStatus').mockResolvedValue()
+    const onOfferRemoved = vi.fn()
+    const user = userEvent.setup()
+    renderOffer(
+      thingOfferResponseModel(),
+      true,
+      OfferStatus.SCHEDULED,
+      false,
+      onOfferRemoved
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Voir les actions' }))
+    await user.click(
+      screen.getByRole('menuitem', { name: 'Désactiver l’offre' })
+    )
+    await user.click(screen.getByRole('button', { name: 'Désactiver l’offre' }))
+
+    await waitFor(() =>
+      expect(patch).toHaveBeenCalledWith({
+        body: { ids: [123], isActive: false },
+      })
+    )
+    expect(onOfferRemoved).toHaveBeenCalledOnce()
+  })
+
+  it('should delete an event draft only after confirmation', async () => {
+    const deleteOffer = vi.spyOn(api, 'deleteDraftOffers').mockResolvedValue()
+    const onOfferRemoved = vi.fn()
+    const offer = eventOfferResponseModel()
+    const user = userEvent.setup()
+    renderOffer(offer, false, OfferStatus.DRAFT, false, onOfferRemoved)
+
+    await user.click(screen.getByRole('button', { name: 'Voir les actions' }))
+    await user.click(
+      screen.getByRole('menuitem', { name: 'Supprimer l’offre' })
+    )
+    expect(deleteOffer).not.toHaveBeenCalled()
+    await user.click(
+      screen.getByRole('button', { name: 'Supprimer ce brouillon' })
+    )
+
+    await waitFor(() =>
+      expect(deleteOffer).toHaveBeenCalledWith({
+        body: { ids: [offer.id] },
+      })
+    )
+    expect(onOfferRemoved).toHaveBeenCalledOnce()
+  })
+
+  it('should report a draft deletion failure without removing the offer', async () => {
+    vi.spyOn(api, 'deleteDraftOffers').mockRejectedValue(new Error('Failed'))
+    const error = vi.fn()
+    vi.spyOn(useSnackBar, 'useSnackBar').mockReturnValue({
+      success: vi.fn(),
+      error,
+    })
+    const onOfferRemoved = vi.fn()
+    const user = userEvent.setup()
+    renderOffer(
+      thingOfferResponseModel(),
+      true,
+      OfferStatus.DRAFT,
+      false,
+      onOfferRemoved
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Voir les actions' }))
+    await user.click(
+      screen.getByRole('menuitem', { name: 'Supprimer l’offre' })
+    )
+    await user.click(
+      screen.getByRole('button', { name: 'Supprimer ce brouillon' })
+    )
+
+    await waitFor(() => expect(error).toHaveBeenCalled())
+    expect(onOfferRemoved).not.toHaveBeenCalled()
+  })
+
+  it('should confirm deactivation before updating the offer', async () => {
+    const patch = vi.spyOn(api, 'patchOffersActiveStatus').mockResolvedValue()
+    const onOfferDeactivated = vi.fn()
+    const user = userEvent.setup()
+    renderOffer(
+      thingOfferResponseModel(),
+      true,
+      OfferStatus.ACTIVE,
+      false,
+      onOfferDeactivated
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Voir les actions' }))
+    await user.click(
+      screen.getByRole('menuitem', { name: 'Désactiver l’offre' })
+    )
+    expect(patch).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('button', { name: 'Annuler' }))
+    expect(patch).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole('button', { name: 'Voir les actions' }))
+    await user.click(
+      screen.getByRole('menuitem', { name: 'Désactiver l’offre' })
+    )
+    await user.click(screen.getByRole('button', { name: 'Désactiver l’offre' }))
+
+    await waitFor(() =>
+      expect(patch).toHaveBeenCalledWith({
+        body: { ids: [123], isActive: false },
+      })
+    )
+    await waitFor(() => expect(onOfferDeactivated).toHaveBeenCalledOnce())
+  })
+
+  it('should report deactivation failures without refreshing the offer', async () => {
+    vi.spyOn(api, 'patchOffersActiveStatus').mockRejectedValue(
+      new Error('Failed')
+    )
+    const error = vi.fn()
+    vi.spyOn(useSnackBar, 'useSnackBar').mockReturnValue({
+      success: vi.fn(),
+      error,
+    })
+    const onOfferDeactivated = vi.fn()
+    const user = userEvent.setup()
+    renderOffer(
+      thingOfferResponseModel(),
+      true,
+      OfferStatus.SOLD_OUT,
+      false,
+      onOfferDeactivated
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Voir les actions' }))
+    await user.click(
+      screen.getByRole('menuitem', { name: 'Désactiver l’offre' })
+    )
+    await user.click(screen.getByRole('button', { name: 'Désactiver l’offre' }))
+
+    await waitFor(() =>
+      expect(error).toHaveBeenCalledWith(
+        'Une erreur est survenue lors de la mise en pause de l’offre'
+      )
+    )
+    expect(onOfferDeactivated).not.toHaveBeenCalled()
   })
 })
