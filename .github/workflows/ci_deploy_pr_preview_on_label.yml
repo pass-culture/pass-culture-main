@@ -65,10 +65,9 @@ jobs:
               ;;
           esac
 
-          # TEMP-TEST: REVERT BEFORE MERGE (--ref was "$DEFAULT_BRANCH")
           gh workflow run ci_deploy_pr_preview.yml \
             --repo "$REPO" \
-            --ref PC-45039-deploy-preview-post-slack \
+            --ref "$DEFAULT_BRANCH" \
             -f source_branch="$SOURCE_BRANCH" \
             -f sandbox="$sandbox" \
             -f front-only="$front_only" \
