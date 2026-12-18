@@ -510,6 +510,9 @@ jobs:
         run: |
           set -euo pipefail
 
+          # A newline or space copied along with the URL makes curl reject it
+          WEBHOOK_URL=$(printf '%s' "$WEBHOOK_URL" | tr -d '[:space:]')
+
           if [ -z "$WEBHOOK_URL" ]; then
             echo "::warning::SLACK_PREVIEW_WORKFLOW_WEBHOOK_URL is not defined, the Slack review workflow is not started"
             exit 0
