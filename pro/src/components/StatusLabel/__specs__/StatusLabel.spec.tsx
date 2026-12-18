@@ -24,7 +24,7 @@ describe('StatusLabel', () => {
   })
   it('should display "désactivée" if offer is inactive', () => {
     renderStatusLabel(OfferStatus.INACTIVE)
-    expect(screen.getByText('en pause')).toBeInTheDocument()
+    expect(screen.getByText('désactivée')).toBeInTheDocument()
   })
   it('should display "en attente" if offer is pending', () => {
     renderStatusLabel(OfferStatus.PENDING)
