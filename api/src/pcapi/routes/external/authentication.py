@@ -6,7 +6,6 @@ import logging
 import typing
 from collections.abc import Callable
 
-import ecdsa
 import flask
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes
@@ -65,7 +64,6 @@ def check_v2_signature(timestamp: bytes, data: bytes, signature: str) -> None:
     """
     with open(settings.UBBLE_SIGNATURE_KEY_PATH, encoding="utf-8") as ubble_signature_file:
         raw_public_key = ubble_signature_file.read()
-    verifying_key = ecdsa.VerifyingKey.from_pem(raw_public_key)
     public_key = typing.cast(
         ec.EllipticCurvePublicKey,
         serialization.load_pem_public_key(raw_public_key.encode("utf-8")),
@@ -79,48 +77,13 @@ def check_v2_signature(timestamp: bytes, data: bytes, signature: str) -> None:
     signed_payload = b":".join((timestamp, data))
 
     try:
-        # TODO use as only auth method after 01/01/2027 and remove ecdsa dependancie
         public_key.verify(
             signature=decoded_signature,
             data=signed_payload,
             signature_algorithm=ec.ECDSA(hashes.SHA512()),
         )
-        new_signature_check = True
     except InvalidSignature:
-        new_signature_check = False
-    except Exception:
-        logger.exception("An error occured when checking ubble signature with python cryptography")
-        new_signature_check = None
-
-    try:
-        result = verifying_key.verify(
-            decoded_signature,
-            signed_payload,
-            hashfunc=hashlib.sha512,
-            sigdecode=ecdsa.util.sigdecode_der,
-            allow_truncate=True,
-        )
-    except ecdsa.keys.BadSignatureError:
-        if new_signature_check:
-            logger.error(
-                "Ubble signature verification mismatch, please contact @rpaoloni-pass",
-                extra={"ecdsa": "error", "pyca/cryptography": "ok"},
-            )
         raise ForbiddenError(errors={"signature": ["Invalid signature"]})
-
-    if not result:
-        if new_signature_check:
-            logger.error(
-                "Ubble signature verification mismatch, please contact @rpaoloni-pass",
-                extra={"ecdsa": "error", "pyca/cryptography": "ok"},
-            )
-        raise ForbiddenError(errors={"signature": ["Invalid signature"]})
-
-    if not new_signature_check:
-        logger.error(
-            "Ubble signature verification mismatch, please contact @rpaoloni-pass",
-            extra={"ecdsa": "ok", "pyca/cryptography": "error"},
-        )
 
 
 def require_ubble_signature(route_function: Callable[..., typing.Any]) -> Callable:
