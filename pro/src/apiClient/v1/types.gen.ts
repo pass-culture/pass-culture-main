@@ -7131,7 +7131,7 @@ export type ThingStockUpsertBodyModel = {
     /**
      * Bookinglimitdatetime
      */
-    bookingLimitDatetime?: string | null;
+    bookingLimitDatetime?: string | string | null;
     /**
      * Id
      */

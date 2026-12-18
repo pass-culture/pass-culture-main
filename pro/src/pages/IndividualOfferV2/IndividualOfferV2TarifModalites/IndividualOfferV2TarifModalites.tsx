@@ -35,7 +35,6 @@ import {
   ensureCurrentUser,
   ensureSelectedPartnerVenue,
 } from '@/commons/store/user/selectors'
-import { getDepartmentCode } from '@/commons/utils/getDepartmentCode'
 import { toNumberOrNull } from '@/commons/utils/toNumberOrNull'
 import { withVenueHelpers } from '@/commons/utils/withVenueHelpers'
 import { ActionsBarSticky } from '@/components/ActionsBarSticky/ActionsBarSticky'
@@ -176,8 +175,6 @@ const IndividualOfferV2TarifModalites = () => {
         { revalidate: false }
       )
 
-      const departementCode = getDepartmentCode(offer, selectedPartnerVenue)
-
       await mutate(
         [GET_STOCKS_QUERY_KEY, offer.id],
         api.upsertOfferStocks({
@@ -185,7 +182,6 @@ const IndividualOfferV2TarifModalites = () => {
           body: serializeStocks(
             formValues,
             offer.id,
-            departementCode,
             formValues.hasBookingLimit,
             selectedPartnerVenue.isCaledonian
           ),

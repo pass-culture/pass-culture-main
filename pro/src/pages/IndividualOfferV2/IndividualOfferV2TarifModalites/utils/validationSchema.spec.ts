@@ -110,6 +110,29 @@ describe('pricing and stock validation', () => {
       ).toBe(true)
     })
 
+    it('accepts today and rejects past dates', () => {
+      vi.useFakeTimers({ now: new Date(2030, 0, 15, 23, 30), toFake: ['Date'] })
+      const schema = getValidationSchema([], options)
+
+      expect(
+        schema.safeParse({
+          ...values,
+          hasBookingLimit: true,
+          bookingLimitDatetime: '2030-01-15',
+        }).success
+      ).toBe(true)
+      const result = schema.safeParse({
+        ...values,
+        hasBookingLimit: true,
+        bookingLimitDatetime: '2030-01-14',
+      })
+      expect(result.error?.issues[0]).toMatchObject({
+        path: ['bookingLimitDatetime'],
+        message: 'La date doit être dans le futur',
+      })
+      vi.useRealTimers()
+    })
+
     it('reports the missing date even if the price is invalid', () => {
       const result = getValidationSchema([], options).safeParse({
         ...values,

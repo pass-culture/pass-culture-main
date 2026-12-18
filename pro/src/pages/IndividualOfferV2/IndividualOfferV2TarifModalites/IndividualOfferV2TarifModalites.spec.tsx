@@ -505,7 +505,7 @@ describe('IndividualOfferV2TarifModalites', () => {
         body: expect.objectContaining({
           stocks: [
             expect.objectContaining({
-              bookingLimitDatetime: '2040-04-25T21:59:59Z',
+              bookingLimitDatetime: '2040-04-25',
             }),
           ],
         }),

@@ -6,7 +6,6 @@ import type {
 } from '@/apiClient/v1'
 import { convertPacificFrancToEuro } from '@/commons/utils/convertEuroToPacificFranc'
 import { trimStringsInObject } from '@/commons/utils/trimStringsInObject'
-import { toBookingLimitDatetime } from '@/pages/IndividualOffer/IndividualOfferPriceTable/commons/utils/toBookingLimitDatetime'
 import { isOfferSynchronized } from '@/pages/IndividualOfferV2/commons/utils/offerSynchroStatus'
 
 export type StockFormValues = Pick<
@@ -45,7 +44,6 @@ export const serializeOffer = (
 export const serializeStocks = (
   formValues: StockFormValues,
   offerId: number,
-  departmentCode: string,
   hasBookingLimit: boolean,
   isCaledonian: boolean
 ): ThingStocksBulkUpsertBodyModel => ({
@@ -57,11 +55,9 @@ export const serializeStocks = (
         ? convertPacificFrancToEuro(Number(formValues.price))
         : formValues.price,
       quantity: formValues.quantity ?? null,
+      // The API converts the date to the end of that day in the offer's timezone
       bookingLimitDatetime: hasBookingLimit
-        ? toBookingLimitDatetime(
-            formValues.bookingLimitDatetime,
-            departmentCode
-          )
+        ? formValues.bookingLimitDatetime || null
         : null,
     },
   ],

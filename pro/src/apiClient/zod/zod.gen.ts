@@ -3064,7 +3064,10 @@ export const zListThingOffersResponseModel = z.object({
 export const zThingStockUpsertBodyModel = z.object({
     activationCodes: z.array(z.string().regex(/^[^,;.]+$/)).nullish().default(null),
     activationCodesExpirationDatetime: z.iso.datetime().nullish().default(null),
-    bookingLimitDatetime: z.iso.datetime().nullish().default(null),
+    bookingLimitDatetime: z.union([
+        z.iso.datetime(),
+        z.iso.date()
+    ]).nullish().default(null),
     id: z.int().nullish().default(null),
     offerId: z.int(),
     price: z.union([

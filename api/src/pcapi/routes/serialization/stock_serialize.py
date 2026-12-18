@@ -1,3 +1,4 @@
+import datetime
 import decimal
 import typing
 from typing import Annotated
@@ -21,11 +22,28 @@ Decimal = Annotated[decimal.Decimal, lambda value: decimal.Decimal(str(value))]
 ActivationCode = Annotated[str, pydantic_v2.StringConstraints(pattern=r"^[^,;.]+$")]
 
 
+def _parse_date_only_string(value: typing.Any) -> typing.Any:
+    # Pydantic lax mode parses "YYYY-MM-DD" as a midnight datetime: parse it as a date beforehand
+    if isinstance(value, str) and len(value) == len("YYYY-MM-DD"):
+        try:
+            return datetime.date.fromisoformat(value)
+        except ValueError:
+            return value
+    return value
+
+
+# A date is converted to the end of that day in the offer's timezone by the route
+FutureDatetimeOrDate = Annotated[
+    serialization_utils.future_tz_aware_datetime | datetime.date,
+    pydantic_v2.BeforeValidator(_parse_date_only_string),
+]
+
+
 class ThingStockUpsertBodyModel(HttpBodyModel):
     id: int | None = None
     activation_codes: list[ActivationCode] | None = None
     activation_codes_expiration_datetime: serialization_utils.future_tz_aware_datetime | None = None
-    booking_limit_datetime: serialization_utils.future_tz_aware_datetime | None = None
+    booking_limit_datetime: FutureDatetimeOrDate | None = None
     offer_id: int
     price: Decimal
     quantity: Quantity | None = None
