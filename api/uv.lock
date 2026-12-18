@@ -821,18 +821,6 @@ wheels = [
 ]
 
 [[package]]
-name = "ecdsa"
-version = "0.19.2"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "six" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/25/ca/8de7744cb3bc966c85430ca2d0fcaeea872507c6a4cf6e007f7fe269ed9d/ecdsa-0.19.2.tar.gz", hash = "sha256:62635b0ac1ca2e027f82122b5b81cb706edc38cd91c63dda28e4f3455a2bf930", size = 202432, upload-time = "2026-03-26T09:58:17.675Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/51/79/119091c98e2bf49e24ed9f3ae69f816d715d2904aefa6a2baa039a2ba0b0/ecdsa-0.19.2-py2.py3-none-any.whl", hash = "sha256:840f5dc5e375c68f36c1a7a5b9caad28f95daa65185c9253c0c08dd952bb7399", size = 150818, upload-time = "2026-03-26T09:58:15.808Z" },
-]
-
-[[package]]
 name = "editorconfig"
 version = "0.17.1"
 source = { registry = "https://pypi.org/simple" }
@@ -2025,7 +2013,6 @@ dependencies = [
     { name = "click" },
     { name = "clickhouse-connect", extra = ["sqlalchemy"] },
     { name = "cryptography" },
-    { name = "ecdsa" },
     { name = "email-validator" },
     { name = "factory-boy" },
     { name = "flask" },
@@ -2133,7 +2120,6 @@ requires-dist = [
     { name = "click", specifier = "==8.5.1" },
     { name = "clickhouse-connect", extras = ["sqlalchemy"], specifier = "==1.14.0" },
     { name = "cryptography", specifier = "==50.0.2" },
-    { name = "ecdsa", specifier = "==0.19.2" },
     { name = "email-validator", specifier = "==2.4.0" },
     { name = "factory-boy", specifier = "==3.3.3" },
     { name = "flask", specifier = "==3.1.3" },

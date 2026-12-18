@@ -6,10 +6,10 @@ import uuid
 from unittest import mock
 from unittest.mock import patch
 
-import ecdsa
 import pytest
 import pytz
 import time_machine
+from cryptography.hazmat.primitives.asymmetric import ec
 from dateutil import relativedelta
 
 import pcapi.core.mails.testing as mails_testing
@@ -1043,7 +1043,7 @@ class CheckUbbleV2Signature:
         assert response.json == {"signature": ["Invalid signature"]}
 
     def test_webhook_signature_invalid(self, ubble_client):
-        ubble_client.signing_key = ecdsa.SigningKey.generate()
+        ubble_client.private_key = ec.generate_private_key(ec.SECP384R1())
         response = ubble_client.post(
             self.endpoint,
             json={

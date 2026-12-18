@@ -22,7 +22,6 @@ dependencies = [
   "click==8.5.1",
   "clickhouse-connect[sqlalchemy]==1.14.0",
   "cryptography==50.0.2",
-  "ecdsa ==0.19.2",
   "email-validator==2.4.0",
   "factory-boy ==3.3.3",
   "flask ==3.1.3",
