@@ -398,6 +398,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       message: ${{ steps.compute.outputs.message }}
+      author: ${{ steps.compute.outputs.author }}
+      ticket: ${{ steps.compute.outputs.ticket }}
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
@@ -451,6 +453,11 @@ jobs:
             message+=$'\n'"*Comment tester* :memo:"$'\n'"${instructions}"$'\n'
           fi
 
+          {
+            echo "author=${author}"
+            echo "ticket=${ticket}"
+          } >> "$GITHUB_OUTPUT"
+
           delimiter="EOF_$(openssl rand -hex 16)"
           {
             echo "message<<${delimiter}"
@@ -475,3 +482,62 @@ jobs:
       PASSCULTURE_GITHUB_ACTION_APP_ID: ${{ secrets.PASSCULTURE_GITHUB_ACTION_APP_ID }}
       PASSCULTURE_GITHUB_ACTION_APP_PRIVATE_KEY: ${{ secrets.PASSCULTURE_GITHUB_ACTION_APP_PRIVATE_KEY }}
       SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+
+  trigger-slack-review-workflow:
+    name: Start the review workflow on Slack
+    needs:
+      - deploy-preview-env-init
+      - deploy-pro-on-firebase-preview-env
+      - compute-slack-message
+      # The review buttons are added by the Slack workflow below the preview announcement, so it must be posted first
+      - notify-slack
+    if: always() && needs.compute-slack-message.result == 'success'
+    runs-on: ubuntu-latest
+    permissions: {}
+    continue-on-error: true
+    env:
+      WEBHOOK_URL: ${{ secrets.SLACK_PREVIEW_WORKFLOW_WEBHOOK_URL }}
+      REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ inputs.pr_number }}
+      AUTHOR: ${{ needs.compute-slack-message.outputs.author }}
+      TICKET: ${{ needs.compute-slack-message.outputs.ticket }}
+      FRONT_ONLY: ${{ inputs.front-only }}
+      PRO_URL: ${{ needs.deploy-pro-on-firebase-preview-env.outputs.pro_url }}
+      BACKEND_URL: ${{ needs.deploy-preview-env-init.outputs.backend_url }}
+      BACKOFFICE_URL: ${{ needs.deploy-preview-env-init.outputs.backoffice_url }}
+    steps:
+      - name: Call the Slack workflow
+        run: |
+          set -euo pipefail
+
+          if [ -z "$WEBHOOK_URL" ]; then
+            echo "::warning::SLACK_PREVIEW_WORKFLOW_WEBHOOK_URL is not defined, the Slack review workflow is not started"
+            exit 0
+          fi
+
+          if [ "$FRONT_ONLY" = "true" ]; then
+            backend_url="https://backend.testing.passculture.team"
+            backoffice_url="-"
+          else
+            backend_url="$BACKEND_URL"
+            backoffice_url="$BACKOFFICE_URL"
+          fi
+
+          jira_url="-"
+          if [ -n "$TICKET" ]; then
+            jira_url="https://passculture.atlassian.net/browse/${TICKET}"
+          fi
+
+          # Slack workflow variables are flat strings: their names must match the ones declared in the Slack workflow
+          payload=$(jq -n \
+            --arg author "$AUTHOR" \
+            --arg pr_url "https://github.com/${REPO}/pull/${PR_NUMBER}" \
+            --arg jira_url "$jira_url" \
+            --arg pro_url "$PRO_URL" \
+            --arg backend_url "$backend_url" \
+            --arg backoffice_url "$backoffice_url" \
+            '{author: $author, pr_url: $pr_url, jira_url: $jira_url, pro_url: $pro_url, backend_url: $backend_url, backoffice_url: $backoffice_url}')
+
+          curl --fail-with-body --silent --show-error --max-time 30 \
+            -X POST -H "Content-Type: application/json" \
+            --data "$payload" "$WEBHOOK_URL" > /dev/null
