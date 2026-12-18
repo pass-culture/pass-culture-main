@@ -1,6 +1,6 @@
 name: 3 [CI] Ping data team on slack
-# This action pings slack for every new PR that adds, changes or removes a db migration.
-# The ping is done on every push.
+# This workflow pings slack for every PR that adds, changes or removes a db migration.
+# The ping is done on every push, for every PR merged by the push.
 
 on:
   workflow_call:
@@ -13,31 +13,77 @@ permissions: {}
 
 jobs:
   pr-info:
-    name: Retrieve pull request informations
+    name: Retrieve the pull requests that changed db migrations
     permissions:
       contents: read
       pull-requests: read # to fetch PR info
     runs-on: ubuntu-22.04
     outputs:
-      pr_url: ${{ steps.pr.outputs.url }}
-      pr_title: ${{ steps.pr.outputs.title }}
+      prs: ${{ steps.filter-prs.outputs.prs }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPOSITORY: ${{ github.repository }}
     steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pass-culture-github-actions/pull-request@v1.0.0
-        id: "pr"
+      # A push on master can contain several PRs (merge queue groups), so every commit of the push
+      # is mapped to its PR, and only the PRs that changed db migrations are kept.
+      - name: List the commits of the push
+        id: commits
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$BEFORE_SHA" =~ ^0+$ ]]; then
+            shas="$AFTER_SHA"
+          else
+            shas="$(gh api --paginate "repos/$REPOSITORY/compare/$BEFORE_SHA...$AFTER_SHA" --jq '.commits[].sha')"
+          fi
+          echo "shas=$(jq -cR -s 'split("\n") | map(select(length > 0))' <<< "$shas")" >> "$GITHUB_OUTPUT"
+
+      - name: Find the PRs of the commits
+        id: find-prs
+        env:
+          SHAS: ${{ steps.commits.outputs.shas }}
+        run: |
+          set -euo pipefail
+          prs='[]'
+          for sha in $(jq -r '.[]' <<< "$SHAS"); do
+            pr="$(gh api "repos/$REPOSITORY/commits/$sha/pulls" --jq '.[0] // empty | {number, title, url: .html_url}')"
+            [ -n "$pr" ] || continue
+            prs="$(jq -c --argjson pr "$pr" '. + [$pr] | unique_by(.number)' <<< "$prs")"
+          done
+          echo "prs=$prs" >> "$GITHUB_OUTPUT"
+
+      - name: Keep the PRs that changed db migrations
+        id: filter-prs
+        env:
+          PRS: ${{ steps.find-prs.outputs.prs }}
+        run: |
+          set -euo pipefail
+          migration_prs='[]'
+          for number in $(jq -r '.[].number' <<< "$PRS"); do
+            files="$(gh api --paginate "repos/$REPOSITORY/pulls/$number/files" --jq '.[].filename')"
+            if grep -qE '^api/src/pcapi/alembic/(versions/|run_migrations\.py$)' <<< "$files"; then
+              migration_prs="$(jq -c --argjson number "$number" '. + [$PRS[] | select(.number == $number)]' --argjson PRS "$PRS" <<< "$migration_prs")"
+            fi
+          done
+          echo "prs=$migration_prs" >> "$GITHUB_OUTPUT"
 
   slack-notification:
+    name: Ping data team on slack
     permissions:
       contents: read
     needs: pr-info
+    if: needs.pr-info.outputs.prs != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        pr: ${{ fromJson(needs.pr-info.outputs.prs) }}
     uses: $/.github/workflows/slack_post_message_workflow.yml
     with:
       channel: ${{vars.SLACK_DB_CHANGES_CHANNEL_ID}}
-      message: "<${{ needs.pr-info.outputs.pr_url }}|Pull Request base de données> : ${{ needs.pr-info.outputs.pr_title }}"
+      message: "<${{ matrix.pr.url }}|Pull Request base de données> : ${{ matrix.pr.title }}"
     secrets:
       PASSCULTURE_GITHUB_ACTION_APP_ID: ${{ secrets.PASSCULTURE_GITHUB_ACTION_APP_ID }}
       PASSCULTURE_GITHUB_ACTION_APP_PRIVATE_KEY: ${{ secrets.PASSCULTURE_GITHUB_ACTION_APP_PRIVATE_KEY }}
       SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
-
