@@ -22,6 +22,7 @@ type DatePickerProps = {
   value?: string
   className?: string
   subTitle?: string
+  pickerClassName?: string
 }
 
 export const DatePicker = React.forwardRef(
@@ -40,6 +41,7 @@ export const DatePicker = React.forwardRef(
       requiredIndicator = 'symbol',
       className,
       subTitle,
+      pickerClassName,
     }: DatePickerProps,
     ref: ForwardedRef<HTMLInputElement>
   ) => {
@@ -76,6 +78,7 @@ export const DatePicker = React.forwardRef(
             value={value}
             aria-describedby={describedBy || undefined}
             ref={ref}
+            className={pickerClassName}
           />
         </div>
         <FieldFooter error={error} errorId={errorId} />

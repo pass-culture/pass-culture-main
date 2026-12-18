@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { axe } from 'vitest-axe'
 
@@ -90,6 +90,25 @@ describe('QuantityInput', () => {
     await userEvent.clear(input)
     expect(input).toHaveValue(null)
     expect(checkbox).toBeChecked()
+  })
+
+  it('should not check the checkbox when the input contains a partial number', () => {
+    const onChange = vi.fn()
+    renderQuantityInput({ label: LABELS.input, onChange, value: 0 })
+
+    const input = screen.getByRole<HTMLInputElement>('spinbutton', {
+      name: LABELS.input,
+    })
+    const checkbox = screen.getByRole('checkbox', { name: LABELS.checkbox })
+
+    // Typing "0." in a number input reports an empty value with badInput.
+    Object.defineProperty(input, 'validity', {
+      value: { ...input.validity, badInput: true },
+    })
+    fireEvent.change(input, { target: { value: '' } })
+
+    expect(onChange).not.toHaveBeenCalled()
+    expect(checkbox).not.toBeChecked()
   })
 
   it('should move focus to the input when the checkbox is unchecked', async () => {

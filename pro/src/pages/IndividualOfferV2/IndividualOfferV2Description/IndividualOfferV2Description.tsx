@@ -55,13 +55,13 @@ import { DEFAULT_DESCRIPTION_FORM_VALUES } from '@/pages/IndividualOfferV2/Indiv
 import {
   getFormV2ReadOnlyFields,
   getInitialValuesFromOfferV2,
-} from '@/pages/IndividualOfferV2/IndividualOfferV2Description/utils/utilsV2'
+} from '@/pages/IndividualOfferV2/IndividualOfferV2Description/utils/utils'
 import {
   type DescriptionFormInputValues,
   type DescriptionFormValues,
   getValidationError,
   getValidationSchema,
-} from '@/pages/IndividualOfferV2/IndividualOfferV2Description/utils/validationSchemaV2'
+} from '@/pages/IndividualOfferV2/IndividualOfferV2Description/utils/validationSchema'
 import { TextArea } from '@/ui-kit/form/TextArea/TextArea'
 import { Spinner } from '@/ui-kit/Spinner/Spinner'
 

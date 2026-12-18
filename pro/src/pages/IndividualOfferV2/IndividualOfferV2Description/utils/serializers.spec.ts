@@ -12,7 +12,7 @@ import {
   type DescriptionFormValues,
   getValidationError,
   getValidationSchema,
-} from './validationSchemaV2'
+} from './validationSchema'
 
 const makeFormValues = (
   overrides: DescriptionFormInputValues = {}

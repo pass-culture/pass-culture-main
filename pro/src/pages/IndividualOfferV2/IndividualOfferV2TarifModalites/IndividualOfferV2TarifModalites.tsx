@@ -5,8 +5,8 @@ import { useLocation, useNavigate } from 'react-router'
 import useSWR, { mutate } from 'swr'
 
 import { api } from '@/apiClient/api'
-import { isErrorAPIError } from '@/apiClient/helpers'
-import { FieldEnum } from '@/apiClient/v1'
+import { isErrorAPIError, serializeApiErrors } from '@/apiClient/helpers'
+import { FieldEnum, NatureEnum } from '@/apiClient/v1'
 import { useAnalytics } from '@/app/App/analytics/firebase'
 import {
   GET_OFFER_QUERY_KEY,
@@ -29,6 +29,7 @@ import { useAppSelector } from '@/commons/hooks/useAppSelector'
 import { useFormNavigationGuard } from '@/commons/hooks/useFormNavigationGuard/useFormNavigationGuard'
 import { useIsCaledonian } from '@/commons/hooks/useIsCaledonian'
 import { useOfferWizardMode } from '@/commons/hooks/useOfferWizardMode'
+import { useSnackBar } from '@/commons/hooks/useSnackBar'
 import {
   ensureCurrentUser,
   ensureSelectedPartnerVenue,
@@ -52,24 +53,29 @@ import strokeLeftIcon from '@/icons/stroke-left.svg'
 import strokeRightIcon from '@/icons/stroke-right.svg'
 import { getAfterSubmitPath } from '@/pages/IndividualOffer/commons/utils/getAfterSubmitPath'
 import { PhysicalLocationSubform } from '@/pages/IndividualOffer/IndividualOfferLocation/components/LocationForm/PhysicalLocationSubform/PhysicalLocationSubform'
+import { FAILED_PATCH_OFFER_USER_MESSAGE } from '@/pages/IndividualOffer/IndividualOfferPriceTable/commons/constants'
 import { DatePicker } from '@/ui-kit/form/DatePicker/DatePicker'
 import { PriceInput } from '@/ui-kit/form/PriceInput/PriceInput'
 import { QuantityInput } from '@/ui-kit/form/QuantityInput/QuantityInput'
 import { TextArea } from '@/ui-kit/form/TextArea/TextArea'
 
-import { serializeOffer, serializeStocks } from './serializers'
-import { getInitialValues } from './utils'
+import styles from './IndividualOfferV2TarifModalites.module.scss'
+import { serializeOffer, serializeStocks } from './utils/serializers'
+import { getInitialValues } from './utils/utils'
 import {
+  getValidationError,
+  getValidationSchema,
   type TarifModalitesFormInputValues,
   type TarifModalitesFormValues,
-  zCombinedSchema,
-} from './validationSchema'
+} from './utils/validationSchema'
 
 const IndividualOfferV2TarifModalites = () => {
   const { offer } = useIndividualOfferContext()
   const selectedPartnerVenue = useAppSelector(ensureSelectedPartnerVenue)
   const currentUser = useAppSelector(ensureCurrentUser)
   const mode = useOfferWizardMode()
+  const isCaledonian = useIsCaledonian()
+  const snackBar = useSnackBar()
   const hasSavedOfferRef = useRef(false)
   const { logEvent } = useAnalytics()
 
@@ -85,9 +91,6 @@ const IndividualOfferV2TarifModalites = () => {
       })
     : undefined
   const [isNotify, setIsNotify] = useState(Boolean(initialValues?.bookingEmail))
-  const [hasBookingLimit, setHasBookingLimit] = useState(
-    Boolean(initialValues?.bookingLimitDatetime)
-  )
 
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -110,7 +113,15 @@ const IndividualOfferV2TarifModalites = () => {
   >({
     defaultValues: initialValues,
     mode: 'onBlur',
-    resolver: zodResolver(zCombinedSchema),
+    resolver: zodResolver(
+      getValidationSchema(offer?.mandatoryFields, {
+        isCaledonian: Boolean(isCaledonian),
+        mode,
+        bookingsQuantity: getStocksQuery.data?.stocks[0]?.bookingsQuantity ?? 0,
+        isThing: offer?.nature === NatureEnum.BIEN,
+      }),
+      { error: getValidationError }
+    ),
   })
 
   useEffect(() => {
@@ -126,11 +137,10 @@ const IndividualOfferV2TarifModalites = () => {
 
     form.reset(values, { keepDirtyValues: true })
     setIsNotify(Boolean(values.bookingEmail))
-    setHasBookingLimit(Boolean(values.bookingLimitDatetime))
   }, [form.reset, getStocksQuery.data, offer, selectedPartnerVenue])
 
-  const isCaledonian = useIsCaledonian()
   const bookingLimitDatetimeField = form.register('bookingLimitDatetime')
+  const hasBookingLimit = form.watch('hasBookingLimit')
 
   const onSubmit = async (
     formValues: TarifModalitesFormValues
@@ -166,7 +176,7 @@ const IndividualOfferV2TarifModalites = () => {
             formValues,
             offer.id,
             departementCode,
-            hasBookingLimit,
+            formValues.hasBookingLimit,
             selectedPartnerVenue.isCaledonian
           ),
         }),
@@ -178,13 +188,17 @@ const IndividualOfferV2TarifModalites = () => {
       return true
     } catch (error) {
       if (isErrorAPIError(error)) {
-        for (const field in error.body) {
-          form.setError(field as keyof TarifModalitesFormInputValues, {
-            message: error.body[field],
-          })
-        }
+        const errors = Object.fromEntries(
+          Object.entries(error.body).map(([field, messages]) => [
+            field
+              .replace(/^priceCategories\.0\./, '')
+              .replace(/^stocks\.0\./, ''),
+            messages,
+          ])
+        )
+        serializeApiErrors(errors, form.setError)
       }
-
+      snackBar.error(FAILED_PATCH_OFFER_USER_MESSAGE)
       return false
     }
   }
@@ -241,17 +255,24 @@ const IndividualOfferV2TarifModalites = () => {
                     disabled={false}
                     error={form.formState.errors?.quantity?.message}
                     label="Stock"
-                    min={1}
+                    min={
+                      mode === OFFER_WIZARD_MODE.CREATION
+                        ? 1
+                        : (getStocksQuery.data?.stocks[0]?.bookingsQuantity ??
+                          0)
+                    }
                     onChange={(e) =>
                       form.setValue(
                         'quantity',
                         toNumberOrNull(e.target.value),
                         {
                           shouldDirty: true,
+                          shouldValidate: e.target.value === '',
                         }
                       )
                     }
                     value={form.watch('quantity')}
+                    onBlur={() => void form.trigger('quantity')}
                     required={offer.mandatoryFields.includes(FieldEnum.STOCK)}
                   />
                 </HasCapability>
@@ -285,7 +306,13 @@ const IndividualOfferV2TarifModalites = () => {
                     ]}
                     checkedOption={hasBookingLimit ? 'yes' : 'no'}
                     onChange={(e) =>
-                      setHasBookingLimit(e.target.value === 'yes')
+                      form.setValue(
+                        'hasBookingLimit',
+                        e.target.value === 'yes',
+                        {
+                          shouldDirty: true,
+                        }
+                      )
                     }
                   />
                 </FormLayout.Row>
@@ -295,6 +322,7 @@ const IndividualOfferV2TarifModalites = () => {
                     <DatePicker
                       {...bookingLimitDatetimeField}
                       label="Dernier jour pour réserver"
+                      minDate={new Date()}
                       required
                       subTitle="Ce jour est inclus."
                       error={
@@ -314,6 +342,7 @@ const IndividualOfferV2TarifModalites = () => {
                           })
                         }
                       }}
+                      pickerClassName={styles['booking-limit']}
                     />
                   </FormLayout.Row>
                 )}

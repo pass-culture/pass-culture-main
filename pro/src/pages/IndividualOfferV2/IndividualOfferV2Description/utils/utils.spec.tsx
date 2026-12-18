@@ -10,7 +10,7 @@ import { makeGetVenueResponseModel } from '@/commons/utils/factories/venueFactor
 import { DEFAULT_DETAILS_FORM_VALUES } from '@/pages/IndividualOffer/IndividualOfferDescription/components/DetailsForm/constants'
 
 import { DEFAULT_DESCRIPTION_FORM_VALUES } from './constants'
-import { getFormV2ReadOnlyFields, getInitialValuesFromOfferV2 } from './utilsV2'
+import { getFormV2ReadOnlyFields, getInitialValuesFromOfferV2 } from './utils'
 
 const venue = makeGetVenueResponseModel({ id: 1 })
 const closedVenue = makeGetVenueResponseModel({

@@ -1,3 +1,4 @@
+import type React from 'react'
 import { useEffect, useRef, useState } from 'react'
 
 import { Checkbox } from '@/design-system/Checkbox/Checkbox'
@@ -94,7 +95,13 @@ export const QuantityInput = ({
   }, [isEmptyValue])
 
   const onQuantityChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.value && /[,.]/.test(event.target.value)) {
+    if (event.target.validity.badInput) {
+      return
+    }
+    if (
+      (event.target.value && /[,.]/.test(event.target.value)) ||
+      event.target.validity.badInput
+    ) {
       event.target.value = event.target.value.split('.')[0].split(',')[0]
     }
     onChange?.(event)
@@ -151,6 +158,11 @@ export const QuantityInput = ({
       value={isUnlimited ? '' : (value?.toString() ?? '')}
       error={error}
       aria-label={ariaLabel}
+      onKeyDown={(event: React.KeyboardEvent<HTMLInputElement>) => {
+        if (['.', ','].includes(event.key)) {
+          event.preventDefault()
+        }
+      }}
     />
   )
 }

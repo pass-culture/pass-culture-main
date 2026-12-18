@@ -9,7 +9,7 @@ import { normalizeRequestBodyProps } from '@/commons/utils/normalizeRequestBodyP
 import { trimStringsInObject } from '@/commons/utils/trimStringsInObject'
 import { EXTRA_DATA_FORM_FIELDS } from '@/pages/IndividualOffer/IndividualOfferDescription/components/DetailsForm/constants'
 
-import type { DescriptionFormValues } from './validationSchemaV2'
+import type { DescriptionFormValues } from './validationSchema'
 
 const serializeExtraData = (formValues: DescriptionFormValues) => {
   return normalizeRequestBodyProps({
