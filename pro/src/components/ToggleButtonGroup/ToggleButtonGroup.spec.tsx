@@ -14,25 +14,27 @@ import {
 const mockLeftClick = vi.fn()
 const mockRightClick = vi.fn()
 const defaultProps: ToggleButtonGroupProps = {
-  left: {
-    id: 'left',
-    label: 'left',
-    icon: undefined,
-    iconAlt: undefined,
-    selected: undefined,
-    handleClick: mockLeftClick,
-    controls: 'form',
-  },
-  right: {
-    id: 'right',
-    label: 'right',
-    icon: undefined,
-    iconAlt: undefined,
-    selected: undefined,
-    handleClick: mockRightClick,
-    controls: 'form_',
-  },
-  selected: 'left',
+  items: [
+    {
+      id: 'left',
+      label: 'left',
+      icon: undefined,
+      iconAlt: undefined,
+      selected: undefined,
+      handleClick: mockLeftClick,
+      controls: 'form',
+    },
+    {
+      id: 'right',
+      label: 'right',
+      icon: undefined,
+      iconAlt: undefined,
+      selected: undefined,
+      handleClick: mockRightClick,
+      controls: 'form_',
+    },
+  ],
+  initialSelectedId: 'left',
 }
 
 const render = (props: ToggleButtonGroupProps = defaultProps) =>
@@ -58,7 +60,7 @@ describe('ToggleButtonGroup', () => {
   })
 
   it('should select right button', () => {
-    render({ ...defaultProps, selected: 'right' })
+    render({ ...defaultProps, initialSelectedId: 'right' })
 
     expect(screen.getByRole('tab', { name: 'left' })).toHaveProperty(
       'ariaSelected',
@@ -120,5 +122,50 @@ describe('ToggleButtonGroup', () => {
         'false'
       )
     })
+  })
+
+  it('should go to the last and first tabs with End and Home', async () => {
+    render({
+      initialSelectedId: 'first',
+      items: ['first', 'middle', 'last'].map((id) => ({
+        id,
+        label: id,
+        controls: 'form',
+      })),
+    })
+
+    await userEvent.click(screen.getByRole('tab', { name: 'first' }))
+
+    await userEvent.keyboard('{ArrowRight}')
+    expect(screen.getByRole('tab', { name: 'middle' })).toHaveProperty(
+      'ariaSelected',
+      'true'
+    )
+    expect(screen.getByRole('tab', { name: 'middle' })).toHaveFocus()
+
+    await userEvent.keyboard('{Home}')
+    expect(screen.getByRole('tab', { name: 'first' })).toHaveProperty(
+      'ariaSelected',
+      'true'
+    )
+    expect(screen.getByRole('tab', { name: 'first' })).toHaveFocus()
+
+    await userEvent.keyboard('{End}')
+    expect(screen.getByRole('tab', { name: 'last' })).toHaveProperty(
+      'ariaSelected',
+      'true'
+    )
+    expect(screen.getByRole('tab', { name: 'last' })).toHaveFocus()
+
+    await userEvent.keyboard('{ArrowLeft}')
+    expect(screen.getByRole('tab', { name: 'middle' })).toHaveProperty(
+      'ariaSelected',
+      'true'
+    )
+    expect(screen.getByRole('tab', { name: 'middle' })).toHaveFocus()
+    expect(screen.getByRole('tab', { name: 'first' })).toHaveAttribute(
+      'tabindex',
+      '-1'
+    )
   })
 })
