@@ -132,6 +132,19 @@
                         "title": "Birthdate",
                         "type": "string"
                     },
+                    "city": {
+                        "anyOf": [
+                            {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "City"
+                    },
                     "email": {
                         "format": "email",
                         "title": "Email",
@@ -164,6 +177,19 @@
                     "password": {
                         "title": "Password",
                         "type": "string"
+                    },
+                    "postalCode": {
+                        "anyOf": [
+                            {
+                                "pattern": "^\\d{5}$",
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Postalcode"
                     },
                     "token": {
                         "title": "Token",
@@ -8106,6 +8132,7 @@
                         "type": "string"
                     },
                     "city": {
+                        "minLength": 1,
                         "title": "City",
                         "type": "string"
                     },
@@ -8130,6 +8157,7 @@
                         "title": "Phonenumber"
                     },
                     "postalCode": {
+                        "pattern": "^\\d{5}$",
                         "title": "Postalcode",
                         "type": "string"
                     },
@@ -8612,6 +8640,19 @@
                         "title": "Birthdate",
                         "type": "string"
                     },
+                    "city": {
+                        "anyOf": [
+                            {
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "City"
+                    },
                     "firebasePseudoId": {
                         "anyOf": [
                             {
@@ -8635,6 +8676,19 @@
                         ],
                         "default": false,
                         "title": "Marketingemailsubscription"
+                    },
+                    "postalCode": {
+                        "anyOf": [
+                            {
+                                "pattern": "^\\d{5}$",
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Postalcode"
                     },
                     "token": {
                         "title": "Token",

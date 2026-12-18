@@ -115,10 +115,16 @@ def create_account(
     sso_provider: str | None = None,
     sso_user_id: str | None = None,
     sso_extra_data: dict | None = None,
+    postal_code: str | None = None,
+    city: str | None = None,
 ) -> models.User:
     email = email_utils.sanitize_email(email)
     if users_repository.find_user_by_email(email):
         raise exceptions.UserAlreadyExistsException()
+
+    department_code = None
+    if postal_code:
+        department_code = postal_code_utils.PostalCode(postal_code).get_departement_code()
 
     user = models.User(
         email=email,
@@ -129,6 +135,9 @@ def create_account(
         ),
         phoneNumber=phone_number,
         lastConnectionDate=date_utils.get_naive_utc_now(),
+        departementCode=department_code,
+        city=city,
+        postalCode=postal_code,
     )
 
     if not user.age or user.age < constants.ACCOUNT_CREATION_MINIMUM_AGE:

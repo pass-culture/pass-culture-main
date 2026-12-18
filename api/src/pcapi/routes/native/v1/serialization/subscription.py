@@ -8,6 +8,8 @@ from pcapi.core.subscription import utils as subscription_utils
 from pcapi.core.users import models as users_models
 from pcapi.routes.serialization import HttpBodyModel
 from pcapi.routes.serialization import HttpQueryParamsModel
+from pcapi.serialization.common_models import City
+from pcapi.serialization.common_models import PostalCode
 
 
 logger = logging.getLogger(__name__)
@@ -16,10 +18,10 @@ logger = logging.getLogger(__name__)
 class ProfileUpdateRequest(HttpQueryParamsModel):
     activity_id: profile_options.ActivityIdEnum
     address: str
-    city: str
+    city: City
     first_name: str
     last_name: str
-    postal_code: str
+    postal_code: PostalCode
     phone_number: str | None = None
     school_type_id: profile_options.SchoolTypeIdEnum | None = None
 
@@ -29,22 +31,10 @@ class ProfileUpdateRequest(HttpQueryParamsModel):
         subscription_utils.validate_name(v)
         return v
 
-    @pydantic_v2.field_validator("city", mode="after")
-    @classmethod
-    def city_must_be_valid(cls, v: str) -> str:
-        subscription_utils.validate_city(v)
-        return v
-
     @pydantic_v2.field_validator("address", mode="after")
     @classmethod
     def address_must_be_valid(cls, v: str) -> str:
         subscription_utils.validate_address(v)
-        return v
-
-    @pydantic_v2.field_validator("postal_code", mode="after")
-    @classmethod
-    def postal_code_must_be_valid(cls, v: str) -> str:
-        subscription_utils.validate_postal_code(v)
         return v
 
 

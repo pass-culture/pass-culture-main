@@ -54,19 +54,6 @@ def validate_address(address: str) -> None:
             raise ValueError("L'adresse doit contenir des caractères alphanumériques")
 
 
-def validate_city(city: str) -> None:
-    validate_not_empty(city, "city")
-    if not is_latin(city, accepted_chars=ACCEPTED_CHARS_FOR_CITY):
-        logger.info("Invalid value for field city: %s", city)
-        raise ValueError("Le champ city doit contenir des caractères latins")
-
-
-def validate_postal_code(postal_code: str) -> None:
-    if not re.match(r"^\d{5}$", postal_code):
-        logger.info("Invalid value for field postal_code: %s", postal_code)
-        raise ValueError("Le code postal doit contenir 5 caractères numériques")
-
-
 def validate_country_cog_code(country_cog_code: str) -> None:
     if country_cog_code not in INSEE_COUNTRIES_CODE_SET:
         logger.info("Invalid value for field country_cog_code: %s", country_cog_code)

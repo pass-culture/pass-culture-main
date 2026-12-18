@@ -855,6 +855,8 @@ class AccountCreationTest:
             "token": "gnagna",
             "marketingEmailSubscription": True,
             "firebasePseudoId": "firebase_pseudo_id",
+            "city": "Marseille",
+            "postalCode": "13001",
         }
 
         expected_num_queries = 1  # user
@@ -875,6 +877,9 @@ class AccountCreationTest:
         assert user.isEmailValidated is False
         assert user.checkPassword(data["password"])
         assert user.externalIds == {"firebase_pseudo_id": "firebase_pseudo_id"}
+        assert user.city == "Marseille"
+        assert user.postalCode == "13001"
+        assert user.departementCode == "13"
 
         mocked_check_recaptcha_token_is_valid.assert_called()
         assert len(mails_testing.outbox) == 1
@@ -1082,6 +1087,8 @@ class AccountCreationWithSSOTest:
                 "token": "recaptcha token",
                 "marketingEmailSubscription": True,
                 "firebasePseudoId": "firebase_pseudo_id",
+                "city": "Joué-sur-Erdre",
+                "postalCode": "44440",
             },
         )
 
@@ -1097,6 +1104,9 @@ class AccountCreationWithSSOTest:
         assert user.isEmailValidated
         assert user.password is None
         assert user.externalIds == {"firebase_pseudo_id": "firebase_pseudo_id"}
+        assert user.city == "Joué-sur-Erdre"
+        assert user.postalCode == "44440"
+        assert user.departementCode == "44"
 
         mocked_check_recaptcha_token_is_valid.assert_called()
         assert len(mails_testing.outbox) == 0  # no email verification
