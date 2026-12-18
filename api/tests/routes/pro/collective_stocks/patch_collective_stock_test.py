@@ -576,6 +576,7 @@ class Return400Test:
         num_queries += 1  # load collectiveAdditionalFees
         num_queries += 1  # ensure the offerer is VALIDATED
         num_queries += 1  # check the number of existing stock for the offer id
+        num_queries += 3  # select for update collective_stock and collective_bookings and additional fees
         num_queries += 1  # find education year for start date
         num_queries += 1  # find education year for end date
         num_queries += 1  # rollback
@@ -620,6 +621,7 @@ class Return400Test:
         num_queries += 1  # load collectiveAdditionalFees
         num_queries += 1  # load existing offerer
         num_queries += 1  # ensure the offerer is VALIDATED
+        num_queries += 3  # select for update collective_stock and collective_bookings and additional fees
         num_queries += 1  # find education year for start date
         num_queries += 1  # rollback
         num_queries += 1  # rollback
@@ -664,6 +666,7 @@ class Return400Test:
         num_queries += 1  # load collectiveAdditionalFees
         num_queries += 1  # load existing offerer
         num_queries += 1  # ensure the offerer is VALIDATED
+        num_queries += 3  # select for update collective_stock and collective_bookings and additional fees
         num_queries += 1  # find education year for start date
         num_queries += 1  # find education year for end date
         num_queries += 1  # rollback
