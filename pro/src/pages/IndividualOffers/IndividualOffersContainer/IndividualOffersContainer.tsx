@@ -3,11 +3,14 @@ import { ensureSelectedPartnerVenue } from 'commons/store/user/selectors'
 import { Button } from 'design-system/Button/Button'
 import {
   ButtonColor,
-  ButtonSize,
   ButtonVariant,
   IconPositionEnum,
 } from 'design-system/Button/types'
 import { SearchInput } from 'design-system/SearchInput/SearchInput'
+import {
+  ToggleButtonGroup,
+  type ToggleElementProps,
+} from 'pages/Homepage/components/StatsCard/components/ToggleButtonGroup/ToggleButtonGroup'
 import {
   DEFAULT_SEARCH_FILTERS,
   DEFAULT_SEARCH_FILTERS_AS_RECORD,
@@ -24,7 +27,6 @@ import useSWR from 'swr'
 import { Tabs } from 'ui-kit/Tabs/Tabs'
 
 import { isEqual } from '@/commons/utils/isEqual'
-import fullCheckIcon from '@/icons/full-check.svg'
 import fullDownIcon from '@/icons/full-down.svg'
 import fullMoreIcon from '@/icons/full-more.svg'
 import fullUpIcon from '@/icons/full-up.svg'
@@ -133,6 +135,7 @@ export const IndividualOffersContainer = (): JSX.Element => {
   const [initialEventsCount, setInitialEventsCount] =
     useState<OffersCountResponseModel | null>(null)
   const [nameOrEan, setNameOrEan] = useState<string | null>(null)
+  const tableContainerId = useId()
 
   const searchButtonId = useId()
   const { query, key } = countOffersQueryAndKey({
@@ -210,6 +213,25 @@ export const IndividualOffersContainer = (): JSX.Element => {
     setEventsCount(null)
   }
 
+  const publishedButton: ToggleElementProps = {
+    id: 'published',
+    label: `Publiées${publishedCount}`,
+    handleClick: () => setSelectedStatus('published'),
+    controls: tableContainerId,
+  }
+  const pendingButton: ToggleElementProps = {
+    id: 'pending',
+    label: `En attente${pendingCount}`,
+    handleClick: () => setSelectedStatus('pending'),
+    controls: tableContainerId,
+  }
+  const archivedButton: ToggleElementProps = {
+    id: 'archived',
+    label: `Archivées${archivedCount}`,
+    handleClick: () => setSelectedStatus('archived'),
+    controls: tableContainerId,
+  }
+
   return (
     <div>
       <output aria-live="polite" className={styles['visually-hidden']}>
@@ -260,56 +282,9 @@ export const IndividualOffersContainer = (): JSX.Element => {
 
       <div className={styles['offers-table-header']}>
         <div className={styles['offers-table-statuses']}>
-          <Button
-            label={`Publiées${publishedCount}`}
-            color={
-              selectedStatus === 'published'
-                ? ButtonColor.BRAND
-                : ButtonColor.NEUTRAL
-            }
-            variant={
-              selectedStatus === 'published'
-                ? ButtonVariant.SECONDARY
-                : ButtonVariant.TERTIARY
-            }
-            size={ButtonSize.SMALL}
-            icon={selectedStatus === 'published' ? fullCheckIcon : undefined}
-            onClick={() => setSelectedStatus('published')}
-            aria-pressed={selectedStatus === 'published'}
-          />
-          <Button
-            label={`En attente${pendingCount}`}
-            color={
-              selectedStatus === 'pending'
-                ? ButtonColor.BRAND
-                : ButtonColor.NEUTRAL
-            }
-            variant={
-              selectedStatus === 'pending'
-                ? ButtonVariant.SECONDARY
-                : ButtonVariant.TERTIARY
-            }
-            size={ButtonSize.SMALL}
-            icon={selectedStatus === 'pending' ? fullCheckIcon : undefined}
-            onClick={() => setSelectedStatus('pending')}
-            aria-pressed={selectedStatus === 'pending'}
-          />
-          <Button
-            label={`Archivées${archivedCount}`}
-            color={
-              selectedStatus === 'archived'
-                ? ButtonColor.BRAND
-                : ButtonColor.NEUTRAL
-            }
-            variant={
-              selectedStatus === 'archived'
-                ? ButtonVariant.SECONDARY
-                : ButtonVariant.TERTIARY
-            }
-            size={ButtonSize.SMALL}
-            icon={selectedStatus === 'archived' ? fullCheckIcon : undefined}
-            onClick={() => setSelectedStatus('archived')}
-            aria-pressed={selectedStatus === 'archived'}
+          <ToggleButtonGroup
+            items={[publishedButton, pendingButton, archivedButton]}
+            initialSelectedId={'published'}
           />
         </div>
         <div className={styles['offers-table-header-actions']}>
@@ -353,7 +328,7 @@ export const IndividualOffersContainer = (): JSX.Element => {
           />
         </div>
       </div>
-      <div className={styles['offers-table-accordions']}>
+      <div className={styles['offers-table-accordions']} id={tableContainerId}>
         {!countQuery.isLoading &&
           countQuery.data &&
           selectedStatus === 'published' && (
