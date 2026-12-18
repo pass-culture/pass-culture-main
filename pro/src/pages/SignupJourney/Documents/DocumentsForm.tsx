@@ -12,6 +12,7 @@ import { ButtonVariant } from '@/design-system/Button/types'
 import { FilesUpload } from '@/design-system/FilesUpload/FilesUpload'
 
 import commonStyles from '../SignupJourney.module.scss'
+import { useSignupJourneyContext } from '../SignupJourneyContext'
 
 type DocumentsFormProps = {
   mandatoryEligibilityDocuments: EligibilityDocument[]
@@ -33,6 +34,7 @@ export const DocumentsForm = ({
   onSubmit,
 }: Readonly<DocumentsFormProps>): JSX.Element => {
   const { logEvent } = useAnalytics()
+  const { setDocument } = useSignupJourneyContext()
 
   const {
     handleSubmit,
@@ -61,6 +63,10 @@ export const DocumentsForm = ({
         render={({ field, fieldState }) => (
           <FilesUpload
             {...field}
+            onChange={(files: File[]) => {
+              setDocument(EligibilityDocument.DIPLOMAS, files)
+              return field.onChange(files)
+            }}
             label="Diplomas"
             description="Pour expliquer ce que vous souhaitez proposer"
             error={fieldState.error?.message}
@@ -78,6 +84,10 @@ export const DocumentsForm = ({
         render={({ field, fieldState }) => (
           <FilesUpload
             {...field}
+            onChange={(files: File[]) => {
+              setDocument(EligibilityDocument.CRIMINAL_RECORDS, files)
+              return field.onChange(files)
+            }}
             label="Criminal records"
             description="Pour expliquer ce que vous souhaitez proposer"
             error={fieldState.error?.message}
@@ -95,6 +105,10 @@ export const DocumentsForm = ({
         render={({ field, fieldState }) => (
           <FilesUpload
             {...field}
+            onChange={(files: File[]) => {
+              setDocument(EligibilityDocument.SHOP_PICTURES, files)
+              return field.onChange(files)
+            }}
             label="Shop pictures"
             description="Pour expliquer ce que vous souhaitez proposer"
             error={fieldState.error?.message}

@@ -8,10 +8,7 @@ import { noop } from '@/commons/utils/noop'
 import { renderWithProviders } from '@/commons/utils/renderWithProviders'
 import { SnackBarContainer } from '@/components/SnackBarContainer/SnackBarContainer'
 
-import {
-  DEFAULT_DOCUMENTS_PAYLOAD,
-  DEFAULT_OFFERER_FORM_VALUES,
-} from './constants'
+import { DEFAULT_OFFERER_FORM_VALUES } from './constants'
 import { Component as SignupJourney } from './SignupJourney'
 import {
   SignupJourneyContext,
@@ -70,8 +67,8 @@ describe('SignupJourney', () => {
       setOfferer: () => {},
       initialAddress: null,
       setInitialAddress: noop,
-      documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
-      addFiles: noop,
+      documents: {},
+      setDocument: noop,
     }
   })
   it('should render without accessibility violations', async () => {

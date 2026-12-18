@@ -10,10 +10,7 @@ import { noop } from '@/commons/utils/noop'
 import { renderWithProviders } from '@/commons/utils/renderWithProviders'
 import { Button } from '@/design-system/Button/Button'
 
-import {
-  DEFAULT_DOCUMENTS_PAYLOAD,
-  DEFAULT_OFFERER_FORM_VALUES,
-} from '../constants'
+import { DEFAULT_OFFERER_FORM_VALUES } from '../constants'
 import {
   type Offerer,
   SignupJourneyContext,
@@ -134,8 +131,8 @@ describe('OffererAuthenticationForm', () => {
       setOfferer: () => {},
       initialAddress: null,
       setInitialAddress: noop,
-      documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
-      addFiles: noop,
+      documents: {},
+      setDocument: noop,
     }
   })
 

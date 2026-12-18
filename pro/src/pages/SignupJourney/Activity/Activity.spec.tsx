@@ -17,7 +17,6 @@ import { SnackBarContainer } from '@/components/SnackBarContainer/SnackBarContai
 import {
   DEFAULT_ACTIVITY_VALUES,
   DEFAULT_ADDRESS_FORM_VALUES,
-  DEFAULT_DOCUMENTS_PAYLOAD,
   DEFAULT_OFFERER_FORM_VALUES,
 } from '../constants'
 import {
@@ -140,8 +139,8 @@ describe('screens:SignupJourney::Activity', () => {
       setOfferer: () => {},
       initialAddress,
       setInitialAddress: noop,
-      documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
-      addFiles: noop,
+      documents: {},
+      setDocument: noop,
     }
   })
 

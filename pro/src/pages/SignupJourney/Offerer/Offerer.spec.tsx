@@ -10,14 +10,12 @@ import * as getSiretData from '@/commons/core/Venue/utils/getSiretData'
 import { sharedCurrentUserFactory } from '@/commons/utils/factories/storeFactories'
 import { structureDataBodyModelFactory } from '@/commons/utils/factories/userOfferersFactories'
 import { LOCAL_STORAGE_KEY } from '@/commons/utils/localStorageManager'
+import { noop } from '@/commons/utils/noop'
 import { renderWithProviders } from '@/commons/utils/renderWithProviders'
 import { SnackBarContainer } from '@/components/SnackBarContainer/SnackBarContainer'
 
 import { ApiError } from 'apiClient/compat'
-import {
-  DEFAULT_DOCUMENTS_PAYLOAD,
-  DEFAULT_OFFERER_FORM_VALUES,
-} from '../constants'
+import { DEFAULT_OFFERER_FORM_VALUES } from '../constants'
 import {
   SignupJourneyContext,
   SignupJourneyContextProvider,
@@ -171,8 +169,8 @@ describe('Offerer', () => {
       setOfferer: mockSetOfferer,
       initialAddress: null,
       setInitialAddress: mockSetInitialAddress,
-      documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
-      addFiles: () => {},
+      documents: {},
+      setDocument: noop,
     }
 
     vi.spyOn(api, 'getVenuesOfOffererFromSiret').mockResolvedValue({

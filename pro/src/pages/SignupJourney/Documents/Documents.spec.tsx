@@ -15,7 +15,6 @@ import { SnackBarContainer } from '@/components/SnackBarContainer/SnackBarContai
 
 import {
   DEFAULT_ACTIVITY_VALUES,
-  DEFAULT_DOCUMENTS_PAYLOAD,
   DEFAULT_OFFERER_FORM_VALUES,
 } from '../constants'
 import {
@@ -32,7 +31,7 @@ vi.mock('@/apiClient/api', () => ({
   },
 }))
 
-const addFiles = vi.fn()
+const setDocument = vi.fn()
 const contextValue: SignupJourneyContextValues = {
   activity: {
     ...DEFAULT_ACTIVITY_VALUES,
@@ -44,12 +43,12 @@ const contextValue: SignupJourneyContextValues = {
     siret: '12345678901234',
     isOpenToPublic: 'true',
   },
-  documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
+  documents: {},
   initialAddress: null,
   setActivity: noop,
   setOfferer: noop,
   setInitialAddress: noop,
-  addFiles,
+  setDocument,
 }
 
 const renderDocuments = (overrides: Partial<SignupJourneyContextValues> = {}) =>
@@ -62,7 +61,7 @@ const renderDocuments = (overrides: Partial<SignupJourneyContextValues> = {}) =>
 
 const submitDocuments = async () => {
   const inputs = await screen.findAllByLabelText(
-    /Une description détaillée de vos offres/
+    /Diplomas|Criminal records|Shop pictures/
   )
   const files = ['diploma.pdf', 'record.pdf', 'picture.pdf'].map(
     (name) => new File(['content'], name, { type: 'application/pdf' })
@@ -171,18 +170,17 @@ describe('<Documents />', () => {
     await waitFor(() =>
       expect(api.uploadEligibiliyDocuments).toHaveBeenCalledOnce()
     )
-    expect(addFiles).toHaveBeenCalledTimes(3)
-    expect(addFiles).toHaveBeenCalledWith(
-      [diploma],
-      EligibilityDocument.DIPLOMAS
+    expect(setDocument).toHaveBeenCalledTimes(3)
+    expect(setDocument).toHaveBeenCalledWith(EligibilityDocument.DIPLOMAS, [
+      diploma,
+    ])
+    expect(setDocument).toHaveBeenCalledWith(
+      EligibilityDocument.CRIMINAL_RECORDS,
+      [record]
     )
-    expect(addFiles).toHaveBeenCalledWith(
-      [record],
-      EligibilityDocument.CRIMINAL_RECORDS
-    )
-    expect(addFiles).toHaveBeenCalledWith(
-      [picture],
-      EligibilityDocument.SHOP_PICTURES
+    expect(setDocument).toHaveBeenCalledWith(
+      EligibilityDocument.SHOP_PICTURES,
+      [picture]
     )
   })
 
@@ -219,7 +217,7 @@ describe('<Documents />', () => {
 
     await waitFor(() =>
       expect(
-        screen.getAllByLabelText(/Une description détaillée de vos offres/)[0]
+        screen.getAllByLabelText(/Diplomas|Criminal records|Shop pictures/)[0]
       ).toHaveAttribute('aria-invalid', 'true')
     )
     expect(screen.getAllByText('Document invalide').length).toBeGreaterThan(0)

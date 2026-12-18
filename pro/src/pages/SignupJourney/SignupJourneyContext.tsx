@@ -14,7 +14,6 @@ import {
   type EligibilityDocument,
   Target,
   TargetAudience,
-  type UploadEligibiliyDocumentsPayload,
 } from '@/apiClient/v1'
 import { noop } from '@/commons/utils/noop'
 import {
@@ -30,7 +29,6 @@ import type { OffererAuthenticationFormValues } from './Authentication/OffererAu
 import {
   DEFAULT_ACTIVITY_VALUES,
   DEFAULT_ADDRESS_FORM_VALUES,
-  DEFAULT_DOCUMENTS_PAYLOAD,
   DEFAULT_OFFERER_FORM_VALUES,
 } from './constants'
 import {
@@ -72,22 +70,22 @@ export interface SignupJourneyContextValues {
   activity: ActivityContext | null
   offerer: Offerer | null
   initialAddress: InitialAddress | null
-  documentsPayload: Omit<UploadEligibiliyDocumentsPayload, 'venueId'>
+  documents: Partial<Record<EligibilityDocument, File[]>>
   setActivity: (activityFormValues: ActivityContext | null) => void
   setOfferer: (offererFormValues: Offerer | null) => void
   setInitialAddress: (address: InitialAddress | null) => void
-  addFiles: (files: File[], document: EligibilityDocument) => void
+  setDocument: (document: EligibilityDocument, files: File[]) => void
 }
 
 export const SignupJourneyContext = createContext<SignupJourneyContextValues>({
   activity: null,
   offerer: null,
   initialAddress: null,
-  documentsPayload: DEFAULT_DOCUMENTS_PAYLOAD,
+  documents: {},
   setActivity: () => noop,
   setOfferer: () => noop,
   setInitialAddress: () => noop,
-  addFiles: () => noop,
+  setDocument: () => noop,
 })
 
 export const useSignupJourneyContext = () => {
@@ -197,19 +195,15 @@ export function SignupJourneyContextProvider({
     initialValues.address
   )
 
-  const [documentsPayload, setDocumentsPayload] = useState<
-    Omit<UploadEligibiliyDocumentsPayload, 'venueId'>
-  >(DEFAULT_DOCUMENTS_PAYLOAD)
+  const [documents, setDocuments] = useState<
+    Partial<Record<EligibilityDocument, File[]>>
+  >({})
 
-  const addFiles = useCallback(
-    (files: File[], document: EligibilityDocument) => {
-      setDocumentsPayload((previousDocPayload) => ({
+  const setDocument = useCallback(
+    (documentType: EligibilityDocument, files: File[]) => {
+      setDocuments((previousDocPayload) => ({
         ...previousDocPayload,
-        documentTypes: [
-          ...previousDocPayload.documentTypes,
-          ...new Array(files.length).fill(document),
-        ],
-        files: [...previousDocPayload.files, ...files],
+        [documentType]: files,
       }))
     },
     []
@@ -223,10 +217,10 @@ export function SignupJourneyContextProvider({
       setOfferer,
       initialAddress,
       setInitialAddress,
-      addFiles,
-      documentsPayload,
+      setDocument,
+      documents,
     }),
-    [activity, offerer, initialAddress, documentsPayload, addFiles]
+    [activity, offerer, initialAddress, documents, setDocument]
   )
 
   return (

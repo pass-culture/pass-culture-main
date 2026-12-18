@@ -31,8 +31,7 @@ function targetAudiencesToTargets(targets?: Target | null): TargetAudience[] {
 
 export const Documents = (): JSX.Element => {
   const snackBar = useSnackBar()
-  const { addFiles, documentsPayload, activity, offerer } =
-    useSignupJourneyContext()
+  const { documents, activity, offerer } = useSignupJourneyContext()
 
   const {
     data: { eligibilityDocuments },
@@ -58,14 +57,28 @@ export const Documents = (): JSX.Element => {
     return <Spinner />
   }
 
-  const onSubmit = async (docs: Record<EligibilityDocument, File[]>) => {
+  const onSubmit = async () => {
     try {
-      objectEntries(docs).forEach(([document, files]) => {
-        addFiles(Array.isArray(files) ? files : [files], document)
-      })
+      const payload = objectEntries(documents).reduce<{
+        documentTypes: EligibilityDocument[]
+        files: File[]
+      }>(
+        (acc, [documentType, files]) => {
+          if (!files) return acc
+
+          return {
+            documentTypes: [
+              ...acc.documentTypes,
+              ...files.map(() => documentType),
+            ],
+            files: [...acc.files, ...files],
+          }
+        },
+        { documentTypes: [], files: [] }
+      )
       await api.uploadEligibiliyDocuments({
         body: {
-          ...documentsPayload,
+          ...payload,
           venueId: 1,
         },
       })

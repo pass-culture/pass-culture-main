@@ -36,7 +36,7 @@ const renderDocumentsForm = () =>
 
 const uploadDocuments = async () => {
   const inputs = screen.getAllByLabelText(
-    /Une description détaillée de vos offres/
+    /Diplomas|Criminal records|Shop pictures/
   )
   const diplomas = new File(['diploma'], 'diploma.pdf', {
     type: 'application/pdf',
@@ -85,7 +85,7 @@ describe('<DocumentsForm />', () => {
 
     await waitFor(() => {
       for (const input of screen.getAllByLabelText(
-        /Une description détaillée de vos offres/
+        /Diplomas|Criminal records|Shop pictures/
       )) {
         expect(input).toHaveAttribute('aria-invalid', 'true')
       }
@@ -131,7 +131,7 @@ describe('<DocumentsForm />', () => {
       (await screen.findAllByText('Document invalide')).length
     ).toBeGreaterThan(0)
     expect(
-      screen.getAllByLabelText(/Une description détaillée de vos offres/)[0]
+      screen.getAllByLabelText(/Diplomas|Criminal records|Shop pictures/)[0]
     ).toHaveAttribute('aria-invalid', 'true')
   })
 
