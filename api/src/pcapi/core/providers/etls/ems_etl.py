@@ -13,8 +13,8 @@ from pcapi.utils.transaction_manager import atomic
 from .cinema_etl_template import CinemaETLProcessTemplate
 from .cinema_etl_template import ETLStopProcessException
 from .cinema_etl_template import LoadableMovie
-from .cinema_etl_template import ShowFeatures
 from .cinema_etl_template import ShowStockData
+from .constants import ShowFeatures
 
 
 logger = logging.getLogger(__name__)

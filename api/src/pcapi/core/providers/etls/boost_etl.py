@@ -9,8 +9,8 @@ from pcapi.core.providers.clients.boost_client import get_pcu_pricing_if_exists
 
 from .cinema_etl_template import CinemaETLProcessTemplate
 from .cinema_etl_template import LoadableMovie
-from .cinema_etl_template import ShowFeatures
 from .cinema_etl_template import ShowStockData
+from .constants import ShowFeatures
 
 
 logger = logging.getLogger(__name__)
