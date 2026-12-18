@@ -2,6 +2,12 @@
 # which will be automatically inherited by all the env-specific `mise.*.toml` config.
 # In the meantime, it's opt-in only: `MISE_ENV=main-pilot mise [command]`.
 
+# There are a few macOS-specific envs that would also impact users using other OSes, namely PATH and LIBRARY_PATH.
+# The cleanest solution is to move those macOS envs into a `mise.macos.toml`
+# which is auto-loaded when `auto_env = true` in a `.miserc.toml`.
+# https://mise.jdx.dev/configuration/settings.html#auto_env
+# Planned for PC-44406.
+
 min_version = "2026.11.16"
 
 [settings]
@@ -24,8 +30,35 @@ python = "3.13.18"
 uv = "0.13.5"
 
 [env]
+# psycopg2
+_.path = ["{{ system_brew_prefix }}/opt/libpq/bin", "{{ system_brew_prefix }}/opt/libxmlsec1/bin"]
 # https://mise.jdx.dev/environments/#env-python-venv
 _.python.venv = { path = "api/.venv", create = true }
+# psycopg2
+LIBRARY_PATH = "{{ system_brew_prefix }}/lib"
 # https://docs.astral.sh/uv/reference/environment/
 UV_PYTHON = { value = "{% if tools.python is defined %}{{ tools.python.path }}{% endif %}", tools = true }
 UV_PYTHON_DOWNLOADS = "never"
+# weasyprint
+DYLD_FALLBACK_LIBRARY_PATH = "/opt/homebrew/lib"
+
+[bootstrap.packages]
+# gcloud
+"brew:python@3.14" = { os = ["macos"] }
+# psycopg2
+"apt:gcc" = { os = ["linux"] }
+"apt:libc6-dev" = { os = ["linux"] }
+"apt:libpq-dev" = { os = ["linux"] }
+"brew:libpq" = { os = ["macos"] }
+# pysaml2
+"apt:xmlsec1" = { os = ["linux"] }
+"brew:libxmlsec1" = { os = ["macos"] }
+# weasyprint (https://doc.courtbouillon.org/weasyprint/stable/first_steps.html#installation)
+"apt:libpango-1.0-0" = { os = ["linux"] }
+"apt:libpangoft2-1.0-0" = { os = ["linux"] }
+"apt:libharfbuzz0b" = { os = ["linux"] }
+"apt:libharfbuzz-subset0" = { os = ["linux"] }
+"brew:pango" = { os = ["macos"] }
+
+[bootstrap.macos]
+command_line_tools = true
