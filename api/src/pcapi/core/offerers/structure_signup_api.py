@@ -5,8 +5,14 @@ from dataclasses import dataclass
 from urllib.parse import urlencode
 
 from pcapi import settings
+from pcapi.core.object_storage import store_public_object
 from pcapi.core.offerers import models as offerers_models
+from pcapi.models import db
+from pcapi.utils.date import get_naive_utc_now
 
+
+if typing.TYPE_CHECKING:
+    from pcapi.routes.serialization.sirene_serialize import DocumentResult
 
 # APE is "Activité Principale Exercée"
 # structures with an APE not in this list will have an additional warning
@@ -188,3 +194,46 @@ def build_signup_structure_params(structure_simulation_info: offerers_models.Str
 def build_signup_link(structure_simulation_info: offerers_models.StructureSimulationInfo) -> str:
     encoded_params = build_signup_structure_params(structure_simulation_info)
     return f"{settings.PRO_URL}/inscription/compte/creation?{encoded_params}"
+
+
+def save_venue_eligibility_documents(venueId: int, document_results: list["DocumentResult"]) -> None:
+    now = get_naive_utc_now()
+
+    for document_result in document_results:
+        document = offerers_models.VenueEligibilityDocument(
+            venueId=venueId,
+            type=document_result.type,
+            status=offerers_models.EligibilityDocumentStatus.PROVIDED,
+            refusalReason=None,
+            name=None,
+            comment=None,
+            dateProvided=now,
+            dateRequested=None,
+        )
+        db.session.add(document)
+
+        for file_result in document_result.file_results:
+            # temporary object id until we implement the real storage
+            object_id = f"{now.isoformat()}_{document_result.type}_{file_result.sanitized_file_name}"
+
+            document_file = offerers_models.VenueEligibilityDocumentFile(
+                document=document,
+                objectId=object_id,
+                metaData=offerers_models.VenueEligibilityDocumentFileMetadata(
+                    name=file_result.sanitized_file_name,
+                    mimetype=file_result.mimetype,
+                    size=len(file_result.content),
+                ),
+            )
+            db.session.add(document_file)
+
+            # for now store the file in file system when in dev env
+            if settings.IS_DEV:
+                store_public_object(
+                    folder="venue_eligibility",
+                    object_id=object_id,
+                    blob=file_result.content,
+                    content_type=file_result.mimetype,
+                )
+
+        db.session.flush()
