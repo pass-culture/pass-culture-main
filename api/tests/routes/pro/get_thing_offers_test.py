@@ -6,6 +6,7 @@ import pcapi.core.offerers.factories as offerers_factories
 import pcapi.core.offers.factories as offers_factories
 import pcapi.core.users.factories as users_factories
 from pcapi.core import testing
+from pcapi.core.nature_format_domain import nature_format_domain as nfd
 from pcapi.core.offers import repository as offers_repository
 from pcapi.models.offer_mixin import OfferStatus
 from pcapi.routes.serialization import offers_serialize
@@ -37,7 +38,9 @@ class Returns200Test:
 
     def test_returns_thing_offers_of_the_venue(self, client):
         pro, venue = _create_pro_with_venue()
-        offer = offers_factories.ThingOfferFactory(venue=venue, name="Le Petit Prince")
+        offer = offers_factories.ThingOfferFactory(
+            venue=venue, name="Le Petit Prince", nature=nfd.NatureEnum.BIEN, format=nfd.FormatEnum.LIVRE_PAPIER
+        )
         offers_factories.ThingStockFactory(offer=offer, quantity=10, dnBookedQuantity=3)
         offers_factories.ThingStockFactory(offer=offer, quantity=5, dnBookedQuantity=1)
         offers_factories.ThingStockFactory(offer=offer, dnBookedQuantity=2, isSoftDeleted=True)
@@ -57,6 +60,8 @@ class Returns200Test:
                     "name": "Le Petit Prince",
                     "thumbUrl": None,
                     "productId": None,
+                    "nature": "BIEN",
+                    "format": "LIVRE_PAPIER",
                     "isHeadlineOffer": False,
                     "remainingQuantity": 11,
                     "bookingsCount": 6,

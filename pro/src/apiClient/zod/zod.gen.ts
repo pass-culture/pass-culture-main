@@ -1704,25 +1704,6 @@ export const zLocationResponseModelV2 = z.object({
 });
 
 /**
- * EventOfferResponseModel
- */
-export const zEventOfferResponseModel = z.object({
-    bookingsCount: z.int(),
-    firstBeginningDate: z.iso.date().nullable(),
-    id: z.int(),
-    isHeadlineOffer: z.boolean(),
-    lastBeginningDate: z.iso.date().nullable(),
-    location: zLocationResponseModelV2.nullable(),
-    name: z.string(),
-    productId: z.int().nullable(),
-    remainingQuantity: z.union([
-        z.int(),
-        z.literal('unlimited')
-    ]),
-    thumbUrl: z.string().nullable()
-});
-
-/**
  * GetCollectiveOfferLocationModel
  */
 export const zGetCollectiveOfferLocationModel = z.object({
@@ -1770,16 +1751,6 @@ export const zListCollectiveOfferTemplatesResponseModel = z.array(zCollectiveOff
  * ListCollectiveOffersResponseModel
  */
 export const zListCollectiveOffersResponseModel = z.array(zCollectiveOfferResponseModel);
-
-/**
- * ListEventOffersResponseModel
- */
-export const zListEventOffersResponseModel = z.object({
-    nextCursor: z.string().nullable(),
-    offers: z.array(zEventOfferResponseModel),
-    total: z.int(),
-    totalIsCapped: z.boolean()
-});
 
 /**
  * LoginUserBodyModel
@@ -1854,11 +1825,42 @@ export const zNatureEnum = z.enum([
 ]);
 
 /**
+ * EventOfferResponseModel
+ */
+export const zEventOfferResponseModel = z.object({
+    bookingsCount: z.int(),
+    firstBeginningDate: z.iso.date().nullable(),
+    format: zFormatEnum.nullable(),
+    id: z.int(),
+    isHeadlineOffer: z.boolean(),
+    lastBeginningDate: z.iso.date().nullable(),
+    location: zLocationResponseModelV2.nullable(),
+    name: z.string(),
+    nature: zNatureEnum.nullable(),
+    productId: z.int().nullable(),
+    remainingQuantity: z.union([
+        z.int(),
+        z.literal('unlimited')
+    ]),
+    thumbUrl: z.string().nullable()
+});
+
+/**
  * GetCapabilitiesQueryModel
  */
 export const zGetCapabilitiesQueryModel = z.object({
     format: zFormatEnum,
     nature: zNatureEnum
+});
+
+/**
+ * ListEventOffersResponseModel
+ */
+export const zListEventOffersResponseModel = z.object({
+    nextCursor: z.string().nullable(),
+    offers: z.array(zEventOfferResponseModel),
+    total: z.int(),
+    totalIsCapped: z.boolean()
 });
 
 /**
@@ -3037,9 +3039,11 @@ export const zSignupSimulationSummaryPayload = z.object({
  */
 export const zThingOfferResponseModel = z.object({
     bookingsCount: z.int(),
+    format: zFormatEnum.nullable(),
     id: z.int(),
     isHeadlineOffer: z.boolean(),
     name: z.string(),
+    nature: zNatureEnum.nullable(),
     productId: z.int().nullable(),
     remainingQuantity: z.union([
         z.int(),
