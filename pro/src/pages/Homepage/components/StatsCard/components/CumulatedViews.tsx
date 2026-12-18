@@ -131,7 +131,7 @@ export const CumulatedViews = ({ periodStats }: CumulatedViewsProps) => {
   }
   return (
     <div className={styles['cumulated-views']}>
-      <ToggleButtonGroup left={left} right={right} selected="left" />
+      <ToggleButtonGroup items={[left, right]} initialSelectedId={left.id} />
       {selectedTab === 'chart' && (
         <div
           className={styles['chart']}

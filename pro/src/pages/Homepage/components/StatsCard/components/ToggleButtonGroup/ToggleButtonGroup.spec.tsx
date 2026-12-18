@@ -14,25 +14,27 @@ import {
 const mockLeftClick = vi.fn()
 const mockRightClick = vi.fn()
 const defaultProps: ToggleButtonGroupProps = {
-  left: {
-    id: 'left',
-    label: 'left',
-    icon: undefined,
-    iconAlt: undefined,
-    selected: undefined,
-    handleClick: mockLeftClick,
-    controls: 'form',
-  },
-  right: {
-    id: 'right',
-    label: 'right',
-    icon: undefined,
-    iconAlt: undefined,
-    selected: undefined,
-    handleClick: mockRightClick,
-    controls: 'form_',
-  },
-  selected: 'left',
+  items: [
+    {
+      id: 'left',
+      label: 'left',
+      icon: undefined,
+      iconAlt: undefined,
+      selected: undefined,
+      handleClick: mockLeftClick,
+      controls: 'form',
+    },
+    {
+      id: 'right',
+      label: 'right',
+      icon: undefined,
+      iconAlt: undefined,
+      selected: undefined,
+      handleClick: mockRightClick,
+      controls: 'form_',
+    },
+  ],
+  initialSelectedId: 'left',
 }
 
 const render = (props: ToggleButtonGroupProps = defaultProps) =>
@@ -58,7 +60,7 @@ describe('ToggleButtonGroup', () => {
   })
 
   it('should select right button', () => {
-    render({ ...defaultProps, selected: 'right' })
+    render({ ...defaultProps, initialSelectedId: 'right' })
 
     expect(screen.getByRole('tab', { name: 'left' })).toHaveProperty(
       'ariaSelected',
