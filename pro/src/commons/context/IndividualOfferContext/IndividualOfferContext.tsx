@@ -13,10 +13,10 @@ import {
   GET_ACTIVE_VENUE_OFFER_BY_EAN_QUERY_KEY,
   GET_OFFER_QUERY_KEY,
 } from '@/commons/config/swrQueryKeys'
-import { isOfferProductBasedButNotSynchronized } from '@/commons/core/Offers/utils/typology'
 import { useCategories } from '@/commons/hooks/swr/useCategories'
 import { useAppSelector } from '@/commons/hooks/useAppSelector'
 import { ensureSelectedPartnerVenue } from '@/commons/store/user/selectors'
+import { isOfferProductBasedButNotSynchronized } from '@/pages/IndividualOfferV2/commons/utils/offerSynchroStatus'
 import { Spinner } from '@/ui-kit/Spinner/Spinner'
 
 export interface IndividualOfferContextValues {

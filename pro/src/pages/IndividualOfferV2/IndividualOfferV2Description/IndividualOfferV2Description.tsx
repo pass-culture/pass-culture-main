@@ -25,7 +25,6 @@ import {
   HasCapability,
   OfferCapabilityProvider,
 } from '@/commons/core/Offers/utils/offerCapabilityContext/offerCapabilityContext'
-import { isOfferProductBasedButNotSynchronized } from '@/commons/core/Offers/utils/typology'
 import { PATCH_SUCCESS_MESSAGE } from '@/commons/core/shared/constants'
 import { assertOrFrontendError } from '@/commons/errors/assertOrFrontendError'
 import { useAppDispatch } from '@/commons/hooks/useAppDispatch'
@@ -51,6 +50,7 @@ import strokeLeftIcon from '@/icons/stroke-left.svg'
 import strokeRightIcon from '@/icons/stroke-right.svg'
 import { useIndividualOfferImageUpload } from '@/pages/IndividualOffer/commons/useIndividualOfferImageUpload'
 import { getAfterSubmitPath } from '@/pages/IndividualOffer/commons/utils/getAfterSubmitPath'
+import { isOfferProductBasedButNotSynchronized } from '@/pages/IndividualOfferV2/commons/utils/offerSynchroStatus'
 import { DEFAULT_DESCRIPTION_FORM_VALUES } from '@/pages/IndividualOfferV2/IndividualOfferV2Description/utils/constants'
 import {
   getFormV2ReadOnlyFields,

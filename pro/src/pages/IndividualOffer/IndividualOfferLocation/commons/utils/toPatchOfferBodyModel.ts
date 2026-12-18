@@ -2,8 +2,8 @@ import type {
   GetIndividualOfferResponseModelV2,
   PatchOfferBodyModel,
 } from '@/apiClient/v1'
-import { isOfferSynchronized } from '@/commons/core/Offers/utils/typology'
 import { assertOrFrontendError } from '@/commons/errors/assertOrFrontendError'
+import { isOfferSynchronized } from '@/pages/IndividualOfferV2/commons/utils/offerSynchroStatus'
 
 import type { LocationFormValues, PhysicalAddressSubformValues } from '../types'
 

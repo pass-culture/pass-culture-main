@@ -9,10 +9,6 @@ import {
 import { REIMBURSEMENT_RULES } from '@/commons/core/Finances/constants'
 import { CATEGORY_STATUS } from '@/commons/core/Offers/constants'
 import { isOfferDisabled } from '@/commons/core/Offers/utils/isOfferDisabled'
-import {
-  isOfferAllocineSynchronized,
-  isOfferSynchronized,
-} from '@/commons/core/Offers/utils/typology'
 import { useAppSelector } from '@/commons/hooks/useAppSelector'
 import {
   ensureCurrentUser,
@@ -26,6 +22,11 @@ import { Checkbox } from '@/design-system/Checkbox/Checkbox'
 import { TextInput } from '@/design-system/TextInput/TextInput'
 import fullLinkIcon from '@/icons/full-link.svg'
 import { SynchronizedBanner } from '@/pages/IndividualOffer/components/SynchronizedBanner/SynchronizedBanner'
+import {
+  isOfferAllocineSynchronized,
+  isOfferSynchronized,
+  offerDisabledOrSynchro,
+} from '@/pages/IndividualOfferV2/commons/utils/offerSynchroStatus'
 import { TextArea } from '@/ui-kit/form/TextArea/TextArea'
 
 import type { IndividualOfferPracticalInfosFormValues } from '../../commons/types'
@@ -54,8 +55,7 @@ export function IndividualOfferPracticalInfosForm({
   const receiveNotificationEmails = form.watch('receiveNotificationEmails')
   const bookingEmail = form.watch('bookingEmail')
 
-  const isOfferDisabledOrSynchronized =
-    isOfferDisabled(offer) || isOfferSynchronized(offer) || isClosed
+  const isOfferDisabledOrSynchronized = offerDisabledOrSynchro(offer, isClosed)
 
   const hasNonFreeStock = stocks.some((s) => Boolean(s.price))
 
