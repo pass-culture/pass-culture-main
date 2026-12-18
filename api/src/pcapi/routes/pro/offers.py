@@ -29,6 +29,7 @@ from pcapi.core.videos import exceptions as videos_exceptions
 from pcapi.models import api_errors
 from pcapi.models import db
 from pcapi.models import feature
+from pcapi.models import offer_mixin
 from pcapi.models.utils import first_or_404
 from pcapi.models.utils import get_or_404
 from pcapi.routes.pro.blueprint import pro_blueprint
@@ -163,6 +164,86 @@ def get_offers_counts(
     )
 
     return offers_serialize.OffersCountsResponseModel.build(counts)
+
+
+@pro_blueprint.route("/offers/bulk-deactivate", methods=["PATCH"])
+@atomic()
+@login_required
+@spectree_serialize(
+    response_model=offers_serialize.OffersBulkActionResponseModel,
+    on_error_statuses=[400, 404],
+    api=blueprint.pro_schema,
+)
+def bulk_deactivate_offers(
+    body: offers_serialize.DeactivateOffersBodyModel,
+) -> offers_serialize.OffersBulkActionResponseModel:
+    if not feature.FeatureToggle.WIP_INDIVIDUAL_OFFERS_LIST_V2.is_active():
+        raise api_errors.ResourceNotFoundError()
+
+    rest.check_user_has_access_to_venues(current_user, [body.venue_id])
+
+    selection = offers_schemas.DeactivateOffersSelection(**body.model_dump())
+    filters = selection.get_offers_filters(selection.status)
+    if offers_repository.get_capped_total(filters) > offers_constants.OFFERS_LIST_TOTAL_MAX:
+        tasks.deactivate_offers_task.delay(selection.model_dump())
+        return offers_serialize.OffersBulkActionResponseModel(isAsync=True, count=None)
+
+    count = offers_api.deactivate_offers(filters)
+    return offers_serialize.OffersBulkActionResponseModel(isAsync=False, count=count)
+
+
+@pro_blueprint.route("/offers/bulk-publish", methods=["PATCH"])
+@atomic()
+@login_required
+@spectree_serialize(
+    response_model=offers_serialize.OffersBulkActionResponseModel,
+    on_error_statuses=[400, 403, 404],
+    api=blueprint.pro_schema,
+)
+def bulk_publish_offers(
+    body: offers_serialize.OffersBulkActionBodyModel,
+) -> offers_serialize.OffersBulkActionResponseModel:
+    if not feature.FeatureToggle.WIP_INDIVIDUAL_OFFERS_LIST_V2.is_active():
+        raise api_errors.ResourceNotFoundError()
+
+    rest.check_user_has_access_to_venues(current_user, [body.venue_id])
+    # offers of a closed venue should not be published
+    rest.check_venue_is_opened(get_or_404(offerers_models.Venue, body.venue_id))
+
+    selection = offers_schemas.OffersSelection(**body.model_dump())
+    filters = selection.get_offers_filters(offer_mixin.OfferStatus.INACTIVE)
+    if offers_repository.get_capped_total(filters) > offers_constants.OFFERS_LIST_TOTAL_MAX:
+        tasks.publish_offers_task.delay(selection.model_dump())
+        return offers_serialize.OffersBulkActionResponseModel(isAsync=True, count=None)
+
+    count = offers_api.publish_offers(filters)
+    return offers_serialize.OffersBulkActionResponseModel(isAsync=False, count=count)
+
+
+@pro_blueprint.route("/offers/bulk-delete-drafts", methods=["POST"])
+@atomic()
+@login_required
+@spectree_serialize(
+    response_model=offers_serialize.OffersBulkActionResponseModel,
+    on_error_statuses=[400, 404],
+    api=blueprint.pro_schema,
+)
+def bulk_delete_draft_offers(
+    body: offers_serialize.OffersBulkActionBodyModel,
+) -> offers_serialize.OffersBulkActionResponseModel:
+    if not feature.FeatureToggle.WIP_INDIVIDUAL_OFFERS_LIST_V2.is_active():
+        raise api_errors.ResourceNotFoundError()
+
+    rest.check_user_has_access_to_venues(current_user, [body.venue_id])
+
+    selection = offers_schemas.OffersSelection(**body.model_dump())
+    filters = selection.get_offers_filters(offer_mixin.OfferStatus.DRAFT)
+    if offers_repository.get_capped_total(filters) > offers_constants.OFFERS_LIST_TOTAL_MAX:
+        tasks.delete_draft_offers_task.delay(selection.model_dump())
+        return offers_serialize.OffersBulkActionResponseModel(isAsync=True, count=None)
+
+    count = offers_api.delete_draft_offers(filters)
+    return offers_serialize.OffersBulkActionResponseModel(isAsync=False, count=count)
 
 
 @pro_blueprint.route("/offers/home", methods=["GET"])

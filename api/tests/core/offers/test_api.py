@@ -2610,6 +2610,42 @@ class BatchActivateOffersTest:
 
 
 @pytest.mark.usefixtures("db_session")
+class OffersBulkActionsTest:
+    def test_deactivates_offers(self):
+        offer = factories.ThingOfferFactory()
+
+        count = api.deactivate_offers([models.Offer.id == offer.id])
+
+        db.session.refresh(offer)
+        assert count == 1
+        assert offer.publicationDatetime is None
+
+    def test_publishes_offers_except_those_of_an_inactive_provider(self):
+        venue = offerers_factories.VenueFactory()
+        offer = factories.ThingOfferFactory(venue=venue, publicationDatetime=None)
+        venue_provider = providers_factories.VenueProviderFactory(venue=venue, isActive=False)
+        provider_offer = factories.ThingOfferFactory(
+            venue=venue, publicationDatetime=None, lastProvider=venue_provider.provider
+        )
+
+        count = api.publish_offers([models.Offer.venueId == venue.id])
+        db.session.refresh(offer)
+        db.session.refresh(provider_offer)
+        assert count == 1
+        assert offer.publicationDatetime is not None
+        assert provider_offer.publicationDatetime is None
+
+    def test_deletes_draft_offers(self):
+        draft_offer = factories.ThingOfferFactory(validation=OfferValidationStatus.DRAFT)
+        draft_offer_id = draft_offer.id
+
+        count = api.delete_draft_offers([models.Offer.id == draft_offer_id])
+
+        assert count == 1
+        assert db.session.scalars(sa.select(models.Offer.id).where(models.Offer.id == draft_offer_id)).all() == []
+
+
+@pytest.mark.usefixtures("db_session")
 class BatchUpdateOffersTest:
     @time_machine.travel(now_datetime_with_tz, tick=False)
     @mock.patch("pcapi.core.search.async_index_offer_ids")

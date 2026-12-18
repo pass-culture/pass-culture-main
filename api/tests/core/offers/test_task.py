@@ -11,6 +11,7 @@ from pcapi.core.offers import schemas
 from pcapi.core.offers import tasks
 from pcapi.core.providers import factories as providers_factories
 from pcapi.models import db
+from pcapi.models import offer_mixin
 from pcapi.utils import date as utils_date
 
 
@@ -293,3 +294,53 @@ class UpdateOfferAndRelatedStockTest:
             offerer_address=stock.offer.offererAddress,
         )
         assert not has_been_updated
+
+
+@pytest.mark.usefixtures("db_session")
+def test_deactivate_offers_task():
+    venue = offerers_factories.VenueFactory()
+    offer = factories.ThingOfferFactory(venue=venue)
+    factories.ThingStockFactory(offer=offer)
+    excluded_offer = factories.ThingOfferFactory(venue=venue)
+    factories.ThingStockFactory(offer=excluded_offer)
+
+    tasks.deactivate_offers_task.delay(
+        schemas.DeactivateOffersSelection(
+            venue_id=venue.id,
+            is_event=False,
+            all_offers=True,
+            excluded_offer_ids=[excluded_offer.id],
+            status=offer_mixin.OfferStatus.ACTIVE,
+        ).model_dump()
+    )
+
+    db.session.refresh(offer)
+    db.session.refresh(excluded_offer)
+    assert offer.publicationDatetime is None
+    assert excluded_offer.publicationDatetime is not None
+
+
+@pytest.mark.usefixtures("db_session")
+def test_publish_offers_task():
+    venue = offerers_factories.VenueFactory()
+    offer = factories.ThingOfferFactory(venue=venue, publicationDatetime=None)
+
+    tasks.publish_offers_task.delay(
+        schemas.OffersSelection(venue_id=venue.id, is_event=False, all_offers=True).model_dump()
+    )
+
+    db.session.refresh(offer)
+    assert offer.publicationDatetime is not None
+
+
+@pytest.mark.usefixtures("db_session")
+def test_delete_draft_offers_task():
+    venue = offerers_factories.VenueFactory()
+    draft_offer = factories.ThingOfferFactory(venue=venue, validation=models.OfferValidationStatus.DRAFT)
+    draft_offer_id = draft_offer.id
+
+    tasks.delete_draft_offers_task.delay(
+        schemas.OffersSelection(venue_id=venue.id, is_event=False, all_offers=True).model_dump()
+    )
+
+    assert db.session.query(models.Offer).filter_by(id=draft_offer_id).count() == 0

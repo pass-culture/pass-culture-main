@@ -1762,7 +1762,7 @@ def fetch_or_update_product_with_titelive_data(titelive_product: models.Product)
     return product
 
 
-def batch_delete_draft_offers(query: sa_orm.Query) -> None:
+def batch_delete_draft_offers(query: sa_orm.Query) -> int:
     offer_ids = [id_ for (id_,) in query.with_entities(models.Offer.id)]
     filters = (models.Offer.validation == models.OfferValidationStatus.DRAFT, models.Offer.id.in_(offer_ids))
     db.session.query(models.Mediation).filter(models.Mediation.offerId == models.Offer.id).filter(*filters).delete(
@@ -1780,8 +1780,22 @@ def batch_delete_draft_offers(query: sa_orm.Query) -> None:
     db.session.query(models.Stock).filter(models.Stock.offerId == models.Offer.id).filter(*filters).delete(
         synchronize_session=False
     )
-    db.session.query(models.Offer).filter(*filters).delete(synchronize_session=False)
+    deleted_count = db.session.query(models.Offer).filter(*filters).delete(synchronize_session=False)
     db.session.flush()
+    return deleted_count
+
+
+def deactivate_offers(filters: list[sa.ColumnElement[bool]]) -> int:
+    return len(batch_activate_offers(db.session.query(models.Offer).filter(*filters), activate=False))
+
+
+def publish_offers(filters: list[sa.ColumnElement[bool]]) -> int:
+    query = repository.exclude_offers_from_inactive_venue_provider(db.session.query(models.Offer).filter(*filters))
+    return len(batch_activate_offers(query, activate=True))
+
+
+def delete_draft_offers(filters: list[sa.ColumnElement[bool]]) -> int:
+    return batch_delete_draft_offers(db.session.query(models.Offer).filter(*filters))
 
 
 def batch_delete_stocks(
