@@ -88,9 +88,8 @@ class GetDataComplianceScoringTest:
         offer = offers_factories.OfferFactory(name="Hello la data")
         payload = api._get_payload_for_compliance_api(offer)
 
-        with caplog.at_level(logging.ERROR):
-            with pytest.raises(requests.ExternalAPIException) as exc:
-                api.make_update_offer_compliance_score(payload)
+        with caplog.at_level(logging.ERROR), pytest.raises(requests.ExternalAPIException) as exc:
+            api.make_update_offer_compliance_score(payload)
 
         assert exc.value.is_retryable is False
         assert caplog.records[0].message == "Connection to Compliance API was refused"
@@ -106,9 +105,8 @@ class GetDataComplianceScoringTest:
         offer = offers_factories.OfferFactory(name="Hello la data")
         payload = api._get_payload_for_compliance_api(offer)
 
-        with caplog.at_level(logging.ERROR):
-            with pytest.raises(requests.ExternalAPIException) as exc:
-                api.make_update_offer_compliance_score(payload)
+        with caplog.at_level(logging.ERROR), pytest.raises(requests.ExternalAPIException) as exc:
+            api.make_update_offer_compliance_score(payload)
 
         assert exc.value.is_retryable is False
         assert caplog.records[0].message == "Data sent to Compliance API is faulty"
@@ -124,9 +122,8 @@ class GetDataComplianceScoringTest:
         offer = offers_factories.OfferFactory(name="Hello la data")
         payload = api._get_payload_for_compliance_api(offer)
 
-        with caplog.at_level(logging.ERROR):
-            with pytest.raises(requests.ExternalAPIException) as exc:
-                api.make_update_offer_compliance_score(payload)
+        with caplog.at_level(logging.ERROR), pytest.raises(requests.ExternalAPIException) as exc:
+            api.make_update_offer_compliance_score(payload)
 
         assert exc.value.is_retryable is True
         assert caplog.records[0].message == "Response from Compliance API is not ok"

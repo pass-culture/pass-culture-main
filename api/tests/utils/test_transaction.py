@@ -28,10 +28,9 @@ class AtomicTest:
     def test_atomic_rolls_back_on_raise(self):
         user_session = UserSession(userId=1, uuid=uuid.uuid4(), expirationDatetime=datetime.now())
 
-        with pytest.raises(ValueError):
-            with atomic():
-                db.session.add(user_session)
-                raise ValueError()
+        with pytest.raises(ValueError), atomic():
+            db.session.add(user_session)
+            raise ValueError()
 
         assert db.session.query(UserSession).count() == 0
 
@@ -56,14 +55,13 @@ class AtomicTest:
     def test_atomic_is_reentrant(self):
         user_session = UserSession(userId=1, uuid=uuid.uuid4(), expirationDatetime=datetime.now())
 
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError), atomic():
             with atomic():
-                with atomic():
-                    db.session.add(user_session)
+                db.session.add(user_session)
 
-                assert db.session.query(UserSession).count() == 1
+            assert db.session.query(UserSession).count() == 1
 
-                raise ValueError()
+            raise ValueError()
 
         assert db.session.query(UserSession).count() == 0
 
@@ -146,10 +144,9 @@ class AtomicTest:
         with patch("pcapi.models.db.session.commit") as mock_commit:
             mock_commit.side_effect = SQLAlchemyError("Simulated DB Commit Crash")
 
-            with pytest.raises(SQLAlchemyError):
-                with atomic():
-                    user_session = UserSession(userId=1, uuid=uuid.uuid4(), expirationDatetime=datetime.now())
-                    db.session.add(user_session)
+            with pytest.raises(SQLAlchemyError), atomic():
+                user_session = UserSession(userId=1, uuid=uuid.uuid4(), expirationDatetime=datetime.now())
+                db.session.add(user_session)
 
         assert not _is_managed_session(), "FATAL: g._managed_session should be False after a crash"
         assert getattr(g, "_session_to_commit", None) is None

@@ -92,9 +92,8 @@ class DecodeJWTPayloadRS256Test:
         with open(INVALID_RSA_PRIVATE_KEY_PATH, "rb") as reader:
             corrupted_token = jwt.encode(payload, key=reader.read(), algorithm=ALGORITHM_RS_256)
 
-        with pytest.raises(jwt.InvalidSignatureError) as error:
-            with open(JWT_ADAGE_PUBLIC_KEY_PATH, "rb") as reader:
-                public_key = reader.read()
-                decode_jwt_token_rs256(corrupted_token, public_key=public_key)
+        with pytest.raises(jwt.InvalidSignatureError) as error, open(JWT_ADAGE_PUBLIC_KEY_PATH, "rb") as reader:
+            public_key = reader.read()
+            decode_jwt_token_rs256(corrupted_token, public_key=public_key)
 
         assert "Signature verification failed" in str(error.value)

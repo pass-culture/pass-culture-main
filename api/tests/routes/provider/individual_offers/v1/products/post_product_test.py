@@ -123,10 +123,9 @@ class PostProductTest(PublicAPIVenueEndpointHelper):
         num_queries += 1  # select offerer/venue/bank account/...
         num_queries += 1  # update offer
 
-        with caplog.at_level(logging.INFO):
-            with testing.assert_num_queries(num_queries):
-                response = self.make_request(plain_api_key, json_body=payload)
-                assert response.status_code == 200
+        with caplog.at_level(logging.INFO), testing.assert_num_queries(num_queries):
+            response = self.make_request(plain_api_key, json_body=payload)
+            assert response.status_code == 200
 
         test_utils.assert_public_api_data_logs_have_been_recorded(
             caplog,

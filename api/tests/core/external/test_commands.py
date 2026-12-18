@@ -23,11 +23,13 @@ def test_update_brevo_and_batch_users(app, caplog):
     users_factories.NonAttachedProFactory()
 
     with patch("brevo.contacts.client.ContactsClient.import_contacts") as mock_import_contacts:
-        with patch(
-            "pcapi.core.external.commands.update_brevo_batch_attributes.update_users_attributes"
-        ) as mock_update_batch:
-            with caplog.at_level(logging.INFO):
-                run_command(app, "update_brevo_and_batch_users", "--sync-brevo", "--sync-batch")
+        with (
+            patch(
+                "pcapi.core.external.commands.update_brevo_batch_attributes.update_users_attributes"
+            ) as mock_update_batch,
+            caplog.at_level(logging.INFO),
+        ):
+            run_command(app, "update_brevo_and_batch_users", "--sync-brevo", "--sync-batch")
 
         assert caplog.messages[0].startswith(
             "[update_brevo_and_batch_users] Update multiple user attributes in [Batch, Brevo] with user ids in range "

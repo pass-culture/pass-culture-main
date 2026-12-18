@@ -535,12 +535,14 @@ class GetSettlementsTest:
             )
         ]
 
-        with patch(
-            "pcapi.core.finance.backend.dummy.DummyFinanceBackend.get_settlements",
-            return_value=mock_get_settlements_payload,
+        with (
+            patch(
+                "pcapi.core.finance.backend.dummy.DummyFinanceBackend.get_settlements",
+                return_value=mock_get_settlements_payload,
+            ),
+            caplog.at_level(logging.INFO),
         ):
-            with caplog.at_level(logging.INFO):
-                external.sync_settlements(datetime.date.today(), datetime.date.today())
+            external.sync_settlements(datetime.date.today(), datetime.date.today())
 
         assert db.session.query(finance_models.Settlement).count() == 0
 

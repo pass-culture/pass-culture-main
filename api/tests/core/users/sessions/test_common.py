@@ -60,15 +60,17 @@ class ConfigureSessionKeysTest:
 
         secret_manager = MagicMock()
         secret_manager.get_last_secret_versions.return_value = secret_manager_values
-        with patch("pcapi.core.users.sessions._common.SecretManagerBackend", return_value=secret_manager):
-            with patch("pcapi.core.users.sessions._common.flask.current_app") as current_app:
-                current_app.config = {}
-                _common.configure_session_keys(
-                    default_session_key="", session_keys_secret="key/secret/manager", redis_key=REDIS_KEY
-                )
+        with (
+            patch("pcapi.core.users.sessions._common.SecretManagerBackend", return_value=secret_manager),
+            patch("pcapi.core.users.sessions._common.flask.current_app") as current_app,
+        ):
+            current_app.config = {}
+            _common.configure_session_keys(
+                default_session_key="", session_keys_secret="key/secret/manager", redis_key=REDIS_KEY
+            )
 
-                assert current_app.config["SECRET_KEY"] == expected_key
-                assert current_app.config["SECRET_KEY_FALLBACKS"] == fallbacks
+            assert current_app.config["SECRET_KEY"] == expected_key
+            assert current_app.config["SECRET_KEY_FALLBACKS"] == fallbacks
 
     def test_with_only_secret_name_redis_fallback(self, redis):
         expected_key = "expected_key"
@@ -83,24 +85,28 @@ class ConfigureSessionKeysTest:
         )
         secret_manager = MagicMock()
         secret_manager.get_last_secret_versions.side_effect = SecretManagerException
-        with patch("pcapi.core.users.sessions._common.SecretManagerBackend", return_value=secret_manager):
-            with patch("pcapi.core.users.sessions._common.flask.current_app") as current_app:
-                current_app.config = {}
-                _common.configure_session_keys(
-                    default_session_key="", session_keys_secret="key/secret/manager", redis_key=REDIS_KEY
-                )
-                assert current_app.config["SECRET_KEY"] == expected_key
-                assert current_app.config["SECRET_KEY_FALLBACKS"] == fallbacks
+        with (
+            patch("pcapi.core.users.sessions._common.SecretManagerBackend", return_value=secret_manager),
+            patch("pcapi.core.users.sessions._common.flask.current_app") as current_app,
+        ):
+            current_app.config = {}
+            _common.configure_session_keys(
+                default_session_key="", session_keys_secret="key/secret/manager", redis_key=REDIS_KEY
+            )
+            assert current_app.config["SECRET_KEY"] == expected_key
+            assert current_app.config["SECRET_KEY_FALLBACKS"] == fallbacks
 
     def test_with_only_secret_name_no_redis_fallback(self, redis):
         redis.delete(REDIS_KEY)
         secret_manager = MagicMock()
         secret_manager.get_last_secret_versions.side_effect = SecretManagerException
-        with patch("pcapi.core.users.sessions._common.SecretManagerBackend", return_value=secret_manager):
-            with pytest.raises(ValueError):
-                _common.configure_session_keys(
-                    default_session_key="", session_keys_secret="key/secret/manager", redis_key=REDIS_KEY
-                )
+        with (
+            patch("pcapi.core.users.sessions._common.SecretManagerBackend", return_value=secret_manager),
+            pytest.raises(ValueError),
+        ):
+            _common.configure_session_keys(
+                default_session_key="", session_keys_secret="key/secret/manager", redis_key=REDIS_KEY
+            )
 
     def test_with_secret_name_and_default_key(self):
         expected_key = "expected_key"
@@ -114,15 +120,17 @@ class ConfigureSessionKeysTest:
 
         secret_manager = MagicMock()
         secret_manager.get_last_secret_versions.return_value = secret_manager_values
-        with patch("pcapi.core.users.sessions._common.SecretManagerBackend", return_value=secret_manager):
-            with patch("pcapi.core.users.sessions._common.flask.current_app") as current_app:
-                current_app.config = {}
-                _common.configure_session_keys(
-                    default_session_key=legacy_key, session_keys_secret="key/secret/manager", redis_key=REDIS_KEY
-                )
+        with (
+            patch("pcapi.core.users.sessions._common.SecretManagerBackend", return_value=secret_manager),
+            patch("pcapi.core.users.sessions._common.flask.current_app") as current_app,
+        ):
+            current_app.config = {}
+            _common.configure_session_keys(
+                default_session_key=legacy_key, session_keys_secret="key/secret/manager", redis_key=REDIS_KEY
+            )
 
-                assert current_app.config["SECRET_KEY"] == expected_key
-                assert current_app.config["SECRET_KEY_FALLBACKS"] == fallbacks
+            assert current_app.config["SECRET_KEY"] == expected_key
+            assert current_app.config["SECRET_KEY_FALLBACKS"] == fallbacks
 
     def test_with_only_secret_name_no_redis(self):
         expected_key = "expected_key"
@@ -139,14 +147,16 @@ class ConfigureSessionKeysTest:
         redis = MagicMock()
         redis.hset.side_effect = ConnectionError
 
-        with patch("pcapi.core.users.sessions._common.SecretManagerBackend", return_value=secret_manager):
-            with patch("pcapi.core.users.sessions._common.get_redis_client", return_value=redis):
-                with patch("pcapi.core.users.sessions._common.flask.current_app") as current_app:
-                    current_app.config = {}
-                    _common.configure_session_keys(
-                        default_session_key="", session_keys_secret="key/secret/manager", redis_key=REDIS_KEY
-                    )
-                    redis.hset.assert_called_once()
+        with (
+            patch("pcapi.core.users.sessions._common.SecretManagerBackend", return_value=secret_manager),
+            patch("pcapi.core.users.sessions._common.get_redis_client", return_value=redis),
+        ):
+            with patch("pcapi.core.users.sessions._common.flask.current_app") as current_app:
+                current_app.config = {}
+                _common.configure_session_keys(
+                    default_session_key="", session_keys_secret="key/secret/manager", redis_key=REDIS_KEY
+                )
+                redis.hset.assert_called_once()
 
-                assert current_app.config["SECRET_KEY"] == expected_key
-                assert current_app.config["SECRET_KEY_FALLBACKS"] == fallbacks
+            assert current_app.config["SECRET_KEY"] == expected_key
+            assert current_app.config["SECRET_KEY_FALLBACKS"] == fallbacks

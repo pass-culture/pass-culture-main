@@ -187,9 +187,8 @@ class CreateStockTest:
         assert offer_with_no_stock.lastValidationPrice == 100
 
         # When
-        with pytest.raises(api_errors.ApiErrors) as error:
-            with caplog.at_level(logging.INFO):
-                api.create_stock(offer=offer_with_no_stock, price=new_price, quantity=12)
+        with pytest.raises(api_errors.ApiErrors) as error, caplog.at_level(logging.INFO):
+            api.create_stock(offer=offer_with_no_stock, price=new_price, quantity=12)
 
         # Then
         assert error.value.errors == {"price": ["Prix invalide"]}
@@ -215,9 +214,8 @@ class CreateStockTest:
         factories.ThingStockFactory(price=8, offer=offer)
 
         # When
-        with pytest.raises(api_errors.ApiErrors) as error:
-            with caplog.at_level(logging.INFO):
-                api.create_stock(offer=offer, price=new_price, quantity=12)
+        with pytest.raises(api_errors.ApiErrors) as error, caplog.at_level(logging.INFO):
+            api.create_stock(offer=offer, price=new_price, quantity=12)
 
         # Then
         assert error.value.errors == {"price": ["Prix invalide"]}
@@ -566,9 +564,8 @@ class EditStockTest:
         )
 
         # When
-        with pytest.raises(api_errors.ApiErrors) as error:
-            with caplog.at_level(logging.INFO):
-                api.edit_stock(stock=existing_stock, price=new_price, quantity=existing_stock.quantity)
+        with pytest.raises(api_errors.ApiErrors) as error, caplog.at_level(logging.INFO):
+            api.edit_stock(stock=existing_stock, price=new_price, quantity=existing_stock.quantity)
 
         # Then
         assert error.value.errors == {"price": ["Prix invalide"]}
@@ -594,9 +591,8 @@ class EditStockTest:
         factories.ThingStockFactory(price=1, offer=offer)
 
         # When
-        with pytest.raises(api_errors.ApiErrors) as error:
-            with caplog.at_level(logging.INFO):
-                api.edit_stock(stock=existing_stock, price=new_price, quantity=existing_stock.quantity)
+        with pytest.raises(api_errors.ApiErrors) as error, caplog.at_level(logging.INFO):
+            api.edit_stock(stock=existing_stock, price=new_price, quantity=existing_stock.quantity)
 
         # Then
         assert error.value.errors == {"price": ["Prix invalide"]}
@@ -4312,9 +4308,11 @@ class ApproveProductAndRejectedOffersTest:
         )
 
         # When
-        with pytest.raises(NotUpdateProductOrOffers):
-            with mock.patch("pcapi.models.db.session.commit", side_effect=Exception):
-                api.approves_provider_product_and_rejected_offers(ean)
+        with (
+            pytest.raises(NotUpdateProductOrOffers),
+            mock.patch("pcapi.models.db.session.commit", side_effect=Exception),
+        ):
+            api.approves_provider_product_and_rejected_offers(ean)
 
 
 @pytest.mark.usefixtures("db_session")
@@ -5269,15 +5267,14 @@ class DeleteOffersAndAllRelatedObjectsTest:
         offers = self.build_many_eligible_for_search_offers_with_related_objects()
         offer_ids = [offer.id for offer in offers]
 
-        with mock.patch("pcapi.core.offers.api.logger.info") as logger_mock:
-            with caplog.at_level(logging.ERROR):
-                logger_mock.side_effect = [error] + [None for _ in range(len(offers) - 1)]
+        with mock.patch("pcapi.core.offers.api.logger.info") as logger_mock, caplog.at_level(logging.ERROR):
+            logger_mock.side_effect = [error] + [None for _ in range(len(offers) - 1)]
 
-                api.delete_offers_and_all_related_objects(offer_ids, offer_chunk_size=1)
+            api.delete_offers_and_all_related_objects(offer_ids, offer_chunk_size=1)
 
-                assert len(caplog.records[0].extra["ids"]) == 1
-                assert caplog.records[0].extra["ids"][0] in offer_ids
-                assert "bad query" in caplog.records[0].extra["error"]
+            assert len(caplog.records[0].extra["ids"]) == 1
+            assert caplog.records[0].extra["ids"][0] in offer_ids
+            assert "bad query" in caplog.records[0].extra["error"]
 
         # all offers except one (because of the error) should have been deleted
         assert db.session.query(models.Offer).count() == 1

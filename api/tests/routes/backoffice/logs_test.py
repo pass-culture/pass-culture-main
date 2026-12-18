@@ -263,10 +263,12 @@ class GetListLogsRowsTest(GetEndpointHelper):
 
         token = token_utils.create_token(token_utils.TokenType.LOG_SEARCH, search_data, ttl=10)
 
-        with patch("pcapi.routes.backoffice.logs.blueprint.google_logs.get_backend", return_value=backend_mock):
-            with assert_num_queries(self.expected_num_queries):
-                response = authenticated_client.get(url_for(self.endpoint, search_token=token))
-                assert response.status_code == 200
+        with (
+            patch("pcapi.routes.backoffice.logs.blueprint.google_logs.get_backend", return_value=backend_mock),
+            assert_num_queries(self.expected_num_queries),
+        ):
+            response = authenticated_client.get(url_for(self.endpoint, search_token=token))
+            assert response.status_code == 200
 
         new_token, final_search_data = self._get_search_data(response.text)
         assert final_search_data
@@ -324,10 +326,12 @@ class GetListLogsRowsTest(GetEndpointHelper):
 
         token = token_utils.create_token(token_utils.TokenType.LOG_SEARCH, search_data, ttl=10)
 
-        with patch("pcapi.routes.backoffice.logs.blueprint.google_logs.get_backend", return_value=backend_mock):
-            with assert_num_queries(self.expected_num_queries):
-                response = authenticated_client.get(url_for(self.endpoint, search_token=token))
-                assert response.status_code == 200
+        with (
+            patch("pcapi.routes.backoffice.logs.blueprint.google_logs.get_backend", return_value=backend_mock),
+            assert_num_queries(self.expected_num_queries),
+        ):
+            response = authenticated_client.get(url_for(self.endpoint, search_token=token))
+            assert response.status_code == 200
 
         new_token, final_search_data = self._get_search_data(response.text)
         assert final_search_data
@@ -373,10 +377,12 @@ class GetListLogsRowsTest(GetEndpointHelper):
 
         token = token_utils.create_token(token_utils.TokenType.LOG_SEARCH, search_data, ttl=10)
 
-        with patch("pcapi.routes.backoffice.logs.blueprint.google_logs.get_backend", return_value=backend_mock):
-            with assert_num_queries(self.expected_num_queries - 1):  # no users query
-                response = authenticated_client.get(url_for(self.endpoint, search_token=token))
-                assert response.status_code == 200
+        with (
+            patch("pcapi.routes.backoffice.logs.blueprint.google_logs.get_backend", return_value=backend_mock),
+            assert_num_queries(self.expected_num_queries - 1),  # no users query
+        ):
+            response = authenticated_client.get(url_for(self.endpoint, search_token=token))
+            assert response.status_code == 200
 
         new_token, final_search_data = self._get_search_data(response.text)
         assert final_search_data

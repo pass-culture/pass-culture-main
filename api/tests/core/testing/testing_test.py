@@ -21,10 +21,9 @@ class AssertNoDuplicatedQueriesTest:
             self._run_dummy_query()
 
     def test_fails_when_duplicated_queries(self):
-        with pytest.raises(AssertionError):
-            with assert_no_duplicated_queries():
-                self._run_dummy_query()
-                self._run_dummy_query()
+        with pytest.raises(AssertionError), assert_no_duplicated_queries():
+            self._run_dummy_query()
+            self._run_dummy_query()
 
 
 @pytest.mark.settings(IS_RUNNING_TESTS=2)

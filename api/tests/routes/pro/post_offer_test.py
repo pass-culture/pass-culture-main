@@ -246,10 +246,9 @@ class CreateThingsTest(CreateOfferBase):
     def test_create_offer_with_minimal_payload_is_succesful(self, auth_client, venue, subcategory_id):
         payload = offer_minimal_shared_data(subcategory_id, venue)
 
-        with assert_changes(Offer, 1):
-            with assert_num_queries(self.success_num_queries):
-                response = auth_client.post(self.endpoint, json=payload)
-                assert response.status_code == 201, response.json
+        with assert_changes(Offer, 1), assert_num_queries(self.success_num_queries):
+            response = auth_client.post(self.endpoint, json=payload)
+            assert response.status_code == 201, response.json
 
         offer = db.session.query(Offer).one()
 
@@ -272,10 +271,9 @@ class CreateThingsTest(CreateOfferBase):
             }
         )
 
-        with assert_changes(Offer, 1):
-            with assert_num_queries(self.success_num_queries):
-                response = auth_client.post(self.endpoint, json=payload)
-                assert response.status_code == 201, response.json
+        with assert_changes(Offer, 1), assert_num_queries(self.success_num_queries):
+            response = auth_client.post(self.endpoint, json=payload)
+            assert response.status_code == 201, response.json
 
         offer = db.session.query(Offer).one()
 
@@ -436,10 +434,9 @@ class CreateDigitalEventTest(CreateOfferBase):
             "extraData": {"showType": "100", "showSubType": "101"},
         }
 
-        with assert_changes(Offer, 1):
-            with assert_num_queries(self.success_num_queries):
-                response = auth_client.post(self.endpoint, json=payload)
-                assert response.status_code == 201
+        with assert_changes(Offer, 1), assert_num_queries(self.success_num_queries):
+            response = auth_client.post(self.endpoint, json=payload)
+            assert response.status_code == 201
 
         offer = db.session.query(Offer).one()
 
@@ -471,10 +468,9 @@ class CreateActivitySubscriptionTest(CreateOfferBase):
             "extraData": {"showType": "100", "showSubType": "101"},
         }
 
-        with assert_changes(Offer, 1):
-            with assert_num_queries(self.success_num_queries):
-                response = auth_client.post(self.endpoint, json=payload)
-                assert response.status_code == 201
+        with assert_changes(Offer, 1), assert_num_queries(self.success_num_queries):
+            response = auth_client.post(self.endpoint, json=payload)
+            assert response.status_code == 201
 
         offer = db.session.query(Offer).one()
 
@@ -502,10 +498,9 @@ class CreateActivityOnlineTest(CreateOfferBase):
             **offer_minimal_shared_data(subcategory_id, venue),
         }
 
-        with assert_changes(Offer, 1):
-            with assert_num_queries(self.success_num_queries):
-                response = auth_client.post(self.endpoint, json=payload)
-                assert response.status_code == 201
+        with assert_changes(Offer, 1), assert_num_queries(self.success_num_queries):
+            response = auth_client.post(self.endpoint, json=payload)
+            assert response.status_code == 201
 
         offer = db.session.query(Offer).one()
 
@@ -521,10 +516,9 @@ class CreateActivityOnlineTest(CreateOfferBase):
             "extraData": {"showType": "100", "showSubType": "101"},
         }
 
-        with assert_changes(Offer, 1):
-            with assert_num_queries(self.success_num_queries):
-                response = auth_client.post(self.endpoint, json=payload)
-                assert response.status_code == 201
+        with assert_changes(Offer, 1), assert_num_queries(self.success_num_queries):
+            response = auth_client.post(self.endpoint, json=payload)
+            assert response.status_code == 201
 
         offer = db.session.query(Offer).one()
 
@@ -545,10 +539,9 @@ class CreateActivityOnlineEventTest(CreateOfferBase):
             "extraData": {"showType": "100", "showSubType": "101"},
         }
 
-        with assert_changes(Offer, 1):
-            with assert_num_queries(self.success_num_queries):
-                response = auth_client.post(self.endpoint, json=payload)
-                assert response.status_code == 201
+        with assert_changes(Offer, 1), assert_num_queries(self.success_num_queries):
+            response = auth_client.post(self.endpoint, json=payload)
+            assert response.status_code == 201
 
         offer = db.session.query(Offer).one()
 
@@ -576,10 +569,9 @@ class CreateActivityRandomTest(CreateOfferBase):
     def test_create_offer_with_minimal_payload_is_succesful(self, auth_client, venue, subcategory_id):
         payload = offer_minimal_shared_data(subcategory_id, venue)
 
-        with assert_changes(Offer, 1):
-            with assert_num_queries(self.success_num_queries):
-                response = auth_client.post(self.endpoint, json=payload)
-                assert response.status_code == 201
+        with assert_changes(Offer, 1), assert_num_queries(self.success_num_queries):
+            response = auth_client.post(self.endpoint, json=payload)
+            assert response.status_code == 201
 
         offer = db.session.query(Offer).one()
 
@@ -596,10 +588,9 @@ class CreateActivityRandomTest(CreateOfferBase):
             "extraData": {"showType": "100", "showSubType": "101"},
         }
 
-        with assert_changes(Offer, 1):
-            with assert_num_queries(self.success_num_queries):
-                response = auth_client.post(self.endpoint, json=payload)
-                assert response.status_code == 201
+        with assert_changes(Offer, 1), assert_num_queries(self.success_num_queries):
+            response = auth_client.post(self.endpoint, json=payload)
+            assert response.status_code == 201
 
         offer = db.session.query(Offer).one()
         assert not offer.showSubType

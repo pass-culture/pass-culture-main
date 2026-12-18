@@ -44,9 +44,8 @@ def test_update_pro_attributes_exception_fills_backup(mock_get_pro_attributes, a
     add_email_to_async_pro_attributes_update("wilkommen@example.com")
     add_email_to_async_pro_attributes_update("bienvenue@example.com")
 
-    with caplog.at_level(logging.INFO):
-        with pytest.raises(ValueError):
-            update_pro_attributes()
+    with caplog.at_level(logging.INFO), pytest.raises(ValueError):
+        update_pro_attributes()
 
     email_that_failed = next(
         record.extra["email"] for record in caplog.records if record.extra.get("email") is not None

@@ -1531,13 +1531,12 @@ class BatchCollectiveOffersValidateTest(PostEndpointHelper):
             response_text="some text",
         )
 
-        with patch(patched_function, side_effect=adage_exception):
-            with caplog.at_level(logging.ERROR):
-                response = self.post_to_endpoint(
-                    authenticated_client,
-                    form={"object_ids": collective_offer.id},
-                    headers={"hx-request": "true"},
-                )
+        with patch(patched_function, side_effect=adage_exception), caplog.at_level(logging.ERROR):
+            response = self.post_to_endpoint(
+                authenticated_client,
+                form={"object_ids": collective_offer.id},
+                headers={"hx-request": "true"},
+            )
 
         assert response.status_code == 200
         alerts = flash.get_htmx_flash_messages(authenticated_client)

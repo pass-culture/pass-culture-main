@@ -93,12 +93,14 @@ class InitializationTest:
         assert backend._current_key.key == "another key"
 
     def test_no_secret_manager_no_redis(self):
-        with mock.patch(
-            "pcapi.utils.jwt.backends.secret_manager.SecretManagerBackend.get_last_secret_versions",
-            side_effect=google_secret_manager.SecretManagerException,
+        with (
+            mock.patch(
+                "pcapi.utils.jwt.backends.secret_manager.SecretManagerBackend.get_last_secret_versions",
+                side_effect=google_secret_manager.SecretManagerException,
+            ),
+            pytest.raises(ValueError),
         ):
-            with pytest.raises(ValueError):
-                JwtSecretManagerBackend()
+            JwtSecretManagerBackend()
 
 
 class EncodeTest:
