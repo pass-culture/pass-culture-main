@@ -132,6 +132,8 @@ def get_settlement_data(settlement: models.Settlement) -> SettlementData:
             displayed_status=SettlementDisplayedStatus.EXECUTED, resolving_settlements=[], detached_venues=[]
         )
 
+    # the settlement status is set to TRANSFERRED when the invoices are transferred
+    # so the settlement cannot be REJECTED_SOLVED if the status is not TRANSFERRED
     if settlement.status == models.SettlementStatus.TRANSFERRED:
         # check if the rejected settlement invoices have been paid by another settlement
         resolving_settlements = []
