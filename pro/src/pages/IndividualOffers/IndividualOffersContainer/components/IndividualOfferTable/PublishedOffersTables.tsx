@@ -12,11 +12,13 @@ import { IndividualOfferTable } from './IndividualOfferTable'
 type PublishedIndividualOffersContainerProps = {
   isThing: boolean
   counts: OffersCountsResponseModel
+  searchButtonId: string
 }
 
 export const PublishedOffersTables = ({
   isThing,
   counts,
+  searchButtonId,
 }: PublishedIndividualOffersContainerProps): JSX.Element => {
   const selectedPartnerVenue = useAppSelector(ensureSelectedPartnerVenue)
 
@@ -64,6 +66,7 @@ export const PublishedOffersTables = ({
         isThing={isThing}
         offerStatus={OfferStatus.SOLD_OUT}
         label="Offres épuisées"
+        searchButtonId={searchButtonId}
         doApiCall={(nextCursor: string | null) => {
           return apiCall({
             query: {
@@ -81,6 +84,7 @@ export const PublishedOffersTables = ({
         isThing={isThing}
         offerStatus={OfferStatus.ACTIVE}
         label="Offres actives"
+        searchButtonId={searchButtonId}
         doApiCall={(nextCursor: string | null) => {
           return apiCall({
             query: {

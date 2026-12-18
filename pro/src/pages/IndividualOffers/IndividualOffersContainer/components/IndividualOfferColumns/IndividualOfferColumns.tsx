@@ -22,11 +22,15 @@ interface GetIndividualOfferColumnsProps {
   isThing: boolean
   offerStatus: OfferStatus
   isReadOnly?: boolean
+  searchButtonId?: string
+  isNFDEnabled?: boolean
 }
 export function getIndividualOfferColumns({
   isThing,
   offerStatus,
   isReadOnly = false,
+  searchButtonId,
+  isNFDEnabled,
 }: GetIndividualOfferColumnsProps): Column<
   ThingOfferResponseModel | EventOfferResponseModel
 >[] {
@@ -35,6 +39,10 @@ export function getIndividualOfferColumns({
       id: 'name',
       label: 'Nom de l’offre',
       render: (offer: ThingOfferResponseModel | EventOfferResponseModel) => {
+        const isNfdOffer = offer.nature && offer.format && isNFDEnabled
+        const step = isNfdOffer
+          ? INDIVIDUAL_OFFER_WIZARD_STEP_IDS.DESCRIPTION_V2
+          : INDIVIDUAL_OFFER_WIZARD_STEP_IDS.DESCRIPTION
         const offerLink = getIndividualOfferUrl({
           offerId: offer.id,
           mode:
@@ -43,7 +51,7 @@ export function getIndividualOfferColumns({
               : OFFER_WIZARD_MODE.EDITION,
           step:
             offerStatus === OfferStatus.DRAFT
-              ? INDIVIDUAL_OFFER_WIZARD_STEP_IDS.DESCRIPTION
+              ? step
               : INDIVIDUAL_OFFER_WIZARD_STEP_IDS.EXPOSURE,
         })
 
@@ -149,6 +157,7 @@ export function getIndividualOfferColumns({
             isHeadline={offer.isHeadlineOffer}
             editionOfferLink={offerLink}
             editionStockLink={editionStockLink}
+            searchBtnId={searchButtonId}
           />
         )
       },

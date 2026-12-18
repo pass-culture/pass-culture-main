@@ -434,6 +434,8 @@ class ThingOfferResponseModel(HttpBodyModel):
     remainingQuantity: int | typing.Literal["unlimited"]
     bookingsCount: int
     isHeadlineOffer: bool
+    nature: nfd.NatureEnum | None
+    format: nfd.FormatEnum | None
 
     @classmethod
     def build(cls, offer: offers_models.Offer, headline_offer_id: int | None) -> typing.Self:
@@ -442,6 +444,8 @@ class ThingOfferResponseModel(HttpBodyModel):
             name=offer.name,
             thumbUrl=offer.thumbUrl,
             productId=offer.productId,
+            nature=offer.nature,
+            format=offer.format,
             remainingQuantity=_get_offer_remaining_quantity(offer),
             bookingsCount=sum(stock.dnBookedQuantity for stock in offer.stocks),
             isHeadlineOffer=offer.id == headline_offer_id,
@@ -459,6 +463,8 @@ class EventOfferResponseModel(HttpBodyModel):
     remainingQuantity: int | typing.Literal["unlimited"]
     bookingsCount: int
     isHeadlineOffer: bool
+    nature: nfd.NatureEnum | None
+    format: nfd.FormatEnum | None
 
     @classmethod
     def build(cls, offer: offers_models.Offer, headline_offer_id: int | None) -> typing.Self:
@@ -478,6 +484,8 @@ class EventOfferResponseModel(HttpBodyModel):
             name=offer.name,
             thumbUrl=offer.thumbUrl,
             productId=offer.productId,
+            nature=offer.nature,
+            format=offer.format,
             location=location,
             firstBeginningDate=first_beginning_date,
             lastBeginningDate=last_beginning_date,

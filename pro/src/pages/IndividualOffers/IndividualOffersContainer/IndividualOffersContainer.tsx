@@ -178,6 +178,7 @@ export const IndividualOffersContainer = (): JSX.Element => {
             <PublishedOffersTables
               isThing={selectedTab === 'thing'}
               counts={countQuery.data}
+              searchButtonId={searchButtonId}
             />
           )}
         {!countQuery.isLoading &&
@@ -186,6 +187,7 @@ export const IndividualOffersContainer = (): JSX.Element => {
             <PendingOffersTables
               isThing={selectedTab === 'thing'}
               counts={countQuery.data}
+              searchButtonId={searchButtonId}
             />
           )}
         {!countQuery.isLoading &&
@@ -194,6 +196,7 @@ export const IndividualOffersContainer = (): JSX.Element => {
             <ArchivedOffersTables
               isThing={selectedTab === 'thing'}
               counts={countQuery.data}
+              searchButtonId={searchButtonId}
             />
           )}
       </div>

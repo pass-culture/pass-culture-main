@@ -1005,7 +1005,13 @@ def get_thing_offers_by_ids(offer_ids: list[int]) -> list[models.Offer]:
             sa.select(models.Offer)
             .where(models.Offer.id.in_(offer_ids))
             .options(
-                sa_orm.load_only(models.Offer.id, models.Offer.name, models.Offer.productId),
+                sa_orm.load_only(
+                    models.Offer.id,
+                    models.Offer.name,
+                    models.Offer.productId,
+                    models.Offer.nature,
+                    models.Offer.format,
+                ),
                 sa_orm.selectinload(models.Offer.stocks).load_only(
                     models.Stock.quantity,
                     models.Stock.dnBookedQuantity,
@@ -1037,6 +1043,8 @@ def get_event_offers_by_ids(offer_ids: list[int]) -> list[models.Offer]:
                     models.Offer.productId,
                     models.Offer.venueId,
                     models.Offer.offererAddressId,
+                    models.Offer.nature,
+                    models.Offer.format,
                 ),
                 sa_orm.joinedload(models.Offer.venue)
                 .load_only(offerers_models.Venue.publicName)

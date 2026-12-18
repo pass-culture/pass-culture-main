@@ -7,6 +7,7 @@ import pcapi.core.offerers.factories as offerers_factories
 import pcapi.core.offers.factories as offers_factories
 import pcapi.core.users.factories as users_factories
 from pcapi.core import testing
+from pcapi.core.nature_format_domain import nature_format_domain as nfd
 from pcapi.core.offers import repository as offers_repository
 from pcapi.models.offer_mixin import OfferStatus
 from pcapi.routes.serialization import offers_serialize
@@ -38,7 +39,12 @@ class Returns200Test:
 
     def test_returns_event_offers_of_the_venue(self, client):
         pro, venue = _create_pro_with_venue()
-        offer = offers_factories.EventOfferFactory(venue=venue, name="Le Mariage de Figaro")
+        offer = offers_factories.EventOfferFactory(
+            venue=venue,
+            name="Le Mariage de Figaro",
+            nature=nfd.NatureEnum.EVENEMENT,
+            format=nfd.FormatEnum.SPECTACLE,
+        )
         offers_factories.EventStockFactory(
             offer=offer, beginningDatetime=datetime.datetime(2030, 1, 16, 20), quantity=10, dnBookedQuantity=3
         )
@@ -64,6 +70,8 @@ class Returns200Test:
                     "name": "Le Mariage de Figaro",
                     "thumbUrl": None,
                     "productId": None,
+                    "nature": "EVENEMENT",
+                    "format": "SPECTACLE",
                     "isHeadlineOffer": False,
                     "location": {
                         "id": venue.offererAddress.addressId,

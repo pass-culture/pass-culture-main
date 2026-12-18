@@ -1807,6 +1807,7 @@ export type EventOfferResponseModel = {
      * Firstbeginningdate
      */
     firstBeginningDate: string | null;
+    format: FormatEnum | null;
     /**
      * Id
      */
@@ -1824,6 +1825,7 @@ export type EventOfferResponseModel = {
      * Name
      */
     name: string;
+    nature: NatureEnum | null;
     /**
      * Productid
      */
@@ -7090,6 +7092,7 @@ export type ThingOfferResponseModel = {
      * Bookingscount
      */
     bookingsCount: number;
+    format: FormatEnum | null;
     /**
      * Id
      */
@@ -7102,6 +7105,7 @@ export type ThingOfferResponseModel = {
      * Name
      */
     name: string;
+    nature: NatureEnum | null;
     /**
      * Productid
      */

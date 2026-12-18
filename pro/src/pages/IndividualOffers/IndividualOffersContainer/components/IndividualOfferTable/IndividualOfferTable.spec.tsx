@@ -26,6 +26,7 @@ const renderTable = (
       isThing
       offerStatus={offerStatus}
       doApiCall={doApiCall}
+      searchButtonId="id"
     />,
     {
       storeOverrides: {
@@ -125,13 +126,16 @@ describe('TypedOffersTables', () => {
         .spyOn(api, 'listThingOffers')
         .mockResolvedValue(emptyResponse)
 
-      renderWithProviders(<ArchivedOffersTables isThing counts={counts} />, {
-        storeOverrides: {
-          user: {
-            selectedPartnerVenue: makeGetVenueResponseModel({ id: 17 }),
+      renderWithProviders(
+        <ArchivedOffersTables isThing counts={counts} searchButtonId="id" />,
+        {
+          storeOverrides: {
+            user: {
+              selectedPartnerVenue: makeGetVenueResponseModel({ id: 17 }),
+            },
           },
-        },
-      })
+        }
+      )
 
       expect(
         await screen.findByText("Aucune offre archivée pour l'instant")
@@ -174,7 +178,11 @@ describe('TypedOffersTables', () => {
         .mockResolvedValue(emptyResponse)
 
       renderWithProviders(
-        <PendingOffersTables isThing={false} counts={counts} />,
+        <PendingOffersTables
+          isThing={false}
+          counts={counts}
+          searchButtonId="id"
+        />,
         {
           storeOverrides: {
             user: {
@@ -224,13 +232,16 @@ describe('TypedOffersTables', () => {
         .spyOn(api, 'listThingOffers')
         .mockResolvedValue(emptyResponse)
 
-      renderWithProviders(<PublishedOffersTables isThing counts={counts} />, {
-        storeOverrides: {
-          user: {
-            selectedPartnerVenue: makeGetVenueResponseModel({ id: 17 }),
+      renderWithProviders(
+        <PublishedOffersTables isThing counts={counts} searchButtonId="id" />,
+        {
+          storeOverrides: {
+            user: {
+              selectedPartnerVenue: makeGetVenueResponseModel({ id: 17 }),
+            },
           },
-        },
-      })
+        }
+      )
 
       expect(
         await screen.findByText("Aucune offre publiée pour l'instant")

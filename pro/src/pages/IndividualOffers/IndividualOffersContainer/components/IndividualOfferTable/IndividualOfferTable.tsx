@@ -16,6 +16,7 @@ import {
   OfferStatus,
   type ThingOfferResponseModel,
 } from '@/apiClient/v1'
+import { useActiveFeature } from '@/commons/hooks/useActiveFeature'
 
 export type IndividualOfferTableProps = {
   label: string
@@ -24,6 +25,7 @@ export type IndividualOfferTableProps = {
   doApiCall: (
     cusror: string | null
   ) => Promise<ListThingOffersResponseModel | ListEventOffersResponseModel>
+  searchButtonId: string
 }
 
 export const IndividualOfferTable = ({
@@ -31,7 +33,9 @@ export const IndividualOfferTable = ({
   isThing,
   offerStatus,
   doApiCall,
+  searchButtonId,
 }: IndividualOfferTableProps): JSX.Element | null => {
+  const isNFDEnabled = useActiveFeature('WIP_NFD')
   const selectedPartnerVenue = useAppSelector(ensureSelectedPartnerVenue)
   const isClosed = withVenueHelpers(selectedPartnerVenue).isClosed
   const [nextPageCursor, setNextPageCursor] = useState<string | null>(null)
@@ -59,6 +63,8 @@ export const IndividualOfferTable = ({
         columns={getIndividualOfferColumns({
           isThing: isThing,
           offerStatus: offerStatus,
+          searchButtonId: searchButtonId,
+          isNFDEnabled: isNFDEnabled,
         })}
         data={
           loadedOffers && loadedOffers.length > 0

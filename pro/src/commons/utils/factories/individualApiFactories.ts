@@ -592,6 +592,8 @@ export const thingOfferResponseModel = (
   bookingsCount: 4,
   thumbUrl: null,
   productId: 123,
+  nature: null,
+  format: null,
   ...overrides,
 })
 
@@ -608,6 +610,8 @@ export const eventOfferResponseModel = (
   lastBeginningDate: null,
   location: null,
   productId: 123,
+  nature: null,
+  format: null,
   ...overrides,
 })
 
