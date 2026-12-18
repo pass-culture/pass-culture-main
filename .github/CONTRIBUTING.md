@@ -13,14 +13,15 @@ Par exemple, pour la CI le workflow [`ci_sub_test_changes.yml`](workflows/ci_sub
 
 ## CI
 
-Les 3 workflows principaux sont :
+Les 4 workflows principaux sont :
 - [`ci_check_pr.yml`](workflows/ci_check_pr.yml) : lance les tests sur les changements apportés au code dans une PR
-- [`ci_check_push_on_master.yml`](workflows/ci_check_push_on_master.yml)
-    - lance les tests sur les changements apportés à chaque push sur `master`
-    - si les tests passent :
-        - deploie la nouvelle version du storybook sur [GitHub pages](https://pass-culture.github.io/pass-culture-main)
-        - déploie le site de maintenance
-        - ajoute le tag RC qui est utilisé lors de la création d'une nouvelle release (voir [`cd_create_major_release.yml`](workflows/cd_create_major_release.yml))
+- [`ci_check_merge_group.yml`](workflows/ci_check_merge_group.yml) : lancé par la [merge queue](https://docs.github.com/fr/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue) avant chaque merge sur `master`
+    - lance **tous** les tests (sans filtrer selon les fichiers modifiés) sur le groupe de PRs à merger
+    - le groupe n'est mergé sur `master` que si tous les tests passent (job `Merge queue result`)
+- [`ci_check_push_on_master.yml`](workflows/ci_check_push_on_master.yml) : lancé à chaque push sur `master` (les tests ont déjà été exécutés par la merge queue)
+    - déploie la nouvelle version du storybook sur [GitHub pages](https://pass-culture.github.io/pass-culture-main)
+    - déploie le site de maintenance
+    - ajoute le tag RC qui est utilisé lors de la création d'une nouvelle release (voir [`cd_create_major_release.yml`](workflows/cd_create_major_release.yml))
 - [`ci_check_push_on_maint.yml`](workflows/ci_check_push_on_maint.yml) : lance les tests sur les changements apportés à chaque push sur une branche de maintenance (branche de la forme `maint/v*`)
 
 Il y a également 2 workflows pour créer des environnements de preview, qui peuvent être lancés à la demande :

@@ -58,6 +58,7 @@ workflows:
         - 'google-github-actions/auth@v3.0.0'
         - 'google-github-actions/setup-gcloud@v3.0.1'
     '.github/workflows/ci_block_do_not_merge_pr.yml': []
+    '.github/workflows/ci_check_merge_group.yml': []
     '.github/workflows/ci_check_pr.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/labeler@v7.0.0'
@@ -119,9 +120,7 @@ workflows:
     '.github/workflows/ci_sub_mypy_cop.yml':
         - 'actions/checkout@v7.0.1'
         - 'peter-evans/find-comment@v4.0.0'
-    '.github/workflows/ci_sub_ping_data_team.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'pass-culture-github-actions/pull-request@v1.0.0'
+    '.github/workflows/ci_sub_ping_data_team.yml': []
     '.github/workflows/ci_sub_test_api_client_update.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333'
@@ -390,11 +389,6 @@ dependencies:
         commit: 'sha1-a15865adf837a570fa52671cab4d83baad2aceab'
         owner_id: 154596139
         repo_id: 734694060
-    'pass-culture-github-actions/pull-request@v1.0.0':
-        ref: 'v1.0.0'
-        commit: 'sha1-e858f4a1b944d91cd040811b24631694c8117d7c'
-        owner_id: 154596139
-        repo_id: 742494979
     'pass-culture/common-workflows@IC-1390-create-setup-firebase-tools-action':
         ref: 'IC-1390-create-setup-firebase-tools-action'
         commit: 'sha1-e6bcac798f0e97e8071b2e87a5c6a28c9bb538f4'
