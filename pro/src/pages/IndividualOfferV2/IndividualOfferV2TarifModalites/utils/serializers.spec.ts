@@ -91,7 +91,7 @@ describe('serializeOffer', () => {
 })
 
 describe('serializeStocks', () => {
-  it('serializes a stock with a local booking deadline', () => {
+  it('sends the booking deadline as a date', () => {
     expect(
       serializeStocks(
         {
@@ -101,7 +101,6 @@ describe('serializeStocks', () => {
           bookingLimitDatetime: '2022-10-26',
         },
         42,
-        '75',
         true,
         false
       )
@@ -112,7 +111,7 @@ describe('serializeStocks', () => {
           offerId: 42,
           price: 10,
           quantity: 5,
-          bookingLimitDatetime: '2022-10-26T21:59:59Z',
+          bookingLimitDatetime: '2022-10-26',
         },
       ],
     })
@@ -123,7 +122,6 @@ describe('serializeStocks', () => {
       serializeStocks(
         { price: 0, quantity: null, bookingLimitDatetime: '2022-10-26' },
         42,
-        '75',
         false,
         false
       )
@@ -142,8 +140,8 @@ describe('serializeStocks', () => {
 
   it('converts Pacific francs to euros', () => {
     expect(
-      serializeStocks({ price: 1000, quantity: 0 }, 42, '988', false, true)
-        .stocks[0].price
+      serializeStocks({ price: 1000, quantity: 0 }, 42, false, true).stocks[0]
+        .price
     ).toBe(8.38)
   })
 })

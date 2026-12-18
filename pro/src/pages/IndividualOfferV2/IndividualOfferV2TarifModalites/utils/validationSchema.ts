@@ -1,3 +1,4 @@
+import { format } from 'date-fns'
 import z from 'zod'
 
 import { FieldEnum } from '@/apiClient/v1'
@@ -13,6 +14,7 @@ import {
   convertPacificFrancToEuro,
 } from '@/commons/utils/convertEuroToPacificFranc'
 import { checkCoords } from '@/commons/utils/coords'
+import { FORMAT_ISO_DATE_ONLY } from '@/commons/utils/date'
 import {
   PRICE_TABLE_ENTRY_MAX_PRICE_IN_EUR,
   PRICE_TABLE_ENTRY_MAX_PRICE_IN_XPF,
@@ -169,9 +171,10 @@ const zFormSchema = zPatchOfferBodyModel
       .union([z.literal(''), z.iso.date()])
       .nullish()
       .default(null)
-      .refine((date) => !date || new Date(date) > new Date(), {
-        message: 'La date doit être dans le futur',
-      }),
+      .refine(
+        (date) => !date || date >= format(new Date(), FORMAT_ISO_DATE_ONLY),
+        { message: 'La date doit être dans le futur' }
+      ),
   })
 
 type ValidationOptions = {
