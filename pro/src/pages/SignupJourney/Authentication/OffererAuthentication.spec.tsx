@@ -20,12 +20,7 @@ import {
   SignupJourneyContext,
   type SignupJourneyContextValues,
 } from '../SignupJourneyContext'
-import {
-  cleanSignupJourneyStorage,
-  tryRestoreActivityFromStorage,
-  tryRestoreInitialAddressFromStorage,
-  tryRestoreOffererFromStorage,
-} from '../storage'
+import { cleanSignupJourneyStorage } from '../storage'
 import { OffererAuthentication } from './OffererAuthentication'
 
 const mockLogEvent = vi.fn()
@@ -53,9 +48,6 @@ vi.mock('../storage', async () => {
   return {
     ...actual,
     cleanSignupJourneyStorage: vi.fn(),
-    tryRestoreOffererFromStorage: vi.fn(),
-    tryRestoreInitialAddressFromStorage: vi.fn(),
-    tryRestoreActivityFromStorage: vi.fn(),
   }
 })
 
@@ -186,76 +178,25 @@ describe('screens:SignupJourney::OffererAuthentication', () => {
     }
   })
 
-  describe('Restore contexts from storage', () => {
-    it('should try to restore offerer and initialAddress when context is missing', async () => {
-      const setOfferer = vi.fn()
-      const setInitialAddress = vi.fn()
-      contextValue.offerer = null
-      contextValue.initialAddress = null
-      contextValue.setOfferer = setOfferer
-      contextValue.setInitialAddress = setInitialAddress
+  describe('Missing context', () => {
+    it('cleans storage and redirects when the offerer is missing', async () => {
+      renderOffererAuthentication({ ...contextValue, offerer: null })
 
-      vi.mocked(tryRestoreOffererFromStorage).mockReturnValue({
-        ...DEFAULT_OFFERER_FORM_VALUES,
-        siret: '123 456 789 33333',
-        name: 'Stored name',
-        street: '1 Stored Street',
-        postalCode: '75001',
-        city: 'Paris',
-      })
-
-      renderOffererAuthentication(contextValue)
-
-      await waitFor(() => {
-        expect(tryRestoreOffererFromStorage).toHaveBeenCalledWith(setOfferer)
-        expect(tryRestoreInitialAddressFromStorage).toHaveBeenCalledWith(
-          setInitialAddress
-        )
-      })
+      expect(await screen.findByText('Offerer screen')).toBeInTheDocument()
+      expect(cleanSignupJourneyStorage).toHaveBeenCalledOnce()
     })
 
-    it('should clean storage and navigate to offerer screen when restoring offerer/address fails', async () => {
-      contextValue.offerer = DEFAULT_OFFERER_FORM_VALUES
-      vi.mocked(tryRestoreOffererFromStorage).mockImplementation(() => {
-        throw new Error('ANY_ERROR')
-      })
+    it('keeps the offerer data when the initial address is missing', async () => {
+      renderOffererAuthentication({ ...contextValue, initialAddress: null })
 
-      renderOffererAuthentication(contextValue)
-
-      await waitFor(() => {
-        expect(cleanSignupJourneyStorage).toHaveBeenCalled()
-        expect(screen.getByText('Offerer screen')).toBeInTheDocument()
-      })
-      expect(tryRestoreActivityFromStorage).not.toHaveBeenCalled()
-    })
-
-    it('should try to restore activity and ignore restore errors', async () => {
-      const setActivity = vi.fn()
-      contextValue.activity = null
-      contextValue.setActivity = setActivity
-      contextValue.offerer = {
-        ...DEFAULT_OFFERER_FORM_VALUES,
-        siret: '123 456 789 33333',
-        name: 'Test name',
-        street: '3 Rue de Valois',
-        city: 'Paris',
-        postalCode: '75001',
-        publicName: '',
-        isOpenToPublic: 'true',
-      }
-
-      vi.mocked(tryRestoreActivityFromStorage).mockImplementation(() => {
-        throw new Error('ANY_ERROR')
-      })
-
-      renderOffererAuthentication(contextValue)
-
-      await waitFor(() => {
-        expect(tryRestoreActivityFromStorage).toHaveBeenCalledWith(setActivity)
-      })
       expect(
-        screen.getByRole('heading', { level: 1, name: 'Votre structure' })
+        await screen.findByRole('heading', {
+          level: 1,
+          name: 'Votre structure',
+        })
       ).toBeInTheDocument()
+      expect(screen.getByText('Test name')).toBeInTheDocument()
+      expect(cleanSignupJourneyStorage).not.toHaveBeenCalled()
     })
   })
 

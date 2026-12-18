@@ -25,7 +25,9 @@ vi.mock('@/commons/utils/localStorageManager', async () => {
 })
 
 import {
+  cleanActivityStorage,
   cleanInitialAddressStorage,
+  cleanOffererStorage,
   cleanSignupJourneyStorage,
   RESTORE_ERRORS,
   saveActivityToStorage,
@@ -176,6 +178,38 @@ describe('SignupJourney storage', () => {
       inMemoryLocalStorage.get(LOCAL_STORAGE_KEY.NEW_STRUCTURE_ACTIVITY)
     ).toBe(activity)
     expect(inMemoryLocalStorage.get('SOME_OTHER_KEY')).toBe('keep')
+  })
+
+  it.each([
+    [
+      'activity',
+      LOCAL_STORAGE_KEY.NEW_STRUCTURE_ACTIVITY,
+      cleanActivityStorage,
+    ],
+    ['offerer', LOCAL_STORAGE_KEY.NEW_STRUCTURE_OFFERER, cleanOffererStorage],
+  ])('should clean only the signup %s key', (_name, key, clean) => {
+    inMemoryLocalStorage.set(
+      LOCAL_STORAGE_KEY.NEW_STRUCTURE_ACTIVITY,
+      'activity'
+    )
+    inMemoryLocalStorage.set(LOCAL_STORAGE_KEY.NEW_STRUCTURE_OFFERER, 'offerer')
+    inMemoryLocalStorage.set(
+      LOCAL_STORAGE_KEY.NEW_STRUCTURE_OFFERER_INITIAL_ADDRESS,
+      'address'
+    )
+    inMemoryLocalStorage.set('SOME_OTHER_KEY', 'keep')
+
+    clean()
+
+    expect(inMemoryLocalStorage.has(key)).toBe(false)
+    for (const otherKey of [
+      LOCAL_STORAGE_KEY.NEW_STRUCTURE_ACTIVITY,
+      LOCAL_STORAGE_KEY.NEW_STRUCTURE_OFFERER,
+      LOCAL_STORAGE_KEY.NEW_STRUCTURE_OFFERER_INITIAL_ADDRESS,
+      'SOME_OTHER_KEY',
+    ].filter((otherKey) => otherKey !== key)) {
+      expect(inMemoryLocalStorage.has(otherKey)).toBe(true)
+    }
   })
 
   it('should clean signup journey storage keys', () => {

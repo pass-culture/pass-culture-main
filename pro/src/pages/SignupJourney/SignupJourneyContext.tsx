@@ -32,8 +32,11 @@ import {
   DEFAULT_OFFERER_FORM_VALUES,
 } from './constants'
 import {
+  cleanActivityStorage,
   cleanInitialAddressStorage,
+  cleanOffererStorage,
   saveActivityToStorage,
+  saveInitialAddressToStorage,
   saveOffererToStorage,
   tryRestoreActivityFromStorage,
   tryRestoreInitialAddressFromStorage,
@@ -129,6 +132,9 @@ function computeInitialContext(searchParams: URLSearchParams): {
   const urlIsOpenToPublic = searchParams.get('isOpenToPublic')
   const simulatorSiret = tryRestoreSiretFromStorage(noop)
 
+  // Case 1 - the user begins its journey :
+  // there is either a siret in the url or in the simulator storage
+
   if (urlSiret || simulatorSiret) {
     const simulatorActivity = tryRestoreSimulatorActivityFromStorage(noop)
     const simulatorTargets = tryRestoreTargetAudienceFromStorage(noop)
@@ -167,18 +173,27 @@ function computeInitialContext(searchParams: URLSearchParams): {
     }
   }
 
+  // Case 2 - A page from the journey is reloaded :
+  // we restore the signup localstorage
+
+  let offerer: Offerer, address: InitialAddress, activity: ActivityContext
+
+  // We handle initialAddress and offerer together
+  // since they are set together in the same signup step
   try {
-    const activity = tryRestoreActivityFromStorage(noop)
-    const offerer = tryRestoreOffererFromStorage(noop)
-    const address = tryRestoreInitialAddressFromStorage(noop)
-    return { activity, offerer, address }
+    offerer = tryRestoreOffererFromStorage(noop)
+    address = tryRestoreInitialAddressFromStorage(noop)
   } catch {
-    return {
-      activity: DEFAULT_ACTIVITY_VALUES,
-      offerer: DEFAULT_OFFERER_FORM_VALUES,
-      address: DEFAULT_ADDRESS_FORM_VALUES,
-    }
+    offerer = DEFAULT_OFFERER_FORM_VALUES
+    address = DEFAULT_ADDRESS_FORM_VALUES
   }
+
+  try {
+    activity = tryRestoreActivityFromStorage(noop)
+  } catch {
+    activity = DEFAULT_ACTIVITY_VALUES
+  }
+  return { activity, offerer, address }
 }
 
 export function SignupJourneyContextProvider({
@@ -193,6 +208,42 @@ export function SignupJourneyContextProvider({
   const [offerer, setOfferer] = useState<Offerer | null>(initialValues.offerer)
   const [initialAddress, setInitialAddress] = useState<InitialAddress | null>(
     initialValues.address
+  )
+
+  const setActivityExposed = useCallback(
+    (newActivity: ActivityContext | null) => {
+      if (!newActivity) {
+        cleanActivityStorage()
+      } else {
+        saveActivityToStorage(newActivity)
+      }
+
+      setActivity(newActivity)
+    },
+    []
+  )
+
+  const setOffererExposed = useCallback((newOfferer: Offerer | null) => {
+    if (!newOfferer) {
+      cleanOffererStorage()
+    } else {
+      saveOffererToStorage(newOfferer)
+    }
+
+    setOfferer(newOfferer)
+  }, [])
+
+  const setInitialAddressExposed = useCallback(
+    (newInitialAddress: InitialAddress | null) => {
+      if (!newInitialAddress) {
+        cleanInitialAddressStorage()
+      } else {
+        saveInitialAddressToStorage(newInitialAddress)
+      }
+
+      setInitialAddress(newInitialAddress)
+    },
+    []
   )
 
   const [documents, setDocuments] = useState<
@@ -212,15 +263,24 @@ export function SignupJourneyContextProvider({
   const contextValue = useMemo(
     () => ({
       activity,
-      setActivity,
+      setActivity: setActivityExposed,
       offerer,
-      setOfferer,
+      setOfferer: setOffererExposed,
       initialAddress,
-      setInitialAddress,
+      setInitialAddress: setInitialAddressExposed,
       setDocument,
       documents,
     }),
-    [activity, offerer, initialAddress, documents, setDocument]
+    [
+      activity,
+      offerer,
+      initialAddress,
+      documents,
+      setActivityExposed,
+      setOffererExposed,
+      setInitialAddressExposed,
+      setDocument,
+    ]
   )
 
   return (

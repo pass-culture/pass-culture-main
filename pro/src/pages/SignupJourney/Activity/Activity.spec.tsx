@@ -1,5 +1,6 @@
 import { screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
+import { useState } from 'react'
 import { Route, Routes } from 'react-router'
 import type { SWRResponse } from 'swr'
 import { vi } from 'vitest'
@@ -23,13 +24,7 @@ import {
   SignupJourneyContext,
   type SignupJourneyContextValues,
 } from '../SignupJourneyContext'
-import {
-  cleanSignupJourneyStorage,
-  RESTORE_ERRORS,
-  tryRestoreActivityFromStorage,
-  tryRestoreInitialAddressFromStorage,
-  tryRestoreOffererFromStorage,
-} from '../storage'
+import { cleanSignupJourneyStorage } from '../storage'
 import { Activity } from './Activity'
 
 const mockLogEvent = vi.fn()
@@ -55,11 +50,6 @@ vi.mock('../storage', async () => {
   return {
     ...actual,
     cleanSignupJourneyStorage: vi.fn(),
-    tryRestoreOffererFromStorage: vi.fn(),
-    tryRestoreInitialAddressFromStorage: vi.fn(),
-    tryRestoreActivityFromStorage: vi.fn(() => {
-      throw new Error(actual.RESTORE_ERRORS.NO_ACTIVITY_DATA_IN_STORAGE)
-    }),
   }
 })
 
@@ -125,7 +115,7 @@ describe('screens:SignupJourney::Activity', () => {
       logEvent: mockLogEvent,
     })
     contextValue = {
-      activity: DEFAULT_ACTIVITY_VALUES,
+      activity: { ...DEFAULT_ACTIVITY_VALUES },
       offerer: {
         name: 'Offerer Name',
         publicName: '',
@@ -145,8 +135,6 @@ describe('screens:SignupJourney::Activity', () => {
   })
 
   it('should render component', async () => {
-    contextValue.activity = null
-
     renderActivityScreen(contextValue)
 
     expect(
@@ -179,7 +167,6 @@ describe('screens:SignupJourney::Activity', () => {
   })
 
   it('should display new heading and description instead of old subtitle', async () => {
-    contextValue.activity = null
     renderActivityScreen(contextValue)
 
     expect(
@@ -200,7 +187,6 @@ describe('screens:SignupJourney::Activity', () => {
   })
 
   it('should log navigation events when clicking "Retour" and "Continuer" buttons', async () => {
-    contextValue.activity = null
     renderActivityScreen(contextValue)
 
     const user = userEvent.setup()
@@ -230,69 +216,56 @@ describe('screens:SignupJourney::Activity', () => {
     )
   })
 
-  describe('Restore contexts from storage', () => {
-    it('should try to restore offerer and initialAddress when context is missing', async () => {
-      const setOfferer = vi.fn()
-      const setInitialAddress = vi.fn()
-      contextValue.offerer = null
-      contextValue.setOfferer = setOfferer
-      contextValue.setInitialAddress = setInitialAddress
+  describe('Missing context', () => {
+    it.each([
+      ['offerer is null', { offerer: null }],
+      ['offerer is default', { offerer: DEFAULT_OFFERER_FORM_VALUES }],
+      ['address is null', { initialAddress: null }],
+      ['address is default', { initialAddress: DEFAULT_ADDRESS_FORM_VALUES }],
+    ])(
+      'cleans storage and redirects to search when %s',
+      async (_name, value) => {
+        renderActivityScreen({ ...contextValue, ...value })
 
-      renderActivityScreen(contextValue)
+        expect(await screen.findByText('Search screen')).toBeInTheDocument()
+        expect(cleanSignupJourneyStorage).toHaveBeenCalledOnce()
+      }
+    )
+  })
 
-      await waitFor(() => {
-        expect(tryRestoreOffererFromStorage).toHaveBeenCalledWith(setOfferer)
-        expect(tryRestoreInitialAddressFromStorage).toHaveBeenCalledWith(
-          setInitialAddress
-        )
-      })
-    })
+  it('updates the form when activity in the context changes', async () => {
+    const updatedActivity = {
+      ...DEFAULT_ACTIVITY_VALUES,
+      activity: ActivityOpenToPublic.MUSEUM,
+      targetCustomer: Target.EDUCATIONAL,
+      socialUrls: ['https://example.com'],
+    }
 
-    it('should clean storage and navigate to search when restoring offerer/address fails', async () => {
-      contextValue.offerer = DEFAULT_OFFERER_FORM_VALUES
-      vi.mocked(tryRestoreOffererFromStorage).mockImplementation(() => {
-        throw new Error('ANY_ERROR')
-      })
+    const ContextConsumer = () => {
+      const [activity, setActivity] = useState(contextValue.activity)
+      return (
+        <SignupJourneyContext.Provider value={{ ...contextValue, activity }}>
+          <button type="button" onClick={() => setActivity(updatedActivity)}>
+            Modifier le contexte
+          </button>
+          <Activity />
+        </SignupJourneyContext.Provider>
+      )
+    }
 
-      renderActivityScreen(contextValue)
+    renderWithProviders(<ContextConsumer />)
 
-      await waitFor(() => {
-        expect(cleanSignupJourneyStorage).toHaveBeenCalled()
-        expect(screen.getByText('Search screen')).toBeInTheDocument()
-      })
-      expect(tryRestoreActivityFromStorage).not.toHaveBeenCalled()
-    })
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Modifier le contexte' })
+    )
 
-    it('should not clean storage nor navigate when no activity data exists in storage', async () => {
-      contextValue.activity = null
-      vi.mocked(tryRestoreActivityFromStorage).mockImplementation(() => {
-        throw new Error(RESTORE_ERRORS.NO_ACTIVITY_DATA_IN_STORAGE)
-      })
-
-      renderActivityScreen(contextValue)
-
-      await waitFor(() => {
-        expect(tryRestoreActivityFromStorage).toHaveBeenCalledWith(
-          contextValue.setActivity
-        )
-      })
-      expect(cleanSignupJourneyStorage).not.toHaveBeenCalled()
-      expect(screen.queryByText('Search screen')).not.toBeInTheDocument()
-    })
-
-    it('should clean storage and navigate to search when restoring activity fails with an unexpected error', async () => {
-      contextValue.activity = null
-      vi.mocked(tryRestoreActivityFromStorage).mockImplementation(() => {
-        throw new Error('ANY_OTHER_ERROR')
-      })
-
-      renderActivityScreen(contextValue)
-
-      await waitFor(() => {
-        expect(cleanSignupJourneyStorage).toHaveBeenCalled()
-        expect(screen.getByText('Search screen')).toBeInTheDocument()
-      })
-    })
+    expect(screen.getByLabelText(/Activité principale/)).toHaveValue(
+      ActivityOpenToPublic.MUSEUM
+    )
+    expect(
+      screen.getByLabelText('Aux groupes scolaires via ADAGE')
+    ).toBeChecked()
+    expect(screen.getByDisplayValue('https://example.com')).toBeInTheDocument()
   })
 
   it('should display validation screen on click next step button', async () => {

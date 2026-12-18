@@ -58,6 +58,10 @@ export const saveOffererToStorage = (offerer: Offerer) => {
   localStorageManager.setJSON(LOCAL_STORAGE_KEY.NEW_STRUCTURE_OFFERER, offerer)
 }
 
+export const cleanOffererStorage = () => {
+  localStorageManager.removeItem(LOCAL_STORAGE_KEY.NEW_STRUCTURE_OFFERER)
+}
+
 export const saveInitialAddressToStorage = (initialAddress: InitialAddress) => {
   localStorageManager.setJSON(
     LOCAL_STORAGE_KEY.NEW_STRUCTURE_OFFERER_INITIAL_ADDRESS,
@@ -70,6 +74,10 @@ export const saveActivityToStorage = (activity: ActivityContext) => {
     LOCAL_STORAGE_KEY.NEW_STRUCTURE_ACTIVITY,
     activity
   )
+}
+
+export const cleanActivityStorage = () => {
+  localStorageManager.removeItem(LOCAL_STORAGE_KEY.NEW_STRUCTURE_ACTIVITY)
 }
 
 export const cleanInitialAddressStorage = () => {

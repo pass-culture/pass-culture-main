@@ -22,14 +22,7 @@ import {
   type ActivityContext,
   useSignupJourneyContext,
 } from '../SignupJourneyContext'
-import {
-  cleanSignupJourneyStorage,
-  RESTORE_ERRORS,
-  saveActivityToStorage,
-  tryRestoreActivityFromStorage,
-  tryRestoreInitialAddressFromStorage,
-  tryRestoreOffererFromStorage,
-} from '../storage'
+import { cleanSignupJourneyStorage } from '../storage'
 import { ActivityForm, type ActivityFormValues } from './ActivityForm'
 import { defaultActivityFormValues } from './constants'
 import { validationSchema } from './validationSchema'
@@ -74,14 +67,8 @@ const serializeActivityFormToSubmit = (
 
 export const Activity = () => {
   const navigate = useNavigate()
-  const {
-    activity,
-    setActivity,
-    offerer,
-    setOfferer,
-    initialAddress,
-    setInitialAddress,
-  } = useSignupJourneyContext()
+  const { activity, setActivity, offerer, initialAddress } =
+    useSignupJourneyContext()
 
   const { logEvent } = useAnalytics()
   const isDocSyncEnabled = useActiveFeature('WIP_ENABLE_SIGNUP_DOCS_UPLOAD')
@@ -97,7 +84,6 @@ export const Activity = () => {
 
   const onSubmit = (formValues: ActivityFormValues) => {
     const activityFormValues = serializeActivityFormToSubmit(formValues)
-    saveActivityToStorage(activityFormValues)
     setActivity(activityFormValues)
 
     const nextStep = isDocSyncEnabled
@@ -107,53 +93,23 @@ export const Activity = () => {
   }
 
   useEffect(() => {
-    // Try to restore the "offerer" and "initialAddress" context from storage
+    // We ensure that the previous steps went well
     if (
       offerer === null ||
       offerer === DEFAULT_OFFERER_FORM_VALUES ||
       initialAddress === null ||
       initialAddress === DEFAULT_ADDRESS_FORM_VALUES
     ) {
-      try {
-        tryRestoreOffererFromStorage(setOfferer)
-        tryRestoreInitialAddressFromStorage(setInitialAddress)
-      } catch {
-        cleanSignupJourneyStorage()
-        void navigate('/inscription/structure/recherche')
-        return
-      }
+      cleanSignupJourneyStorage()
+      void navigate('/inscription/structure/recherche')
     }
+  }, [offerer, initialAddress, navigate])
 
-    // We must try to restore the "activity" context separately from above
-    // because the error handling in the catch block isn't the same
-    if (activity === null || activity === DEFAULT_ACTIVITY_VALUES) {
-      try {
-        const storedActivity = tryRestoreActivityFromStorage(setActivity)
-        methods.reset(serializeActivityContext(storedActivity))
-      } catch (error: unknown) {
-        if (
-          (error as Error).message ===
-          RESTORE_ERRORS.NO_ACTIVITY_DATA_IN_STORAGE
-        ) {
-          // It's okay here if there is no activity data in storage, as we are on activity page
-          return
-        }
-        // If this is another error, we redirect to the search page
-        cleanSignupJourneyStorage()
-        void navigate('/inscription/structure/recherche')
-        return
-      }
+  useEffect(() => {
+    if (activity !== null && activity !== DEFAULT_ACTIVITY_VALUES) {
+      methods.reset(serializeActivityContext(activity))
     }
-  }, [
-    offerer,
-    activity,
-    setOfferer,
-    setActivity,
-    initialAddress,
-    setInitialAddress,
-    methods,
-    navigate,
-  ])
+  }, [activity, methods])
 
   return (
     <>

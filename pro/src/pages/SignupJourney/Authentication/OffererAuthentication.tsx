@@ -23,19 +23,12 @@ import fullLinkIcon from '@/icons/full-link.svg'
 import { DescriptionList } from '@/ui-kit/DescriptionList/DescriptionList'
 
 import {
-  DEFAULT_ACTIVITY_VALUES,
   DEFAULT_ADDRESS_FORM_VALUES,
   DEFAULT_OFFERER_FORM_VALUES,
 } from '../constants'
 import commonStyles from '../SignupJourney.module.scss'
 import { type Offerer, useSignupJourneyContext } from '../SignupJourneyContext'
-import {
-  cleanSignupJourneyStorage,
-  saveOffererToStorage,
-  tryRestoreActivityFromStorage,
-  tryRestoreInitialAddressFromStorage,
-  tryRestoreOffererFromStorage,
-} from '../storage'
+import { cleanSignupJourneyStorage } from '../storage'
 import styles from './OffererAuthentication.module.scss'
 import {
   OffererAuthenticationForm,
@@ -49,14 +42,7 @@ import {
 export const OffererAuthentication = (): JSX.Element => {
   const navigate = useNavigate()
 
-  const {
-    offerer,
-    setOfferer,
-    initialAddress,
-    setInitialAddress,
-    activity,
-    setActivity,
-  } = useSignupJourneyContext()
+  const { offerer, setOfferer, initialAddress } = useSignupJourneyContext()
 
   const { logEvent } = useAnalytics()
 
@@ -88,7 +74,6 @@ export const OffererAuthentication = (): JSX.Element => {
       isDiffusible: offerer.isDiffusible,
     } satisfies Offerer
 
-    saveOffererToStorage(offererData)
     setOfferer(offererData)
 
     void navigate('/inscription/structure/activite')
@@ -103,6 +88,7 @@ export const OffererAuthentication = (): JSX.Element => {
   })
 
   useEffect(() => {
+    // We ensure that the previous steps went well
     if (
       offerer === null ||
       offerer === DEFAULT_OFFERER_FORM_VALUES ||
@@ -110,16 +96,14 @@ export const OffererAuthentication = (): JSX.Element => {
       initialAddress === DEFAULT_ADDRESS_FORM_VALUES
     ) {
       try {
-        const storedOfferer = tryRestoreOffererFromStorage(setOfferer)
-        tryRestoreInitialAddressFromStorage(setInitialAddress)
         methods.reset({
-          ...storedOfferer,
-          addressAutocomplete: `${storedOfferer?.street} ${storedOfferer?.postalCode} ${storedOfferer?.city}`,
-          'search-addressAutocomplete': `${storedOfferer?.street} ${storedOfferer?.postalCode} ${storedOfferer?.city}`,
+          ...offerer,
+          addressAutocomplete: `${offerer?.street} ${offerer?.postalCode} ${offerer?.city}`,
+          'search-addressAutocomplete': `${offerer?.street} ${offerer?.postalCode} ${offerer?.city}`,
         })
         resetReactHookFormAddressFields(
           // @ts-expect-error Type should technically be correct
-          (name) => methods.setValue(name, storedOfferer[name])
+          (name) => methods.setValue(name, offerer[name])
         )
       } catch {
         cleanSignupJourneyStorage()
@@ -127,28 +111,7 @@ export const OffererAuthentication = (): JSX.Element => {
         return
       }
     }
-
-    /* Try to restore the activity make sense if the user made his journey to the confirmation step,
-      and then GOT BACK HERE for any reason and refreshed the page, we don't want he loses his data.
-    */
-    if (activity === null || activity === DEFAULT_ACTIVITY_VALUES) {
-      try {
-        tryRestoreActivityFromStorage(setActivity)
-      } catch {
-        // Failing here isn't a problem, just ignore
-        return
-      }
-    }
-  }, [
-    offerer,
-    setOfferer,
-    initialAddress,
-    setInitialAddress,
-    activity,
-    setActivity,
-    methods,
-    navigate,
-  ])
+  }, [offerer, initialAddress, methods, navigate])
 
   const venueLines = [
     { label: 'Numéro de SIRET', value: offerer?.siret ?? '' },
