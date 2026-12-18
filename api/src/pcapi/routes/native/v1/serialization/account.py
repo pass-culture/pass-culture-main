@@ -28,6 +28,8 @@ from pcapi.routes.native.v1.serialization.common_models import DeviceInfo
 from pcapi.routes.native.v2.serialization import subscription as subscription_serialization
 from pcapi.routes.serialization import HttpBodyModel
 from pcapi.routes.serialization import HttpQueryParamsModel
+from pcapi.serialization.common_models import City
+from pcapi.serialization.common_models import PostalCode
 from pcapi.utils.email import sanitize_email
 
 
@@ -39,6 +41,8 @@ class AccountRequest(HttpQueryParamsModel):
     trusted_device: DeviceInfo | None = None
     email: pydantic_v2.EmailStr
     password: str
+    postal_code: PostalCode | None = None
+    city: City | None = None
     apps_flyer_user_id: str | None = None  # XXX Deprecated. It's here to keep compatibility with older app versions
     apps_flyer_platform: str | None = None  # XXX Deprecated. It's here to keep compatibility with older app versions
 
@@ -68,6 +72,8 @@ class SSOAccountRequest(HttpQueryParamsModel):
     firebase_pseudo_id: str | None = None
     trusted_device: DeviceInfo | None = None
     account_creation_token: str
+    postal_code: PostalCode | None = None
+    city: City | None = None
     apps_flyer_user_id: str | None = None  # XXX Deprecated. It's here to keep compatibility with older app versions
     apps_flyer_platform: str | None = None  # XXX Deprecated. It's here to keep compatibility with older app versions
 
