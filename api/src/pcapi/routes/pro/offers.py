@@ -1,3 +1,4 @@
+import datetime
 import logging
 import typing
 
@@ -39,6 +40,7 @@ from pcapi.routes.serialization import stock_serialize
 from pcapi.routes.serialization.thumbnails_serialize import CreateThumbnailBodyModel
 from pcapi.routes.serialization.thumbnails_serialize import CreateThumbnailResponseModel
 from pcapi.serialization.decorator import spectree_serialize
+from pcapi.utils import date as date_utils
 from pcapi.utils import requests
 from pcapi.utils import rest
 from pcapi.utils.transaction_manager import atomic
@@ -281,6 +283,18 @@ def get_stocks(offer_id: int, query: offers_serialize.StocksQueryModel) -> offer
     return offers_serialize.GetStocksResponseModel(stocks=stocks, total_stock_count=stocks_count, edited_stock_count=0)
 
 
+def _booking_limit_date_to_naive_utc_datetime(
+    booking_limit_date: datetime.date, offer: models.Offer, error_key: str
+) -> datetime.datetime:
+    """The booking limit date is included: convert it to the end of that day in the offer's timezone"""
+    booking_limit_datetime = date_utils.local_date_to_naive_utc_datetime(
+        booking_limit_date, datetime.time(23, 59, 59), offers_repository.get_offer_timezone(offer)
+    )
+    if booking_limit_datetime < date_utils.get_naive_utc_now():
+        raise api_errors.ApiErrors({error_key: ["The date must be in the future."]})
+    return booking_limit_datetime
+
+
 @pro_blueprint.route("/offers/<int:offer_id>/stocks/", methods=["PATCH"])
 @login_required
 @spectree_serialize(
@@ -305,8 +319,13 @@ def upsert_offer_stocks(
     rest.check_venue_is_opened(offer.venue)
 
     stock_inputs: list[offers_schemas.ThingStockUpsertInput] = []
-    for stock in body.stocks:
+    for index, stock in enumerate(body.stocks):
         data = stock.model_dump(by_alias=False, exclude={"offer_id"})
+        booking_limit = stock.booking_limit_datetime
+        if isinstance(booking_limit, datetime.date) and not isinstance(booking_limit, datetime.datetime):
+            data["booking_limit_datetime"] = _booking_limit_date_to_naive_utc_datetime(
+                booking_limit, offer, f"stocks.{index}.bookingLimitDatetime"
+            )
         stock_inputs.append(typing.cast(offers_schemas.ThingStockUpsertInput, data))
 
     offers_api.upsert_offer_thing_stocks(offer, stock_inputs)

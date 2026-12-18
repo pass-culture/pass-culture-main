@@ -136,6 +136,35 @@ class Returns200Test:
         assert updated_stock.price == 14.5
         assert updated_stock.quantity == 3
 
+    @pytest.mark.parametrize(
+        "timezone,expected_booking_limit_datetime",
+        [
+            ("Europe/Paris", datetime.datetime(2030, 1, 15, 22, 59, 59)),
+            ("Pacific/Noumea", datetime.datetime(2030, 1, 15, 12, 59, 59)),
+        ],
+    )
+    def test_create_stock_with_booking_limit_date(self, client, timezone, expected_booking_limit_datetime):
+        offer = offers_factories.ThingOfferFactory()
+        offer.offererAddress.address.timezone = timezone
+        user = users_factories.UserFactory()
+        offerers_factories.UserOffererFactory(user=user, offerer=offer.venue.managingOfferer)
+
+        payload = {
+            "stocks": [
+                {
+                    "offerId": offer.id,
+                    "bookingLimitDatetime": "2030-01-15",
+                    "price": 10,
+                    "quantity": 5,
+                }
+            ]
+        }
+        response = client.with_session_auth(user.email).patch(f"/offers/{offer.id}/stocks/", json=payload)
+
+        assert response.status_code == 200
+        db.session.refresh(offer)
+        assert offer.activeStocks[0].bookingLimitDatetime == expected_booking_limit_datetime
+
     def test_create_with_activation_codes_sets_quantity(self, client):
         offer = offers_factories.DigitalOfferFactory()
         user = users_factories.UserFactory()
@@ -382,6 +411,29 @@ class Returns400Test:
         assert response.json == {
             "stocks.0.quantity": [f"Saisissez un nombre inférieur ou égal à {offers_models.Stock.MAX_STOCK_QUANTITY}"]
         }
+
+    def test_create_stock_with_past_booking_limit_date(self, client):
+        offer = offers_factories.ThingOfferFactory()
+        user = users_factories.UserFactory()
+        offerers_factories.UserOffererFactory(user=user, offerer=offer.venue.managingOfferer)
+        past_date = datetime.date.today() - datetime.timedelta(days=2)
+
+        payload = {
+            "stocks": [
+                {
+                    "offerId": offer.id,
+                    "bookingLimitDatetime": past_date.isoformat(),
+                    "price": 10,
+                    "quantity": 5,
+                }
+            ]
+        }
+        response = client.with_session_auth(user.email).patch(f"/offers/{offer.id}/stocks/", json=payload)
+
+        assert response.status_code == 400
+        assert response.json == {"stocks.0.bookingLimitDatetime": ["The date must be in the future."]}
+        db.session.refresh(offer)
+        assert len(offer.activeStocks) == 0
 
     @pytest.mark.parametrize("activation_code", ("CODE;", ".CODE", "CO,DE", "C;O.D,E"))
     def test_create_with_invalid_activation_codes(self, client, activation_code):
