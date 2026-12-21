@@ -6,6 +6,7 @@ import flask
 import pydantic.v1
 import spectree
 from pydantic import RootModel
+from spectree import Response as SpectreeResponse
 from spectree.utils import get_multidict_items
 from werkzeug.exceptions import BadRequest
 from werkzeug.exceptions import UnsupportedMediaType
@@ -15,7 +16,6 @@ from pcapi.models.feature import FeatureToggle
 from pcapi.routes.apis import api as default_api
 from pcapi.routes.serialization import BaseModel
 from pcapi.routes.serialization import HttpBodyModel
-from pcapi.serialization.spec_tree import ExtendResponse as SpectreeResponse
 
 from .spec_tree import add_feature_flag
 

@@ -7,6 +7,7 @@ from itertools import batched
 import sqlalchemy as sa
 import sqlalchemy.orm as sa_orm
 from flask import request
+from spectree import Response as SpectreeResponse
 
 from pcapi import settings
 from pcapi.core.categories.genres import show
@@ -32,7 +33,6 @@ from pcapi.routes.provider.services import authorization
 from pcapi.routes.provider.services.authentication import api_key_required
 from pcapi.routes.provider.services.authentication import current_api_key
 from pcapi.serialization.decorator import spectree_serialize
-from pcapi.serialization.spec_tree import ExtendResponse as SpectreeResponse
 from pcapi.utils import image_conversion
 from pcapi.utils.transaction_manager import atomic
 

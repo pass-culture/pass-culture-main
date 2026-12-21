@@ -3,11 +3,11 @@ from unittest.mock import patch
 
 from flask.blueprints import Blueprint
 from pydantic import BaseModel
+from spectree import Response as SpectreeResponse
 
 from pcapi.routes.provider.documentation_constants import http_responses
 from pcapi.serialization.decorator import feature_flag_required
 from pcapi.serialization.decorator import spectree_serialize
-from pcapi.serialization.spec_tree import ExtendResponse as SpectreeResponse
 
 
 class TestBodyModel(BaseModel):
