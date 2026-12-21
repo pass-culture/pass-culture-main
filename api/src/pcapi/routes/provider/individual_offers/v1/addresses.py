@@ -1,5 +1,7 @@
 import logging
 
+from spectree import Response as SpectreeResponse
+
 from pcapi.connectors import api_adresse
 from pcapi.core.geography import models as geography_models
 from pcapi.core.geography import repository as geography_repository
@@ -12,7 +14,6 @@ from pcapi.routes.provider.documentation_constants import http_responses
 from pcapi.routes.provider.documentation_constants import tags
 from pcapi.routes.provider.services.authentication import api_key_required
 from pcapi.serialization.decorator import spectree_serialize
-from pcapi.serialization.spec_tree import ExtendResponse as SpectreeResponse
 from pcapi.utils.transaction_manager import atomic
 
 from .serializers.addresses import AddressModel

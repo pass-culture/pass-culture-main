@@ -2,6 +2,7 @@ import logging
 from contextlib import suppress
 
 import sqlalchemy.orm as sa_orm
+from spectree import Response as SpectreeResponse
 
 from pcapi.core.bookings import exceptions as bookings_exceptions
 from pcapi.core.educational import exceptions
@@ -25,7 +26,6 @@ from pcapi.routes.provider.services.authentication import api_key_required
 from pcapi.routes.provider.services.authentication import current_api_key
 from pcapi.routes.serialization import HttpBodyModel
 from pcapi.serialization.decorator import spectree_serialize
-from pcapi.serialization.spec_tree import ExtendResponse as SpectreeResponse
 from pcapi.utils import date as date_utils
 from pcapi.utils.transaction_manager import atomic
 

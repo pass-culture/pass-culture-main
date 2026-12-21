@@ -1,3 +1,5 @@
+from spectree import Response as SpectreeResponse
+
 from pcapi.core.providers import api as providers_api
 from pcapi.core.providers import repository as providers_repository
 from pcapi.models import api_errors
@@ -9,7 +11,6 @@ from pcapi.routes.provider.individual_offers.v1.serializers import providers as 
 from pcapi.routes.provider.services.authentication import api_key_required
 from pcapi.routes.provider.services.authentication import current_api_key
 from pcapi.serialization.decorator import spectree_serialize
-from pcapi.serialization.spec_tree import ExtendResponse as SpectreeResponse
 from pcapi.utils.transaction_manager import atomic
 
 

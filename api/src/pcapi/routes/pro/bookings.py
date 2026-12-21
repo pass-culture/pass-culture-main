@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 
 from flask_login import current_user
 from flask_login import login_required
+from spectree import Response as SpectreeResponse
 
 import pcapi.core.bookings.repository as booking_repository
 import pcapi.core.offerers.models as offerers_models
@@ -40,7 +41,6 @@ from pcapi.routes.serialization.bookings_recap_serialize import GetBookingsProRe
 from pcapi.routes.serialization.bookings_recap_serialize import UserHasBookingResponse
 from pcapi.routes.serialization.bookings_recap_serialize import serialize_bookings
 from pcapi.serialization.decorator import spectree_serialize
-from pcapi.serialization.spec_tree import ExtendResponse
 from pcapi.utils.rest import check_user_has_access_to_offerer
 from pcapi.utils.transaction_manager import atomic
 
@@ -318,7 +318,7 @@ _BASE_CODE_DESCRIPTIONS = {
 @spectree_serialize(
     api=blueprint.pro_schema,
     response_model=serialization_bookings.GetBookingResponse,
-    resp=ExtendResponse(
+    resp=SpectreeResponse(
         **(
             _BASE_CODE_DESCRIPTIONS
             | {
@@ -340,7 +340,7 @@ def get_booking_by_token(token: str) -> serialization_bookings.GetBookingRespons
 @spectree_serialize(
     api=blueprint.pro_schema,
     on_success_status=204,
-    resp=ExtendResponse(
+    resp=SpectreeResponse(
         **(
             _BASE_CODE_DESCRIPTIONS
             | {
@@ -373,7 +373,7 @@ def patch_booking_use_by_token(token: str) -> None:
 @spectree_serialize(
     api=blueprint.pro_schema,
     on_success_status=204,
-    resp=ExtendResponse(
+    resp=SpectreeResponse(
         **(
             _BASE_CODE_DESCRIPTIONS
             | {

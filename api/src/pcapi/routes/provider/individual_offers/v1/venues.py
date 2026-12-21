@@ -1,6 +1,7 @@
 import logging
 
 import sqlalchemy.orm as sa_orm
+from spectree import Response as SpectreeResponse
 
 from pcapi.core.offerers import api as offerers_api
 from pcapi.core.offerers import models as offerers_models
@@ -15,7 +16,6 @@ from pcapi.routes.provider.services import authorization
 from pcapi.routes.provider.services.authentication import api_key_required
 from pcapi.routes.provider.services.authentication import current_api_key
 from pcapi.serialization.decorator import spectree_serialize
-from pcapi.serialization.spec_tree import ExtendResponse as SpectreeResponse
 from pcapi.utils.siren import SIRET_OR_RIDET_RE
 from pcapi.utils.siren import is_siret_or_ridet
 from pcapi.utils.transaction_manager import atomic

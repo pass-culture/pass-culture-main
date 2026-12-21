@@ -5,7 +5,6 @@ from typing import Any
 
 from pydantic import BaseModel as BaseModelV2
 from pydantic.v1 import BaseModel
-from spectree import Response
 from spectree import SpecTree
 from spectree import Tag
 
@@ -132,8 +131,3 @@ def _is_same_enum(current_definition: dict, incoming_definition: dict) -> bool:
         and "enum" in incoming_definition
         and current_definition["enum"] == incoming_definition["enum"]
     )
-
-
-class ExtendResponse(Response):
-    def generate_spec(self, _naming_strategy: Callable[[type[BaseModel]], str] | None = None) -> dict[str, Any]:
-        return super().generate_spec(naming_strategy=get_model_key)

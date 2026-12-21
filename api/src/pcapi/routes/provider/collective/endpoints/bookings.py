@@ -1,5 +1,6 @@
 from functools import partial
 
+from spectree import Response as SpectreeResponse
 from sqlalchemy import orm as sa_orm
 from werkzeug.exceptions import NotFound
 
@@ -19,7 +20,6 @@ from pcapi.routes.provider.documentation_constants import tags
 from pcapi.routes.provider.services.authentication import api_key_required
 from pcapi.routes.provider.services.authentication import current_api_key
 from pcapi.serialization.decorator import spectree_serialize
-from pcapi.serialization.spec_tree import ExtendResponse as SpectreeResponse
 from pcapi.utils.transaction_manager import atomic
 from pcapi.utils.transaction_manager import on_commit
 
