@@ -26,7 +26,7 @@ class CityTest:
 
 class PostalCodeTest:
     def test_valid_postal_code(self):
-        TypeAdapter(PostalCode).validate_python("75000 ")
+        assert TypeAdapter(PostalCode).validate_python("75000 ") == "75000"
 
     @pytest.mark.parametrize(
         "test_input",

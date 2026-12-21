@@ -304,8 +304,8 @@ def _is_cultural_survey_active() -> bool:
 class UserProfilePatchRequest(HttpQueryParamsModel):
     activity_id: profile_options.ActivityIdEnum | None = None
     address: str | None = None
-    city: str | None = None
-    postal_code: str | None = None
+    city: City | None = None
+    postal_code: PostalCode | None = None
     phone_number: str | None = None
     subscriptions: NotificationSubscriptionsRequest | None = None
     origin: str | None = None
