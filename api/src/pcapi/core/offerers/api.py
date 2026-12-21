@@ -3297,12 +3297,8 @@ def get_or_create_address(location_data: LocationData, is_manual_edition: bool =
     return address
 
 
-def get_or_create_offer_location(
-    address_id: int,
-    venue_id: int,
-    label: str | None = None,
-) -> models.OffererAddress:
-    offerer_address: models.OffererAddress | None = (
+def get_offer_location(venue_id: int, label: str | None, address_id: int) -> models.OffererAddress | None:
+    return (
         db.session.query(models.OffererAddress)
         .join(models.OffererAddress.venue)
         .filter(
@@ -3315,6 +3311,14 @@ def get_or_create_offer_location(
         .first()
     )
 
+
+def get_or_create_offer_location(
+    address_id: int,
+    venue_id: int,
+    label: str | None = None,
+) -> models.OffererAddress:
+    offerer_address = get_offer_location(venue_id, label, address_id)
+
     if not offerer_address:
         offerer_address = models.OffererAddress(
             addressId=address_id,
@@ -3323,7 +3327,18 @@ def get_or_create_offer_location(
             venueId=venue_id,
         )
         db.session.add(offerer_address)
-        db.session.flush([offerer_address])
+
+        try:
+            db.session.flush([offerer_address])
+        except sa_exc.IntegrityError:
+            db.session.rollback()
+
+            # if an offerer address object has been created between the
+            # first DB query and the ´if´ check, then fetch it.
+            offerer_address = get_offer_location(venue_id, label, address_id)
+            if not offerer_address:
+                # very unlikely: something odd happened. Do not ignore it.
+                raise
 
     return offerer_address
 

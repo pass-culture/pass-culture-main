@@ -4164,6 +4164,34 @@ class GetOrCreateOfferLocationTest:
         assert offerer_address.label == self.LABEL
         assert offerer_address.type == offerers_models.LocationType.OFFER_LOCATION
 
+    def test_concurrent_create_is_handled(self):
+        venue = offerers_factories.VenueFactory()
+        address = geography_factories.AddressFactory()
+        offerer_address = offerers_api.get_or_create_offer_location(
+            venue_id=venue.id, address_id=address.id, label=self.LABEL
+        )
+
+        with patch("pcapi.core.offerers.api.get_offer_location") as mock_offer_location:
+            mock_offer_location.side_effect = [None, offerer_address]
+
+            offerer_address = offerers_api.get_or_create_offer_location(
+                venue_id=venue.id,
+                address_id=address.id,
+                label=self.LABEL,
+            )
+
+            # would have been called only once if no DB error have been mocked
+            assert mock_offer_location.call_count == 2
+
+        db.session.refresh(venue)
+        db.session.refresh(address)
+
+        assert offerer_address.id
+        assert offerer_address.venueId == venue.id
+        assert offerer_address.addressId == address.id
+        assert offerer_address.label == self.LABEL
+        assert offerer_address.type == offerers_models.LocationType.OFFER_LOCATION
+
 
 class CreateOffererAddressFromAddressApiTest:
     def build_address_body(self, **overrides):
