@@ -38,7 +38,6 @@ from pcapi.models import db
 from pcapi.routes.backoffice.finance import validation
 from pcapi.utils import date as date_utils
 from pcapi.utils import db as db_utils
-from pcapi.utils import human_ids
 from pcapi.utils.repository import transaction
 
 import tests
@@ -2438,7 +2437,6 @@ def test_generate_payments_file(clean_temp_files):
 
     assert len(rows) == 10
     assert {
-        "Identifiant humanisé des coordonnées bancaires": human_ids.humanize(bank_account_1.id),
         "Identifiant des coordonnées bancaires": str(bank_account_1.id),
         "SIREN de la structure": bank_account_1.offerer.siren,
         "Nom de la structure - Libellé des coordonnées bancaires": f"{bank_account_1.offerer.name} - {bank_account_1.label}",
@@ -2447,7 +2445,6 @@ def test_generate_payments_file(clean_temp_files):
         "Montant net offreur": 10 - 1,  # 10 from pricing + [9 - 10 = -1] from incident
     } in rows
     assert {
-        "Identifiant humanisé des coordonnées bancaires": human_ids.humanize(bank_account_1.id),
         "Identifiant des coordonnées bancaires": str(bank_account_1.id),
         "SIREN de la structure": bank_account_1.offerer.siren,
         "Nom de la structure - Libellé des coordonnées bancaires": f"{bank_account_1.offerer.name} - {bank_account_1.label}",
@@ -2456,7 +2453,6 @@ def test_generate_payments_file(clean_temp_files):
         "Montant net offreur": 3 + 7 + 6,
     } in rows
     assert {
-        "Identifiant humanisé des coordonnées bancaires": human_ids.humanize(bank_account_1.id),
         "Identifiant des coordonnées bancaires": str(bank_account_1.id),
         "SIREN de la structure": bank_account_1.offerer.siren,
         "Nom de la structure - Libellé des coordonnées bancaires": f"{bank_account_1.offerer.name} - {bank_account_1.label}",
@@ -2465,7 +2461,6 @@ def test_generate_payments_file(clean_temp_files):
         "Montant net offreur": 3,
     } in rows
     assert {
-        "Identifiant humanisé des coordonnées bancaires": human_ids.humanize(bank_account_1.id),
         "Identifiant des coordonnées bancaires": str(bank_account_1.id),
         "SIREN de la structure": bank_account_1.offerer.siren,
         "Nom de la structure - Libellé des coordonnées bancaires": f"{bank_account_1.offerer.name} - {bank_account_1.label}",
@@ -2474,7 +2469,6 @@ def test_generate_payments_file(clean_temp_files):
         "Montant net offreur": 5,
     } in rows
     assert {
-        "Identifiant humanisé des coordonnées bancaires": human_ids.humanize(bank_account_3.id),
         "Identifiant des coordonnées bancaires": str(bank_account_3.id),
         "SIREN de la structure": bank_account_3.offerer.siren,
         "Nom de la structure - Libellé des coordonnées bancaires": f"{bank_account_3.offerer.name} - {bank_account_3.label}",
@@ -2483,7 +2477,6 @@ def test_generate_payments_file(clean_temp_files):
         "Montant net offreur": 7 + 7,
     } in rows
     assert {
-        "Identifiant humanisé des coordonnées bancaires": human_ids.humanize(bank_account_3.id),
         "Identifiant des coordonnées bancaires": str(bank_account_3.id),
         "SIREN de la structure": bank_account_3.offerer.siren,
         "Nom de la structure - Libellé des coordonnées bancaires": f"{bank_account_3.offerer.name} - {bank_account_3.label}",
@@ -2492,7 +2485,6 @@ def test_generate_payments_file(clean_temp_files):
         "Montant net offreur": 4 + 4 + 8,
     } in rows
     assert {
-        "Identifiant humanisé des coordonnées bancaires": human_ids.humanize(bank_account_3.id),
         "Identifiant des coordonnées bancaires": str(bank_account_3.id),
         "SIREN de la structure": bank_account_3.offerer.siren,
         "Nom de la structure - Libellé des coordonnées bancaires": f"{bank_account_3.offerer.name} - {bank_account_3.label}",
@@ -2501,7 +2493,6 @@ def test_generate_payments_file(clean_temp_files):
         "Montant net offreur": 7,
     } in rows
     assert {
-        "Identifiant humanisé des coordonnées bancaires": human_ids.humanize(bank_account_3.id),
         "Identifiant des coordonnées bancaires": str(bank_account_3.id),
         "SIREN de la structure": bank_account_3.offerer.siren,
         "Nom de la structure - Libellé des coordonnées bancaires": f"{bank_account_3.offerer.name} - {bank_account_3.label}",
@@ -2510,7 +2501,6 @@ def test_generate_payments_file(clean_temp_files):
         "Montant net offreur": 9,
     } in rows
     assert {
-        "Identifiant humanisé des coordonnées bancaires": human_ids.humanize(nc_bank_account.id),
         "Identifiant des coordonnées bancaires": str(nc_bank_account.id),
         "SIREN de la structure": nc_bank_account.offerer.rid7,
         "Nom de la structure - Libellé des coordonnées bancaires": f"{nc_bank_account.offerer.name} - {nc_bank_account.label}",
@@ -2519,7 +2509,6 @@ def test_generate_payments_file(clean_temp_files):
         "Montant net offreur": 10,  # not in XPF
     } in rows
     assert {
-        "Identifiant humanisé des coordonnées bancaires": human_ids.humanize(bank_account_3.id),
         "Identifiant des coordonnées bancaires": str(bank_account_3.id),
         "SIREN de la structure": bank_account_3.offerer.siren,
         "Nom de la structure - Libellé des coordonnées bancaires": f"{bank_account_3.offerer.name} - {bank_account_3.label}",
@@ -3057,7 +3046,6 @@ def test_generate_invoice_file(clean_temp_files):
     assert len(rows) == 13
     assert rows[0] == {
         "Identifiant des coordonnées bancaires": str(bank_account_1.id),
-        "Identifiant humanisé des coordonnées bancaires": human_ids.humanize(bank_account_1.id),
         "Date du justificatif": datetime.date.today().isoformat(),
         "Référence du justificatif": invoice1.reference,
         "Type de ticket de facturation": pline11.category.value,
@@ -3067,7 +3055,6 @@ def test_generate_invoice_file(clean_temp_files):
     }
     assert rows[1] == {
         "Identifiant des coordonnées bancaires": str(bank_account_1.id),
-        "Identifiant humanisé des coordonnées bancaires": human_ids.humanize(bank_account_1.id),
         "Date du justificatif": datetime.date.today().isoformat(),
         "Référence du justificatif": invoice1.reference,
         "Type de ticket de facturation": pline12.category.value,
@@ -3077,7 +3064,6 @@ def test_generate_invoice_file(clean_temp_files):
     }
     assert rows[2] == {
         "Identifiant des coordonnées bancaires": str(bank_account_1.id),
-        "Identifiant humanisé des coordonnées bancaires": human_ids.humanize(bank_account_1.id),
         "Date du justificatif": datetime.date.today().isoformat(),
         "Référence du justificatif": invoice1.reference,
         "Type de ticket de facturation": pline51.category.value,
@@ -3087,7 +3073,6 @@ def test_generate_invoice_file(clean_temp_files):
     }
     assert rows[3] == {
         "Identifiant des coordonnées bancaires": str(bank_account_1.id),
-        "Identifiant humanisé des coordonnées bancaires": human_ids.humanize(bank_account_1.id),
         "Date du justificatif": datetime.date.today().isoformat(),
         "Référence du justificatif": invoice1.reference,
         "Type de ticket de facturation": pline52.category.value,
@@ -3097,7 +3082,6 @@ def test_generate_invoice_file(clean_temp_files):
     }
     assert rows[4] == {
         "Identifiant des coordonnées bancaires": str(bank_account_1.id),
-        "Identifiant humanisé des coordonnées bancaires": human_ids.humanize(bank_account_1.id),
         "Date du justificatif": datetime.date.today().isoformat(),
         "Référence du justificatif": invoice1.reference,
         "Type de ticket de facturation": pline41.category.value,
@@ -3107,7 +3091,6 @@ def test_generate_invoice_file(clean_temp_files):
     }
     assert rows[5] == {
         "Identifiant des coordonnées bancaires": str(bank_account_1.id),
-        "Identifiant humanisé des coordonnées bancaires": human_ids.humanize(bank_account_1.id),
         "Date du justificatif": datetime.date.today().isoformat(),
         "Référence du justificatif": invoice1.reference,
         "Type de ticket de facturation": pline42.category.value,
@@ -3117,7 +3100,6 @@ def test_generate_invoice_file(clean_temp_files):
     }
     assert rows[6] == {
         "Identifiant des coordonnées bancaires": str(bank_account_1.id),
-        "Identifiant humanisé des coordonnées bancaires": human_ids.humanize(bank_account_1.id),
         "Date du justificatif": datetime.date.today().isoformat(),
         "Référence du justificatif": invoice1.reference,
         "Type de ticket de facturation": pline31.category.value,
@@ -3127,7 +3109,6 @@ def test_generate_invoice_file(clean_temp_files):
     }
     assert rows[7] == {
         "Identifiant des coordonnées bancaires": str(bank_account_1.id),
-        "Identifiant humanisé des coordonnées bancaires": human_ids.humanize(bank_account_1.id),
         "Date du justificatif": datetime.date.today().isoformat(),
         "Référence du justificatif": invoice1.reference,
         "Type de ticket de facturation": pline32.category.value,
@@ -3138,7 +3119,6 @@ def test_generate_invoice_file(clean_temp_files):
     # New Caledonia
     assert rows[8] == {
         "Identifiant des coordonnées bancaires": str(nc_bank_account.id),
-        "Identifiant humanisé des coordonnées bancaires": human_ids.humanize(nc_bank_account.id),
         "Date du justificatif": datetime.date.today().isoformat(),
         "Référence du justificatif": nc_invoice.reference,
         "Type de ticket de facturation": nc_pline_1.category.value,
@@ -3148,7 +3128,6 @@ def test_generate_invoice_file(clean_temp_files):
     }
     assert rows[9] == {
         "Identifiant des coordonnées bancaires": str(nc_bank_account.id),
-        "Identifiant humanisé des coordonnées bancaires": human_ids.humanize(nc_bank_account.id),
         "Date du justificatif": datetime.date.today().isoformat(),
         "Référence du justificatif": nc_invoice.reference,
         "Type de ticket de facturation": nc_pline_2.category.value,
@@ -3159,7 +3138,6 @@ def test_generate_invoice_file(clean_temp_files):
     # collective pricing lines
     assert rows[10] == {
         "Identifiant des coordonnées bancaires": str(bank_account_1.id),
-        "Identifiant humanisé des coordonnées bancaires": human_ids.humanize(bank_account_1.id),
         "Date du justificatif": datetime.date.today().isoformat(),
         "Référence du justificatif": invoice1.reference,
         "Type de ticket de facturation": coll_pline1.category.value,
@@ -3169,7 +3147,6 @@ def test_generate_invoice_file(clean_temp_files):
     }
     assert rows[11] == {
         "Identifiant des coordonnées bancaires": str(bank_account_1.id),
-        "Identifiant humanisé des coordonnées bancaires": human_ids.humanize(bank_account_1.id),
         "Date du justificatif": datetime.date.today().isoformat(),
         "Référence du justificatif": invoice1.reference,
         "Type de ticket de facturation": coll_pline2.category.value,
@@ -3179,7 +3156,6 @@ def test_generate_invoice_file(clean_temp_files):
     }
     assert rows[12] == {
         "Identifiant des coordonnées bancaires": str(bank_account_1.id),
-        "Identifiant humanisé des coordonnées bancaires": human_ids.humanize(bank_account_1.id),
         "Date du justificatif": datetime.date.today().isoformat(),
         "Référence du justificatif": invoice1.reference,
         "Type de ticket de facturation": program_pline.category.value,

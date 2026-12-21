@@ -69,7 +69,6 @@ from pcapi.core.object_storage import store_public_object
 from pcapi.models import db
 from pcapi.routes.serialization.reimbursement_csv_serialize import ReimbursementDetails
 from pcapi.routes.serialization.reimbursement_csv_serialize import find_reimbursement_details_by_invoices
-from pcapi.utils import human_ids
 from pcapi.utils.logging import log_elapsed
 from pcapi.utils.redis import get_redis_client
 from pcapi.utils.repository import transaction
@@ -1449,7 +1448,6 @@ def _clean_for_accounting(value: str) -> str:
 def _generate_payments_file(batch: models.CashflowBatch) -> pathlib.Path:
     batch_id = batch.id
     header = [
-        "Identifiant humanisé des coordonnées bancaires",
         "Identifiant des coordonnées bancaires",
         "SIREN de la structure",
         "Nom de la structure - Libellé des coordonnées bancaires",
@@ -1622,7 +1620,6 @@ def _payment_details_row_formatter(sql_row: typing.Any) -> tuple:
     net_amount = utils.cents_to_full_unit(-sql_row.pricing_amount)
 
     return (
-        human_ids.humanize(sql_row.bank_account_id),
         str(sql_row.bank_account_id),
         _clean_for_accounting(sql_row.offerer_siren),
         _clean_for_accounting(f"{sql_row.offerer_name} - {sql_row.bank_account_label}"),
@@ -1893,7 +1890,6 @@ def generate_invoices_and_debit_notes(batch: models.CashflowBatch) -> None:
 
 def generate_invoice_file(batch: models.CashflowBatch) -> pathlib.Path:
     header = [
-        "Identifiant humanisé des coordonnées bancaires",
         "Identifiant des coordonnées bancaires",
         "Date du justificatif",
         "Référence du justificatif",
@@ -2109,7 +2105,6 @@ def _invoice_row_formatter(sql_row: typing.Any) -> tuple:
     ministry = getattr(sql_row, "ministry", "")
 
     return (
-        human_ids.humanize(sql_row.bank_account_id),
         str(sql_row.bank_account_id),
         sql_row.invoice_date.date().isoformat(),
         sql_row.invoice_reference,
