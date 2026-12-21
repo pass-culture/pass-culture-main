@@ -135,6 +135,7 @@ def find_collective_booking_by_id(booking_id: int) -> models.CollectiveBooking |
         _get_bookings_for_adage_base_query()
         .options(sa_orm.joinedload(models.CollectiveBooking.educationalYear))
         .filter(models.CollectiveBooking.id == booking_id)
+        .populate_existing()
     )
     return query.one_or_none()
 
@@ -514,6 +515,11 @@ def get_collective_stock(collective_stock_id: int) -> models.CollectiveStock | N
         .populate_existing()
         .one_or_none()
     )
+
+
+def collective_stock_exists(collective_stock_id: int) -> bool:
+    query = db.session.query(models.CollectiveStock).filter(models.CollectiveStock.id == collective_stock_id).exists()
+    return db.session.query(query).scalar()
 
 
 def get_collective_offers_by_filters(filters: schemas.CollectiveOffersFilter) -> sa_orm.Query[models.CollectiveOffer]:

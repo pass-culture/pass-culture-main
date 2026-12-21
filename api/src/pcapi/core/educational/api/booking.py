@@ -100,10 +100,20 @@ def _notify_prebooking(data: schemas.EducationalBookingResponseV2) -> None:
 
 
 def confirm_collective_booking(educational_booking_id: int) -> models.CollectiveBooking:
-    collective_booking = repository.find_collective_booking_by_id(educational_booking_id)
+    collective_booking = (
+        db.session.query(models.CollectiveBooking)
+        .filter(models.CollectiveBooking.id == educational_booking_id)
+        .one_or_none()
+    )
 
     if collective_booking is None:
         raise exceptions.EducationalBookingNotFound()
+
+    repository.get_and_lock_collective_stock(stock_id=collective_booking.collectiveStockId)  # locks for update
+    collective_booking = repository.find_collective_booking_by_id(
+        educational_booking_id
+    )  # re-fetch booking to load all relations
+    assert collective_booking is not None  # helps mypy
 
     if collective_booking.status == models.CollectiveBookingStatus.CONFIRMED:
         return collective_booking

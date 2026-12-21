@@ -70,12 +70,11 @@ def create_collective_stock(
 def edit_collective_stock(
     collective_stock_id: int, body: collective_stock_serialize.CollectiveStockEditionBodyModel
 ) -> collective_stock_serialize.CollectiveStockResponseModel:
-    collective_stock = repository.get_collective_stock(collective_stock_id)
-    if collective_stock is None:
+    if not repository.collective_stock_exists(collective_stock_id):
         raise resource_not_found_error()
 
     try:
-        venue = offerers_repository.get_venue_by_collective_stock_id(collective_stock.id)
+        venue = offerers_repository.get_venue_by_collective_stock_id(collective_stock_id)
     except offerers_exceptions.CannotFindOffererForOfferId:
         raise resource_not_found_error()
     rest_utils.check_user_has_access_to_offerer(current_user, venue.managingOffererId)
@@ -83,7 +82,7 @@ def edit_collective_stock(
 
     try:
         educational_api_stock.edit_collective_stock(
-            stock=collective_stock, stock_data=body.model_dump(exclude_unset=True)
+            stock_id=collective_stock_id, stock_data=body.model_dump(exclude_unset=True)
         )
 
         # re-fetch collective stock to reload relations
