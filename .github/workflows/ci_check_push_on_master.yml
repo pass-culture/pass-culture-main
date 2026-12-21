@@ -18,45 +18,12 @@ jobs:
       pull-requests: read # required by called workflow to list the PR changed files
     uses: $/.github/workflows/ci_sub_compute_changes.yml
 
-  test-changes:
-    name: Test changes
-    permissions:
-      checks: write # required by called workflow to publish test reports as check runs
-      contents: read
-      id-token: write # required by called workflow to authenticate to Google Cloud via OIDC
-      pull-requests: read # required by called workflow to fetch PR info for SonarCloud analysis
-    needs: compute-changes
-    uses: $/.github/workflows/ci_sub_test_changes.yml
-    with:
-      api-changed: ${{ needs.compute-changes.outputs.api-changed == 'true' }}
-      api-documentation-changed: ${{ needs.compute-changes.outputs.api-documentation-changed == 'true' }}
-      pro-changed: ${{ needs.compute-changes.outputs.pro-changed == 'true' }}
-      github-changed: ${{ needs.compute-changes.outputs.github-changed == 'true' }}
-
-  notify-failed-test:
-    name: Send failed test notification on Slack
-    permissions:
-      contents: read
-    needs: test-changes
-    if: always() && needs.test-changes.outputs.failed-tests-matrix != '[]'
-    strategy:
-      fail-fast: false
-      matrix:
-        failed-test: ${{ fromJson(needs.test-changes.outputs.failed-tests-matrix) }}
-    uses: $/.github/workflows/slack_post_message_workflow.yml
-    with:
-      message: ":github-failure: Les tests <https://github.com/${{github.repository}}/actions/runs/${{github.run_id}}|${{matrix.failed-test}}> ont échoué sur `master`"
-    secrets:
-      PASSCULTURE_GITHUB_ACTION_APP_ID: ${{ secrets.PASSCULTURE_GITHUB_ACTION_APP_ID }}
-      PASSCULTURE_GITHUB_ACTION_APP_PRIVATE_KEY: ${{ secrets.PASSCULTURE_GITHUB_ACTION_APP_PRIVATE_KEY }}
-      SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
-
   deploy-storybook:
     name: "Deploy Storybook"
     permissions:
       contents: write # required by called workflow to push the built storybook to the pages branch
-    needs: [compute-changes, test-changes]
-    if: ${{ always() && needs.compute-changes.outputs.pro-changed == 'true' }}
+    needs: compute-changes
+    if: ${{ needs.compute-changes.outputs.pro-changed == 'true' }}
     uses: $/.github/workflows/ci_sub_deploy_storybook.yml
 
   deploy-maintenance-site:
@@ -64,8 +31,8 @@ jobs:
     permissions:
       contents: read
       id-token: write # required by called workflow to authenticate to Google Cloud via OIDC
-    needs: [compute-changes, test-changes]
-    if: ${{ always() && needs.compute-changes.outputs.maintenance-site-changed == 'true' }}
+    needs: compute-changes
+    if: ${{ needs.compute-changes.outputs.maintenance-site-changed == 'true' }}
     uses: $/.github/workflows/cd_sub_deploy_maintenance_site.yml
 
   ping-data-team-on-slack:
@@ -73,8 +40,8 @@ jobs:
     permissions:
       contents: read
       pull-requests: read # required by called workflow to fetch PR info
-    needs: [compute-changes, test-changes]
-    if: ${{ always() && needs.compute-changes.outputs.alembic-changed == 'true' }}
+    needs: compute-changes
+    if: ${{ needs.compute-changes.outputs.alembic-changed == 'true' }}
     uses: $/.github/workflows/ci_sub_ping_data_team.yml
     secrets:
       PASSCULTURE_GITHUB_ACTION_APP_ID: ${{ secrets.PASSCULTURE_GITHUB_ACTION_APP_ID }}
@@ -85,8 +52,6 @@ jobs:
     name: Push rc tag
     permissions: {}
     runs-on: ubuntu-latest
-    needs: test-changes
-    if: ${{ always() && success() }}
     env:
       GIT_CONFIG_EMAIL: ${{ vars.GH_ACTIONS_BOT_EMAIL }}
       GIT_CONFIG_NAME: ${{ github.actor }}

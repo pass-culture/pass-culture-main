@@ -1,0 +1,44 @@
+name: 1 [CI] Merge queue checks
+
+on:
+  merge_group:
+    types: [checks_requested]
+
+concurrency:
+  # one group per run: the merge queue handles the ordering of its own groups
+  group: ${{ github.workflow }}-${{ github.run_id }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  # every test is run, whatever the files changed: a group must pass all the checks to be merged
+  test-changes:
+    name: Test changes
+    permissions:
+      checks: write # required by called workflow to publish test reports as check runs
+      contents: read
+      id-token: write # required by called workflow to authenticate to Google Cloud via OIDC
+      pull-requests: read # required by called workflow to fetch PR info for SonarCloud analysis
+    uses: $/.github/workflows/ci_sub_test_changes.yml
+    with:
+      api-changed: true
+      api-documentation-changed: true
+      pro-changed: true
+      github-changed: true
+
+  # single stable check name to require in the merge queue ruleset, so that renaming or adding
+  # jobs in ci_sub_test_changes.yml does not require updating the ruleset
+  merge-queue-result:
+    name: Merge queue result
+    permissions: {}
+    runs-on: ubuntu-latest
+    needs: test-changes
+    if: always()
+    steps:
+      - name: Fail if the tests did not succeed
+        env:
+          TESTS_RESULT: ${{ needs.test-changes.result }}
+        run: |
+          echo "Tests result: $TESTS_RESULT"
+          [ "$TESTS_RESULT" = "success" ]
