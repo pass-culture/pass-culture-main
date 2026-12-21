@@ -26,7 +26,6 @@ from pcapi.routes.backoffice.pro.forms import TypeOptions
 from pcapi.utils import date as date_utils
 from pcapi.utils import regions as regions_utils
 from pcapi.utils import urls
-from pcapi.utils.human_ids import humanize
 
 from .helpers import html_parser
 from .helpers import search as search_helpers
@@ -771,10 +770,6 @@ class SearchBankAccountTest:
         assert response.location == url_for(
             "backoffice.bank_account.get", bank_account_id=expected_id, q=str(search_query)
         )
-
-    def test_search_bank_account_by_humanized_id(self, authenticated_client):
-        bank_accounts = finance_factories.BankAccountFactory.create_batch(3)
-        self._search_for_one(authenticated_client, humanize(bank_accounts[2].id), bank_accounts[2].id)
 
     def test_search_bank_account_by_id(self, authenticated_client):
         bank_accounts = finance_factories.BankAccountFactory.create_batch(3)

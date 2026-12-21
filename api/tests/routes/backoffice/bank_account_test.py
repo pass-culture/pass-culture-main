@@ -20,7 +20,6 @@ from pcapi.core.permissions import models as perm_models
 from pcapi.core.testing import assert_num_queries
 from pcapi.models import db
 from pcapi.utils import date as date_utils
-from pcapi.utils.human_ids import humanize
 
 from tests.utils.pdf_creation_test import TEST_FILES_PATH
 
@@ -58,7 +57,6 @@ class GetBankAccountTest(GetEndpointHelper):
         response_text = html_parser.content_as_text(response.data)
         assert bank_account.label in response_text
         assert f"Bank Account ID : {bank_account.id} " in response_text
-        assert f"Humanized ID : {humanize(bank_account.id)} " in response_text
         assert f"IBAN : {bank_account.iban} " in response_text
         assert "Statut dossier DN ADAGE :" not in response_text
         assert "Pas de dossier DN CB" in response_text
