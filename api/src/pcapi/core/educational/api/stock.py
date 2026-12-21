@@ -77,7 +77,11 @@ def create_collective_stock(stock_data: "CollectiveStockCreationBodyModel") -> m
     return collective_stock
 
 
-def edit_collective_stock(stock: models.CollectiveStock, stock_data: dict) -> None:
+def edit_collective_stock(stock_id: int, stock_data: dict) -> None:
+    repository.get_and_lock_collective_stock(stock_id=stock_id)  # locks stock for update
+    stock = repository.get_collective_stock(stock_id)  # re-fetch stock to load all relations
+    assert stock is not None  # helps mypy
+
     date_fields = ("startDatetime", "endDatetime", "bookingLimitDatetime")
     is_editing_dates = any(field in stock_data for field in date_fields)
 
@@ -159,8 +163,6 @@ def edit_collective_stock(stock: models.CollectiveStock, stock_data: dict) -> No
     # in the venue timezone
     if start_datetime is not None and start_datetime < updatable_fields["bookingLimitDatetime"]:
         updatable_fields["bookingLimitDatetime"] = updatable_fields["startDatetime"]
-
-    stock = repository.get_and_lock_collective_stock(stock_id=stock.id)
 
     # update the additional fees
     additional_fees: list[api_shared.AdditionalFeeDict] | None = updatable_fields.pop("collectiveAdditionalFees", None)

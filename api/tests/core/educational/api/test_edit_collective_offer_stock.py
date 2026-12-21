@@ -5,6 +5,8 @@ import time_machine
 
 from pcapi.core.educational import exceptions
 from pcapi.core.educational import factories
+from pcapi.core.educational import models
+from pcapi.core.educational import repository
 from pcapi.core.educational import testing
 from pcapi.core.educational.api import stock as educational_api_stock
 from pcapi.core.educational.models import CollectiveAdditionalFeeType
@@ -45,9 +47,10 @@ class EditCollectiveOfferStocksTest:
             numberOfTickets=35,
             numberOfTeachers=5,
         )
+        stock_to_be_updated_id = stock_to_be_updated.id
 
         educational_api_stock.edit_collective_stock(
-            stock=stock_to_be_updated, stock_data=new_stock_data.model_dump(exclude_unset=True)
+            stock_id=stock_to_be_updated_id, stock_data=new_stock_data.model_dump(exclude_unset=True)
         )
 
         stock = db.session.query(CollectiveStock).filter_by(id=stock_to_be_updated.id).one()
@@ -75,8 +78,10 @@ class EditCollectiveOfferStocksTest:
             numberOfTickets=35,
         )
 
+        stock_to_be_updated_id = stock_to_be_updated.id
+
         educational_api_stock.edit_collective_stock(
-            stock=stock_to_be_updated, stock_data=new_stock_data.model_dump(exclude_unset=True)
+            stock_id=stock_to_be_updated_id, stock_data=new_stock_data.model_dump(exclude_unset=True)
         )
 
         stock = db.session.query(CollectiveStock).filter_by(id=stock_to_be_updated.id).one()
@@ -105,7 +110,9 @@ class EditCollectiveOfferStocksTest:
             "endDatetime": datetime.datetime(2021, 12, 12, 20),
         }
 
-        educational_api_stock.edit_collective_stock(stock=stock_to_be_updated, stock_data=data)
+        stock_to_be_updated_id = stock_to_be_updated.id
+
+        educational_api_stock.edit_collective_stock(stock_id=stock_to_be_updated_id, stock_data=data)
 
         booking_updated = db.session.query(CollectiveBooking).filter_by(id=booking.id).one()
         assert booking_updated.cancellationLimitDate == datetime.datetime(2021, 11, 12, 20)
@@ -129,9 +136,10 @@ class EditCollectiveOfferStocksTest:
             startDatetime=new_event_date,
             bookingLimitDatetime=datetime.datetime.now(datetime.UTC) + datetime.timedelta(days=3, hours=5),
         )
+        stock_to_be_updated_id = stock_to_be_updated.id
 
         educational_api_stock.edit_collective_stock(
-            stock=stock_to_be_updated, stock_data=new_stock_data.model_dump(exclude_unset=True)
+            stock_id=stock_to_be_updated_id, stock_data=new_stock_data.model_dump(exclude_unset=True)
         )
 
         booking_updated = db.session.query(CollectiveBooking).filter_by(id=booking.id).one()
@@ -153,8 +161,10 @@ class EditCollectiveOfferStocksTest:
 
         new_limit = now + datetime.timedelta(days=1)
         new_stock_data = collective_stock_serialize.CollectiveStockEditionBodyModel(bookingLimitDatetime=new_limit)
+        stock_id = stock.id
+
         educational_api_stock.edit_collective_stock(
-            stock=stock, stock_data=new_stock_data.model_dump(exclude_unset=True)
+            stock_id=stock_id, stock_data=new_stock_data.model_dump(exclude_unset=True)
         )
 
         assert stock.bookingLimitDatetime == new_limit
@@ -177,7 +187,7 @@ class EditCollectiveOfferStocksTest:
         )
 
         educational_api_stock.edit_collective_stock(
-            stock=offer.collectiveStock, stock_data=new_stock_data.model_dump(exclude_unset=True)
+            stock_id=offer.collectiveStock.id, stock_data=new_stock_data.model_dump(exclude_unset=True)
         )
 
         assert offer.collectiveStock.price == price + 50
@@ -201,7 +211,7 @@ class EditCollectiveOfferStocksTest:
         )
 
         educational_api_stock.edit_collective_stock(
-            stock=offer.collectiveStock, stock_data=new_stock_data.model_dump(exclude_unset=True)
+            stock_id=offer.collectiveStock.id, stock_data=new_stock_data.model_dump(exclude_unset=True)
         )
 
         assert offer.collectiveStock.price == price + 10
@@ -227,7 +237,7 @@ class EditCollectiveOfferStocksTest:
             bookingLimitDatetime=new_limit, startDatetime=new_start, endDatetime=new_end
         )
         educational_api_stock.edit_collective_stock(
-            stock=offer.collectiveStock, stock_data=new_stock_data.model_dump(exclude_unset=True)
+            stock_id=offer.collectiveStock.id, stock_data=new_stock_data.model_dump(exclude_unset=True)
         )
 
         assert offer.collectiveStock.bookingLimitDatetime == new_limit.replace(tzinfo=None)
@@ -252,7 +262,7 @@ class EditCollectiveOfferStocksTest:
         )
 
         educational_api_stock.edit_collective_stock(
-            stock=offer.collectiveStock, stock_data=new_stock_data.model_dump(exclude_unset=True)
+            stock_id=offer.collectiveStock.id, stock_data=new_stock_data.model_dump(exclude_unset=True)
         )
 
         assert offer.collectiveStock.price == price - 10
@@ -275,7 +285,7 @@ class EditCollectiveOfferStocksTest:
         )
 
         educational_api_stock.edit_collective_stock(
-            stock=offer.collectiveStock, stock_data=new_stock_data.model_dump(exclude_unset=True)
+            stock_id=offer.collectiveStock.id, stock_data=new_stock_data.model_dump(exclude_unset=True)
         )
 
         assert offer.collectiveStock.price == price - 10
@@ -316,7 +326,7 @@ class EditCollectiveOfferStocksTest:
         )
 
         educational_api_stock.edit_collective_stock(
-            stock=offer.collectiveStock, stock_data=new_stock_data.model_dump(exclude_unset=True)
+            stock_id=offer.collectiveStock.id, stock_data=new_stock_data.model_dump(exclude_unset=True)
         )
         db.session.refresh(stock)
 
@@ -341,13 +351,40 @@ class EditCollectiveOfferStocksTest:
             price=50, servicePrice=50, collectiveAdditionalFees=[]
         )
         educational_api_stock.edit_collective_stock(
-            stock=offer.collectiveStock, stock_data=new_stock_data.model_dump(exclude_unset=True)
+            stock_id=offer.collectiveStock.id, stock_data=new_stock_data.model_dump(exclude_unset=True)
         )
         db.session.refresh(stock)
 
         assert offer.collectiveStock.price == 50
         assert offer.collectiveStock.servicePrice == 50
         assert stock.collectiveAdditionalFees == []
+
+    def test_refuses_price_increase_when_booking_confirmed_concurrently_before_lock(self) -> None:
+        booking = factories.PendingCollectiveBookingFactory(
+            collectiveStock__price=10.00,
+        )
+        # preload stock with PENDING state in SQLAlchemy session
+        stock = repository.get_collective_stock(booking.collectiveStockId)
+        stock_id = stock.id
+        assert booking.status == models.CollectiveBookingStatus.PENDING
+
+        # confirm booking but without synchronizing session
+        db.session.query(models.CollectiveBooking).filter_by(id=booking.id).update(
+            {"status": models.CollectiveBookingStatus.CONFIRMED},
+            synchronize_session=False,
+        )
+        # check that booking.status is still PENDING for sqlAlchemy
+        assert booking.status == models.CollectiveBookingStatus.PENDING
+
+        # edit_collective_stock must lock & reload from DB and reject the price increase
+        with pytest.raises(exceptions.CollectiveOfferForbiddenAction):
+            educational_api_stock.edit_collective_stock(
+                stock_id=stock_id,
+                stock_data={"price": 5000.00, "servicePrice": 5000.00},
+            )
+
+        db.session.refresh(stock)
+        assert stock.price == 10.00
 
 
 class ReturnErrorTest:
@@ -361,10 +398,11 @@ class ReturnErrorTest:
         new_stock_data = collective_stock_serialize.CollectiveStockEditionBodyModel(
             bookingLimitDatetime=datetime.datetime(2021, 12, 20, tzinfo=datetime.UTC)
         )
+        stock_to_be_updated_id = stock_to_be_updated.id
 
         with pytest.raises(offers_exceptions.BookingLimitDatetimeTooLate):
             educational_api_stock.edit_collective_stock(
-                stock=stock_to_be_updated, stock_data=new_stock_data.model_dump(exclude_unset=True)
+                stock_id=stock_to_be_updated_id, stock_data=new_stock_data.model_dump(exclude_unset=True)
             )
 
         stock = db.session.query(CollectiveStock).filter_by(id=stock_to_be_updated.id).one()
@@ -382,10 +420,11 @@ class ReturnErrorTest:
         new_stock_data = collective_stock_serialize.CollectiveStockEditionBodyModel(
             startDatetime=datetime.datetime(2021, 12, 4, tzinfo=datetime.UTC)
         )
+        stock_to_be_updated_id = stock_to_be_updated.id
 
         with pytest.raises(offers_exceptions.BookingLimitDatetimeTooLate):
             educational_api_stock.edit_collective_stock(
-                stock=stock_to_be_updated, stock_data=new_stock_data.model_dump(exclude_unset=True)
+                stock_id=stock_to_be_updated_id, stock_data=new_stock_data.model_dump(exclude_unset=True)
             )
 
         stock = db.session.query(CollectiveStock).filter_by(id=stock_to_be_updated.id).one()
@@ -405,7 +444,7 @@ class ReturnErrorTest:
 
         with pytest.raises(exceptions.CollectiveOfferForbiddenAction):
             educational_api_stock.edit_collective_stock(
-                stock=offer.collectiveStock, stock_data=new_stock_data.model_dump(exclude_unset=True)
+                stock_id=offer.collectiveStock.id, stock_data=new_stock_data.model_dump(exclude_unset=True)
             )
 
     def test_cannot_increase_price_ended(self):
@@ -417,7 +456,7 @@ class ReturnErrorTest:
 
         with pytest.raises(exceptions.CollectiveOfferForbiddenAction):
             educational_api_stock.edit_collective_stock(
-                stock=offer.collectiveStock, stock_data=new_stock_data.model_dump(exclude_unset=True)
+                stock_id=offer.collectiveStock.id, stock_data=new_stock_data.model_dump(exclude_unset=True)
             )
 
     @pytest.mark.parametrize("status", testing.STATUSES_NOT_ALLOWING_EDIT_DATES)
@@ -434,7 +473,7 @@ class ReturnErrorTest:
 
             with pytest.raises(exceptions.CollectiveOfferForbiddenAction):
                 educational_api_stock.edit_collective_stock(
-                    stock=offer.collectiveStock, stock_data=new_stock_data.model_dump(exclude_unset=True)
+                    stock_id=offer.collectiveStock.id, stock_data=new_stock_data.model_dump(exclude_unset=True)
                 )
 
     def test_cannot_edit_dates_ended(self):
@@ -447,7 +486,7 @@ class ReturnErrorTest:
 
             with pytest.raises(exceptions.CollectiveOfferForbiddenAction):
                 educational_api_stock.edit_collective_stock(
-                    stock=offer.collectiveStock, stock_data=new_stock_data.model_dump(exclude_unset=True)
+                    stock_id=offer.collectiveStock.id, stock_data=new_stock_data.model_dump(exclude_unset=True)
                 )
 
     @pytest.mark.parametrize("status", testing.STATUSES_NOT_ALLOWING_EDIT_DISCOUNT)
@@ -470,7 +509,7 @@ class ReturnErrorTest:
 
             with pytest.raises(exceptions.CollectiveOfferForbiddenAction):
                 educational_api_stock.edit_collective_stock(
-                    stock=offer.collectiveStock, stock_data=new_stock_data.model_dump(exclude_unset=True)
+                    stock_id=offer.collectiveStock.id, stock_data=new_stock_data.model_dump(exclude_unset=True)
                 )
 
     @pytest.mark.parametrize("status", testing.STATUSES_NOT_ALLOWING_EDIT_DISCOUNT)
@@ -493,7 +532,7 @@ class ReturnErrorTest:
 
             with pytest.raises(exceptions.CollectiveOfferForbiddenAction):
                 educational_api_stock.edit_collective_stock(
-                    stock=offer.collectiveStock, stock_data=new_stock_data.model_dump(exclude_unset=True)
+                    stock_id=offer.collectiveStock.id, stock_data=new_stock_data.model_dump(exclude_unset=True)
                 )
 
     @time_machine.travel("2020-11-17 15:00:00")
@@ -501,11 +540,12 @@ class ReturnErrorTest:
         start = datetime.datetime.now(datetime.UTC) + datetime.timedelta(days=10)
         factories.create_educational_year(date_time=start)
         stock = factories.CollectiveStockFactory(startDatetime=start)
+        stock_id = stock.id
 
         new_end = start - datetime.timedelta(days=1)
         new_stock_data = collective_stock_serialize.CollectiveStockEditionBodyModel(endDatetime=new_end)
 
         with pytest.raises(exceptions.EndDatetimeBeforeStartDatetime):
             educational_api_stock.edit_collective_stock(
-                stock=stock, stock_data=new_stock_data.model_dump(exclude_unset=True)
+                stock_id=stock_id, stock_data=new_stock_data.model_dump(exclude_unset=True)
             )
