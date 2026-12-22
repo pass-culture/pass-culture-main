@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useSWRConfig } from 'swr'
 
 import { api } from '@/apiClient/api'
@@ -11,6 +11,7 @@ import { GET_OFFER_QUERY_KEY } from '@/commons/config/swrQueryKeys'
 import { Events } from '@/commons/core/FirebaseEvents/constants'
 import { useSnackBar } from '@/commons/hooks/useSnackBar'
 import { formatDateTimeParts, isDateValid } from '@/commons/utils/date'
+import { IndividualOfferDeactivationDialog } from '@/components/IndividualOfferDeactivationDialog/IndividualOfferDeactivationDialog'
 import { Button } from '@/design-system/Button/Button'
 import { ButtonColor, ButtonVariant } from '@/design-system/Button/types'
 import { SimpleModal } from '@/design-system/SimpleModal/SimpleModal'
@@ -25,6 +26,9 @@ export const StatusToggleButton = ({ offer }: StatusToggleButtonProps) => {
   const snackBar = useSnackBar()
   const { mutate } = useSWRConfig()
   const { logEvent } = useAnalytics()
+  const toggleButtonRef = useRef<HTMLButtonElement>(null)
+  const [isDeactivationDialogOpen, setIsDeactivationDialogOpen] =
+    useState(false)
 
   const isPublicationDateInFuture =
     isDateValid(offer.publicationDate) &&
@@ -68,11 +72,18 @@ export const StatusToggleButton = ({ offer }: StatusToggleButtonProps) => {
       )
     } finally {
       setIsPublicationConfirmationModalOpen(false)
+      setIsDeactivationDialogOpen(false)
     }
   }
 
   return (
     <>
+      <IndividualOfferDeactivationDialog
+        isOpen={isDeactivationDialogOpen}
+        onClose={() => setIsDeactivationDialogOpen(false)}
+        onConfirm={toggleOfferActiveStatus}
+        refToFocusOnClose={toggleButtonRef}
+      />
       <SimpleModal
         title={`Attention, vous allez publier une offre programmée pour le ${publicationDate} à ${publicationTime}.`}
         isOpen={isPublicationConfirmationModalOpen}
@@ -96,12 +107,17 @@ export const StatusToggleButton = ({ offer }: StatusToggleButtonProps) => {
       </SimpleModal>
 
       <Button
+        ref={toggleButtonRef}
         variant={ButtonVariant.TERTIARY}
         color={ButtonColor.NEUTRAL}
         disabled={[OfferStatus.PENDING, OfferStatus.REJECTED].includes(
           offer.status
         )}
-        onClick={toggleOfferActiveStatus}
+        onClick={() =>
+          offer.isActive
+            ? setIsDeactivationDialogOpen(true)
+            : toggleOfferActiveStatus()
+        }
         icon={
           offer.status === OfferStatus.INACTIVE ? strokeCheckIcon : fullHideIcon
         }

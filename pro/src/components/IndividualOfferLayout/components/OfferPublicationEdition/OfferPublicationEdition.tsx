@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { mutate } from 'swr'
 
 import { api } from '@/apiClient/api'
@@ -14,6 +14,7 @@ import { ensureSelectedPartnerVenue } from '@/commons/store/user/selectors'
 import { getDepartmentCode } from '@/commons/utils/getDepartmentCode'
 import { serializeDateTimeToUTCFromLocalDepartment } from '@/commons/utils/timezone'
 import { withVenueHelpers } from '@/commons/utils/withVenueHelpers'
+import { IndividualOfferDeactivationDialog } from '@/components/IndividualOfferDeactivationDialog/IndividualOfferDeactivationDialog'
 import { Button } from '@/design-system/Button/Button'
 import {
   ButtonColor,
@@ -78,8 +79,20 @@ export function OfferPublicationEdition({
   const snackBar = useSnackBar()
 
   const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [valuesPendingDeactivation, setValuesPendingDeactivation] =
+    useState<EventPublicationEditionFormValues | null>(null)
+  const saveButtonRef = useRef<HTMLButtonElement>(null)
 
   async function onSubmit(values: EventPublicationEditionFormValues) {
+    if (values.isPaused && offer.publicationDatetime !== null) {
+      setValuesPendingDeactivation(values)
+      return
+    }
+
+    await savePublication(values)
+  }
+
+  async function savePublication(values: EventPublicationEditionFormValues) {
     try {
       await mutate(
         [GET_OFFER_QUERY_KEY, offer.id],
@@ -131,6 +144,7 @@ export function OfferPublicationEdition({
         title="Publication et réservation"
         primaryAction={
           <Button
+            ref={saveButtonRef}
             type="submit"
             form={OFFER_PUBLICATION_EDITION_FORM_ID}
             variant={ButtonVariant.PRIMARY}
@@ -150,6 +164,18 @@ export function OfferPublicationEdition({
           <OfferPublicationEditionForm offer={offer} onSubmit={onSubmit} />
         )}
       </DetailedModal>
+      <IndividualOfferDeactivationDialog
+        isOpen={valuesPendingDeactivation !== null}
+        onClose={() => setValuesPendingDeactivation(null)}
+        onConfirm={() => {
+          if (valuesPendingDeactivation) {
+            const values = valuesPendingDeactivation
+            setValuesPendingDeactivation(null)
+            void savePublication(values)
+          }
+        }}
+        refToFocusOnClose={saveButtonRef}
+      />
     </div>
   )
 }
