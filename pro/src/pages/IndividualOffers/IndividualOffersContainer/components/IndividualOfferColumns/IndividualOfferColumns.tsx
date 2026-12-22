@@ -25,7 +25,8 @@ interface GetIndividualOfferColumnsProps {
   isReadOnly?: boolean
   searchButtonId?: string
   isNFDEnabled?: boolean
-  onOfferRemoved?: () => void
+  onOfferRemoved?: (offerId: number) => void | Promise<void>
+  onOfferImageUploaded?: (offerId: number, url: string) => void | Promise<void>
 }
 export function getIndividualOfferColumns({
   isThing,
@@ -34,6 +35,7 @@ export function getIndividualOfferColumns({
   searchButtonId,
   isNFDEnabled,
   onOfferRemoved,
+  onOfferImageUploaded,
 }: GetIndividualOfferColumnsProps): Column<
   ThingOfferResponseModel | EventOfferResponseModel
 >[] {
@@ -179,6 +181,7 @@ export function getIndividualOfferColumns({
             editionStockLink={editionStockLink}
             searchBtnId={searchButtonId}
             onOfferRemoved={onOfferRemoved}
+            onOfferImageUploaded={onOfferImageUploaded}
           />
         )
       },

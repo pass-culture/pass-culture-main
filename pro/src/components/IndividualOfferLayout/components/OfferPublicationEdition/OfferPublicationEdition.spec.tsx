@@ -100,7 +100,7 @@ describe('OfferPublicationEdition', () => {
       screen.getByRole('button', { name: 'Gérer la publication' })
     )
     await user.click(
-      await screen.findByRole('button', { name: 'Mettre en pause l’offre' })
+      await screen.findByRole('button', { name: 'Désactiver l’offre' })
     )
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
 
@@ -153,7 +153,7 @@ describe('OfferPublicationEdition', () => {
       screen.getByRole('button', { name: 'Gérer la publication' })
     )
     await user.click(
-      await screen.findByRole('button', { name: 'Mettre en pause l’offre' })
+      await screen.findByRole('button', { name: 'Désactiver l’offre' })
     )
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
     await user.click(

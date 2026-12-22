@@ -68,7 +68,8 @@ interface IndividualActionsCellsProps {
   searchBtnId?: string
   offerStatus: OfferStatus
   isThing: boolean
-  onOfferRemoved?: () => void
+  onOfferRemoved?: (offerId: number) => void | Promise<void>
+  onOfferImageUploaded?: (offerId: number, url: string) => void | Promise<void>
 }
 
 export const IndividualActionsCells = ({
@@ -81,10 +82,18 @@ export const IndividualActionsCells = ({
   offerStatus,
   isThing,
   onOfferRemoved,
+  onOfferImageUploaded,
 }: IndividualActionsCellsProps) => {
   const { storedFilters } = useStoredFilterConfig('individual')
-  const { headlineOffer, upsertHeadlineOffer, removeHeadlineOffer } =
-    useHeadlineOfferContext()
+  const {
+    headlineOffer,
+    isLoading: isHeadlineLoading,
+    upsertHeadlineOffer,
+    removeHeadlineOffer,
+  } = useHeadlineOfferContext()
+  const isCurrentHeadline = isHeadlineLoading
+    ? isHeadline
+    : headlineOffer?.id === offer.id
   const urlSearchFilters = useQuerySearchFilters()
   const selectedPartnerVenue = useAppSelector(ensureSelectedPartnerVenue)
   const finalSearchFilters = {
@@ -169,7 +178,7 @@ export const IndividualActionsCells = ({
     }
 
     setIsConfirmDialogDeleteDraftOpen(false)
-    onOfferRemoved?.()
+    await onOfferRemoved?.(offer.id)
     snackBar.success(computeDeletionSuccessMessage(1), searchBtnId)
     logEvent(Events.DELETE_DRAFT_OFFER, {
       used: OFFER_FORM_NAVIGATION_MEDIUM.OFFERS_TRASH_ICON,
@@ -211,7 +220,7 @@ export const IndividualActionsCells = ({
     if (!isActive) {
       setIsDeactivationDialogOpen(false)
     }
-    onOfferRemoved?.()
+    await onOfferRemoved?.(offer.id)
     snackBar.success(
       isActive
         ? 'L’offre a bien été publiée.'
@@ -244,7 +253,7 @@ export const IndividualActionsCells = ({
   }
 
   async function onClickAddHeadlineOffer() {
-    if (offerStatus === OfferStatus.SOLD_OUT && !isHeadline) {
+    if (offerStatus === OfferStatus.SOLD_OUT && !isCurrentHeadline) {
       setIsSoldOutHeadlineDialogOpen(true)
       return
     }
@@ -254,7 +263,7 @@ export const IndividualActionsCells = ({
       )
       return
     }
-    if (isHeadline) {
+    if (isCurrentHeadline) {
       await removeHeadlineOffer({ offerId: offer.id })
     } else if (offer.thumbUrl) {
       if (headlineOffer?.id) {
@@ -371,13 +380,11 @@ export const IndividualActionsCells = ({
           ? [viewOffer, defaultStocks]
           : [editOffer, stocks, linkHighlight, deactivateOffer]
       case OfferStatus.SOLD_OUT:
-        return isThing
-          ? [
-              editOffer,
-              { ...stocks, text: 'Ajouter du stock' },
-              deactivateOffer,
-            ]
-          : [viewOffer, defaultStocks]
+        return [
+          editOffer,
+          { ...stocks, text: 'Ajouter du stock' },
+          deactivateOffer,
+        ]
       case OfferStatus.PENDING:
       case OfferStatus.REJECTED:
         return []
@@ -407,17 +414,21 @@ export const IndividualActionsCells = ({
           <>
             {!isPendingOffer && !isArchivedOffer && (
               <Button
-                color={isHeadline ? ButtonColor.BRAND : ButtonColor.NEUTRAL}
+                color={
+                  isCurrentHeadline ? ButtonColor.BRAND : ButtonColor.NEUTRAL
+                }
                 variant={ButtonVariant.SECONDARY}
                 size={ButtonSize.SMALL}
                 icon={
-                  isHeadline && shouldDisplayHeadlineAction
+                  isCurrentHeadline && shouldDisplayHeadlineAction
                     ? fullStarIcon
                     : strokeStarIcon
                 }
                 onClick={onClickAddHeadlineOffer}
                 tooltip={withHiddenOfferContext(
-                  isHeadline ? 'Ne plus mettre à la une' : 'Mettre à la une',
+                  isCurrentHeadline
+                    ? 'Ne plus mettre à la une'
+                    : 'Mettre à la une',
                   `l’offre ${offer.name}`
                 )}
                 ref={headlineButtonTriggerRef}
@@ -451,6 +462,7 @@ export const IndividualActionsCells = ({
         offerId={offer.id}
         highlightRequests={highlightRequests}
         onSubmit={refreshOfferLists}
+        refToFocusOnClose={dropdownTriggerRef}
       />
       <IndividualOfferDeactivationDialog
         isOpen={isDeactivationDialogOpen}
@@ -490,6 +502,7 @@ export const IndividualActionsCells = ({
         isFirstDialogOpen={isDialogForHeadlineOfferWithoutImageOpen}
         setIsFirstDialogOpen={setIsDialogForHeadlineOfferWithoutImageOpen}
         refToFocusOnClose={headlineButtonTriggerRef}
+        onImageUploaded={(url) => onOfferImageUploaded?.(offer.id, url)}
       />
       <SoldOutHeadlineOfferDialog
         isOpen={isSoldOutHeadlineDialogOpen}

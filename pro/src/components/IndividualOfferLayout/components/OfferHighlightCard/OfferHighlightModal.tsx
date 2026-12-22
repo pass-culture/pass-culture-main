@@ -15,6 +15,7 @@ type OfferHighlightModalProps = {
   highlightRequests: Array<ShortHighlightResponseModel>
   onSubmit?: () => void
   submitLabel?: string
+  refToFocusOnClose?: React.RefObject<HTMLElement | null>
 }
 
 export function OfferHighlightModal({
@@ -24,11 +25,13 @@ export function OfferHighlightModal({
   highlightRequests,
   onSubmit,
   submitLabel,
+  refToFocusOnClose,
 }: Readonly<OfferHighlightModalProps>) {
   return (
     <DetailedModal
       isOpen={isOpen}
       onClose={() => onOpenChange(false)}
+      refToFocusOnClose={refToFocusOnClose}
       title="Choisir un temps fort"
       primaryAction={
         <Button

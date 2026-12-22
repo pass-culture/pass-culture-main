@@ -1,12 +1,16 @@
 import { IndividualOffersContainer } from 'pages/IndividualOffers/IndividualOffersContainer/IndividualOffersContainer'
 
+import { HeadlineOfferContextProvider } from '@/commons/context/HeadlineOfferContext/HeadlineOfferContext'
+
 import styles from './IndividualOffers.module.scss'
 
 export const IndividualOffers = () => {
   return (
     <>
       <h1 className={styles['title']}>Offres individuelles</h1>
-      <IndividualOffersContainer />
+      <HeadlineOfferContextProvider>
+        <IndividualOffersContainer />
+      </HeadlineOfferContextProvider>
     </>
   )
 }

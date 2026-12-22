@@ -338,7 +338,7 @@ describe('screens:SignupJourney::Activity', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
 
-    expect(screen.getByText('Validation screen')).toBeInTheDocument()
+    expect(await screen.findByText('Validation screen')).toBeInTheDocument()
   })
 
   it('should go next step with educational target customer', async () => {
@@ -364,7 +364,7 @@ describe('screens:SignupJourney::Activity', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Continuer' }))
 
-    expect(screen.getByText('Validation screen')).toBeInTheDocument()
+    expect(await screen.findByText('Validation screen')).toBeInTheDocument()
   })
 
   it('should display authentification screen on click previous step button', async () => {

@@ -14,7 +14,7 @@ import type {
   EventOfferResponseModel,
   ThingOfferResponseModel,
 } from '@/apiClient/v1'
-import { OfferStatus } from '@/apiClient/v1'
+import { FormatEnum, NatureEnum, OfferStatus } from '@/apiClient/v1'
 import { makeGetVenueResponseModel } from '@/commons/utils/factories/venueFactories'
 import { renderWithProviders } from '@/commons/utils/renderWithProviders'
 import alertErrorSign from '@/pages/IndividualOffers/common/assets/alert-error-sign.webp'
@@ -31,13 +31,15 @@ const renderOffer = (
   isThing: boolean,
   offerStatus: OfferStatus = OfferStatus.ACTIVE,
   isReadOnly = true,
-  onOfferRemoved?: () => void
+  onOfferRemoved?: (offerId: number) => void | Promise<void>,
+  isNFDEnabled?: boolean
 ) => {
   const columns = getIndividualOfferColumns({
     isThing,
     offerStatus,
     isReadOnly,
     onOfferRemoved,
+    isNFDEnabled,
   })
 
   return renderWithProviders(
@@ -132,6 +134,56 @@ describe('getIndividualOfferColumns', () => {
   })
 
   it.each([
+    [true, '/offre/individuelle/v2/123/creation/description'],
+    [false, '/offre/individuelle/123/creation/description'],
+  ])(
+    'should use the same draft link for the name and action when NFD is %s',
+    async (isNFDEnabled, expectedLink) => {
+      const user = userEvent.setup()
+      renderOffer(
+        thingOfferResponseModel({
+          nature: NatureEnum.BIEN,
+          format: FormatEnum.LIVRE_PAPIER,
+        }),
+        true,
+        OfferStatus.DRAFT,
+        false,
+        undefined,
+        isNFDEnabled
+      )
+
+      expect(screen.getByRole('link', { name: 'Thing offer' })).toHaveAttribute(
+        'href',
+        expectedLink
+      )
+      await user.click(
+        screen.getByRole('button', { name: /^Voir les actions de l’offre/ })
+      )
+      expect(
+        screen.getByRole('menuitem', { name: 'Modifier l’offre' })
+      ).toHaveAttribute('href', expectedLink)
+    }
+  )
+
+  it('should name the action buttons after the offer', () => {
+    renderOffer(
+      thingOfferResponseModel({ name: 'Mon offre' }),
+      true,
+      OfferStatus.ACTIVE,
+      false
+    )
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Voir les actions de l’offre Mon offre',
+      })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Mettre à la une l’offre Mon offre' })
+    ).toBeInTheDocument()
+  })
+
+  it.each([
     [OfferStatus.ACTIVE, 'Accéder aux stocks'],
     [OfferStatus.SOLD_OUT, 'Ajouter du stock'],
   ])(
@@ -149,7 +201,7 @@ describe('getIndividualOfferColumns', () => {
       ).toEqual(['Modifier l’offre', stockLabel, 'Désactiver l’offre'])
       expect(
         screen.getByRole('menuitem', { name: 'Modifier l’offre' })
-      ).toHaveAttribute('href', expect.stringContaining('/visibilite'))
+      ).toHaveAttribute('href', '/offre/individuelle/123/edition/description')
       expect(
         screen.getByRole('menuitem', { name: stockLabel })
       ).toHaveAttribute('href', expect.stringContaining('/edition/tarifs'))
@@ -251,12 +303,40 @@ describe('getIndividualOfferColumns', () => {
       ])
       expect(
         screen.getByRole('menuitem', { name: 'Modifier l’offre' })
-      ).toHaveAttribute('href', expect.stringContaining('/visibilite'))
+      ).toHaveAttribute('href', expect.stringContaining('/edition/description'))
       expect(
         screen.getByRole('menuitem', { name: stockLabel })
       ).toHaveAttribute('href', expect.stringContaining('/edition/horaires'))
     }
   )
+
+  it('should show the designed actions for a sold-out event offer', async () => {
+    const user = userEvent.setup()
+    renderOffer(eventOfferResponseModel(), false, OfferStatus.SOLD_OUT, false)
+
+    await user.click(
+      screen.getByRole('button', { name: /^Voir les actions de l’offre/ })
+    )
+
+    expect(
+      screen.getAllByRole('menuitem').map((item) => item.textContent)
+    ).toEqual(['Modifier l’offre', 'Ajouter du stock', 'Désactiver l’offre'])
+    expect(
+      screen.getByRole('menuitem', { name: 'Modifier l’offre' })
+    ).toHaveAttribute('href', expect.stringContaining('/edition/description'))
+    expect(
+      screen.getByRole('menuitem', { name: 'Ajouter du stock' })
+    ).toHaveAttribute('href', expect.stringContaining('/edition/horaires'))
+
+    await user.click(
+      screen.getByRole('menuitem', { name: 'Désactiver l’offre' })
+    )
+    expect(
+      screen.getByRole('dialog', {
+        name: 'Êtes-vous sûr de vouloir désactiver votre offre ?',
+      })
+    ).toBeInTheDocument()
+  })
 
   it.each(['Annuler', 'Valider la sélection'])(
     'should open the highlight modal with the event’s existing selection and handle %s',
@@ -287,7 +367,10 @@ describe('getIndividualOfferColumns', () => {
       const user = userEvent.setup()
       renderOffer(offer, false, OfferStatus.ACTIVE, false)
 
-      await user.click(screen.getByRole('button', { name: 'Voir les actions' }))
+      const actionsButton = screen.getByRole('button', {
+        name: /^Voir les actions de l’offre/,
+      })
+      await user.click(actionsButton)
       await user.click(
         screen.getByRole('menuitem', { name: 'Lier à un temps fort' })
       )
@@ -305,6 +388,7 @@ describe('getIndividualOfferColumns', () => {
           screen.queryByRole('heading', { name: 'Choisir un temps fort' })
         ).not.toBeInTheDocument()
       )
+      expect(actionsButton).toHaveFocus()
       if (action === 'Valider la sélection') {
         expect(postHighlight).toHaveBeenCalledWith({
           path: { offer_id: offer.id },
@@ -407,9 +491,14 @@ describe('getIndividualOfferColumns', () => {
   )
 
   it.each([
-    [OfferStatus.SCHEDULED, 'Désactiver l’offre', '/visibilite', true],
+    [OfferStatus.SCHEDULED, 'Désactiver l’offre', '/edition/description', true],
     [OfferStatus.DRAFT, 'Supprimer l’offre', '/creation/description', true],
-    [OfferStatus.SCHEDULED, 'Désactiver l’offre', '/visibilite', false],
+    [
+      OfferStatus.SCHEDULED,
+      'Désactiver l’offre',
+      '/edition/description',
+      false,
+    ],
     [OfferStatus.DRAFT, 'Supprimer l’offre', '/creation/description', false],
   ])(
     'should show the designed actions for a %s offer with %s linking to %s (isThing: %s)',
@@ -486,7 +575,7 @@ describe('getIndividualOfferColumns', () => {
       ).toEqual(['Modifier l’offre', 'Modifier la date limite'])
       expect(
         screen.getByRole('menuitem', { name: 'Modifier l’offre' })
-      ).toHaveAttribute('href', expect.stringContaining('/visibilite'))
+      ).toHaveAttribute('href', expect.stringContaining('/edition/description'))
       expect(
         screen.getByRole('menuitem', { name: 'Modifier la date limite' })
       ).toHaveAttribute(
@@ -532,30 +621,59 @@ describe('getIndividualOfferColumns', () => {
     }
   )
 
+  it('should show the stock action for a published thing offer', async () => {
+    const user = userEvent.setup()
+    renderOffer(thingOfferResponseModel(), true, OfferStatus.PUBLISHED, false)
+
+    await user.click(
+      screen.getByRole('button', { name: /^Voir les actions de l’offre/ })
+    )
+
+    expect(
+      screen.getAllByRole('menuitem').map((item) => item.textContent)
+    ).toEqual(['Voir l’offre', 'Stocks'])
+    expect(
+      screen.getByRole('menuitem', { name: 'Voir l’offre' })
+    ).toHaveAttribute('href', '/offre/individuelle/123/visibilite')
+    expect(screen.getByRole('menuitem', { name: 'Stocks' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('/edition/tarifs')
+    )
+  })
+
   it.each([
-    [OfferStatus.PUBLISHED, true, 'Stocks', '/edition/tarifs'],
-    [OfferStatus.SOLD_OUT, false, 'Dates et capacités', '/edition/horaires'],
+    [OfferStatus.SCHEDULED, false],
+    [OfferStatus.DRAFT, false],
+    [OfferStatus.PENDING, false],
+    [OfferStatus.INACTIVE, false],
+    [OfferStatus.ACTIVE, true],
+    [OfferStatus.SOLD_OUT, true],
+    [OfferStatus.EXPIRED, true],
+    [OfferStatus.REJECTED, true],
   ])(
-    'should preserve the existing %s menu (isThing: %s)',
-    async (status, isThing, stockLabel, stockLink) => {
-      const user = userEvent.setup()
-      renderOffer(
-        isThing ? thingOfferResponseModel() : eventOfferResponseModel(),
-        isThing,
-        status,
-        false
-      )
+    'should handle the bookings column for a %s offer (displayed: %s)',
+    (status, isDisplayed) => {
+      const columnIds = getIndividualOfferColumns({
+        isThing: true,
+        offerStatus: status,
+        isReadOnly: true,
+      }).map(({ id }) => id)
 
-      await user.click(screen.getByRole('button', { name: 'Voir les actions' }))
-
-      expect(
-        screen.getAllByRole('menuitem').map((item) => item.textContent)
-      ).toEqual(['Voir l’offre', stockLabel])
-      expect(
-        screen.getByRole('menuitem', { name: stockLabel })
-      ).toHaveAttribute('href', expect.stringContaining(stockLink))
+      expect(columnIds.includes('bookingsCount')).toBe(isDisplayed)
     }
   )
+
+  it('should crop long names and addresses with their full value as title', () => {
+    const name = 'Un nom d’offre vraiment très long '.repeat(5).trim()
+    renderOffer(
+      { ...eventOfferResponseModel(), name },
+      false,
+      OfferStatus.ACTIVE
+    )
+
+    expect(screen.getByText(name)).toHaveAttribute('title', name)
+    expect(screen.getByText('-')).toHaveAttribute('title', '-')
+  })
 
   it('should report publication failures without refreshing the offer', async () => {
     vi.spyOn(api, 'patchOffersActiveStatus').mockRejectedValue(

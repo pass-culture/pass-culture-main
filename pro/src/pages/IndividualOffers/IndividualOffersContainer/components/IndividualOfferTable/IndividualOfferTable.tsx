@@ -49,7 +49,11 @@ export const IndividualOfferTable = ({
     ThingOfferResponseModel[] | EventOfferResponseModel[] | undefined
   >()
 
-  const { data: offers, isLoading } = useSWR(
+  const {
+    data: offers,
+    isLoading,
+    mutate: mutateCurrentPage,
+  } = useSWR(
     [GET_THING_OFFER_QUERY_KEY, isThing, offerStatus, nextPageCursor],
     () => doApiCall(nextPageCursor)
   )
@@ -71,10 +75,39 @@ export const IndividualOfferTable = ({
           offerStatus: offerStatus,
           searchButtonId: searchButtonId,
           isNFDEnabled: isNFDEnabled,
-          onOfferRemoved: () => {
-            setLoadedOffers(undefined)
-            setNextPageCursor(null)
+          onOfferRemoved: async (offerId) => {
+            setLoadedOffers((previous) =>
+              previous?.filter((offer) => offer.id !== offerId)
+            )
             setSelectedOfferIds(new Set())
+            await mutateCurrentPage(
+              (current) =>
+                current && {
+                  ...current,
+                  offers: current.offers.filter(
+                    (offer) => offer.id !== offerId
+                  ),
+                  total: Math.max(0, current.total - 1),
+                },
+              { revalidate: false }
+            )
+          },
+          onOfferImageUploaded: async (offerId, url) => {
+            setLoadedOffers((previous) =>
+              previous?.map((offer) =>
+                offer.id === offerId ? { ...offer, thumbUrl: url } : offer
+              )
+            )
+            await mutateCurrentPage(
+              (current) =>
+                current && {
+                  ...current,
+                  offers: current.offers.map((offer) =>
+                    offer.id === offerId ? { ...offer, thumbUrl: url } : offer
+                  ),
+                },
+              { revalidate: false }
+            )
           },
         })}
         data={
