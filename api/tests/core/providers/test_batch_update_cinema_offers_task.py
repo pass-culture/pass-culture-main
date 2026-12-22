@@ -2,6 +2,7 @@ import datetime
 import decimal
 
 import pytest
+import sqlalchemy as sa
 import time_machine
 
 from pcapi.core.bookings import factories as bookings_factories
@@ -334,7 +335,7 @@ class BatchUpdateCinemaOffersTaskTest:
         stocks = (
             db.session.query(offers_models.Stock)
             .filter(
-                offers_models.Stock.isSoftDeleted.is_(False),
+                sa.not_(offers_models.Stock.isSoftDeleted),
                 offers_models.Stock.bookingLimitDatetime >= date_utils.get_naive_utc_now(),
             )
             .all()
@@ -412,7 +413,7 @@ class BatchUpdateCinemaOffersTaskTest:
         stocks = (
             db.session.query(offers_models.Stock)
             .filter(
-                offers_models.Stock.isSoftDeleted.is_(False),
+                sa.not_(offers_models.Stock.isSoftDeleted),
                 offers_models.Stock.bookingLimitDatetime >= date_utils.get_naive_utc_now(),
             )
             .all()

@@ -747,7 +747,7 @@ def filter_collective_offers_by_statuses(
 
     approved_and_active_filters = (
         models.CollectiveOffer.validation == offer_mixin.OfferValidationStatus.APPROVED,
-        models.CollectiveOffer.isActive.is_(True),
+        models.CollectiveOffer.isActive,
     )
 
     if models.CollectiveOfferDisplayedStatus.PUBLISHED in statuses:
@@ -755,7 +755,7 @@ def filter_collective_offers_by_statuses(
             sa.and_(
                 *approved_and_active_filters,
                 models.CollectiveBooking.status.is_(None),
-                models.CollectiveStock.hasBookingLimitDatetimePassed.is_(False),
+                sa.not_(models.CollectiveStock.hasBookingLimitDatetimePassed),
             )
         )
 
@@ -764,7 +764,7 @@ def filter_collective_offers_by_statuses(
             sa.and_(
                 *approved_and_active_filters,
                 models.CollectiveBooking.status == models.CollectiveBookingStatus.PENDING,
-                models.CollectiveStock.hasBookingLimitDatetimePassed.is_(False),
+                sa.not_(models.CollectiveStock.hasBookingLimitDatetimePassed),
             )
         )
 
@@ -773,7 +773,7 @@ def filter_collective_offers_by_statuses(
             sa.and_(
                 *approved_and_active_filters,
                 models.CollectiveBooking.status == models.CollectiveBookingStatus.CONFIRMED,
-                models.CollectiveStock.hasEndDatetimePassed.is_(False),
+                sa.not_(models.CollectiveStock.hasEndDatetimePassed),
             )
         )
 
@@ -785,7 +785,7 @@ def filter_collective_offers_by_statuses(
                     models.CollectiveBooking.status == models.CollectiveBookingStatus.USED,
                     models.CollectiveBooking.status == models.CollectiveBookingStatus.CONFIRMED,
                 ),
-                models.CollectiveStock.hasEndDatetimePassed.is_(True),
+                models.CollectiveStock.hasEndDatetimePassed,
             )
         )
 
@@ -802,8 +802,8 @@ def filter_collective_offers_by_statuses(
         on_booking_status_filter.append(
             sa.and_(
                 *approved_and_active_filters,
-                models.CollectiveStock.hasBookingLimitDatetimePassed.is_(True),
-                models.CollectiveStock.hasStartDatetimePassed.is_(False),
+                models.CollectiveStock.hasBookingLimitDatetimePassed,
+                sa.not_(models.CollectiveStock.hasStartDatetimePassed),
                 sa.or_(
                     models.CollectiveBooking.status == models.CollectiveBookingStatus.PENDING,
                     models.CollectiveBooking.status.is_(None),
@@ -814,8 +814,8 @@ def filter_collective_offers_by_statuses(
         on_booking_status_filter.append(
             sa.and_(
                 *approved_and_active_filters,
-                models.CollectiveStock.hasBookingLimitDatetimePassed.is_(True),
-                models.CollectiveStock.hasStartDatetimePassed.is_(False),
+                models.CollectiveStock.hasBookingLimitDatetimePassed,
+                sa.not_(models.CollectiveStock.hasStartDatetimePassed),
                 models.CollectiveBooking.status == models.CollectiveBookingStatus.CANCELLED,
                 models.CollectiveBooking.cancellationReason == models.CollectiveBookingCancellationReasons.EXPIRED,
             )
@@ -828,7 +828,7 @@ def filter_collective_offers_by_statuses(
                 *approved_and_active_filters,
                 models.CollectiveBooking.status == models.CollectiveBookingStatus.CANCELLED,
                 models.CollectiveBooking.cancellationReason == models.CollectiveBookingCancellationReasons.EXPIRED,
-                models.CollectiveStock.hasStartDatetimePassed.is_(True),
+                models.CollectiveStock.hasStartDatetimePassed,
             )
         )
 
@@ -849,7 +849,7 @@ def filter_collective_offers_by_statuses(
                     models.CollectiveBooking.status.is_(None),
                     models.CollectiveBooking.status == models.CollectiveBookingStatus.PENDING,
                 ),
-                models.CollectiveStock.hasStartDatetimePassed.is_(True),
+                models.CollectiveStock.hasStartDatetimePassed,
             ),
         )
 
@@ -1290,8 +1290,8 @@ def get_collective_offer_templates_by_ids_for_adage(
     query = query.filter(models.CollectiveOfferTemplate.isArchived.is_(False))
     # Filter out the offers not displayed on adage
     query = query.filter(
-        models.CollectiveOfferTemplate.isActive.is_(True),
-        models.CollectiveOfferTemplate.hasEndDatePassed.is_(False),
+        models.CollectiveOfferTemplate.isActive,
+        sa.not_(models.CollectiveOfferTemplate.hasEndDatePassed),
     )
 
     return query.filter(models.CollectiveOfferTemplate.id.in_(offer_ids)).populate_existing()

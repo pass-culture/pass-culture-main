@@ -335,7 +335,7 @@ def _get_offer_or_raise_404(offer_id: int) -> models.CollectiveOffer:
         .join(offerers_models.Venue)
         .join(providers_models.VenueProvider)
         .filter(providers_models.VenueProvider.providerId == current_api_key.providerId)
-        .filter(providers_models.VenueProvider.isActive.is_(True))
+        .filter(providers_models.VenueProvider.isActive)
         .options(sa_orm.joinedload(models.CollectiveOffer.institution))
         .options(
             sa_orm.selectinload(models.CollectiveOffer.collectiveStock).joinedload(
@@ -360,7 +360,7 @@ def _get_booking_or_raise_404(booking_id: int) -> models.CollectiveBooking:
         .join(offerers_models.Venue)
         .join(providers_models.VenueProvider)
         .filter(providers_models.VenueProvider.providerId == current_api_key.providerId)
-        .filter(providers_models.VenueProvider.isActive.is_(True))
+        .filter(providers_models.VenueProvider.isActive)
         .options(
             sa_orm.joinedload(models.CollectiveBooking.collectiveStock)
             .load_only(

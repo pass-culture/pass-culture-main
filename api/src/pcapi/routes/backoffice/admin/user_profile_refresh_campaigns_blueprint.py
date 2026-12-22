@@ -30,7 +30,7 @@ user_profile_refresh_campaigns_blueprint = backoffice_blueprint.child_backoffice
 
 
 def _deactivate_existing_campaigns(excluded_campaign_id: int) -> list[int]:
-    filters: list[sa.ColumnElement[bool]] = [users_models.UserProfileRefreshCampaign.isActive.is_(True)]
+    filters: list[sa.SQLColumnExpression[bool]] = [users_models.UserProfileRefreshCampaign.isActive]
     if excluded_campaign_id is not None:
         filters.append(users_models.UserProfileRefreshCampaign.id != excluded_campaign_id)
     deactivated_campaign_ids = []
