@@ -54,6 +54,15 @@ vi.mock('@/apiClient/api', () => ({
   },
 }))
 
+const { mockMutate } = vi.hoisted(() => ({ mockMutate: vi.fn() }))
+vi.mock('swr', async (importOriginal) => {
+  const swr = await importOriginal<typeof import('swr')>()
+  return {
+    ...swr,
+    useSWRConfig: () => ({ ...swr.useSWRConfig(), mutate: mockMutate }),
+  }
+})
+
 const defaultUseLocationValue = {
   state: { offer: defaultCollectiveTemplateOffer },
   hash: '',
@@ -154,17 +163,45 @@ describe('ActionsBar', () => {
     ).toBeGreaterThan(0)
   })
 
+  it('should confirm before deleting a single selected draft', async () => {
+    renderActionsBar({
+      ...props,
+      selectedOffers: [{ id: 1, status: OfferStatus.DRAFT }],
+    })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Supprimer' }))
+    expect(
+      screen.getByRole('dialog', {
+        name: 'Êtes-vous sûr de vouloir supprimer votre offre ?',
+      })
+    ).toBeInTheDocument()
+    expect(api.deleteDraftOffers).not.toHaveBeenCalled()
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Supprimer cette offre' })
+    )
+    expect(api.deleteDraftOffers).toHaveBeenCalledWith({
+      body: { ids: [1] },
+    })
+  })
+
   it('should delete selected draft offers upon deletion', async () => {
     renderActionsBar({
       ...props,
       selectedOffers: [
         { id: 1, status: OfferStatus.DRAFT },
         { id: 2, status: OfferStatus.DRAFT },
+        { id: 3, status: OfferStatus.ACTIVE },
       ],
     })
 
     await userEvent.click(screen.getByText('Supprimer'))
-    await userEvent.click(screen.getByText('Supprimer ces brouillons'))
+    expect(
+      screen.getByRole('dialog', {
+        name: 'Vous avez sélectionné 2 brouillons. Êtes-vous sûr de vouloir supprimer ces offres ?',
+      })
+    ).toBeInTheDocument()
+    expect(api.deleteDraftOffers).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByText('Supprimer ces offres'))
 
     expect(api.deleteDraftOffers).toHaveBeenLastCalledWith({
       body: {
@@ -183,6 +220,91 @@ describe('ActionsBar', () => {
     ).toBeGreaterThan(0)
   })
 
+  it('should keep selected drafts when cancelling bulk deletion', async () => {
+    renderActionsBar({
+      ...props,
+      selectedOffers: [
+        { id: 1, status: OfferStatus.DRAFT },
+        { id: 2, status: OfferStatus.DRAFT },
+      ],
+    })
+
+    const button = screen.getByRole('button', { name: 'Supprimer' })
+    await userEvent.click(button)
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Fermer la boite de dialogue' })
+    )
+
+    expect(api.deleteDraftOffers).not.toHaveBeenCalled()
+    expect(props.clearSelectedOffers).not.toHaveBeenCalled()
+    expect(button).toHaveFocus()
+  })
+
+  it('should delete all 32 drafts shown in the confirmation', async () => {
+    const drafts = Array.from({ length: 32 }, (_, id) => ({
+      id: id + 1,
+      status: OfferStatus.DRAFT,
+    }))
+    renderActionsBar({ ...props, selectedOffers: drafts })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Supprimer' }))
+    expect(
+      screen.getByRole('dialog', {
+        name: 'Vous avez sélectionné 32 brouillons. Êtes-vous sûr de vouloir supprimer ces offres ?',
+      })
+    ).toBeInTheDocument()
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Supprimer ces offres' })
+    )
+
+    expect(api.deleteDraftOffers).toHaveBeenCalledWith({
+      body: { ids: drafts.map(({ id }) => id) },
+    })
+    expect(props.clearSelectedOffers).toHaveBeenCalledOnce()
+  })
+
+  it('should report a refresh failure without reporting a deletion failure', async () => {
+    mockMutate.mockRejectedValueOnce(new Error('Refresh failed'))
+    renderActionsBar({
+      ...props,
+      selectedOffers: [{ id: 1, status: OfferStatus.DRAFT }],
+    })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Supprimer' }))
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Supprimer cette offre' })
+    )
+
+    expect(api.deleteDraftOffers).toHaveBeenCalledWith({ body: { ids: [1] } })
+    expect(props.clearSelectedOffers).toHaveBeenCalledOnce()
+    expect(
+      screen.getAllByText(
+        'La suppression a réussi, mais la liste n’a pas pu être actualisée.'
+      ).length
+    ).toBeGreaterThan(0)
+  })
+
+  it('should use the singular dialog when only one selected offer is a draft', async () => {
+    renderActionsBar({
+      ...props,
+      selectedOffers: [
+        { id: 1, status: OfferStatus.DRAFT },
+        { id: 2, status: OfferStatus.ACTIVE },
+      ],
+    })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Supprimer' }))
+    expect(
+      screen.getByRole('dialog', {
+        name: 'Êtes-vous sûr de vouloir supprimer votre offre ?',
+      })
+    ).toBeInTheDocument()
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Supprimer cette offre' })
+    )
+    expect(api.deleteDraftOffers).toHaveBeenCalledWith({ body: { ids: [1] } })
+  })
+
   it('should deactivate selected offers', async () => {
     renderActionsBar({
       ...props,
@@ -197,7 +319,10 @@ describe('ActionsBar', () => {
     })
 
     await userEvent.click(screen.getAllByText('Mettre en pause')[0])
-    const confirmDeactivateButton = screen.getAllByText('Mettre en pause')[1]
+    expect(api.patchOffersActiveStatus).not.toHaveBeenCalled()
+    const confirmDeactivateButton = screen.getByRole('button', {
+      name: 'Désactiver les offres',
+    })
     await userEvent.click(confirmDeactivateButton)
 
     expect(mockLogEvent).toHaveBeenCalledTimes(1)
@@ -219,6 +344,72 @@ describe('ActionsBar', () => {
     expect(
       screen.getAllByText('3 offres ont bien été mises en pause').length
     ).toBeGreaterThan(0)
+  })
+
+  it.each([false, true])(
+    'should confirm deactivation of a single selected offer (select all: %s)',
+    async (areAllOffersSelected) => {
+      renderActionsBar({
+        ...props,
+        areAllOffersSelected,
+        selectedOffers: [{ id: 1, status: OfferStatus.ACTIVE }],
+      })
+
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Mettre en pause' })
+      )
+      expect(
+        screen.getByRole('dialog', {
+          name: 'Êtes-vous sûr de vouloir désactiver votre offre ?',
+        })
+      ).toBeInTheDocument()
+      expect(api.patchOffersActiveStatus).not.toHaveBeenCalled()
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Désactiver l’offre' })
+      )
+
+      if (areAllOffersSelected) {
+        expect(api.patchAllOffersActiveStatus).toHaveBeenCalledWith(
+          expect.objectContaining({
+            body: expect.objectContaining({ isActive: false }),
+          })
+        )
+      } else {
+        expect(api.patchOffersActiveStatus).toHaveBeenCalledWith({
+          body: { ids: [1], isActive: false },
+        })
+      }
+      expect(mockLogEvent).toHaveBeenCalledWith(
+        Events.CLICKED_DISABLED_SELECTED_OFFERS,
+        { has_selected_all_offers: areAllOffersSelected }
+      )
+    }
+  )
+
+  it('should show the plural dialog when a capped all-offers selection has one eligible loaded offer', async () => {
+    renderActionsBar({
+      ...props,
+      areAllOffersSelected: true,
+      selectedOffers: [
+        { id: 1, status: OfferStatus.ACTIVE },
+        ...Array.from({ length: 100 }, (_, index) => ({
+          id: index + 2,
+          status: OfferStatus.DRAFT,
+        })),
+      ],
+    })
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Mettre en pause' })
+    )
+    expect(
+      screen.getByRole('dialog', {
+        name: 'Êtes-vous sûr de vouloir désactiver ces offres ?',
+      })
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Désactiver l’offre' })
+    ).not.toBeInTheDocument()
   })
 
   it('should unselect offers and hide action bar on click on "Annuler" button', async () => {
@@ -278,7 +469,9 @@ describe('ActionsBar', () => {
 
     const deactivateButton = screen.getAllByText('Mettre en pause')[0]
     await userEvent.click(deactivateButton)
-    const confirmDeactivateButton = screen.getAllByText('Mettre en pause')[1]
+    const confirmDeactivateButton = screen.getByRole('button', {
+      name: 'Désactiver les offres',
+    })
     await userEvent.click(confirmDeactivateButton)
 
     expect(mockLogEvent).toHaveBeenCalledTimes(1)
@@ -304,6 +497,7 @@ describe('ActionsBar', () => {
     const cancelDeactivateButton = screen.getAllByText('Annuler')[1]
     await userEvent.click(cancelDeactivateButton)
 
+    expect(deactivateButton.closest('button')).toHaveFocus()
     expect(mockLogEvent).toHaveBeenCalledTimes(1)
     expect(mockLogEvent).toHaveBeenNthCalledWith(
       1,
@@ -364,12 +558,18 @@ describe('ActionsBar', () => {
 
   it('should show an error message when an error occurs after clicking on "Supprimer" button when some offers are selected', async () => {
     vi.spyOn(api, 'deleteDraftOffers').mockRejectedValueOnce(null)
-    renderActionsBar(props)
+    renderActionsBar({
+      ...props,
+      selectedOffers: [
+        { id: 1, status: OfferStatus.DRAFT },
+        { id: 2, status: OfferStatus.DRAFT },
+      ],
+    })
 
     const activateButton = screen.getByText('Supprimer')
     await userEvent.click(activateButton)
 
-    await userEvent.click(screen.getByText('Supprimer ces brouillons'))
+    await userEvent.click(screen.getByText('Supprimer ces offres'))
 
     expect(
       screen.getAllByText(
@@ -387,7 +587,7 @@ describe('ActionsBar', () => {
 
     expect(screen.queryByText('Supprimer')).not.toBeInTheDocument()
     expect(screen.queryByText('Publier')).not.toBeInTheDocument()
-    expect(screen.queryByText('Mettre en pause')).not.toBeVisible()
+    expect(screen.queryByText('Mettre en pause')).not.toBeInTheDocument()
   })
 
   describe('OA feature flag', () => {

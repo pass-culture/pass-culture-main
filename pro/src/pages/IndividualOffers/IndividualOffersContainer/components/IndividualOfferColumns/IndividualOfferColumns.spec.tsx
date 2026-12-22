@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import * as useSnackBar from 'commons/hooks/useSnackBar'
 import { FORMAT_DD_MM_YYYY } from 'commons/utils/date'
@@ -17,6 +17,7 @@ import type {
 import { OfferStatus } from '@/apiClient/v1'
 import { makeGetVenueResponseModel } from '@/commons/utils/factories/venueFactories'
 import { renderWithProviders } from '@/commons/utils/renderWithProviders'
+import alertErrorSign from '@/pages/IndividualOffers/common/assets/alert-error-sign.webp'
 import { Table, TableVariant } from '@/ui-kit/Table/Table'
 
 import { getIndividualOfferColumns } from './IndividualOfferColumns'
@@ -154,6 +155,73 @@ describe('getIndividualOfferColumns', () => {
   )
 
   it.each([
+    [true, '/offre/individuelle/123/edition/tarifs'],
+    [false, '/offre/individuelle/456/edition/horaires'],
+  ])(
+    'should open the stock dialog and navigate to %s offer stocks',
+    async (isThing, stockLink) => {
+      const upsertHeadlineOffer = vi.spyOn(api, 'upsertHeadlineOffer')
+      const user = userEvent.setup()
+      const { router } = renderOffer(
+        isThing ? thingOfferResponseModel() : eventOfferResponseModel(),
+        isThing,
+        OfferStatus.SOLD_OUT,
+        false
+      )
+
+      await user.click(screen.getByRole('button', { name: 'Mettre à la une' }))
+
+      const dialog = screen.getByRole('dialog', {
+        name: 'Ajoutez du stock pour mettre votre offre à la une',
+      })
+      expect(dialog).toHaveAccessibleDescription(
+        'Pour être à la une, votre offre doit pouvoir être réservable sur l’application.'
+      )
+      expect(dialog.querySelector('img')).toHaveAttribute('src', alertErrorSign)
+      const link = within(dialog).getByRole('link', {
+        name: 'Ajouter du stock',
+      })
+      expect(link).toHaveAttribute('href', stockLink)
+      expect(upsertHeadlineOffer).not.toHaveBeenCalled()
+      expect(
+        screen.queryByRole('dialog', {
+          name: 'Ajoutez une image pour mettre votre offre à la une',
+        })
+      ).not.toBeInTheDocument()
+
+      await user.click(link)
+      expect(router.state.location.pathname).toBe(stockLink)
+      expect(upsertHeadlineOffer).not.toHaveBeenCalled()
+    }
+  )
+
+  it.each(['Annuler', 'Fermer la boite de dialogue', 'Escape'])(
+    'should close the sold-out headline dialog with %s',
+    async (action) => {
+      const user = userEvent.setup()
+      renderOffer(thingOfferResponseModel(), true, OfferStatus.SOLD_OUT, false)
+      const headlineButton = screen.getByRole('button', {
+        name: 'Mettre à la une',
+      })
+      await user.click(headlineButton)
+
+      if (action === 'Escape') {
+        fireEvent(
+          screen.getByRole('dialog'),
+          new Event('cancel', { bubbles: false, cancelable: true })
+        )
+      } else {
+        await user.click(screen.getByRole('button', { name: action }))
+      }
+
+      await waitFor(() =>
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      )
+      expect(headlineButton).toHaveFocus()
+    }
+  )
+
+  it.each([
     [OfferStatus.ACTIVE, 'Accéder aux stocks'],
     [OfferStatus.PUBLISHED, 'Accéder aux stocks'],
   ])(
@@ -281,6 +349,11 @@ describe('getIndividualOfferColumns', () => {
         screen.getByRole('menuitem', { name: 'Désactiver l’offre' })
       )
       expect(patch).not.toHaveBeenCalled()
+      expect(
+        screen.getByRole('dialog', {
+          name: 'Êtes-vous sûr de vouloir désactiver votre offre ?',
+        })
+      ).toBeInTheDocument()
       await user.click(
         screen.getByRole('button', { name: 'Désactiver l’offre' })
       )
@@ -291,6 +364,33 @@ describe('getIndividualOfferColumns', () => {
         })
       )
       expect(onOfferRemoved).toHaveBeenCalledOnce()
+    }
+  )
+
+  it.each([true, false])(
+    'should confirm deactivation of a single offer (isThing: %s)',
+    async (isThing) => {
+      const patch = vi.spyOn(api, 'patchOffersActiveStatus').mockResolvedValue()
+      const user = userEvent.setup()
+      renderOffer(
+        isThing ? thingOfferResponseModel() : eventOfferResponseModel(),
+        isThing,
+        OfferStatus.ACTIVE,
+        false
+      )
+
+      await user.click(screen.getByRole('button', { name: 'Voir les actions' }))
+      await user.click(
+        screen.getByRole('menuitem', { name: 'Désactiver l’offre' })
+      )
+      const dialog = screen.getByRole('dialog', {
+        name: 'Êtes-vous sûr de vouloir désactiver votre offre ?',
+      })
+      expect(dialog).toHaveAccessibleDescription(
+        /Les réservations en cours restent valides/
+      )
+      await user.click(within(dialog).getByRole('button', { name: 'Annuler' }))
+      expect(patch).not.toHaveBeenCalled()
     }
   )
 
@@ -494,29 +594,39 @@ describe('getIndividualOfferColumns', () => {
     expect(onOfferRemoved).toHaveBeenCalledOnce()
   })
 
-  it('should delete an event draft only after confirmation', async () => {
-    const deleteOffer = vi.spyOn(api, 'deleteDraftOffers').mockResolvedValue()
-    const onOfferRemoved = vi.fn()
-    const offer = eventOfferResponseModel()
-    const user = userEvent.setup()
-    renderOffer(offer, false, OfferStatus.DRAFT, false, onOfferRemoved)
+  it.each([true, false])(
+    'should delete a draft only after confirmation (isThing: %s)',
+    async (isThing) => {
+      const deleteOffer = vi.spyOn(api, 'deleteDraftOffers').mockResolvedValue()
+      const onOfferRemoved = vi.fn()
+      const offer = isThing
+        ? thingOfferResponseModel()
+        : eventOfferResponseModel()
+      const user = userEvent.setup()
+      renderOffer(offer, isThing, OfferStatus.DRAFT, false, onOfferRemoved)
 
-    await user.click(screen.getByRole('button', { name: 'Voir les actions' }))
-    await user.click(
-      screen.getByRole('menuitem', { name: 'Supprimer l’offre' })
-    )
-    expect(deleteOffer).not.toHaveBeenCalled()
-    await user.click(
-      screen.getByRole('button', { name: 'Supprimer ce brouillon' })
-    )
+      await user.click(screen.getByRole('button', { name: 'Voir les actions' }))
+      await user.click(
+        screen.getByRole('menuitem', { name: 'Supprimer l’offre' })
+      )
+      expect(deleteOffer).not.toHaveBeenCalled()
+      expect(
+        screen.getByRole('dialog', {
+          name: 'Êtes-vous sûr de vouloir supprimer votre offre ?',
+        })
+      ).toBeInTheDocument()
+      await user.click(
+        screen.getByRole('button', { name: 'Supprimer cette offre' })
+      )
 
-    await waitFor(() =>
-      expect(deleteOffer).toHaveBeenCalledWith({
-        body: { ids: [offer.id] },
-      })
-    )
-    expect(onOfferRemoved).toHaveBeenCalledOnce()
-  })
+      await waitFor(() =>
+        expect(deleteOffer).toHaveBeenCalledWith({
+          body: { ids: [offer.id] },
+        })
+      )
+      expect(onOfferRemoved).toHaveBeenCalledOnce()
+    }
+  )
 
   it('should report a draft deletion failure without removing the offer', async () => {
     vi.spyOn(api, 'deleteDraftOffers').mockRejectedValue(new Error('Failed'))
@@ -540,7 +650,7 @@ describe('getIndividualOfferColumns', () => {
       screen.getByRole('menuitem', { name: 'Supprimer l’offre' })
     )
     await user.click(
-      screen.getByRole('button', { name: 'Supprimer ce brouillon' })
+      screen.getByRole('button', { name: 'Supprimer cette offre' })
     )
 
     await waitFor(() => expect(error).toHaveBeenCalled())

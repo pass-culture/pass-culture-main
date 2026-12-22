@@ -172,7 +172,7 @@ describe('IndividualOfferTable', () => {
       screen.getByRole('menuitem', { name: 'Supprimer l’offre' })
     )
     await user.click(
-      screen.getByRole('button', { name: 'Supprimer ce brouillon' })
+      screen.getByRole('button', { name: 'Supprimer cette offre' })
     )
 
     await waitFor(() => {
