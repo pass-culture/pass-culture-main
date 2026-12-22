@@ -14,7 +14,7 @@ import type {
   EventOfferResponseModel,
   ThingOfferResponseModel,
 } from '@/apiClient/v1'
-import { OfferStatus } from '@/apiClient/v1'
+import { FormatEnum, NatureEnum, OfferStatus } from '@/apiClient/v1'
 import { makeGetVenueResponseModel } from '@/commons/utils/factories/venueFactories'
 import { renderWithProviders } from '@/commons/utils/renderWithProviders'
 import alertErrorSign from '@/pages/IndividualOffers/common/assets/alert-error-sign.webp'
@@ -31,13 +31,15 @@ const renderOffer = (
   isThing: boolean,
   offerStatus: OfferStatus = OfferStatus.ACTIVE,
   isReadOnly = true,
-  onOfferRemoved?: () => void
+  onOfferRemoved?: () => void,
+  isNFDEnabled?: boolean
 ) => {
   const columns = getIndividualOfferColumns({
     isThing,
     offerStatus,
     isReadOnly,
     onOfferRemoved,
+    isNFDEnabled,
   })
 
   return renderWithProviders(
@@ -130,6 +132,36 @@ describe('getIndividualOfferColumns', () => {
       }).map(({ id }) => id)
     ).not.toContain('actions')
   })
+
+  it.each([
+    [true, '/offre/individuelle/v2/123/creation/description'],
+    [false, '/offre/individuelle/123/creation/description'],
+  ])(
+    'should use the same draft link for the name and action when NFD is %s',
+    async (isNFDEnabled, expectedLink) => {
+      const user = userEvent.setup()
+      renderOffer(
+        thingOfferResponseModel({
+          nature: NatureEnum.BIEN,
+          format: FormatEnum.LIVRE_PAPIER,
+        }),
+        true,
+        OfferStatus.DRAFT,
+        false,
+        undefined,
+        isNFDEnabled
+      )
+
+      expect(screen.getByRole('link', { name: 'Thing offer' })).toHaveAttribute(
+        'href',
+        expectedLink
+      )
+      await user.click(screen.getByRole('button', { name: 'Voir les actions' }))
+      expect(
+        screen.getByRole('menuitem', { name: 'Modifier l’offre' })
+      ).toHaveAttribute('href', expectedLink)
+    }
+  )
 
   it.each([
     [OfferStatus.ACTIVE, 'Accéder aux stocks'],
