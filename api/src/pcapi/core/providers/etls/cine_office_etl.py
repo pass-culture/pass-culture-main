@@ -11,8 +11,8 @@ from pcapi.utils import date as date_utils
 
 from .cinema_etl_template import CinemaETLProcessTemplate
 from .cinema_etl_template import LoadableMovie
-from .cinema_etl_template import ShowFeatures
 from .cinema_etl_template import ShowStockData
+from .constants import ShowFeatures
 
 
 logger = logging.getLogger(__name__)

@@ -106,6 +106,10 @@ class BookingLimitDatetimeTooLate(OfferException):  # (tcoudray-pass, 14/05/2025
         self.add_error("bookingLimitDatetime", "The bookingLimitDatetime must be before the beginning of the event")
 
 
+class InvalidScreeningFeatures(ValueError):
+    pass
+
+
 class OfferNotFound(Exception):
     def __init__(self, offer_id: int | None = None) -> None:
         self.offer_id = offer_id

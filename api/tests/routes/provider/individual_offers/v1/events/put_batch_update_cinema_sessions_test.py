@@ -225,7 +225,11 @@ class PutCinemaSessionsTest(PublicAPIVenueEndpointHelper):
             ),
             (
                 [_get_stock_payload({"features": ["COUCOUUUUUUUUU"]})],
-                {"offers.0.stocks.0.features.0": ["Input should be 'VF', 'VO', '3D' or 'ICE'"]},
+                {
+                    "offers.0.stocks.0.features.0": [
+                        "Input should be 'VF', 'VO', '3D', 'ICE', 'SUBTITLE_CCAP', 'AUDIO_HI', 'STSME', 'BOUCLE_MAG', 'RENFO_SONORE', 'AUDITION', 'SR_TWAVOX', 'SR_CINE_ACCESS', 'ST_CINE_ACCESS', 'SR_GRETA', 'ST_GRETA', 'RELAX', 'COGNITIF', 'PMR', 'MOBILITE', 'AUDIO_DESCRIPTION', 'VAST', 'VISION', 'AD_TWAVOX', 'AD_CINE_ACCESS', 'AD_GRETA', 'VOST', 'VFO', 'VD', '4DX', '4DX_3D', 'IMAX', 'IMAX_3D', 'SCREEN_X', 'DOLBY_VISION', 'DOLBY_VISION_3D', '2D', '4K', 'ODYSEE', 'SPHERA', 'HFR', 'ONYX', '70MM', 'OMNIMAX', 'LASER', 'MX_4D', 'MX_4D_3D', 'PLEIN_AIR', 'DRIVE_IN', 'CINE_CONCERT', 'AVANT_PREMIERE', 'AVANT_PREMIERE_EQUIPE', 'CINE_DEBAT', 'DERNIERE_PROJECTION', 'SEANCE_UNIQUE', 'PREMIERE_PROJECTION', 'RENCONTRE', 'REPLAY', 'LIVE', 'ATELIER', 'ANIMATION_15_25', 'PUBLIC_ADAPTE', 'CINE_CLUB', 'FESTIVAL' or 'CINE_RELAX'"
+                    ]
+                },
             ),
             # checks on `idAtProvider`
             (
@@ -259,6 +263,34 @@ class PutCinemaSessionsTest(PublicAPIVenueEndpointHelper):
         response = self.make_request(plain_api_key, json_body=payload)
         assert response.status_code == 400, response.json
         assert response.json == expected_response_json
+
+    @pytest.mark.features(WIP_ENABLE_NEW_SHOW_FEATURES_VALUES=True)
+    @pytest.mark.parametrize(
+        "stock_features,expected_error",
+        [
+            (["VF", "ICE", "3D"], "video"),
+            (["VF", "AVANT_PREMIERE", "CINE_DEBAT"], "special event"),
+        ],
+    )
+    def test_should_raise_400_because_too_many_same_type_features(self, stock_features, expected_error):
+        plain_api_key, venue_provider = self.setup_active_venue_provider()
+        payload = self._get_base_payload(venue_provider.venueId)
+        payload["offers"][0]["stocks"] = [_get_stock_payload({"features": stock_features})]
+
+        response = self.make_request(plain_api_key, json_body=payload)
+        assert response.status_code == 400, response.json
+        assert response.json == {
+            "offers.0.stocks.0.features": [f"The cinema session cannot have more than one {expected_error} feature"]
+        }
+
+    @pytest.mark.features(WIP_ENABLE_NEW_SHOW_FEATURES_VALUES=False)
+    def test_should_return_204_with_ice_and_3d_if_ff_disabled(self):
+        plain_api_key, venue_provider = self.setup_active_venue_provider()
+        payload = self._get_base_payload(venue_provider.venueId)
+        payload["offers"][0]["stocks"] = [_get_stock_payload({"features": ["VF", "ICE", "3D"]})]
+
+        response = self.make_request(plain_api_key, json_body=payload)
+        assert response.status_code == 204, response.json
 
     @pytest.mark.parametrize(
         "address, expected_response_json",
