@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { renderWithProviders } from 'commons/utils/renderWithProviders'
 import { axe } from 'vitest-axe'
@@ -20,7 +20,7 @@ describe('DeactivationConfirmDialog', () => {
   const props = {
     areAllOffersSelected: false,
     onCancel: onCancelDialogMock,
-    nbSelectedOffers: 0,
+    nbSelectedOffers: 3,
     onConfirm: onConfirmDialogMock,
     isDialogOpen: true,
   }
@@ -35,7 +35,10 @@ describe('DeactivationConfirmDialog', () => {
   })
 
   it('should called onCancel button onclick', async () => {
-    renderDeactivationConfirmDialog({ ...props, nbSelectedOffers: 1 })
+    renderDeactivationConfirmDialog({
+      ...props,
+      nbSelectedOffers: 1,
+    })
 
     const onCancelButton = screen.getByText('Annuler')
     await userEvent.click(onCancelButton)
@@ -43,42 +46,54 @@ describe('DeactivationConfirmDialog', () => {
   })
 
   it('should called onConfirm button onclick', async () => {
-    renderDeactivationConfirmDialog({ ...props, nbSelectedOffers: 1 })
+    renderDeactivationConfirmDialog({
+      ...props,
+      nbSelectedOffers: 1,
+    })
 
-    const onConfirmButton = screen.getByText('Mettre en pause')
+    const onConfirmButton = screen.getByText('Désactiver l’offre')
     await userEvent.click(onConfirmButton)
     expect(onConfirmDialogMock).toHaveBeenCalled()
   })
 
   it('should render text for one offer', () => {
-    renderDeactivationConfirmDialog({ ...props, nbSelectedOffers: 1 })
+    renderDeactivationConfirmDialog({
+      ...props,
+      nbSelectedOffers: 1,
+    })
 
     expect(
-      screen.getByText(/Vous avez sélectionné 1 offre/)
+      screen.getByRole('dialog', {
+        name: 'Êtes-vous sûr de vouloir désactiver votre offre ?',
+      })
     ).toBeInTheDocument()
     expect(
-      screen.getByText(/êtes-vous sûr de vouloir la mettre en pause ?/)
+      screen.getByText(/Les réservations en cours restent valides/)
     ).toBeInTheDocument()
     expect(
-      screen.getByText(
-        /Dans ce cas, elle ne sera plus visible sur l’application pass Culture/
-      )
+      screen.getByText(/Vous pourrez la réactiver à tout moment/)
     ).toBeInTheDocument()
   })
 
-  it('should render text for multiple offers', () => {
-    renderDeactivationConfirmDialog({ ...props, nbSelectedOffers: 2 })
+  it('should render text for multiple offers', async () => {
+    const { container } = renderDeactivationConfirmDialog(props)
 
+    const dialog = screen.getByRole('dialog', {
+      name: 'Vous avez sélectionné 3 offres. Êtes-vous sûr de vouloir désactiver ces offres ?',
+    })
     expect(
-      screen.getByText(/Vous avez sélectionné 2 offres/)
-    ).toBeInTheDocument()
-    expect(
-      screen.getByText(/êtes-vous sûr de vouloir toutes les mettre en pause ?/)
-    ).toBeInTheDocument()
-    expect(
-      screen.getByText(
-        /Dans ce cas, elles ne seront plus visibles sur l’application pass Culture./
+      within(dialog).getByText(
+        'En désactivant ces offres, elles ne seront plus visibles ni réservables. Les réservations en cours restent valides.'
       )
+    ).toBeVisible()
+    expect(
+      within(dialog).getByText(
+        'Vous pourrez les réactiver à tout moment depuis votre liste d’offres.'
+      )
+    ).toBeVisible()
+    expect(
+      screen.getByRole('button', { name: 'Désactiver les offres' })
     ).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
   })
 })

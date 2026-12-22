@@ -652,7 +652,7 @@ describe('IndividualOffersScreen', () => {
 
     await userEvent.click(screen.getByLabelText('Tout sélectionner'))
     await userEvent.click(screen.getByRole('button', { name: 'Supprimer' }))
-    await userEvent.click(screen.getByText('Supprimer ces brouillons'))
+    await userEvent.click(screen.getByText('Supprimer ces offres'))
 
     expect(api.deleteDraftOffers).toHaveBeenCalledTimes(1)
     expect(snackBarSuccess).toHaveBeenCalledWith(
