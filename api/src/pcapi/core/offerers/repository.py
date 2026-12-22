@@ -1112,7 +1112,7 @@ def get_venue_headline_offer(venue_id: int) -> offers_models.Offer:
         )
         .filter(
             offers_models.HeadlineOffer.venueId == venue_id,
-            offers_models.HeadlineOffer.isActive.is_(True),
+            offers_models.HeadlineOffer.isActive,
         )
         .one()
     )
