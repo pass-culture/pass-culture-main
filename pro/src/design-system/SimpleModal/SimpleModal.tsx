@@ -10,21 +10,28 @@ import { SvgIcon } from '@/ui-kit/SvgIcon/SvgIcon'
 
 import { Button } from '../Button/Button'
 import { ButtonColor, ButtonVariant } from '../Button/types'
+import { Asset } from '../common/Asset/Asset'
 import styles from './SimpleModal.module.scss'
 
-export interface SimpleModalProps {
+type SimpleModalVisual =
+  | {
+      /** SVG icon path and optional styling. */
+      iconPath?: string
+      iconClassName?: string
+      imageSrc?: never
+    }
+  | {
+      /** Decorative image shown above the title instead of an icon. */
+      imageSrc: string
+      iconPath?: never
+      iconClassName?: never
+    }
+
+export type SimpleModalProps = SimpleModalVisual & {
   /**
    * The heading title of the dialog.
    */
   title: string
-  /**
-   * An icon path.
-   */
-  iconPath?: string
-  /**
-   * Optional className applied to the icon.
-   */
-  iconClassName?: string
   /**
    * The content to be displayed inside the dialog.
    */
@@ -57,6 +64,7 @@ export const SimpleModal = ({
   title,
   iconPath,
   iconClassName,
+  imageSrc,
   children,
   onClose,
   isOpen,
@@ -99,6 +107,7 @@ export const SimpleModal = ({
               data-testid="modal-icon"
             />
           )}
+          {imageSrc && <Asset variant="image" src={imageSrc} size="m" />}
           <div className={styles['dialog-content']}>
             <h1 className={styles['dialog-content-title']} id={dialogTitleId}>
               {title}

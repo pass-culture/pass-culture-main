@@ -7,6 +7,7 @@ import * as useMediaQuery from '@/commons/hooks/useMediaQuery'
 import { renderWithProviders } from '@/commons/utils/renderWithProviders'
 import fullLinkIcon from '@/icons/full-link.svg'
 
+import sampleImage from '../assets/turtle.png'
 import { Button } from '../Button/Button'
 import { ButtonVariant } from '../Button/types'
 import { SimpleModal, type SimpleModalProps } from './SimpleModal'
@@ -49,6 +50,26 @@ describe('SimpleModal', () => {
       iconPath: undefined,
     })
     expect(screen.queryByRole('img')).toBeNull()
+  })
+
+  it('should display a decorative image above the title', async () => {
+    const { container } = renderModalSimple({
+      ...props,
+      iconPath: undefined,
+      iconClassName: undefined,
+      imageSrc: sampleImage,
+    })
+
+    const image = container.querySelector('img')
+    expect(image).toHaveAttribute('src', sampleImage)
+    expect(image).toHaveAttribute('alt', '')
+    expect(image).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.queryByTestId('modal-icon')).not.toBeInTheDocument()
+    expect(image).not.toBeNull()
+    expect(image?.parentElement?.nextElementSibling).toContainElement(
+      screen.getByText('Modal Title')
+    )
+    expect(await axe(container)).toHaveNoViolations()
   })
 
   it('should call onClose when the modal is closed', async () => {
