@@ -14,6 +14,7 @@ from pcapi.core.geography import models as geography_models
 from pcapi.core.history import constants as history_constants
 from pcapi.core.history import models as history_models
 from pcapi.core.offerers import api as offerers_api
+from pcapi.core.offerers import constants as offerers_constants
 from pcapi.core.offerers import models as offerers_models
 from pcapi.core.users import models as users_models
 from pcapi.models import db
@@ -114,7 +115,7 @@ def _apply_query_filters(
         if string_utils.is_numeric(sanitized_q):
             num_digits = len(sanitized_q)
             # for dmsToken containing digits only
-            if num_digits == 12:
+            if num_digits == offerers_constants.DN_TOKEN_LENGTH:
                 query, is_venue_table_joined = _join_venue(query, is_venue_table_joined)
                 query = query.filter(offerers_models.Venue.dmsToken == sanitized_q)
             elif num_digits == siren_utils.SIREN_LENGTH:
@@ -168,7 +169,7 @@ def _get_homologation_tags_subquery() -> sa.sql.selectable.ScalarSelect:
         _get_tags_subquery()
         .join(offerers_models.OffererTagCategoryMapping)
         .join(offerers_models.OffererTagCategory)
-        .filter(offerers_models.OffererTagCategory.name == "homologation")
+        .filter(offerers_models.OffererTagCategory.name == offerers_constants.HOMOLOGATION_TAG_CATEGORY_NAME)
     )
 
 
