@@ -86,6 +86,8 @@ def get_db_options() -> list[str]:
         options.append(
             f"-c idle_in_transaction_session_timeout={settings.DATABASE_IDLE_IN_TRANSACTION_SESSION_TIMEOUT}"
         )
+    if settings.DATABASE_TRANSACTION_TIMEOUT:
+        options.append(f"-c transaction_timeout={settings.DATABASE_TRANSACTION_TIMEOUT}")
     return options
 
 
