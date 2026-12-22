@@ -4,6 +4,7 @@ from datetime import date
 from typing import cast
 from zoneinfo import ZoneInfo
 
+import sqlalchemy as sa
 from flask_login import current_user
 from flask_login import login_required
 from spectree import Response as SpectreeResponse
@@ -215,7 +216,7 @@ def get_offer_price_categories_and_schedules_by_dates(offer_id: int) -> EventDat
         .join(bookings_models.Booking)
         .filter(
             Stock.offerId == offer_id,
-            Stock.isSoftDeleted.is_(False),
+            sa.not_(Stock.isSoftDeleted),
             Stock.beginningDatetime.isnot(None),
         )
         .order_by(Stock.beginningDatetime)

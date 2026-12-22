@@ -265,7 +265,7 @@ def _get_existing_offers(
         db.session.query(
             sa.func.max(offers_models.Offer.id).label("max_id"),
         )
-        .filter(offers_models.Offer.isEvent.is_(False))
+        .filter(sa.not_(offers_models.Offer.isEvent))
         .filter(offers_models.Offer.venueId == venue.id)
         .filter(offers_models.Offer.ean.in_(ean_to_create_or_update))
         .group_by(
@@ -294,7 +294,7 @@ def _get_existing_products(ean_to_create: set[str]) -> list[offers_models.Produc
         db.session.query(offers_models.Product)
         .filter(
             offers_models.Product.ean.in_(ean_to_create),
-            offers_models.Product.can_be_synchronized.is_(True),
+            offers_models.Product.can_be_synchronized,
             offers_models.Product.subcategoryId.in_(ALLOWED_PRODUCT_SUBCATEGORIES),
         )
         .all()
