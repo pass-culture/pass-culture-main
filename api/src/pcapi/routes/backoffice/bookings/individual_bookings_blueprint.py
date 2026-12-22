@@ -965,6 +965,8 @@ def get_individual_booking(booking_id: int) -> response_utils.BackofficeResponse
     if BookingDetailsActionType.CREATE_INCIDENT in actions:
         forms["create_incident_form"] = finance_forms.BookingOverPaymentIncidentForm()
         forms["create_incident_form"].object_ids.data = booking_id
+        forms["create_incident_form"].total_amount.data = booking.amount
+        del forms["create_incident_form"].percent  # Field unused when only one booking
     if BookingDetailsActionType.CREATE_COMMERCIAL_GESTURE in actions:
         forms["create_commercial_gesture_form"] = finance_forms.CommercialGestureCreationForm()
         forms["create_commercial_gesture_form"].object_ids.data = booking_id
