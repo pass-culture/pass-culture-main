@@ -4050,7 +4050,8 @@ class DeleteDraftOffersTest:
 class DeleteStocksTest:
     def test_delete_batch_stocks(self, client):
         stocks = factories.StockFactory.create_batch(3)
-        api.batch_delete_stocks(stocks, author_id=None, user_connect_as=None)
+        stock_ids_to_delete = [stock.id for stock in stocks]
+        api.batch_delete_stocks(stock_ids_to_delete, author_id=None, user_connect_as=None)
         assert all(stock.isSoftDeleted for stock in stocks)
 
     @time_machine.travel("2020-10-15 00:00:00")
@@ -4067,7 +4068,9 @@ class DeleteStocksTest:
             date=beginning_datetime.date(),
             venue=offer.venue,
         ).all()
-        api.batch_delete_stocks(stocks, author_id=None, user_connect_as=None)
+
+        stock_ids_to_delete = [stock.id for stock in stocks]
+        api.batch_delete_stocks(stock_ids_to_delete, author_id=None, user_connect_as=None)
 
         # Then
         assert stock_1.isSoftDeleted
@@ -4087,7 +4090,8 @@ class DeleteStocksTest:
             time=beginning_datetime.time(),
             venue=offer.venue,
         ).all()
-        api.batch_delete_stocks(stocks, author_id=None, user_connect_as=None)
+        stock_ids_to_delete = [stock.id for stock in stocks]
+        api.batch_delete_stocks(stock_ids_to_delete, author_id=None, user_connect_as=None)
 
         # Then
         assert stock_1.isSoftDeleted
@@ -4109,7 +4113,8 @@ class DeleteStocksTest:
             price_category_id=stock_1.priceCategoryId,
             venue=offer.venue,
         ).all()
-        api.batch_delete_stocks(stocks, author_id=None, user_connect_as=None)
+        stock_ids_to_delete = [stock.id for stock in stocks]
+        api.batch_delete_stocks(stock_ids_to_delete, author_id=None, user_connect_as=None)
 
         # Then
         assert stock_1.isSoftDeleted
@@ -4118,14 +4123,28 @@ class DeleteStocksTest:
 
     def test_delete_batch_stocks_with_concurent_access(self):
         stocks = factories.StockFactory.create_batch(3)
+        stock_ids_to_delete = [stock.id for stock in stocks]
         with mock.patch("pcapi.core.offers.api.db") as mocked_db:
             mocked_db.session.flush.side_effect = sa_orm_exc.StaleDataError(
                 "UPDATE statement on table 'stock' expected to update 1 row(s); 0 were matched."
             )
-            api.batch_delete_stocks(stocks, author_id=None, user_connect_as=None)
+            api.batch_delete_stocks(stock_ids_to_delete, author_id=None, user_connect_as=None)
         # This call should not have modified the stock deletion because another process should
         # have updated them already.
         assert all(not stock.isSoftDeleted for stock in stocks)
+
+    def test_delete_stock_raising_stale_data_error_expires_stock(self):
+        offer = factories.ThingOfferFactory()
+        stock = factories.StockFactory(offer=offer, isSoftDeleted=False)
+        db.session.flush()
+
+        with mock.patch("pcapi.core.offers.api.db") as mocked_db:
+            mocked_db.session.flush.side_effect = sa_orm_exc.StaleDataError(
+                "UPDATE statement on table 'stock' expected to update 1 row(s); 0 were matched."
+            )
+            api._delete_stock(stock)
+
+        mocked_db.session.expire.assert_called_once_with(stock)
 
 
 @pytest.mark.usefixtures("db_session")
