@@ -5,6 +5,7 @@ import {
   Routes,
   ScrollRestoration,
   useLocation,
+  useMatch,
   useSearchParams,
 } from 'react-router'
 
@@ -13,6 +14,7 @@ import { useActiveFeature } from '@/commons/hooks/useActiveFeature'
 
 import { MARSEILLE_EN_GRAND } from '../../constants'
 import { useAdageUser } from '../../hooks/useAdageUser'
+import { AdageBudgetInformationBanner } from '../AdageBudgetInformationBanner/AdageBudgetInformationBanner'
 import { AdageDiscovery } from '../AdageDiscovery/AdageDiscovery'
 import { AdageHeader } from '../AdageHeader/AdageHeader'
 import { OfferInfos } from '../OfferInfos/OfferInfos'
@@ -26,8 +28,8 @@ export const AppLayout = (): JSX.Element => {
   const { pathname, search } = useLocation()
   const [searchParams] = useSearchParams()
 
-  const isFullWidthPage =
-    pathname === '/adage-iframe/decouverte' || pathname.includes('/offre/')
+  const isDiscoveryPage = Boolean(useMatch('/adage-iframe/decouverte'))
+  const isFullWidthPage = isDiscoveryPage || pathname.includes('/offre/')
   const isMarseilleEnabled = useActiveFeature('ENABLE_MARSEILLE')
   const isUserInMarseilleProgram = (adageUser.programs ?? []).some(
     (prog) => prog.name === MARSEILLE_EN_GRAND
@@ -70,6 +72,7 @@ export const AppLayout = (): JSX.Element => {
   return (
     <div className={styles['app-layout']}>
       <AdageHeader />
+      {!isDiscoveryPage && <AdageBudgetInformationBanner />}
       <main
         className={classNames({
           [styles['app-layout-content']]: !isFullWidthPage,

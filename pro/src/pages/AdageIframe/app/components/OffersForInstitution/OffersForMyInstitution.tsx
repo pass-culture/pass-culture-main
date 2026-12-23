@@ -3,17 +3,13 @@ import useSWR from 'swr'
 
 import { AdageFrontRoles } from '@/apiClient/adage'
 import { apiAdage } from '@/apiClient/api'
-import {
-  GET_COLLECTIVE_OFFERS_FOR_INSTITUTION_QUERY_KEY,
-  GET_EDUCATIONAL_INSTITUTION_BUDGET_QUERY_KEY,
-} from '@/commons/config/swrQueryKeys'
+import { GET_COLLECTIVE_OFFERS_FOR_INSTITUTION_QUERY_KEY } from '@/commons/config/swrQueryKeys'
 import { Button } from '@/design-system/Button/Button'
 import { ButtonVariant } from '@/design-system/Button/types'
 import strokeMyInstitution from '@/icons/stroke-my-institution.svg'
 import { SvgIcon } from '@/ui-kit/SvgIcon/SvgIcon'
 
 import { useAdageUser } from '../../hooks/useAdageUser'
-import { AdageBudgetInformationBanner } from '../AdageBudgetInformationBanner/AdageBudgetInformationBanner'
 import { AdageOfferListCard } from '../OffersInstantSearch/OffersSearch/Offers/AdageOfferListCard/AdageOfferListCard'
 import { AdageSkeleton } from '../Skeleton/AdageSkeleton'
 import { SurveySatisfaction } from '../SurveySatisfaction/SurveySatisfaction'
@@ -37,14 +33,6 @@ export const OffersForMyInstitution = () => {
     { fallbackData: { collectiveOffers: [] } }
   )
 
-  const educationalInstitutionBudget = useSWR(
-    adageUser.role === AdageFrontRoles.READONLY
-      ? null
-      : GET_EDUCATIONAL_INSTITUTION_BUDGET_QUERY_KEY,
-    () => apiAdage.getEducationalInstitutionWithBudget()
-  )
-  const budget = educationalInstitutionBudget.data?.budget
-
   if (isLoading) {
     return (
       <>
@@ -63,11 +51,6 @@ export const OffersForMyInstitution = () => {
           <SurveySatisfaction
             onClose={() => setShouldShowSurveySatisfaction(false)}
           />
-        </div>
-      )}
-      {!budget && (
-        <div className={styles['banner-container']}>
-          <AdageBudgetInformationBanner />
         </div>
       )}
       {offers.collectiveOffers.length === 0 ? (

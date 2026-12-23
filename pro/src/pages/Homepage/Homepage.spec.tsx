@@ -127,6 +127,24 @@ const renderHomepage = (
 }
 
 describe('Homepage', () => {
+  it('should display the budget warning only on the collective tab', async () => {
+    const now = vi
+      .spyOn(Date, 'now')
+      .mockReturnValue(new Date('2027-01-02T12:00:00Z').getTime())
+    vi.spyOn(utils, 'getInitialTab').mockReturnValue('tab-individual')
+    const user = userEvent.setup()
+    renderHomepage({ hasNonDraftOffers: true, allowedOnAdage: true })
+
+    expect(
+      screen.queryByText('Part collective du pass Culture 2027')
+    ).not.toBeInTheDocument()
+    await user.click(screen.getByRole('tab', { name: /Collectif/ }))
+    expect(
+      screen.getByText('Part collective du pass Culture 2027')
+    ).toBeVisible()
+    now.mockRestore()
+  })
+
   it('should display the selected venue public name in the title', () => {
     renderHomepage({ hasNonDraftOffers: true })
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(

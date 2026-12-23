@@ -6,6 +6,10 @@
   position: relative;
 }
 
+.budget-banner {
+  margin-bottom: var(--size-spacing-xl);
+}
+
 .header-container {
   display: flex;
   flex-direction: column;

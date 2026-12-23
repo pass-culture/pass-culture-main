@@ -93,6 +93,24 @@ describe('AdageDiscovery', () => {
     ).toBeInTheDocument()
   })
 
+  it('should display the budget warning immediately after the discovery title', async () => {
+    const now = vi
+      .spyOn(Date, 'now')
+      .mockReturnValue(new Date('2027-01-02T12:00:00Z').getTime())
+    renderAdageDiscovery(adageUser)
+    await waitForElementToBeRemoved(() => screen.queryAllByTestId('spinner'))
+
+    const title = screen.getByRole('heading', {
+      name: 'Découvrez la part collective du pass Culture',
+    })
+    const warning = screen.getByText('Informations sur les crédits 2027')
+    expect(title.parentElement?.nextElementSibling).toContainElement(warning)
+    expect(
+      screen.getAllByText('Informations sur les crédits 2027')
+    ).toHaveLength(1)
+    now.mockRestore()
+  })
+
   it('should render artistic domains playlist', async () => {
     renderAdageDiscovery(adageUser)
 
@@ -129,6 +147,7 @@ describe('AdageDiscovery', () => {
   })
 
   it('should call tracker for domains playlist element', async () => {
+    const user = userEvent.setup()
     renderAdageDiscovery(adageUser)
 
     await waitForElementToBeRemoved(() => screen.queryAllByTestId('spinner'))
@@ -137,7 +156,7 @@ describe('AdageDiscovery', () => {
       name: 'Danse',
     })
 
-    await userEvent.click(link)
+    await user.click(link)
 
     expect(apiAdage.logConsultPlaylistElement).toHaveBeenCalledWith(
       expect.objectContaining({

@@ -101,6 +101,33 @@ describe('CollectiveOffersScreen', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('should display the collective budget warning after the search form', () => {
+    const now = vi
+      .spyOn(Date, 'now')
+      .mockReturnValue(new Date('2027-01-02T12:00:00Z').getTime())
+    renderOffers(props)
+
+    const searchForm = screen
+      .getByRole('button', { name: 'Rechercher' })
+      .closest('form')
+    const warning = screen.getByText('Part collective du pass Culture 2027')
+    expect(searchForm?.nextElementSibling).toContainElement(warning)
+    expect(warning).toBeVisible()
+    now.mockRestore()
+  })
+
+  it('should not display the collective budget warning before activation', () => {
+    const now = vi
+      .spyOn(Date, 'now')
+      .mockReturnValue(new Date('2026-01-01T22:59:59Z').getTime())
+    renderOffers(props)
+
+    expect(
+      screen.queryByText('Part collective du pass Culture 2027')
+    ).not.toBeInTheDocument()
+    now.mockRestore()
+  })
+
   it('should render as much offers as returned by the api', () => {
     const firstOffer = collectiveOfferFactory()
     const secondOffer = collectiveOfferFactory()
@@ -212,20 +239,22 @@ describe('CollectiveOffersScreen', () => {
   })
 
   it('should display event period filter with no default option', async () => {
+    const user = userEvent.setup()
     renderOffers(props)
 
-    await userEvent.click(screen.getByRole('button', { name: /Filtrer/ }))
+    await user.click(screen.getByRole('button', { name: /Filtrer/ }))
 
     expect(screen.getByLabelText(/Date de début/)).toBeVisible()
     expect(screen.getByLabelText(/Date de fin/)).toBeVisible()
   })
 
   it('should display status checkboxes on press status filter', async () => {
+    const user = userEvent.setup()
     renderOffers(props)
 
-    await userEvent.click(screen.getByRole('button', { name: /Filtrer/ }))
+    await user.click(screen.getByRole('button', { name: /Filtrer/ }))
 
-    await userEvent.click(
+    await user.click(
       screen.getByRole('button', {
         name: 'Statut',
       })
@@ -265,22 +294,24 @@ describe('CollectiveOffersScreen', () => {
   })
 
   it('should display actionsBar when at least one offer is selected', async () => {
+    const user = userEvent.setup()
     renderOffers(props)
 
     const checkbox = screen.getByRole('checkbox', {
       name: `Sélectionner la ligne ${offersRecap[0].name}`,
     })
-    await userEvent.click(checkbox)
+    await user.click(checkbox)
 
     const actionBar = await screen.findByTestId('actions-bar')
     expect(actionBar).toBeInTheDocument()
 
-    await userEvent.click(checkbox)
+    await user.click(checkbox)
 
     expect(actionBar).not.toBeInTheDocument()
   })
 
   it('should check all validated offers checkboxes', async () => {
+    const user = userEvent.setup()
     const offers = [
       collectiveOfferFactory({ name: 'offer 1' }),
       collectiveOfferFactory({ name: 'offer 2' }),
@@ -306,14 +337,14 @@ describe('CollectiveOffersScreen', () => {
       name: `Sélectionner la ligne ${offers[3].name}`,
     })
 
-    await userEvent.click(screen.getByLabelText('Tout sélectionner'))
+    await user.click(screen.getByLabelText('Tout sélectionner'))
 
     expect(firstOfferCheckbox).toBeChecked()
     expect(secondOfferCheckbox).toBeChecked()
     expect(thirdOfferCheckbox).toBeChecked()
     expect(fourthOfferCheckbox).toBeChecked()
 
-    await userEvent.click(screen.getByLabelText('Tout désélectionner'))
+    await user.click(screen.getByLabelText('Tout désélectionner'))
 
     expect(firstOfferCheckbox).not.toBeChecked()
     expect(secondOfferCheckbox).not.toBeChecked()
@@ -322,23 +353,24 @@ describe('CollectiveOffersScreen', () => {
   })
 
   it('should filter on the format', async () => {
+    const user = userEvent.setup()
     renderOffers({
       ...props,
       offers: [collectiveOfferFactory()],
     })
 
-    await userEvent.click(screen.getByRole('button', { name: /Filtrer/ }))
+    await user.click(screen.getByRole('button', { name: /Filtrer/ }))
 
     const formatSelect = screen.getByRole('combobox', { name: 'Format' })
 
-    await userEvent.selectOptions(
+    await user.selectOptions(
       formatSelect,
       screen.getByRole('option', { name: 'Concert' })
     )
 
     const searchButton = screen.getByText('Rechercher')
 
-    await userEvent.click(searchButton)
+    await user.click(searchButton)
 
     expect(props.redirectWithUrlFilters).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -348,6 +380,7 @@ describe('CollectiveOffersScreen', () => {
   })
 
   it('should filter and sort column "Dates"', async () => {
+    const user = userEvent.setup()
     renderOffers({
       ...props,
       offers: [
@@ -370,7 +403,7 @@ describe('CollectiveOffersScreen', () => {
 
     expect(firstOfferEventDate).toEqual('31/07/2024')
 
-    await userEvent.click(
+    await user.click(
       screen.getByRole('button', {
         name: /Dates.*Cliquez pour trier par ordre croissant/,
       })

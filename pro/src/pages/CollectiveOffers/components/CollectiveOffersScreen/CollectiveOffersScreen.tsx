@@ -6,6 +6,7 @@ import {
   isCollectiveOfferBookable,
 } from '@/commons/core/OfferEducational/types'
 import { canExpire } from '@/commons/core/OfferEducational/utils/canExpire'
+import { isBudgetFreezeNoticeActive } from '@/commons/core/OfferEducational/utils/isBudgetFreezeNoticeActive'
 import {
   DEFAULT_COLLECTIVE_SEARCH_FILTERS,
   DEFAULT_PAGE,
@@ -26,6 +27,7 @@ import { pluralizeFr } from '@/commons/utils/pluralize'
 import { sortCollectiveOffers } from '@/commons/utils/sortCollectiveOffers'
 import { withVenueHelpers } from '@/commons/utils/withVenueHelpers'
 import { AccessibleScrollContainer } from '@/components/AccessibleScrollContainer/AccessibleScrollContainer'
+import { CollectiveBudgetBanner } from '@/components/CollectiveBudgetInformation/CollectiveBudgetBanner'
 import { getCollectiveOfferColumns } from '@/components/CollectiveOffersTable/CollectiveOfferColumns/CollectiveOfferColumns'
 import { ExpirationCell } from '@/components/CollectiveOffersTable/CollectiveOfferColumns/ExpirationCell/ExpirationCell'
 import { CollectiveOffersActionsBar } from '@/components/CollectiveOffersTable/CollectiveOffersActionsBar/CollectiveOffersActionsBar'
@@ -172,6 +174,11 @@ export const CollectiveOffersScreen = ({
         setSelectedFilters={setSelectedFilters}
         searchButtonId={searchButtonId}
       />
+      {isBudgetFreezeNoticeActive() && (
+        <div className={styles['collective-budget-banner-container']}>
+          <CollectiveBudgetBanner />
+        </div>
+      )}
       {currentPageItems.length > 0 && (
         <div className={styles['downloads-banner']}>
           <DownloadsMovedBanner />

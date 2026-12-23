@@ -7,6 +7,7 @@ import { useAppSelector } from '@/commons/hooks/useAppSelector'
 import { ensureSelectedPartnerVenue } from '@/commons/store/user/selectors'
 import { getToday } from '@/commons/utils/date'
 import { withVenueHelpers } from '@/commons/utils/withVenueHelpers'
+import { CollectiveBudgetBanner } from '@/components/CollectiveBudgetInformation/CollectiveBudgetBanner'
 import { CollectiveDmsTimeline } from '@/components/CollectiveDmsTimeline/CollectiveDmsTimeline'
 import { CollectiveDmsTimelineVariant } from '@/components/CollectiveDmsTimeline/types'
 import { OnboardingOffersChoice } from '@/components/OnboardingOffersChoice/OnboardingOffersChoice'
@@ -234,6 +235,7 @@ export const Homepage = (): JSX.Element => {
           </span>
 
           <div className={styles['top']}>
+            <CollectiveBudgetBanner />
             {collectiveDmsApplication && (
               <CollectiveDmsTimeline
                 collectiveDmsApplication={collectiveDmsApplication}

@@ -7,6 +7,7 @@ import { useEducationalDomains } from '@/commons/hooks/swr/useEducationalDomains
 import { useIsElementVisible } from '@/commons/hooks/useIsElementVisible'
 
 import { useAdageUser } from '../../hooks/useAdageUser'
+import { AdageBudgetInformationBanner } from '../AdageBudgetInformationBanner/AdageBudgetInformationBanner'
 import { SurveySatisfaction } from '../SurveySatisfaction/SurveySatisfaction'
 import styles from './AdageDiscovery.module.scss'
 import { AdageDiscoveryBanner } from './AdageDiscoveryBanner/AdageDiscoveryBanner'
@@ -102,6 +103,10 @@ export const AdageDiscovery = () => {
   return (
     <div ref={discoveryRef}>
       <AdageDiscoveryBanner />
+
+      <div className={styles['budget-banner']}>
+        <AdageBudgetInformationBanner />
+      </div>
 
       <div className={styles['discovery-playlists']}>
         <div>
