@@ -203,6 +203,8 @@ def create_account(body: serializers.AccountRequest) -> None:
             marketing_email_subscription=bool(body.marketing_email_subscription),
             is_email_validated=False,
             firebase_pseudo_id=body.firebase_pseudo_id,
+            postal_code=body.postal_code,
+            city=body.city,
         )
 
         if body.trusted_device is not None:
@@ -276,6 +278,8 @@ def create_account_with_sso(sso_provider: str, body: serializers.SSOAccountReque
             marketing_email_subscription=bool(body.marketing_email_subscription),
             is_email_validated=True,
             firebase_pseudo_id=body.firebase_pseudo_id,
+            postal_code=body.postal_code,
+            city=body.city,
         )
 
         if body.trusted_device is not None:
