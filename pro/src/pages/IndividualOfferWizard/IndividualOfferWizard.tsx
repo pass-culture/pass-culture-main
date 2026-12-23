@@ -19,7 +19,10 @@ const IndividualOfferWizardConsumer = () => {
 
   if (isOnboarding || mode === OFFER_WIZARD_MODE.CREATION) {
     return (
-      <FullLayout showConnectedAs>
+      <FullLayout
+        showConnectedAs
+        headerPropsOverride={{ showBackToPartnerSpaceButton: !isOnboarding }}
+      >
         <div className={styles['offer-creation-container']}>
           <Outlet />
         </div>

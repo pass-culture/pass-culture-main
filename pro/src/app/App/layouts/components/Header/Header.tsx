@@ -38,11 +38,15 @@ export interface HeaderProps {
   isUnauthenticated?: boolean
   isAdminArea?: boolean
   forceShowHelpCenter?: boolean
+  /** Display a link to the partner space homepage, next to the logo. */
+  showBackToPartnerSpaceButton?: boolean
 }
 
 type LabelType = Required<
   Pick<ButtonProps, 'label'> | Pick<ButtonProps, 'aria-label'>
 >
+
+const BACK_TO_PARTNER_SPACE_LABEL = 'Revenir à l’Espace partenaire'
 
 export const Header = forwardRef(
   (
@@ -56,6 +60,7 @@ export const Header = forwardRef(
       isUnauthenticated = false,
       isAdminArea = false,
       forceShowHelpCenter = false,
+      showBackToPartnerSpaceButton = false,
     }: Readonly<HeaderProps>,
     openButtonRef: ForwardedRef<HTMLButtonElement>
   ) => {
@@ -66,13 +71,17 @@ export const Header = forwardRef(
     const isTablet = useMediaQuery(TABLET_MEDIA_QUERY)
 
     const adminButtonLabel = isAdminArea
-      ? 'Revenir à l’Espace partenaire'
+      ? BACK_TO_PARTNER_SPACE_LABEL
       : 'Espace administration'
 
     // In mobile mode, we don't use a button label, BUT we must have an aria-label in backup for assistive technologies
     const adminButtonLabelProps: LabelType = isTablet
       ? { 'aria-label': adminButtonLabel }
       : { label: adminButtonLabel }
+
+    const backToPartnerSpaceLabelProps: LabelType = isTablet
+      ? { 'aria-label': BACK_TO_PARTNER_SPACE_LABEL }
+      : { label: BACK_TO_PARTNER_SPACE_LABEL }
 
     const helpButtonLabelProps: LabelType = isTablet
       ? { 'aria-label': 'Centre d’aide' }
@@ -124,6 +133,18 @@ export const Header = forwardRef(
                   width="119"
                 />
               </NavLink>
+            )}
+            {showBackToPartnerSpaceButton && (
+              <Button
+                as="router-link"
+                variant={ButtonVariant.SECONDARY}
+                color={ButtonColor.BRAND}
+                size={ButtonSize.SMALL}
+                to="/accueil"
+                iconPosition={IconPositionEnum.LEFT}
+                icon={fullBackIcon}
+                {...backToPartnerSpaceLabelProps}
+              />
             )}
           </div>
           <div className={styles['top-right-menu']}>

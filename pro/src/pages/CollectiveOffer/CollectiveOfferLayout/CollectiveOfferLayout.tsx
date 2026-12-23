@@ -192,7 +192,12 @@ export const CollectiveOfferLayout = ({
   )
 
   return isCreation ? (
-    <FullLayout showConnectedAs>{content}</FullLayout>
+    <FullLayout
+      showConnectedAs
+      headerPropsOverride={{ showBackToPartnerSpaceButton: true }}
+    >
+      {content}
+    </FullLayout>
   ) : (
     <ContentLayout>{content}</ContentLayout>
   )

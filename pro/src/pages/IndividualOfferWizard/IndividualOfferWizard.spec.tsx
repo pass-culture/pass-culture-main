@@ -56,6 +56,9 @@ describe('IndividualOfferWizard', () => {
 
     await waitForElementToBeRemoved(() => screen.queryAllByTestId('spinner'))
     expect(screen.queryByTestId('lateral-panel')).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Revenir à l’Espace partenaire' })
+    ).toHaveAttribute('href', '/accueil')
   })
 
   it('should not render when the offer is not set', async () => {
@@ -63,5 +66,9 @@ describe('IndividualOfferWizard', () => {
 
     await waitForElementToBeRemoved(() => screen.queryAllByTestId('spinner'))
     expect(screen.queryByTestId('lateral-panel')).not.toBeInTheDocument()
+    // The partner space is not accessible before the end of the onboarding.
+    expect(
+      screen.queryByRole('link', { name: 'Revenir à l’Espace partenaire' })
+    ).not.toBeInTheDocument()
   })
 })

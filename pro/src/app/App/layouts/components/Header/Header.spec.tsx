@@ -31,6 +31,19 @@ describe('Header', () => {
     ).toBeFalsy()
   })
 
+  it('should show a link to the partner space homepage only when asked for', () => {
+    const { unmount } = renderWithProviders(<Header hideAdminButton />)
+    expect(
+      screen.queryByRole('link', { name: 'Revenir à l’Espace partenaire' })
+    ).not.toBeInTheDocument()
+    unmount()
+
+    renderWithProviders(<Header hideAdminButton showBackToPartnerSpaceButton />)
+    expect(
+      screen.getByRole('link', { name: 'Revenir à l’Espace partenaire' })
+    ).toHaveAttribute('href', '/accueil')
+  })
+
   describe('logEvents', () => {
     const mockLogEvent = vi.fn()
     beforeEach(() => {

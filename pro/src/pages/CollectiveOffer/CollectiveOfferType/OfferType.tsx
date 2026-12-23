@@ -4,7 +4,10 @@ import { OfferTypeScreen } from './OfferType/OfferType'
 import styles from './OfferType.module.scss'
 
 export const OfferType = (): JSX.Element => (
-  <FullLayout showConnectedAs>
+  <FullLayout
+    showConnectedAs
+    headerPropsOverride={{ showBackToPartnerSpaceButton: true }}
+  >
     <div className={styles['container']}>
       <h1 className={styles['title']}>Créer une offre collective</h1>
       <OfferTypeScreen />

@@ -43,6 +43,8 @@
 
   .nav-brand {
     display: flex;
+    align-items: center;
+    gap: var(--size-spacing-xl);
 
     @media screen and (min-width: size.$tablet) {
       flex-grow: 1;

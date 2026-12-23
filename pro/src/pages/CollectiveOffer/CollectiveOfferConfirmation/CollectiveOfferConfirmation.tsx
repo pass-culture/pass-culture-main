@@ -172,7 +172,10 @@ const CollectiveOfferConfirmation = ({
       : isOfferShowcased
 
   return (
-    <FullLayout showConnectedAs>
+    <FullLayout
+      showConnectedAs
+      headerPropsOverride={{ showBackToPartnerSpaceButton: true }}
+    >
       <div className={styles['container']}>
         <h1 className={styles['title']}>{confirmationData.title}</h1>
         <p className={styles['subtitle']}>{offer.name}</p>

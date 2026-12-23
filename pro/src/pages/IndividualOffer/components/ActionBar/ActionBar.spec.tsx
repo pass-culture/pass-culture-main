@@ -69,13 +69,14 @@ describe('IndividualOffer::ActionBar', () => {
       expect(onClickPreviousMock).toHaveBeenCalled()
     })
 
-    it('should display an "Annuler et quitter" link to the home page on the description step', () => {
+    it('should display an "Annuler" link to the home page on the description step', () => {
       props.step = INDIVIDUAL_OFFER_WIZARD_STEP_IDS.DESCRIPTION
       renderActionBar({ props })
 
-      expect(
-        screen.getByRole('link', { name: 'Annuler et quitter' })
-      ).toHaveAttribute('href', '/accueil')
+      expect(screen.getByRole('link', { name: 'Annuler' })).toHaveAttribute(
+        'href',
+        '/accueil'
+      )
     })
 
     it('should display "Sauvegarder le brouillon" and "Publier l’offre" buttons on summary page', () => {
@@ -147,7 +148,7 @@ describe('IndividualOffer::ActionBar', () => {
       )
     })
 
-    it('should not render "Annuler et quitter"', () => {
+    it('should not render "Annuler"', () => {
       props.step = INDIVIDUAL_OFFER_WIZARD_STEP_IDS.DESCRIPTION
 
       renderActionBar({
@@ -155,7 +156,7 @@ describe('IndividualOffer::ActionBar', () => {
         url: '/edition/url',
       })
 
-      expect(screen.queryByText('Annuler et quitter')).not.toBeInTheDocument()
+      expect(screen.queryByText('Annuler')).not.toBeInTheDocument()
     })
 
     it('should render the component for tarifs page', async () => {

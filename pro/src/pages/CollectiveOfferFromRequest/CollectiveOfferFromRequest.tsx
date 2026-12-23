@@ -74,7 +74,10 @@ export const CollectiveOfferFromRequest = (): JSX.Element => {
   const isNotReady = isLoading || !informations
 
   return (
-    <FullLayout showConnectedAs>
+    <FullLayout
+      showConnectedAs
+      headerPropsOverride={{ showBackToPartnerSpaceButton: true }}
+    >
       <div className={styles['container']}>
         <h1 className={styles['title']}>Récapitulatif de la demande</h1>
         {isNotReady ? (

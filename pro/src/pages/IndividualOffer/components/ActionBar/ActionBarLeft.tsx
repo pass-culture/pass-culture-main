@@ -44,7 +44,7 @@ export const ActionBarLeft = ({
         color={ButtonColor.NEUTRAL}
         as="router-link"
         to={'/accueil'}
-        label="Annuler et quitter"
+        label="Annuler"
       />
     )
   }
