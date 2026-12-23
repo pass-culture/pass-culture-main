@@ -1162,15 +1162,6 @@ class LoginDeviceHistoryFactory(BaseFactory):
     location = "Paris"
 
 
-class SingleSignOnFactory(BaseFactory):
-    class Meta:
-        model = models.SingleSignOn
-
-    user = factory.SubFactory(UserFactory)
-    ssoProvider = "google"
-    ssoUserId = factory.Sequence("{}".format)
-
-
 class UserEmailHistoryFactory(BaseFactory):
     class Meta:
         model = models.UserEmailHistory
