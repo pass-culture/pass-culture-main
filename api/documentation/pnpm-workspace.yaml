@@ -28,3 +28,4 @@ overrides:
   terser: '>=5.51.3'
   semver: '>=7.8.6'
   css-what: '>=8.1.0'
+  parse5: '>=8.1.1'
