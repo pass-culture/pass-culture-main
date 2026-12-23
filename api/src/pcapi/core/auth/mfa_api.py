@@ -106,8 +106,8 @@ def block_user_connection(user_id: int) -> None:
 
     user = users_repository.find_user_by_id(user_id)
     if user:
-        reset_password_token = users_api.create_reset_password_token(user)
-        mfa_mails.send_failed_mfa_email(user, reset_password_token)
+        reset_password_token, expiration_datetime = users_api.create_reset_password_secure_token(user.id)
+        mfa_mails.send_failed_mfa_email(user, reset_password_token, expiration_datetime)
     else:
         logger.error(
             "User disappeared during MFA",
