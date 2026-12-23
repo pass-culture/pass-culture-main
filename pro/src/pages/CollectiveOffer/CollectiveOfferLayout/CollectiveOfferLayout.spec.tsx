@@ -159,9 +159,15 @@ describe('CollectiveOfferLayout', () => {
     expect(screen.getByTestId('lateral-panel')).toBeInTheDocument()
   })
 
-  it('should not display the lateral bar in bookable offer creation', () => {
-    renderCollectiveOfferLayout('/offre/A1/collectif/', { isCreation: true })
+  it.each([
+    { isTemplate: false, path: '/offre/A1/collectif/' },
+    { isTemplate: true, path: '/offre/A1/collectif/vitrine/' },
+  ])(
+    'should not display the lateral bar in creation (isTemplate: $isTemplate)',
+    ({ isTemplate, path }) => {
+      renderCollectiveOfferLayout(path, { isCreation: true, isTemplate })
 
-    expect(screen.queryByTestId('lateral-panel')).not.toBeInTheDocument()
-  })
+      expect(screen.queryByTestId('lateral-panel')).not.toBeInTheDocument()
+    }
+  )
 })

@@ -4,7 +4,6 @@ import {
   CollectiveOfferDisplayedStatus,
   CollectiveOfferTemplateAllowedAction,
 } from '@/apiClient/v1'
-import { ContentLayout } from '@/app/App/layouts/ContentLayout/ContentLayout'
 import { FullLayout } from '@/app/App/layouts/FullLayout/FullLayout'
 import { isCollectiveOfferTemplate } from '@/commons/core/OfferEducational/types'
 import { ShareTemplateOfferLink } from '@/components/CollectiveOffer/ShareTemplateOfferLink/ShareTemplateOfferLink'
@@ -172,38 +171,32 @@ const CollectiveOfferConfirmation = ({
       ? pendingOffer
       : isOfferShowcased
 
-  const content = (
-    <>
-      <h1 className={styles['title']}>{confirmationData.title}</h1>
-      <p className={styles['subtitle']}>{offer.name}</p>
-      <div className={styles['confirmation-wrapper']}>
-        <div className={styles['confirmation']}>
-          {confirmationData.icon}
-          {confirmationData.description}
-          <div className={styles['confirmation-actions']}>
-            <Button
-              as="router-link"
-              variant={ButtonVariant.SECONDARY}
-              to={isShowcase ? '/offres/vitrines' : '/offres/collectives'}
-              label="Voir mes offres"
-            />
-            <Button
-              as="router-link"
-              variant={ButtonVariant.PRIMARY}
-              to={creationUrl}
-              label="Créer une nouvelle offre"
-            />
+  return (
+    <FullLayout showConnectedAs>
+      <div className={styles['container']}>
+        <h1 className={styles['title']}>{confirmationData.title}</h1>
+        <p className={styles['subtitle']}>{offer.name}</p>
+        <div className={styles['confirmation-wrapper']}>
+          <div className={styles['confirmation']}>
+            {confirmationData.icon}
+            {confirmationData.description}
+            <div className={styles['confirmation-actions']}>
+              <Button
+                as="router-link"
+                variant={ButtonVariant.SECONDARY}
+                to={isShowcase ? '/offres/vitrines' : '/offres/collectives'}
+                label="Voir mes offres"
+              />
+              <Button
+                as="router-link"
+                variant={ButtonVariant.PRIMARY}
+                to={creationUrl}
+                label="Créer une nouvelle offre"
+              />
+            </div>
           </div>
         </div>
       </div>
-    </>
-  )
-
-  return isShowcase ? (
-    <ContentLayout>{content}</ContentLayout>
-  ) : (
-    <FullLayout showConnectedAs>
-      <div className={styles['container']}>{content}</div>
     </FullLayout>
   )
 }

@@ -145,12 +145,10 @@ export const CollectiveOfferLayout = ({
       }
     : {}
 
-  const hasFullLayout = isCreation && !isTemplateOffer
-
   const content = (
     <div
       className={cn(styles['content'], {
-        [styles['content-creation']]: hasFullLayout,
+        [styles['content-creation']]: isCreation,
       })}
     >
       <div className={styles['header-container']}>
@@ -184,7 +182,7 @@ export const CollectiveOfferLayout = ({
       )}
       <div
         className={cn({
-          [styles['content-narrow']]: hasFullLayout && isNarrow,
+          [styles['content-narrow']]: isCreation && isNarrow,
         })}
         {...contentDivProps}
       >
@@ -193,7 +191,7 @@ export const CollectiveOfferLayout = ({
     </div>
   )
 
-  return hasFullLayout ? (
+  return isCreation ? (
     <FullLayout showConnectedAs>{content}</FullLayout>
   ) : (
     <ContentLayout>{content}</ContentLayout>
