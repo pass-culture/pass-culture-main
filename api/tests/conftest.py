@@ -2,7 +2,6 @@ import base64
 import collections.abc
 import contextlib
 import functools
-import hashlib
 import json as json_lib
 import os
 import time
@@ -13,7 +12,6 @@ from pathlib import Path
 from pprint import pprint
 from unittest.mock import patch
 
-import ecdsa
 import factory
 import flask_sqlalchemy
 import pytest
@@ -22,7 +20,9 @@ import sqlalchemy as sa
 import weasyprint
 from alembic import command
 from alembic.config import Config
+from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric import rsa
 from faker import Faker
 from flask import Blueprint
@@ -298,13 +298,18 @@ def ubble_mocker(settings) -> typing.Callable:
 
 @pytest.fixture(name="ubble_client")
 def ubble_client(app: Flask, settings):
-    signing_key = ecdsa.SigningKey.generate()
+    private_key = ec.generate_private_key(ec.SECP384R1())
+    public_key = private_key.public_key()
 
-    public_key = signing_key.verifying_key
     with open(settings.UBBLE_SIGNATURE_KEY_PATH, "wb") as ubble_signature_key_file:
-        ubble_signature_key_file.write(public_key.to_pem())
+        ubble_signature_key_file.write(
+            public_key.public_bytes(
+                encoding=serialization.Encoding.PEM,
+                format=serialization.PublicFormat.SubjectPublicKeyInfo,
+            )
+        )
 
-    yield UbbleTestClient(app.test_client(), signing_key)
+    yield UbbleTestClient(app.test_client(), private_key)
 
     if os.path.exists(settings.UBBLE_SIGNATURE_KEY_PATH):
         os.remove(settings.UBBLE_SIGNATURE_KEY_PATH)
@@ -571,9 +576,9 @@ class TestClient:
 
 
 class UbbleTestClient(TestClient):
-    def __init__(self, client: FlaskClient, signing_key: ecdsa.SigningKey):
+    def __init__(self, client: FlaskClient, private_key: ec.EllipticCurvePrivateKey):
         super().__init__(client)
-        self.signing_key = signing_key
+        self.private_key = private_key
 
     def post(
         self,
@@ -594,11 +599,9 @@ class UbbleTestClient(TestClient):
     def _compute_signature(self, json: dict):
         timestamp = time.time()
         signed_payload = (f"{timestamp}:{json_lib.dumps(json)}").encode()
-        raw_signature = self.signing_key.sign(
-            signed_payload,
-            hashfunc=hashlib.sha512,
-            sigencode=ecdsa.util.sigencode_der,
-        )
+
+        raw_signature = self.private_key.sign(signed_payload, ec.ECDSA(hashes.SHA512()))
+
         signature = base64.b64encode(raw_signature).decode("utf-8")
         return f"{timestamp}:877-test-v1:{signature}"
 
