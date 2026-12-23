@@ -25,3 +25,5 @@ overrides:
   terser: '>=5.51.3'
   css-what: '>=8.1.0'
 
+  # TODO: transitive DoS fix (domutils < 4.1.0), remove once vite-plugin-html pulls node-html-parser >= 9
+  node-html-parser: ^9.0.22
