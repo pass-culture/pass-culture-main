@@ -11,10 +11,10 @@ from pcapi import settings
 from pcapi.celery_tasks.celery import celery_init_app
 from pcapi.celery_tasks.config import CELERY_BASE_SETTINGS
 from pcapi.core.finance import utils as finance_utils
+from pcapi.flask_integration import utils
 from pcapi.models import db
 from pcapi.models import install_models
 from pcapi.models import utils as models_utils
-from pcapi.routes import middlewares
 from pcapi.utils import jwt
 from pcapi.utils.json_encoder import EnumJSONEncoder
 from pcapi.utils.logging import install_logging
@@ -85,15 +85,19 @@ class AppBuilder:
         # FIXME manage error handlers like the middlewares
         from pcapi.routes import error_handlers  # noqa F401
 
-    def install_middleware(self, app: Flask) -> None:
+    def install_middlewares(self, app: Flask) -> None:
         """install all before_request, teardown request and other callbacks for the request/app lifecycle"""
-        app.before_request(middlewares.setup_atomic)
-        app.before_request(middlewares.setup_sentry_before_request)
-        app.after_request(middlewares.log_request_details)
-        app.after_request(middlewares.add_security_headers)
-        app.after_request(middlewares.mark_4xx_as_invalid)
-        app.teardown_request(middlewares.remove_db_session)
-        app.teardown_request(middlewares.teardown_atomic)
+        if not utils.install_middlewares(app, settings.FLASK_MIDDLEWARES):
+            from pcapi.routes import middlewares
+
+            atomic = middlewares.atomic.Atomic()  # type: ignore [abstract]
+            app.before_request(atomic.before_request)
+            app.before_request(middlewares.sentry.Sentry().before_request)  # type: ignore [abstract]
+            app.after_request(middlewares.logs.Logs().after_request)  # type: ignore [abstract]
+            app.after_request(middlewares.headers.Headers().after_request)  # type: ignore [abstract]
+            app.after_request(atomic.after_request)
+            app.teardown_request(middlewares.db_session.DbSession().teardown_request)  # type: ignore[abstract, type-var]
+            app.teardown_request(atomic.teardown_request)  # type: ignore[type-var]
 
     def finalize_startup(self, app: Flask) -> None:
         """Once the application is ready do misc operations"""
