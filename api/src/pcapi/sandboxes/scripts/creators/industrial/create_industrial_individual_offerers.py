@@ -78,7 +78,7 @@ def create_industrial_individual_offerers() -> None:
         offerer=offerer,
         comment="Première action",
     )
-    venue = offerers_factories.VenueFactory.create(
+    venue = offerers_factories.PendingVenueFactory.create(
         name="WILLIAM AUTOENTREPRENEUR",
         managingOfferer=offerer,
     )
@@ -106,7 +106,7 @@ def create_industrial_individual_offerers() -> None:
         offerer=offerer,
         comment="Seconde action",
     )
-    venue = offerers_factories.VenueFactory.create(
+    venue = offerers_factories.PendingVenueFactory.create(
         name="AVERELL AUTOENTREPRENEUR",
         managingOfferer=offerer,
     )

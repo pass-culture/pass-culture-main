@@ -61,6 +61,12 @@ from pcapi.sandboxes.scripts.creators.industrial.create_industrial_thing_offers 
 from pcapi.sandboxes.scripts.creators.industrial.create_industrial_thing_stocks import create_industrial_thing_stocks
 from pcapi.sandboxes.scripts.creators.industrial.create_industrial_user_tags import create_industrial_user_tags
 from pcapi.sandboxes.scripts.creators.industrial.create_industrial_venues import create_industrial_venues
+from pcapi.sandboxes.scripts.creators.industrial.create_industrial_venues_to_validate import (
+    create_industrial_venues_to_validate,
+)
+from pcapi.sandboxes.scripts.creators.industrial.create_industrial_venues_validation_statuses import (
+    create_industrial_venues_validation_statuses,
+)
 from pcapi.sandboxes.scripts.creators.industrial.create_industrial_venues_with_timezone import (
     create_industrial_venues_with_timezone,
 )
@@ -150,6 +156,8 @@ def save_industrial_sandbox() -> None:
 
     create_industrial_offerer_tags()
 
+    create_industrial_venues_validation_statuses()
+
     create_industrial_user_tags()
 
     offerer_with_several_venues = create_offerer_with_several_venues()
@@ -169,6 +177,8 @@ def save_industrial_sandbox() -> None:
     create_industrial_incidents()
 
     create_industrial_individual_offerers()
+
+    create_industrial_venues_to_validate()
 
     create_industrial_bank_accounts()
 

@@ -72,6 +72,7 @@ def _create_closed_offerer(
         adageId=offerer.siren,
         contact=None,
         pricing_point="self",
+        state=offerers_models.VenueState.CLOSED,
     )
 
     offerers_factories.UserOffererFactory.create(
