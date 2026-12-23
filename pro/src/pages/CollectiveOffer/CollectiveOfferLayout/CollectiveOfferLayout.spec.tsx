@@ -46,6 +46,28 @@ const renderCollectiveOfferLayout = (
 }
 
 describe('CollectiveOfferLayout', () => {
+  it.each([
+    [{ isCreation: true }, true],
+    [{ isCreation: true, isTemplate: true }, false],
+    [{ isCreation: false }, false],
+  ])(
+    'should show the budget warning only when creating a bookable offer',
+    (props, visible) => {
+      const now = vi
+        .spyOn(Date, 'now')
+        .mockReturnValue(new Date('2027-01-02T12:00:00Z').getTime())
+      renderCollectiveOfferLayout('/offre/A1/collectif/', props)
+
+      const banner = screen.queryByText('Part collective du pass Culture 2027')
+      if (visible) {
+        expect(banner).toBeInTheDocument()
+      } else {
+        expect(banner).not.toBeInTheDocument()
+      }
+      now.mockRestore()
+    }
+  )
+
   it('should render without accessibility violations', async () => {
     const { container } = renderCollectiveOfferLayout(
       '/offre/A1/collectif/edition',

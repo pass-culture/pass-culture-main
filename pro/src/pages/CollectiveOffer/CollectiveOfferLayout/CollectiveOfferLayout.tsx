@@ -7,9 +7,11 @@ import type {
 } from '@/apiClient/v1'
 import { ContentLayout } from '@/app/App/layouts/ContentLayout/ContentLayout'
 import { isCollectiveOfferTemplate } from '@/commons/core/OfferEducational/types'
+import { isBudgetFreezeNoticeActive } from '@/commons/core/OfferEducational/utils/isBudgetFreezeNoticeActive'
 import { useAppSelector } from '@/commons/hooks/useAppSelector'
 import { ensureSelectedPartnerVenue } from '@/commons/store/user/selectors'
 import { withVenueHelpers } from '@/commons/utils/withVenueHelpers'
+import { CollectiveBudgetBanner } from '@/components/CollectiveBudgetInformation/CollectiveBudgetBanner'
 import { Tag } from '@/design-system/Tag/Tag'
 import {
   getCollectiveOfferActiveStep,
@@ -143,6 +145,11 @@ export const CollectiveOfferLayout = ({
   return (
     <ContentLayout>
       <div className={styles['content']}>
+        {isCreation && !isTemplateOffer && isBudgetFreezeNoticeActive() && (
+          <div className={styles['budget-banner']}>
+            <CollectiveBudgetBanner />
+          </div>
+        )}
         <div className={styles['header-container']}>
           <div className={styles['headings-wrapper']}>
             {isTemplate && <Tag label="Offre vitrine" />}

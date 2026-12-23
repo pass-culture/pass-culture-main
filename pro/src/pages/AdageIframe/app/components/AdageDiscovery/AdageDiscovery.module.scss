@@ -1,5 +1,9 @@
 @use "styles/mixins/_fonts.scss" as fonts;
 
+.budget-banner:not(:empty) {
+  padding-top: var(--size-spacing-2xl);
+}
+
 .discovery-playlists {
   display: flex;
   flex-direction: column;
