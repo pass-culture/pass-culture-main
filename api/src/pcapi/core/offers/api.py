@@ -1231,6 +1231,7 @@ def _delete_stock(stock: models.Stock, author_id: int | None = None, user_connec
         with atomic():
             db.session.flush()
     except sa_orm_exc.StaleDataError:
+        db.session.expire(stock)  # do not keep stale stock in session
         return
 
     # the algolia sync for the stock will happen within this function
@@ -1854,10 +1855,18 @@ def batch_delete_draft_offers(query: sa_orm.Query) -> None:
     db.session.flush()
 
 
-def batch_delete_stocks(
-    stocks_to_delete: list[models.Stock], author_id: int | None, user_connect_as: bool | None
-) -> None:
-    # We want to check that all stocks can be deleted first
+def batch_delete_stocks(stock_ids_to_delete: list[int], author_id: int | None, user_connect_as: bool | None) -> None:
+    stocks_to_delete = (
+        db.session.query(models.Stock)
+        .filter(
+            models.Stock.id.in_(stock_ids_to_delete),
+            models.Stock.isSoftDeleted.is_(False),
+        )
+        .populate_existing()
+        .with_for_update(skip_locked=True)
+        .all()
+    )  # load stocks to lock it for update
+
     for stock in stocks_to_delete:
         validation.check_stock_is_deletable(stock)
 
