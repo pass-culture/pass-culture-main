@@ -6,26 +6,31 @@ import { ContentLayout } from '@/app/App/layouts/ContentLayout/ContentLayout'
 import { FullLayout } from '@/app/App/layouts/FullLayout/FullLayout'
 import { HeadlineOfferContextProvider } from '@/commons/context/HeadlineOfferContext/HeadlineOfferContext'
 import { IndividualOfferContextProvider } from '@/commons/context/IndividualOfferContext/IndividualOfferContext'
+import { OFFER_WIZARD_MODE } from '@/commons/core/Offers/constants'
+import { useOfferWizardMode } from '@/commons/hooks/useOfferWizardMode'
 
 import styles from './IndividualOfferWizard.module.scss'
 
 const IndividualOfferWizardConsumer = () => {
   const { pathname } = useLocation()
+  const mode = useOfferWizardMode()
 
   const isOnboarding = pathname.includes('onboarding')
 
-  const LayoutComponent = isOnboarding ? FullLayout : ContentLayout
+  if (isOnboarding || mode === OFFER_WIZARD_MODE.CREATION) {
+    return (
+      <FullLayout showConnectedAs>
+        <div className={styles['offer-creation-container']}>
+          <Outlet />
+        </div>
+      </FullLayout>
+    )
+  }
 
   return (
-    <LayoutComponent>
-      <div
-        className={
-          isOnboarding ? styles['offer-wizard-container-onboarding'] : undefined
-        }
-      >
-        <Outlet />
-      </div>
-    </LayoutComponent>
+    <ContentLayout>
+      <Outlet />
+    </ContentLayout>
   )
 }
 

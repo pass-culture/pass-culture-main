@@ -217,6 +217,17 @@ describe('IndividualOfferMediaScreen', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('should separate the image from the video in creation only', async () => {
+    const { unmount } = await renderIndividualOfferMediaScreen({
+      mode: OFFER_WIZARD_MODE.CREATION,
+    })
+    expect(screen.getByRole('separator')).toBeInTheDocument()
+    unmount()
+
+    await renderIndividualOfferMediaScreen({ mode: OFFER_WIZARD_MODE.EDITION })
+    expect(screen.queryByRole('separator')).not.toBeInTheDocument()
+  })
+
   it('should always render an image input', async () => {
     await renderIndividualOfferMediaScreen()
 

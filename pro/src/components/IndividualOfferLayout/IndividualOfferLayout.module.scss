@@ -30,6 +30,17 @@
   margin-top: rem.torem(15px);
 }
 
+.content-narrow {
+  --form-layout-content-width: 100%;
+  --actions-bar-wrap: nowrap;
+  --actions-bar-buttons-shrink: 0;
+  --actions-bar-column-gap: var(--size-spacing-l);
+
+  max-width: size.$offer-creation-form-width;
+  margin-left: auto;
+  margin-right: auto;
+}
+
 .offer-title {
   @include fonts.title4;
 

@@ -35,7 +35,7 @@ $icon-button-height: rem.torem(32px);
 @media (min-width: size.$tablet) {
   .row {
     flex-direction: row;
-    gap: var(--size-spacing-l);
+    gap: var(--size-spacing-s);
 
     > .input-label {
       width: rem.torem(360px);

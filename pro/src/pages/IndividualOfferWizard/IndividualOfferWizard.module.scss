@@ -1,6 +1,6 @@
 @use "styles/mixins/_size.scss" as size;
 
-.offer-wizard-container-onboarding {
-  max-width: size.$main-content-width;
+.offer-creation-container {
+  max-width: size.$offer-creation-content-width;
   margin: 0 auto;
 }

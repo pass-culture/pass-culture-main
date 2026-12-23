@@ -18,6 +18,14 @@ const renderOffer = (initialRoute = '/') => {
     <Routes>
       <Route path="/" element={<IndividualOfferWizard />} />
       <Route path="/onboarding" element={<IndividualOfferWizard />} />
+      <Route
+        path="/offre/individuelle/1/creation/description"
+        element={<IndividualOfferWizard />}
+      />
+      <Route
+        path="/offre/individuelle/1/edition/description"
+        element={<IndividualOfferWizard />}
+      />
     </Routes>,
     {
       initialRouterEntries: [initialRoute],
@@ -38,9 +46,16 @@ describe('IndividualOfferWizard', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
-  it('should display with the lateral bar', async () => {
-    renderOffer()
+  it('should display with the lateral bar in edition', async () => {
+    renderOffer('/offre/individuelle/1/edition/description')
     expect(await screen.findByTestId('lateral-panel')).toBeInTheDocument()
+  })
+
+  it('should display without the lateral bar in creation', async () => {
+    renderOffer('/offre/individuelle/1/creation/description')
+
+    await waitForElementToBeRemoved(() => screen.queryAllByTestId('spinner'))
+    expect(screen.queryByTestId('lateral-panel')).not.toBeInTheDocument()
   })
 
   it('should not render when the offer is not set', async () => {

@@ -1,3 +1,4 @@
+import cn from 'classnames'
 import { useEffect, useId, useRef, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useLocation, useNavigate } from 'react-router'
@@ -45,6 +46,7 @@ import {
   ButtonSize,
   ButtonVariant,
 } from '@/design-system/Button/types'
+import { Separator } from '@/design-system/Separator/Separator'
 import { SimpleModal } from '@/design-system/SimpleModal/SimpleModal'
 import { UploadZone } from '@/design-system/UploadZone/UploadZone'
 import fullEditIcon from '@/icons/full-edit.svg'
@@ -77,6 +79,7 @@ export const IndividualOfferMediaScreen = ({
   const { pathname } = useLocation()
   const isOnboarding = pathname.includes('onboarding')
   const mode = useOfferWizardMode()
+  const isCreation = mode === OFFER_WIZARD_MODE.CREATION
   const selectedPartnerVenue = useAppSelector(ensureSelectedPartnerVenue)
   const isClosed = withVenueHelpers(selectedPartnerVenue).isClosed
   const tipsVideoUploaderId = useId()
@@ -318,7 +321,11 @@ export const IndividualOfferMediaScreen = ({
           <FormLayout>
             {isOfferProductBasedButNotSynchronized(offer) && <ProductBanner />}
             <FormLayout.Section title="Illustrez votre offre">
-              <FormLayout.Row className={styles['media-rows']}>
+              <FormLayout.Row
+                className={cn(styles['media-rows'], {
+                  [styles['media-rows-stacked']]: isCreation,
+                })}
+              >
                 <FormLayout.Row className={styles['media-cell']}>
                   {hasImage ? (
                     <div className={styles['image']}>
@@ -423,6 +430,7 @@ export const IndividualOfferMediaScreen = ({
                     <p>Souhaitez-vous réellement supprimer cette image ?</p>
                   </SimpleModal>
                 </FormLayout.Row>
+                {isCreation && <Separator />}
                 <FormLayout.Row className={styles['media-cell']}>
                   <div className={styles['media-wrapper']}>
                     <p className={styles['media-title']}>Vidéo Youtube</p>

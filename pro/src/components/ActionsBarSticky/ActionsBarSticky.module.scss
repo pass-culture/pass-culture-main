@@ -86,7 +86,7 @@
   }
 }
 
-@media (min-width: size.$tablet) {
+@media (min-width: rem.torem(710px)) {
   .actions-bar {
     position: sticky;
     border-top: unset;
@@ -99,7 +99,9 @@
 
     .actions-bar-content {
       justify-content: space-between;
-      flex-flow: row wrap;
+      // The `--actions-bar-*` variables let a narrow parent container keep the bar on a single line.
+      flex-flow: row var(--actions-bar-wrap, wrap);
+      column-gap: var(--actions-bar-column-gap, normal);
       margin-top: unset;
 
       &-new-interface {
@@ -110,6 +112,7 @@
       .left {
         margin: 0;
         width: unset;
+        flex-shrink: var(--actions-bar-buttons-shrink, 1);
         flex-direction: row;
 
         > * {
@@ -120,10 +123,14 @@
       .right {
         margin-left: auto;
         width: unset;
-        flex-direction: row;
+        flex-flow: row var(--actions-bar-wrap, wrap);
 
         > * {
           width: unset;
+        }
+
+        > :is(a, button) {
+          flex-shrink: var(--actions-bar-buttons-shrink, 1);
         }
       }
     }
@@ -166,5 +173,6 @@ $not-saved-size: rem.torem(16px);
 @media (min-width: size.$tablet) {
   .draft-indicator {
     margin-right: var(--size-spacing-2xl);
+    white-space: nowrap;
   }
 }

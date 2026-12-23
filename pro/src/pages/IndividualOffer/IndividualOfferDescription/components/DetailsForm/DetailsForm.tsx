@@ -196,7 +196,10 @@ export const DetailsForm = ({
     <FormProvider {...form}>
       <form onSubmit={navigationGuardedSubmitHandler}>
         <ScrollToFirstHookFormErrorAfterSubmit />
-        <FormLayout fullWidthActions>
+        <FormLayout
+          fullWidthActions
+          stackSideComponents={mode === OFFER_WIZARD_MODE.CREATION}
+        >
           <FormLayout.Section title="À propos de votre offre">
             <FormLayout.Row>
               <TextInput

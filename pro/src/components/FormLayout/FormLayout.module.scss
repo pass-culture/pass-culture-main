@@ -12,7 +12,8 @@ $info-box-margin-left: rem.torem(24px);
   &.full-width-actions {
     @media (min-width: size.$tablet) {
       & > * {
-        width: rem.torem(486px);
+        // A parent container can override this width.
+        width: var(--form-layout-content-width, #{rem.torem(486px)});
       }
     }
   }
@@ -135,6 +136,16 @@ $info-box-margin-left: rem.torem(24px);
 
       &-inner {
         position: absolute;
+      }
+    }
+
+    &.stacked-side-components &-row-info-info {
+      position: static;
+      width: 100%;
+      margin: var(--size-spacing-s) 0 var(--size-spacing-l);
+
+      &-inner {
+        position: static;
       }
     }
   }

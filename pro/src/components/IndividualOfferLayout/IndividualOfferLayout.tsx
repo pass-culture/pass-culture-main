@@ -1,3 +1,4 @@
+import cn from 'classnames'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 
@@ -30,6 +31,12 @@ import { OfferPublicationEdition } from './components/OfferPublicationEdition/Of
 import { OfferStatusBanner } from './components/OfferStatusBanner/OfferStatusBanner'
 import { Status } from './components/Status/Status'
 import styles from './IndividualOfferLayout.module.scss'
+
+// These creation steps use the whole width of the page, the others are narrow forms.
+const WIDE_CREATION_STEPS: string[] = [
+  INDIVIDUAL_OFFER_WIZARD_STEP_IDS.TIMETABLE,
+  INDIVIDUAL_OFFER_WIZARD_STEP_IDS.SUMMARY,
+]
 
 export interface IndividualOfferLayoutProps {
   children: ReactNode
@@ -85,6 +92,10 @@ export const IndividualOfferLayout = ({
     snackBar.success('Votre brouillon a bien été supprimé')
     await navigate('/offres')
   }
+
+  const isNarrow =
+    mode === OFFER_WIZARD_MODE.CREATION &&
+    !WIDE_CREATION_STEPS.includes(activeStep)
 
   // Only add ARIA attributes in EDITION mode (when Tabs are displayed)
   const contentDivProps: Record<string, string> =
@@ -149,7 +160,12 @@ export const IndividualOfferLayout = ({
       )}
       <IndividualOfferNavigation />
 
-      <div className={styles.content} {...contentDivProps}>
+      <div
+        className={cn(styles.content, {
+          [styles['content-narrow']]: isNarrow,
+        })}
+        {...contentDivProps}
+      >
         {children}
       </div>
     </>

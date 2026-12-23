@@ -21,4 +21,5 @@ $not-saved-size: rem.torem(16px);
   display: flex;
   align-items: center;
   gap: var(--size-spacing-s);
+  white-space: nowrap;
 }
