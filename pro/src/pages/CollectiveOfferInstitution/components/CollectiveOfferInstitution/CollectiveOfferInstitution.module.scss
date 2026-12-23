@@ -6,7 +6,7 @@
 }
 
 .row-layout {
-  width: rem.torem(570px);
+  width: var(--form-layout-content-width, #{rem.torem(570px)});
 }
 
 .banner-space {

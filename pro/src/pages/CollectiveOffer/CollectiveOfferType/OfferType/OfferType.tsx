@@ -15,7 +15,6 @@ import { FormLayout } from '@/components/FormLayout/FormLayout'
 
 import { ActionsBar } from '../ActionsBar/ActionsBar'
 import { CollectiveOfferType } from '../CollectiveOfferType/CollectiveOfferType'
-import styles from './OfferType.module.scss'
 import type { OfferTypeFormValues } from './types'
 
 export const OfferTypeScreen = () => {
@@ -100,18 +99,16 @@ export const OfferTypeScreen = () => {
   }
 
   return (
-    <div className={styles['offer-type-container']}>
-      <FormProvider {...methods}>
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <FormLayout>
-            <CollectiveOfferType />
+    <FormProvider {...methods}>
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <FormLayout>
+          <CollectiveOfferType />
 
-            <ActionsBar
-              disableNextButton={!selectedPartnerVenue.allowedOnAdage}
-            />
-          </FormLayout>
-        </form>
-      </FormProvider>
-    </div>
+          <ActionsBar
+            disableNextButton={!selectedPartnerVenue.allowedOnAdage}
+          />
+        </FormLayout>
+      </form>
+    </FormProvider>
   )
 }

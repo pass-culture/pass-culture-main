@@ -1,3 +1,4 @@
+import cn from 'classnames'
 import type React from 'react'
 import { useLocation } from 'react-router'
 
@@ -6,6 +7,7 @@ import type {
   GetCollectiveOfferTemplateResponseModel,
 } from '@/apiClient/v1'
 import { ContentLayout } from '@/app/App/layouts/ContentLayout/ContentLayout'
+import { FullLayout } from '@/app/App/layouts/FullLayout/FullLayout'
 import { isCollectiveOfferTemplate } from '@/commons/core/OfferEducational/types'
 import { useAppSelector } from '@/commons/hooks/useAppSelector'
 import { ensureSelectedPartnerVenue } from '@/commons/store/user/selectors'
@@ -90,6 +92,8 @@ export interface CollectiveOfferLayoutProps {
   headerActions?: React.ReactNode
   isCreation?: boolean
   isTemplate?: boolean
+  /** In creation, whether the step is a form displayed in a narrow container below the stepper. */
+  isNarrow?: boolean
   requestId?: string | null
   offer?:
     | GetCollectiveOfferResponseModel
@@ -103,6 +107,7 @@ export const CollectiveOfferLayout = ({
   headerActions,
   isCreation = false,
   isTemplate = false,
+  isNarrow = false,
   requestId = null,
   offer,
   backBtnId,
@@ -140,40 +145,57 @@ export const CollectiveOfferLayout = ({
       }
     : {}
 
-  return (
-    <ContentLayout>
-      <div className={styles['content']}>
-        <div className={styles['header-container']}>
-          <div className={styles['headings-wrapper']}>
-            {isTemplate && <Tag label="Offre vitrine" />}
-            <h1 className={styles['title']}>{getTitle()}</h1>
-            {subTitle && <p className={styles['subtitle']}>{subTitle}</p>}
-          </div>
-          {headerActions && (
-            <div className={styles['header-actions']}>{headerActions}</div>
-          )}
+  const hasFullLayout = isCreation && !isTemplateOffer
+
+  const content = (
+    <div
+      className={cn(styles['content'], {
+        [styles['content-creation']]: hasFullLayout,
+      })}
+    >
+      <div className={styles['header-container']}>
+        <div className={styles['headings-wrapper']}>
+          {isTemplate && <Tag label="Offre vitrine" />}
+          <h1 className={styles['title']}>{getTitle()}</h1>
+          {subTitle && <p className={styles['subtitle']}>{subTitle}</p>}
         </div>
-        {!isClosed && (
-          <>
-            {/* TODO (igabriele, 2026-04-27): Isn't that the role of routing permissions to guarantee this prop is true? */}
-            {selectedPartnerVenue.allowedOnAdage &&
-              (isTemplateOffer
-                ? _renderCollectiveOfferTemplateNavigation({
-                    isCreation,
-                    pathname,
-                    offer,
-                    backBtnId,
-                  })
-                : _renderCollectiveOfferNavigation({
-                    isCreation,
-                    pathname,
-                    offer,
-                    requestId,
-                  }))}
-          </>
+        {headerActions && (
+          <div className={styles['header-actions']}>{headerActions}</div>
         )}
-        <div {...contentDivProps}>{children}</div>
       </div>
-    </ContentLayout>
+      {!isClosed && (
+        <>
+          {/* TODO (igabriele, 2026-04-27): Isn't that the role of routing permissions to guarantee this prop is true? */}
+          {selectedPartnerVenue.allowedOnAdage &&
+            (isTemplateOffer
+              ? _renderCollectiveOfferTemplateNavigation({
+                  isCreation,
+                  pathname,
+                  offer,
+                  backBtnId,
+                })
+              : _renderCollectiveOfferNavigation({
+                  isCreation,
+                  pathname,
+                  offer,
+                  requestId,
+                }))}
+        </>
+      )}
+      <div
+        className={cn({
+          [styles['content-narrow']]: hasFullLayout && isNarrow,
+        })}
+        {...contentDivProps}
+      >
+        {children}
+      </div>
+    </div>
+  )
+
+  return hasFullLayout ? (
+    <FullLayout showConnectedAs>{content}</FullLayout>
+  ) : (
+    <ContentLayout>{content}</ContentLayout>
   )
 }

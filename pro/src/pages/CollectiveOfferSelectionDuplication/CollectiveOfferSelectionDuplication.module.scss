@@ -1,11 +1,16 @@
 @use "styles/mixins/_rem.scss" as rem;
 @use "styles/mixins/_fonts.scss" as fonts;
 @use "styles/mixins/_a11y.scss" as a11y;
+@use "styles/mixins/_size.scss" as size;
+
+.container {
+  max-width: size.$offer-creation-form-width;
+  margin: 0 auto;
+}
 
 .search-container {
   position: relative;
   margin: var(--size-spacing-l) 0;
-  max-width: rem.torem(565px);
 }
 
 .search-input-container {

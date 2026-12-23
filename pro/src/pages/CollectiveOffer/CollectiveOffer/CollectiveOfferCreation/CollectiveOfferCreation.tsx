@@ -30,6 +30,7 @@ export const CollectiveOfferCreation = ({
     <CollectiveOfferLayout
       subTitle={offer?.name}
       isCreation
+      isNarrow
       isTemplate={isTemplate}
       requestId={requestId}
       offer={offer}

@@ -5,6 +5,7 @@ import {
   CollectiveOfferTemplateAllowedAction,
 } from '@/apiClient/v1'
 import { ContentLayout } from '@/app/App/layouts/ContentLayout/ContentLayout'
+import { FullLayout } from '@/app/App/layouts/FullLayout/FullLayout'
 import { isCollectiveOfferTemplate } from '@/commons/core/OfferEducational/types'
 import { ShareTemplateOfferLink } from '@/components/CollectiveOffer/ShareTemplateOfferLink/ShareTemplateOfferLink'
 import { Button } from '@/design-system/Button/Button'
@@ -171,8 +172,8 @@ const CollectiveOfferConfirmation = ({
       ? pendingOffer
       : isOfferShowcased
 
-  return (
-    <ContentLayout>
+  const content = (
+    <>
       <h1 className={styles['title']}>{confirmationData.title}</h1>
       <p className={styles['subtitle']}>{offer.name}</p>
       <div className={styles['confirmation-wrapper']}>
@@ -195,7 +196,15 @@ const CollectiveOfferConfirmation = ({
           </div>
         </div>
       </div>
-    </ContentLayout>
+    </>
+  )
+
+  return isShowcase ? (
+    <ContentLayout>{content}</ContentLayout>
+  ) : (
+    <FullLayout showConnectedAs>
+      <div className={styles['container']}>{content}</div>
+    </FullLayout>
   )
 }
 

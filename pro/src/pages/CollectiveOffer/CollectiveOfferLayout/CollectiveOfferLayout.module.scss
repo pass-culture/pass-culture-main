@@ -6,6 +6,21 @@
   position: relative;
 }
 
+.content-creation {
+  max-width: size.$offer-creation-content-width;
+  margin: 0 auto;
+}
+
+.content-narrow {
+  --form-layout-content-width: 100%;
+  --actions-bar-wrap: nowrap;
+  --actions-bar-buttons-shrink: 0;
+  --actions-bar-column-gap: var(--size-spacing-l);
+
+  max-width: size.$offer-creation-form-width;
+  margin: 0 auto;
+}
+
 .header-container {
   display: flex;
   flex-direction: column;

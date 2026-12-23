@@ -152,4 +152,16 @@ describe('CollectiveOfferLayout', () => {
 
     expect(screen.queryByText("Détails de l'offre")).not.toBeInTheDocument()
   })
+
+  it('should display the lateral bar in edition', () => {
+    renderCollectiveOfferLayout('/offre/A1/collectif/edition', {})
+
+    expect(screen.getByTestId('lateral-panel')).toBeInTheDocument()
+  })
+
+  it('should not display the lateral bar in bookable offer creation', () => {
+    renderCollectiveOfferLayout('/offre/A1/collectif/', { isCreation: true })
+
+    expect(screen.queryByTestId('lateral-panel')).not.toBeInTheDocument()
+  })
 })

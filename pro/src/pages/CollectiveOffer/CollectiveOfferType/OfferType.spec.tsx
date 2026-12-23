@@ -42,9 +42,13 @@ describe('OfferType', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
-  it('should display with the lateral bar', async () => {
+  it('should display without the lateral bar', async () => {
     renderOfferTypes()
-    expect(await screen.findByTestId('lateral-panel')).toBeInTheDocument()
+
+    expect(
+      await screen.findByRole('heading', { name: 'Créer une offre collective' })
+    ).toBeInTheDocument()
+    expect(screen.queryByTestId('lateral-panel')).not.toBeInTheDocument()
   })
 
   it('should show a collective specific title if the url contains the collective type', async () => {

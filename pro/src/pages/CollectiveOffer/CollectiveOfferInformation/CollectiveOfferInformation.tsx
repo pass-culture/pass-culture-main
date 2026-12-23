@@ -24,6 +24,7 @@ export const CollectiveOfferInformation = ({
     <CollectiveOfferLayout
       subTitle={offer.name}
       isCreation={!isEdition}
+      isNarrow
       requestId={requestId}
       offer={offer}
     >

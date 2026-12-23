@@ -117,7 +117,10 @@ export const OfferEducationalForm = ({
   return (
     <>
       <ScrollToFirstHookFormErrorAfterSubmit />
-      <FormLayout fullWidthActions>
+      <FormLayout
+        fullWidthActions
+        stackSideComponents={mode === Mode.CREATION && !isTemplate}
+      >
         {isCollectiveOffer(offer) && offer.isPublicApi && (
           <BannerPublicApi className={styles['banner-space']} />
         )}

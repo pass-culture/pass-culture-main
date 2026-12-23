@@ -5,7 +5,7 @@ import useSWR from 'swr'
 
 import { api } from '@/apiClient/api'
 import { CollectiveOfferDisplayedStatus } from '@/apiClient/v1'
-import { ContentLayout } from '@/app/App/layouts/ContentLayout/ContentLayout'
+import { FullLayout } from '@/app/App/layouts/FullLayout/FullLayout'
 import { GET_COLLECTIVE_OFFERS_QUERY_KEY } from '@/commons/config/swrQueryKeys'
 import { createOfferFromTemplate } from '@/commons/core/OfferEducational/utils/createOfferFromTemplate'
 import { DEFAULT_COLLECTIVE_SEARCH_FILTERS } from '@/commons/core/Offers/constants'
@@ -117,94 +117,96 @@ export const CollectiveOfferSelectionDuplication = (): JSX.Element => {
   }
 
   return (
-    <ContentLayout>
-      <h1 className={styles['title']}>Créer une offre réservable</h1>
-      {isCreatingNewOffer ? (
-        <div className="container">
-          <Spinner message="Création de la nouvelle offre réservable en cours" />
-        </div>
-      ) : (
-        <div className="container">
-          <div className={styles['search-container']}>
-            <form
-              className={styles['search-input-container']}
-              aria-labelledby="search-filter"
-              onSubmit={handleSubmitSearch(({ searchQuery }) => {
-                setSearchedOfferName(searchQuery)
-              })}
-            >
-              <SearchInput
-                label="Rechercher l’offre vitrine à dupliquer"
-                {...form.register('searchQuery')}
-                extension={
-                  <Button
-                    type="submit"
-                    disabled={isLoading}
-                    label="Rechercher"
-                  />
-                }
-              />
-            </form>
-
-            {isLoading ? (
-              <SkeletonLoader />
-            ) : (
-              <>
-                <output className={styles['visually-hidden']}>
-                  {offerCountText}
-                </output>
-
-                <p className={styles['legend']}>
-                  {searchedOfferName.length === 0
-                    ? 'Les dernières offres vitrines créées'
-                    : offerCountText}
-                </p>
-                <ul className={styles['list']}>
-                  {(offers ?? [])
-                    .slice(0, MAX_DISPLAYED_OFFERS)
-                    .map((offer) => (
-                      <li key={offer.id}>
-                        <CardLink
-                          label={offer.name}
-                          description={selectedPartnerVenue.publicName}
-                          onClick={() => {
-                            void handleOfferCardSelected(offer.id)
-                          }}
-                        />
-                      </li>
-                    ))}
-                </ul>
-
-                {offers && offers.length < 1 && (
-                  <div className={styles['search-no-results']}>
-                    <SvgIcon
-                      src={strokeSearchIcon}
-                      alt="Illustration de recherche"
-                      className={styles['search-no-results-icon']}
-                      width="124"
-                    />
-                    <p className={styles['search-no-results-text']}>
-                      Aucune offre trouvée pour votre recherche
-                    </p>
-                  </div>
-                )}
-
-                <ActionsBarSticky isEmbedded>
-                  <ActionsBarSticky.Left>
-                    <Button
-                      as="router-link"
-                      variant={ButtonVariant.SECONDARY}
-                      to={computeCollectiveOffersUrl({})}
-                      label="Retour à la liste des offres"
-                    />
-                  </ActionsBarSticky.Left>
-                </ActionsBarSticky>
-              </>
-            )}
+    <FullLayout showConnectedAs>
+      <div className={styles['container']}>
+        <h1 className={styles['title']}>Créer une offre réservable</h1>
+        {isCreatingNewOffer ? (
+          <div className="container">
+            <Spinner message="Création de la nouvelle offre réservable en cours" />
           </div>
-        </div>
-      )}
-    </ContentLayout>
+        ) : (
+          <div className="container">
+            <div className={styles['search-container']}>
+              <form
+                className={styles['search-input-container']}
+                aria-labelledby="search-filter"
+                onSubmit={handleSubmitSearch(({ searchQuery }) => {
+                  setSearchedOfferName(searchQuery)
+                })}
+              >
+                <SearchInput
+                  label="Rechercher l’offre vitrine à dupliquer"
+                  {...form.register('searchQuery')}
+                  extension={
+                    <Button
+                      type="submit"
+                      disabled={isLoading}
+                      label="Rechercher"
+                    />
+                  }
+                />
+              </form>
+
+              {isLoading ? (
+                <SkeletonLoader />
+              ) : (
+                <>
+                  <output className={styles['visually-hidden']}>
+                    {offerCountText}
+                  </output>
+
+                  <p className={styles['legend']}>
+                    {searchedOfferName.length === 0
+                      ? 'Les dernières offres vitrines créées'
+                      : offerCountText}
+                  </p>
+                  <ul className={styles['list']}>
+                    {(offers ?? [])
+                      .slice(0, MAX_DISPLAYED_OFFERS)
+                      .map((offer) => (
+                        <li key={offer.id}>
+                          <CardLink
+                            label={offer.name}
+                            description={selectedPartnerVenue.publicName}
+                            onClick={() => {
+                              void handleOfferCardSelected(offer.id)
+                            }}
+                          />
+                        </li>
+                      ))}
+                  </ul>
+
+                  {offers && offers.length < 1 && (
+                    <div className={styles['search-no-results']}>
+                      <SvgIcon
+                        src={strokeSearchIcon}
+                        alt="Illustration de recherche"
+                        className={styles['search-no-results-icon']}
+                        width="124"
+                      />
+                      <p className={styles['search-no-results-text']}>
+                        Aucune offre trouvée pour votre recherche
+                      </p>
+                    </div>
+                  )}
+
+                  <ActionsBarSticky isEmbedded>
+                    <ActionsBarSticky.Left>
+                      <Button
+                        as="router-link"
+                        variant={ButtonVariant.SECONDARY}
+                        to={computeCollectiveOffersUrl({})}
+                        label="Retour à la liste des offres"
+                      />
+                    </ActionsBarSticky.Left>
+                  </ActionsBarSticky>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </FullLayout>
   )
 }
 

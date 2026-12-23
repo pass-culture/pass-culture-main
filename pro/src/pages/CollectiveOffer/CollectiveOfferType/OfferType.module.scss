@@ -1,4 +1,10 @@
 @use "styles/mixins/_fonts.scss" as fonts;
+@use "styles/mixins/_size.scss" as size;
+
+.container {
+  max-width: size.$offer-creation-form-width;
+  margin: 0 auto;
+}
 
 .title {
   @include fonts.title1;

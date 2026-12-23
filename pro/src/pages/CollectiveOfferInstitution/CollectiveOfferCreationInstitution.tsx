@@ -37,6 +37,7 @@ export const CollectiveOfferCreationInstitution = ({
       subTitle={offer.name}
       isTemplate={isTemplate}
       isCreation={isCreation}
+      isNarrow
       requestId={requestId}
       offer={offer}
     >

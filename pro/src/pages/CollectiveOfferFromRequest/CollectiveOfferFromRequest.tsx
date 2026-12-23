@@ -3,7 +3,7 @@ import useSWR from 'swr'
 
 import { api } from '@/apiClient/api'
 import { useAnalytics } from '@/app/App/analytics/firebase'
-import { ContentLayout } from '@/app/App/layouts/ContentLayout/ContentLayout'
+import { FullLayout } from '@/app/App/layouts/FullLayout/FullLayout'
 import {
   GET_COLLECTIVE_OFFER_TEMPLATE_QUERY_KEY,
   GET_COLLECTIVE_REQUEST_INFORMATIONS_QUERY_KEY,
@@ -74,101 +74,103 @@ export const CollectiveOfferFromRequest = (): JSX.Element => {
   const isNotReady = isLoading || !informations
 
   return (
-    <ContentLayout>
-      <h1 className={styles['title']}>Récapitulatif de la demande</h1>
-      {isNotReady ? (
-        <Spinner />
-      ) : (
-        <>
-          <p className={styles['eac-section']}>
-            Vous avez reçu une demande de création d’offres de la part d’un
-            établissement scolaire. Vous pouvez créer une offre à partir des
-            informations saisies par l’enseignant. Toutes les informations sont
-            modifiables.
-            <br /> L’offre sera visible par l’enseignant sur ADAGE.
-          </p>
-          <SummarySection title="Détails de la demande">
-            <div className={styles['eac-section']}>
+    <FullLayout showConnectedAs>
+      <div className={styles['container']}>
+        <h1 className={styles['title']}>Récapitulatif de la demande</h1>
+        {isNotReady ? (
+          <Spinner />
+        ) : (
+          <>
+            <p className={styles['eac-section']}>
+              Vous avez reçu une demande de création d’offres de la part d’un
+              établissement scolaire. Vous pouvez créer une offre à partir des
+              informations saisies par l’enseignant. Toutes les informations
+              sont modifiables.
+              <br /> L’offre sera visible par l’enseignant sur ADAGE.
+            </p>
+            <SummarySection title="Détails de la demande">
+              <div className={styles['eac-section']}>
+                <SummaryDescriptionList
+                  descriptions={[
+                    {
+                      title: 'Demande reçue le',
+                      text: informations.dateCreated
+                        ? getDateToFrenchText(informations.dateCreated)
+                        : '-',
+                    },
+                    {
+                      title: 'Offre concernée',
+                      text: offerTemplate?.name,
+                    },
+                  ]}
+                />
+              </div>
+
+              <div className={styles['eac-section']}>
+                <SummaryDescriptionList
+                  descriptions={[
+                    {
+                      title: 'Etablissement scolaire',
+                      isBlock: true,
+                      text: (
+                        <p className={styles['institution-address']}>
+                          {`${informations.institution.institutionType} ${informations.institution.name}`.trim()}
+                          <br />
+                          {`${informations.institution.postalCode} ${informations.institution.city}`}
+                        </p>
+                      ),
+                    },
+                    {
+                      title: "Prénom et nom de l'enseignant",
+                      text: `${informations.redactor.firstName} ${informations.redactor.lastName}`,
+                    },
+                    {
+                      title: 'Téléphone',
+                      text: formatPhoneNumber(informations.phoneNumber) || '-',
+                    },
+                    {
+                      title: 'Email',
+                      text: informations.redactor.email,
+                    },
+                  ]}
+                />
+              </div>
+
               <SummaryDescriptionList
                 descriptions={[
                   {
-                    title: 'Demande reçue le',
-                    text: informations.dateCreated
-                      ? getDateToFrenchText(informations.dateCreated)
+                    title: "Nombre d'élèves",
+                    text: informations.totalStudents ?? '-',
+                  },
+                  {
+                    title: "Nombre d'accompagnateurs",
+                    text: informations.totalTeachers ?? '-',
+                  },
+                  {
+                    title: 'Date souhaitée',
+                    text: informations.requestedDate
+                      ? getDateToFrenchText(informations.requestedDate)
                       : '-',
                   },
                   {
-                    title: 'Offre concernée',
-                    text: offerTemplate?.name,
+                    title: 'Descriptif de la demande',
+                    text: informations.comment,
                   },
                 ]}
               />
-            </div>
-
-            <div className={styles['eac-section']}>
-              <SummaryDescriptionList
-                descriptions={[
-                  {
-                    title: 'Etablissement scolaire',
-                    isBlock: true,
-                    text: (
-                      <p className={styles['institution-address']}>
-                        {`${informations.institution.institutionType} ${informations.institution.name}`.trim()}
-                        <br />
-                        {`${informations.institution.postalCode} ${informations.institution.city}`}
-                      </p>
-                    ),
-                  },
-                  {
-                    title: "Prénom et nom de l'enseignant",
-                    text: `${informations.redactor.firstName} ${informations.redactor.lastName}`,
-                  },
-                  {
-                    title: 'Téléphone',
-                    text: formatPhoneNumber(informations.phoneNumber) || '-',
-                  },
-                  {
-                    title: 'Email',
-                    text: informations.redactor.email,
-                  },
-                ]}
-              />
-            </div>
-
-            <SummaryDescriptionList
-              descriptions={[
-                {
-                  title: "Nombre d'élèves",
-                  text: informations.totalStudents ?? '-',
-                },
-                {
-                  title: "Nombre d'accompagnateurs",
-                  text: informations.totalTeachers ?? '-',
-                },
-                {
-                  title: 'Date souhaitée',
-                  text: informations.requestedDate
-                    ? getDateToFrenchText(informations.requestedDate)
-                    : '-',
-                },
-                {
-                  title: 'Descriptif de la demande',
-                  text: informations.comment,
-                },
-              ]}
-            />
-          </SummarySection>
-          <ActionsBarSticky>
-            <ActionsBarSticky.Right>
-              <Button
-                onClick={() => void handleButtonClick()}
-                label="Créer l’offre pour l’enseignant"
-              />
-            </ActionsBarSticky.Right>
-          </ActionsBarSticky>
-        </>
-      )}
-    </ContentLayout>
+            </SummarySection>
+            <ActionsBarSticky>
+              <ActionsBarSticky.Right>
+                <Button
+                  onClick={() => void handleButtonClick()}
+                  label="Créer l’offre pour l’enseignant"
+                />
+              </ActionsBarSticky.Right>
+            </ActionsBarSticky>
+          </>
+        )}
+      </div>
+    </FullLayout>
   )
 }
 
