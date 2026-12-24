@@ -11,6 +11,7 @@ export interface StepPattern {
 type GetStepsContext = {
   isEvent: boolean | null
   mode: OFFER_WIZARD_MODE
+  isOfferNfd: boolean
 }
 
 interface StepDefinition {
@@ -65,15 +66,42 @@ const STEP_DEFINITIONS: StepDefinition[] = [
   },
 ]
 
-export const getSteps = ({ isEvent, mode }: GetStepsContext): StepPattern[] => {
+const STEP_DEFINITIONS_NFD: StepDefinition[] = [
+  {
+    id: INDIVIDUAL_OFFER_WIZARD_STEP_IDS.EXPOSURE,
+    label: 'Visibilité',
+    shouldInclude: isOfferAlreadyCreated,
+  },
+  {
+    id: INDIVIDUAL_OFFER_WIZARD_STEP_IDS.DESCRIPTION_V2,
+    label: 'Description',
+  },
+  {
+    id: INDIVIDUAL_OFFER_WIZARD_STEP_IDS.TARIFS_V2,
+    label: 'Tarifs et modalités',
+  },
+  {
+    id: INDIVIDUAL_OFFER_WIZARD_STEP_IDS.BOOKINGS,
+    label: 'Réservations',
+    shouldInclude: isOfferAlreadyCreated,
+  },
+]
+
+export const getSteps = ({
+  isEvent,
+  mode,
+  isOfferNfd,
+}: GetStepsContext): StepPattern[] => {
   const ctx: GetStepsContext = {
     isEvent,
     mode,
+    isOfferNfd,
   }
-  return STEP_DEFINITIONS.filter((def) =>
-    def.shouldInclude ? def.shouldInclude(ctx) : true
-  ).map<StepPattern>((def) => ({
-    id: def.id,
-    label: def.label,
-  }))
+  const steps = isOfferNfd ? STEP_DEFINITIONS_NFD : STEP_DEFINITIONS
+  return steps
+    .filter((def) => (def.shouldInclude ? def.shouldInclude(ctx) : true))
+    .map<StepPattern>((def) => ({
+      id: def.id,
+      label: def.label,
+    }))
 }

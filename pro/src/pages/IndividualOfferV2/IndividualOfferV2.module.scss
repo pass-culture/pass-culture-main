@@ -18,6 +18,11 @@ $max-width-percentage: 100%;
   margin: 0 auto;
 }
 
+.edition-content {
+  min-width: 0;
+  max-width: $min-width;
+}
+
 .stepper-wrapper {
   margin-bottom: var(--size-spacing-4xl);
 }

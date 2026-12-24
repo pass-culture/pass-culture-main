@@ -62,6 +62,17 @@ export const routesIndividualOfferV2: CustomRouteGroup['children'] = [
     loader: withUserPermissions(mustBeOnboardedWithSelectedPartnerVenue),
   },
   {
+    path: ':offerId/edition/description_v2',
+    lazy: () =>
+      import(
+        '@/pages/IndividualOfferV2/IndividualOfferV2Description/IndividualOfferV2Description'
+      ),
+    handle: {
+      title: 'Modifier une offre - Description',
+    },
+    loader: withUserPermissions(mustBeOnboardedWithSelectedPartnerVenue),
+  },
+  {
     path: ':offerId/creation/tarifs-modalites',
     lazy: () =>
       import(
@@ -69,6 +80,17 @@ export const routesIndividualOfferV2: CustomRouteGroup['children'] = [
       ),
     handle: {
       title: 'Créer une offre - Tarifs et modalités',
+    },
+    loader: withUserPermissions(mustBeOnboardedWithSelectedPartnerVenue),
+  },
+  {
+    path: ':offerId/edition/tarifs-modalites',
+    lazy: () =>
+      import(
+        '@/pages/IndividualOfferV2/IndividualOfferV2TarifModalites/IndividualOfferV2TarifModalites'
+      ),
+    handle: {
+      title: 'Modifier une offre - Tarifs et modalités',
     },
     loader: withUserPermissions(mustBeOnboardedWithSelectedPartnerVenue),
   },
