@@ -1,5 +1,6 @@
 import cx from 'classnames'
 
+import { capitalize } from '@/commons/utils/capitalize'
 import bookIcon from '@/icons/full-book.svg'
 import headlineIcon from '@/icons/full-boosted.svg'
 import fullProEditoIcon from '@/icons/full-proEdito.svg'
@@ -54,12 +55,17 @@ export const Tag = ({
     tagIconByVariant[variant as TagVariant] ||
     (variant !== TagVariant.HIGHLIGHT && icon)
 
+  const labelValue =
+    typeof label === 'string'
+      ? capitalize(label) // DS rule : text labels are always capitalized
+      : label
+
   return (
     <span className={cx(styles.tag, styles[variant])}>
       {finalIcon && (
         <SvgIcon className={styles.icon} src={finalIcon} width="16" />
       )}
-      <p className={styles.tag}>{label}</p>
+      <p className={styles.tag}>{labelValue}</p>
     </span>
   )
 }
