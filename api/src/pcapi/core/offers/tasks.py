@@ -62,6 +62,21 @@ def update_all_offers_active_status_task(payload: UpdateAllOffersActiveStatusPay
     offers_api.batch_activate_offers(query, activate=is_active)
 
 
+@celery_async_task(name="tasks.batch_updates.default.deactivate_offers", model=offers_schemas.DeactivateOffersSelection)
+def deactivate_offers_task(selection: offers_schemas.DeactivateOffersSelection) -> None:
+    offers_api.deactivate_offers(selection.get_offers_filters(selection.status))
+
+
+@celery_async_task(name="tasks.batch_updates.default.publish_offers", model=offers_schemas.OffersSelection)
+def publish_offers_task(selection: offers_schemas.OffersSelection) -> None:
+    offers_api.publish_offers(selection.get_offers_filters(offer_mixin.OfferStatus.INACTIVE))
+
+
+@celery_async_task(name="tasks.batch_updates.default.delete_draft_offers", model=offers_schemas.OffersSelection)
+def delete_draft_offers_task(selection: offers_schemas.OffersSelection) -> None:
+    offers_api.delete_draft_offers(selection.get_offers_filters(offer_mixin.OfferStatus.DRAFT))
+
+
 class UpdateVenueOffersActiveStatusPayload(BaseModelV2):
     is_active: bool
     venue_id: int
