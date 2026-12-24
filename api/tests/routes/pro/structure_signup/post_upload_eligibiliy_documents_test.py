@@ -2,6 +2,7 @@ from io import BytesIO
 from pathlib import Path
 
 import pytest
+from werkzeug.datastructures import FileStorage
 
 from pcapi.core.offerers import factories as offerers_factories
 from pcapi.core.offerers import models as offerers_models
@@ -84,6 +85,26 @@ def test_upload_files(client: TestClient):
 
 
 @pytest.mark.features(WIP_ENABLE_SIGNUP_DOCS_UPLOAD=True)
+def test_upload_files_name_sanitize(client: TestClient):
+    pro = users_factories.ProFactory()
+    venue = offerers_factories.VenueFactory()
+
+    pdf = _get_pdf()
+    form = {
+        "venueId": venue.id,
+        "files": [(BytesIO(pdf), "@&é'(§è!çà)-#°_^$ù`,;:=¨*%£?.+1234567890abcdefGHIJ zñ~ .pdf")],
+        "documentTypes": ["DIPLOMAS"],
+    }
+
+    client = client.with_session_auth(pro.email)
+    response = client.post(URL, form=form)
+
+    assert response.status_code == 201
+    [file] = db.session.query(offerers_models.VenueEligibilityDocument).one().files
+    assert file.metaData["name"] == "eeca-_u_.1234567890abcdefGHIJ_zn_.pdf"
+
+
+@pytest.mark.features(WIP_ENABLE_SIGNUP_DOCS_UPLOAD=True)
 def test_upload_files_global_error(client: TestClient):
     pro = users_factories.ProFactory()
     venue = offerers_factories.VenueFactory()
@@ -159,6 +180,9 @@ def test_upload_files_number_of_files_error(client: TestClient):
     assert response.json == {"files.PRICES": ["Le type de document PRICES accepte au maximum 1 fichier(s)"]}
 
 
+# TODO: check allowed_extensions
+
+
 @pytest.mark.features(WIP_ENABLE_SIGNUP_DOCS_UPLOAD=True)
 def test_upload_files_file_error(client: TestClient):
     pro = users_factories.ProFactory()
@@ -167,34 +191,8 @@ def test_upload_files_file_error(client: TestClient):
     image = _get_image("mouette_fake_jpg.jpg")
     form = {
         "venueId": venue.id,
-        "files": [(BytesIO(image), "my_file.png")],
-        "documentTypes": ["DIPLOMAS"],
-    }
-
-    client = client.with_session_auth(pro.email)
-    response = client.post(URL, form=form)
-
-    assert response.status_code == 400
-    assert response.json == {"files.DIPLOMAS.0": ["Le fichier fourni n'est pas une image valide"]}
-
-
-@pytest.mark.features(WIP_ENABLE_SIGNUP_DOCS_UPLOAD=True)
-def test_upload_files_errors(client: TestClient):
-    pro = users_factories.ProFactory()
-    venue = offerers_factories.VenueFactory()
-
-    form = {
-        "venueId": venue.id,
-        "files": [
-            (BytesIO(b"aa"), "my_file.pdf"),
-            (BytesIO(b"bb"), "my_file.xml"),
-            (BytesIO(b"cc"), 97 * "a" + ".png"),
-        ],
-        "documentTypes": [
-            "DIPLOMAS",
-            "DESCRIPTION",
-            "PRICES",
-        ],
+        "files": [(BytesIO(image), "my_file.png"), (BytesIO(image), "my_file.pdf")],
+        "documentTypes": ["DIPLOMAS", "DIPLOMAS"],
     }
 
     client = client.with_session_auth(pro.email)
@@ -202,10 +200,44 @@ def test_upload_files_errors(client: TestClient):
 
     assert response.status_code == 400
     assert response.json == {
-        "files.DESCRIPTION.0": ["L'extension du fichier n'est pas autorisée"],
-        "files.DIPLOMAS.0": ["Le fichier n'est pas un pdf valide"],
-        "files.PRICES.0": ["Le nom du fichier doit faire au maximum 100 caractères"],
+        "files.DIPLOMAS.0": ["Le fichier fourni n'est pas une image valide"],
+        "files.DIPLOMAS.1": ["Le fichier n'est pas un pdf valide"],
     }
+
+
+@pytest.mark.features(WIP_ENABLE_SIGNUP_DOCS_UPLOAD=True)
+@pytest.mark.parametrize(
+    "filename,error",
+    (
+        ("", "Le nom du fichier ne peut pas être vide"),
+        ("/my_file.pdf", "Le nom du fichier contient des caractères invalides"),
+        # \ is removed before the route is called
+        # ("my_\\file.pdf", "Le nom du fichier contient des caractères invalides"),
+        ("my..file.pdf", "Le nom du fichier contient des caractères invalides"),
+        (".my_file.pdf", "Le nom du fichier contient des caractères invalides"),
+        ("my_file", "L'extension du fichier n'est pas autorisée"),
+        ("my_file.xml", "L'extension du fichier n'est pas autorisée"),
+        ("my_file.png", "L'extension du fichier ne correspond pas au mimetype"),
+        (97 * "a" + ".png", "Le nom du fichier doit faire au maximum 100 caractères"),
+    ),
+)
+def test_upload_files_name_errors(client: TestClient, filename: str, error: str):
+    pro = users_factories.ProFactory()
+    venue = offerers_factories.VenueFactory()
+
+    pdf = _get_pdf()
+    file = FileStorage(stream=BytesIO(pdf), filename=filename, content_type="application/pdf")
+    form = {
+        "venueId": venue.id,
+        "files": [file],
+        "documentTypes": ["DIPLOMAS"],
+    }
+
+    client = client.with_session_auth(pro.email)
+    response = client.post(URL, form=form)
+
+    assert response.status_code == 400
+    assert response.json == {"files.DIPLOMAS.0": [error]}
 
 
 @pytest.mark.features(WIP_ENABLE_SIGNUP_DOCS_UPLOAD=False)
