@@ -287,8 +287,8 @@ importers:
         specifier: 3.5.1
         version: 3.5.1
       downshift:
-        specifier: 9.5.3
-        version: 9.5.3(react@19.3.1)
+        specifier: 9.6.0
+        version: 9.6.0(react@19.3.1)
       libphonenumber-js:
         specifier: 1.13.18
         version: 1.13.18
@@ -658,8 +658,8 @@ packages:
     engines: {node: '>=6.0.0'}
     hasBin: true
 
-  '@babel/runtime@7.29.17':
-    resolution: {integrity: sha512-CvlZdpED5dsu21yK0DfpXksJWt1zeW09lY49hp7P9cA5Qedx/QkwEs1PfluSJjijH9i94oT9LmtgGWlPY8ISzw==}
+  '@babel/runtime@7.29.20':
+    resolution: {integrity: sha512-Q7uQeXR2XfuvErVZpkPQR71QDIuQ7jNCDgERD8JWLWyREcNj3MGHnt8DMstJPlCnwx5SwNcDsg7ZB/5GqcW+LQ==}
     engines: {node: '>=6.9.0'}
 
   '@babel/runtime@7.29.7':
@@ -2983,8 +2983,8 @@ packages:
     engines: {node: '>=12'}
     hasBin: true
 
-  downshift@9.5.3:
-    resolution: {integrity: sha512-3cQw2OEQ9QcFGyvz+EM6jjVZhn8CXVcjn3XEN8kJJTrN68xnggGBfx6EDBeWvgJQ079Q+Q5nS/ypQAzf1IfUCQ==}
+  downshift@9.6.0:
+    resolution: {integrity: sha512-GkH6C0/hk0xs7mdcht1cOHZ+FXNEom6VyjD6cUS5/tmfBd0wQXTYb7cR+PKb3YmgiZwGz1KUJXo0xlusqrJULA==}
     peerDependencies:
       react: '>=16.12.0'
 
@@ -4710,7 +4710,7 @@ snapshots:
     dependencies:
       '@babel/types': 7.29.17
 
-  '@babel/runtime@7.29.17': {}
+  '@babel/runtime@7.29.20': {}
 
   '@babel/runtime@7.29.7': {}
 
@@ -6567,9 +6567,9 @@ snapshots:
 
   dotenv@18.0.10: {}
 
-  downshift@9.5.3(react@19.3.1):
+  downshift@9.6.0(react@19.3.1):
     dependencies:
-      '@babel/runtime': 7.29.17
+      '@babel/runtime': 7.29.20
       compute-scroll-into-view: 3.2.2
       prop-types: 15.8.1
       react: 19.3.1

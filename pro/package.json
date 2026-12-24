@@ -58,7 +58,7 @@
     "date-fns": "4.4.0",
     "date-fns-tz": "3.2.0",
     "dompurify": "3.5.1",
-    "downshift": "9.5.3",
+    "downshift": "9.6.0",
     "libphonenumber-js": "1.13.18",
     "lodash.invert": "4.3.0",
     "magic-bytes.js": "^1.13.1",
