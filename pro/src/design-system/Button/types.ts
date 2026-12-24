@@ -146,6 +146,4 @@ export type ButtonTypeAttribute = NonNullable<
 >
 
 export type ButtonProps =
-  | ButtonAsButtonProps
-  | ButtonAsAnchorProps
-  | ButtonAsRouterLinkProps
+  ButtonAsButtonProps | ButtonAsAnchorProps | ButtonAsRouterLinkProps

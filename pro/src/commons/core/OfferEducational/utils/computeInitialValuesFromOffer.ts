@@ -75,8 +75,7 @@ const getInitialVenueId = (
 }
 
 type CollectiveOffer =
-  | GetCollectiveOfferResponseModel
-  | GetCollectiveOfferTemplateResponseModel
+  GetCollectiveOfferResponseModel | GetCollectiveOfferTemplateResponseModel
 
 const getContactOptions = (
   offer: CollectiveOffer
