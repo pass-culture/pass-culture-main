@@ -102,7 +102,7 @@
     "axe-core": "4.14.1",
     "check-unused-css": "0.5.7",
     "dotenv": "18.0.10",
-    "jsdom": "31.0.1",
+    "jsdom": "31.3.0",
     "knip": "6.55.0",
     "node-fetch": "3.3.2",
     "regenerator-runtime": "0.14.1",
