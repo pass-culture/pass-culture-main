@@ -138,7 +138,9 @@ export const IndividualOfferPriceTableScreen = ({
             <FormLayout.Section title="Tarifs">
               {offerSubcategory.reimbursementRule ===
                 REIMBURSEMENT_RULES.NOT_REIMBURSED && <NonRefundableCallout />}
-              {!offer.isEvent && offer.isDigital && <ActivationCodeCallout />}
+              {!offer.isEvent &&
+                offer.isDigital &&
+                mode !== OFFER_WIZARD_MODE.EDITION && <ActivationCodeCallout />}
 
               <PriceTableForm
                 isCaledonian={isCaledonian}
