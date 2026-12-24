@@ -15,10 +15,10 @@ from collections.abc import Generator
 from contextlib import contextmanager
 
 import flask
-import pytz
 from flask_login import current_user
 
 from pcapi import settings
+from pcapi.utils.date import PARIS_TZ
 
 
 def _is_within_app_context() -> bool:
@@ -290,7 +290,7 @@ class PlainTextFormatter(logging.Formatter):
         if extra:
             formated_extra = f"\n {pprint.pformat(extra, indent=4, width=200)}"
 
-        formated_time = datetime.datetime.now(tz=pytz.timezone("Europe/Paris")).strftime("%H:%M:%S.%f")
+        formated_time = datetime.datetime.now(tz=PARIS_TZ).strftime("%H:%M:%S.%f")
         return f"{formated_time} {record.levelname}:{record.name}:{record.getMessage()}{formated_extra}"
 
 

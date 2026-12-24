@@ -7,7 +7,6 @@ import warnings
 from io import BytesIO
 
 import flask
-import pytz
 import sqlalchemy as sa
 from PIL import Image
 from PIL import ImageOps
@@ -959,13 +958,13 @@ def check_offer_is_bookable_before_stock_booking_limit_datetime(
     errors = []
 
     # To ensure ALL the datetimes are naive UTC datetimes
-    booking_limit_datetime = booking_limit_datetime.astimezone(pytz.UTC).replace(tzinfo=None)
+    booking_limit_datetime = booking_limit_datetime.astimezone(datetime.UTC).replace(tzinfo=None)
     publication_datetime = offer.publicationDatetime
     booking_allowed_datetime = offer.bookingAllowedDatetime
     if publication_datetime:
-        publication_datetime = publication_datetime.astimezone(pytz.UTC).replace(tzinfo=None)
+        publication_datetime = publication_datetime.astimezone(datetime.UTC).replace(tzinfo=None)
     if booking_allowed_datetime:
-        booking_allowed_datetime = booking_allowed_datetime.astimezone(pytz.UTC).replace(tzinfo=None)
+        booking_allowed_datetime = booking_allowed_datetime.astimezone(datetime.UTC).replace(tzinfo=None)
 
     if publication_datetime and booking_limit_datetime < publication_datetime:
         errors += [

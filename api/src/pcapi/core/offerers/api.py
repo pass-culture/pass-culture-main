@@ -7,13 +7,13 @@ import secrets
 import time
 import typing
 from collections import defaultdict
+from datetime import UTC
 from datetime import date
 from datetime import datetime
 from datetime import timedelta
 from functools import partial
 from math import ceil
 
-import pytz
 import schwifty
 import sqlalchemy as sa
 import sqlalchemy.exc as sa_exc
@@ -2997,8 +2997,7 @@ def synchronize_accessibility_with_acceslibre(
             if last_update and (
                 not venue.accessibilityProvider.externalAccessibilityData
                 or force_sync
-                or venue.accessibilityProvider.lastUpdateAtProvider.astimezone(pytz.utc)
-                < last_update.astimezone(pytz.utc)
+                or venue.accessibilityProvider.lastUpdateAtProvider.astimezone(UTC) < last_update.astimezone(UTC)
             ):
                 if accessibility_data:
                     logger.info("New data at acceslibre on %s", last_update)
