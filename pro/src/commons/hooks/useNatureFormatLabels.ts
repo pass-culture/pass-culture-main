@@ -1,4 +1,4 @@
-import useSWR from 'swr'
+import useSWRImmutable from 'swr/immutable'
 
 import { api } from '@/apiClient/api'
 import type { FormatEnum, NatureEnum } from '@/apiClient/v1'
@@ -8,8 +8,9 @@ export const useNatureFormatLabels = (
   nature: NatureEnum | null,
   format: FormatEnum | null
 ) => {
-  const { data, error, isLoading } = useSWR([GET_NFD_QUERY_KEY], () =>
-    api.getNatureFormatDomain()
+  const { data, error, isLoading } = useSWRImmutable(
+    nature && format ? [GET_NFD_QUERY_KEY] : null,
+    () => api.getNatureFormatDomain()
   )
 
   const natureData = data?.find((item) => item.nature === nature)

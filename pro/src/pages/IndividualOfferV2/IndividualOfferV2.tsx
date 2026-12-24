@@ -12,31 +12,16 @@ import {
 } from '@/commons/context/IndividualOfferContext/IndividualOfferContext'
 import { OFFER_WIZARD_MODE } from '@/commons/core/Offers/constants'
 import { useAppDispatch } from '@/commons/hooks/useAppDispatch'
-import { useAppSelector } from '@/commons/hooks/useAppSelector'
-import { useNatureFormatLabels } from '@/commons/hooks/useNatureFormatLabels'
 import { useOfferWizardMode } from '@/commons/hooks/useOfferWizardMode'
 import { resetNFD } from '@/commons/store/nfd/reducer'
 import { scrollToTop } from '@/commons/utils/scrollToTop'
 import { IndividualOfferLayout } from '@/components/IndividualOfferLayout/IndividualOfferLayout'
 import { Stepper } from '@/design-system/Stepper/Stepper'
-import { Tag } from '@/design-system/Tag/Tag'
 import { SummaryContent } from '@/ui-kit/SummaryLayout/SummaryContent'
 import { SummaryLayout } from '@/ui-kit/SummaryLayout/SummaryLayout'
 
+import { NatureFormatTag } from './commons/components/NatureFormatTag/NatureFormatTag'
 import styles from './IndividualOfferV2.module.scss'
-
-const NatureFormatTag = () => {
-  const { offer } = useIndividualOfferContext()
-  const nfd = useAppSelector((state) => state.nfd)
-  const { nature, format } = offer ?? nfd
-  const { natureLabel, formatLabel } = useNatureFormatLabels(nature, format)
-
-  if (!natureLabel || !formatLabel) {
-    return null
-  }
-
-  return <Tag label={`${natureLabel} / ${formatLabel}`} />
-}
 
 const IndividualOfferV2Edition = () => {
   const { offer } = useIndividualOfferContext()
