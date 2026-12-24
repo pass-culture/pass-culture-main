@@ -76,7 +76,7 @@ dependencies = [
   "semver==3.2.1",
   "sentry-sdk[flask,celery]==2.77.0",
   "shapely==2.2.0",
-  "slack-sdk==3.50.0",
+  "slack-sdk==3.52.0",
   "spectree ==1.5.8",
   # from our private fork
   "sqlalchemy-easy-softdelete",
