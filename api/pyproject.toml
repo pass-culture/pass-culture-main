@@ -113,7 +113,7 @@ dev = [
   "ruff==0.17.6",
   "squawk-cli==2.74.0",
   "types-protobuf==7.35.1.20261215",
-  "types-python-dateutil==2.9.0.20261122",
+  "types-python-dateutil==2.9.0.20261217",
   "types-pytz==2026.6.0.20261206",
   "types-pyyaml==6.0.12.20261206",
 ]
