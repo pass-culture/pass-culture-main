@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { addDays, subDays } from 'date-fns'
 
@@ -77,6 +77,70 @@ describe('OfferPublicationEdition', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
 
     expect(patchSpy).toHaveBeenCalledOnce()
+  })
+
+  it('should confirm before saving a deactivated offer', async () => {
+    const patchSpy = vi
+      .spyOn(api, 'patchOffer')
+      .mockResolvedValue(
+        getIndividualOfferFactory({ publicationDatetime: null })
+      )
+    renderOfferPublicationEdition({
+      offer: getIndividualOfferFactory({
+        isActive: true,
+        publicationDatetime: subDays(new Date(), 1).toISOString(),
+      }),
+    })
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Gérer la publication' })
+    )
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Mettre en pause l’offre' })
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+    expect(
+      screen.getByRole('dialog', {
+        name: 'Êtes-vous sûr de vouloir désactiver votre offre ?',
+      })
+    ).toBeInTheDocument()
+    expect(patchSpy).not.toHaveBeenCalled()
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Désactiver l’offre' })
+    )
+    expect(patchSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: { publicationDatetime: null, bookingAllowedDatetime: null },
+      })
+    )
+  })
+
+  it('should leave publication changes unsaved when cancelling deactivation', async () => {
+    const patchSpy = vi.spyOn(api, 'patchOffer')
+    renderOfferPublicationEdition({
+      offer: getIndividualOfferFactory({
+        isActive: true,
+        publicationDatetime: subDays(new Date(), 1).toISOString(),
+      }),
+    })
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Gérer la publication' })
+    )
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Mettre en pause l’offre' })
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+    const dialog = screen.getByRole('dialog', {
+      name: 'Êtes-vous sûr de vouloir désactiver votre offre ?',
+    })
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Annuler' })
+    )
+
+    expect(patchSpy).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Enregistrer' })).toHaveFocus()
   })
 
   it('should display an error message if the patch fails', async () => {

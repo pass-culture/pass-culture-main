@@ -26,8 +26,9 @@ import fullStockIcon from 'icons/full-stock.svg'
 import fullThreeDotsIcon from 'icons/full-three-dots.svg'
 import fullTrashIcon from 'icons/full-trash.svg'
 import strokeStarIcon from 'icons/stroke-star.svg'
-import strokeTrashIcon from 'icons/stroke-trash.svg'
+import { DeleteOfferDialog } from 'pages/IndividualOffers/common/DeleteOfferDialog'
 import { HeadlineOfferImageDialogs } from 'pages/IndividualOffers/common/HeadlineOfferImageDialogs'
+import { SoldOutHeadlineOfferDialog } from 'pages/IndividualOffers/common/SoldOutHeadlineOfferDialog'
 import type { IndividualOffersFilters } from 'pages/IndividualOffers/common/types'
 import { computeDeletionErrorMessage } from 'pages/IndividualOffers/utils/computeDeletionErrorMessage'
 import { computeDeletionSuccessMessage } from 'pages/IndividualOffers/utils/computeDeletionSuccessMessage'
@@ -69,6 +70,8 @@ export const IndividualActionsCells = ({
 
   const { mutate } = useSWRConfig()
   const [isConfirmDialogDeleteDraftOpen, setIsConfirmDialogDeleteDraftOpen] =
+    useState(false)
+  const [isSoldOutHeadlineDialogOpen, setIsSoldOutHeadlineDialogOpen] =
     useState(false)
 
   const [
@@ -130,6 +133,10 @@ export const IndividualActionsCells = ({
   }
 
   async function onClickAddHeadlineOffer() {
+    if (offer.status === OfferStatus.SOLD_OUT && !isHeadline) {
+      setIsSoldOutHeadlineDialogOpen(true)
+      return
+    }
     if (!shouldDisplayHeadlineAction) {
       snackBar.error(
         'Seules les offres au statut « Publié » peuvent être mises à la une.'
@@ -230,26 +237,11 @@ export const IndividualActionsCells = ({
           ]}
         />
       </div>
-      <SimpleModal
-        iconPath={strokeTrashIcon}
-        title={`Voulez-vous supprimer le brouillon : "${offer.name}" ?`}
+      <DeleteOfferDialog
         isOpen={isConfirmDialogDeleteDraftOpen}
         onClose={closeDeleteDraftDialog}
+        onConfirm={onConfirmDeleteDraftOffer}
         refToFocusOnClose={dropdownTriggerRef}
-        actionButtons={[
-          <Button
-            onClick={closeDeleteDraftDialog}
-            variant={ButtonVariant.SECONDARY}
-            color={ButtonColor.NEUTRAL}
-            label="Annuler"
-            key="cancel"
-          />,
-          <Button
-            onClick={onConfirmDeleteDraftOffer}
-            label="Supprimer ce brouillon"
-            key="confirm"
-          />,
-        ]}
       />
       <SimpleModal
         iconPath={strokeStarIcon}
@@ -276,6 +268,12 @@ export const IndividualActionsCells = ({
         offerId={offer.id}
         isFirstDialogOpen={isDialogForHeadlineOfferWithoutImageOpen}
         setIsFirstDialogOpen={setIsDialogForHeadlineOfferWithoutImageOpen}
+        refToFocusOnClose={headlineButtonTriggerRef}
+      />
+      <SoldOutHeadlineOfferDialog
+        isOpen={isSoldOutHeadlineDialogOpen}
+        onClose={() => setIsSoldOutHeadlineDialogOpen(false)}
+        stockLink={editionStockLink}
         refToFocusOnClose={headlineButtonTriggerRef}
       />
     </>

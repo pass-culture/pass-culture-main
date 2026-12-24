@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HeadlineOfferContextProvider } from 'commons/context/HeadlineOfferContext/HeadlineOfferContext'
 import {
@@ -271,6 +271,27 @@ describe('getIndividualOfferColumns', () => {
     expect(columns.map((column) => column.id)).not.toContain('actions')
   })
 
+  it('should confirm before deleting a draft from the old list', async () => {
+    const deleteOffer = vi.spyOn(api, 'deleteDraftOffers').mockResolvedValue()
+    const user = userEvent.setup()
+    renderTableWithOffer({ ...baseOffer, status: OfferStatus.DRAFT })
+
+    await user.click(screen.getByRole('button', { name: 'Voir les actions' }))
+    await user.click(
+      screen.getByRole('menuitem', { name: 'Supprimer l’offre' })
+    )
+    expect(
+      screen.getByRole('dialog', {
+        name: 'Êtes-vous sûr de vouloir supprimer votre offre ?',
+      })
+    ).toBeInTheDocument()
+    expect(deleteOffer).not.toHaveBeenCalled()
+    await user.click(
+      screen.getByRole('button', { name: 'Supprimer cette offre' })
+    )
+    expect(deleteOffer).toHaveBeenCalledWith({ body: { ids: [baseOffer.id] } })
+  })
+
   describe('Headline actions', () => {
     const snackBarSuccess = vi.fn()
     const snackBarError = vi.fn()
@@ -307,6 +328,40 @@ describe('getIndividualOfferColumns', () => {
       await userEvent.click(screen.getByLabelText('Mettre à la une'))
       expect(upsertMock).toHaveBeenCalled()
     })
+
+    it.each([
+      [false, '/offre/individuelle/123/edition/tarifs'],
+      [true, '/offre/individuelle/123/edition/horaires'],
+    ])(
+      'should show the stock dialog for a sold-out offer (isEvent: %s)',
+      async (isEvent, stockLink) => {
+        const upsertHeadlineOffer = vi.spyOn(api, 'upsertHeadlineOffer')
+        const user = userEvent.setup()
+        const { router } = renderTableWithOffer({
+          ...baseOffer,
+          status: OfferStatus.SOLD_OUT,
+          isEvent,
+        })
+
+        await user.click(
+          screen.getByRole('button', { name: 'Mettre à la une' })
+        )
+
+        const dialog = screen.getByRole('dialog', {
+          name: 'Ajoutez du stock pour mettre votre offre à la une',
+        })
+        const link = within(dialog).getByRole('link', {
+          name: 'Ajouter du stock',
+        })
+        expect(link).toHaveAttribute('href', stockLink)
+        expect(upsertHeadlineOffer).not.toHaveBeenCalled()
+        expect(snackBarError).not.toHaveBeenCalled()
+
+        await user.click(link)
+        expect(router.state.location.pathname).toBe(stockLink)
+        expect(upsertHeadlineOffer).not.toHaveBeenCalled()
+      }
+    )
 
     it('should show the right label for the headline button', async () => {
       const deleteMock = vi.fn()

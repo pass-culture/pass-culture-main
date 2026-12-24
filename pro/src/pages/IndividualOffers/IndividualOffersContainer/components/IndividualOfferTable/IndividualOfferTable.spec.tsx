@@ -58,7 +58,7 @@ describe('IndividualOfferTable', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
-  it('appends cursor results and stops when the response has no next cursor', async () => {
+  it('should append cursor results and stop when the response has no next cursor', async () => {
     const doApiCall = vi
       .fn<(cursor: string | null) => Promise<ListThingOffersResponseModel>>()
       .mockResolvedValueOnce(
@@ -93,7 +93,104 @@ describe('IndividualOfferTable', () => {
     expect(doApiCall).toHaveBeenNthCalledWith(2, 'next-page')
   })
 
-  it('does not render a table when there are no offers', async () => {
+  it('should reload the first page after deactivating an offer from a later page', async () => {
+    let deactivated = false
+    vi.spyOn(api, 'patchOffersActiveStatus').mockImplementation(() => {
+      deactivated = true
+      return Promise.resolve()
+    })
+    const doApiCall = vi.fn(async (cursor: string | null) =>
+      listThingOffersResponseModel({
+        offers: cursor
+          ? [thingOfferResponseModel({ id: 2, name: 'Second offer' })]
+          : [thingOfferResponseModel({ id: 1, name: 'First offer' })],
+        nextCursor: cursor || deactivated ? null : 'next-page',
+      })
+    )
+    const user = userEvent.setup()
+    renderTable(doApiCall, OfferStatus.ACTIVE)
+
+    await screen.findByRole('link', { name: 'First offer' })
+    await user.click(screen.getByRole('button', { name: 'Voir plus' }))
+    await screen.findByRole('link', { name: 'Second offer' })
+    await user.click(
+      screen.getAllByRole('button', { name: 'Voir les actions' })[1]
+    )
+    await user.click(
+      screen.getByRole('menuitem', { name: 'Désactiver l’offre' })
+    )
+    await user.click(screen.getByRole('button', { name: 'Désactiver l’offre' }))
+
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('link', { name: 'Second offer' })
+      ).not.toBeInTheDocument()
+      expect(
+        screen.getByRole('link', { name: 'First offer' })
+      ).toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: 'Voir plus' })
+      ).not.toBeInTheDocument()
+    })
+    expect(doApiCall).toHaveBeenLastCalledWith(null)
+  })
+
+  it('should reload the first page after deleting a draft from a later page', async () => {
+    let deleted = false
+    const deleteDraft = vi
+      .spyOn(api, 'deleteDraftOffers')
+      .mockImplementation(() => {
+        deleted = true
+        return Promise.resolve()
+      })
+    const doApiCall = vi.fn(async (cursor: string | null) =>
+      listThingOffersResponseModel({
+        offers: cursor
+          ? [thingOfferResponseModel({ id: 2, name: 'Second offer' })]
+          : [thingOfferResponseModel({ id: 1, name: 'First offer' })],
+        nextCursor: cursor || deleted ? null : 'next-page',
+      })
+    )
+    const user = userEvent.setup()
+    renderTable(doApiCall, OfferStatus.DRAFT)
+
+    await screen.findByRole('link', { name: 'First offer' })
+    await user.click(screen.getByRole('button', { name: 'Voir plus' }))
+    await screen.findByRole('link', { name: 'Second offer' })
+    await user.click(
+      screen.getAllByRole('button', { name: 'Voir les actions' })[1]
+    )
+    await user.click(
+      screen.getByRole('menuitem', { name: 'Supprimer l’offre' })
+    )
+    await user.click(screen.getByRole('button', { name: 'Annuler' }))
+    expect(deleteDraft).not.toHaveBeenCalled()
+    await user.click(
+      screen.getAllByRole('button', { name: 'Voir les actions' })[1]
+    )
+    await user.click(
+      screen.getByRole('menuitem', { name: 'Supprimer l’offre' })
+    )
+    await user.click(
+      screen.getByRole('button', { name: 'Supprimer cette offre' })
+    )
+
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('link', { name: 'Second offer' })
+      ).not.toBeInTheDocument()
+      expect(
+        screen.getByRole('link', { name: 'First offer' })
+      ).toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: 'Voir plus' })
+      ).not.toBeInTheDocument()
+    })
+    expect(deleteDraft).toHaveBeenCalledWith({ body: { ids: [2] } })
+    expect(doApiCall).toHaveBeenLastCalledWith(null)
+  })
+
+  it('should not render a table when there are no offers', async () => {
     const doApiCall = vi.fn().mockResolvedValueOnce(
       listThingOffersResponseModel({
         offers: [],
@@ -121,7 +218,7 @@ describe('TypedOffersTables', () => {
     totalIsCapped: false,
   }
   describe('ArchivedOffersTables', () => {
-    it('queries all archived sub-statuses and shows the empty message', async () => {
+    it('should query all archived sub-statuses and show the empty message', async () => {
       const listOffers = vi
         .spyOn(api, 'listThingOffers')
         .mockResolvedValue(emptyResponse)
@@ -172,7 +269,7 @@ describe('TypedOffersTables', () => {
   describe('PendingOffersTables', () => {
     afterEach(() => vi.restoreAllMocks())
 
-    it('queries event offers by pending sub-status and shows the empty message', async () => {
+    it('should query event offers by pending sub-status and show the empty message', async () => {
       const listOffers = vi
         .spyOn(api, 'listEventOffers')
         .mockResolvedValue(emptyResponse)
@@ -227,7 +324,7 @@ describe('TypedOffersTables', () => {
   describe('PublishedOffersTables', () => {
     afterEach(() => vi.restoreAllMocks())
 
-    it('queries thing offers by published sub-status and shows the empty message', async () => {
+    it('should query thing offers by published sub-status and show the empty message', async () => {
       const listOffers = vi
         .spyOn(api, 'listThingOffers')
         .mockResolvedValue(emptyResponse)

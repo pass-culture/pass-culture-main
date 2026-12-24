@@ -15,6 +15,7 @@ import { ButtonColor, ButtonVariant } from 'design-system/Button/types'
 import fullHideIcon from 'icons/full-hide.svg'
 import fullTrashIcon from 'icons/full-trash.svg'
 import fullValidateIcon from 'icons/full-validate.svg'
+import { DeleteOfferDialog } from 'pages/IndividualOffers/common/DeleteOfferDialog'
 import type { IndividualOffersFilters } from 'pages/IndividualOffers/common/types'
 import { computeDeletionErrorMessage } from 'pages/IndividualOffers/utils/computeDeletionErrorMessage'
 import { computeDeletionSuccessMessage } from 'pages/IndividualOffers/utils/computeDeletionSuccessMessage'
@@ -27,7 +28,6 @@ import {
   OfferStatus,
   type PatchAllOffersActiveStatusBodyModel,
 } from 'apiClient/v1'
-import { DeleteConfirmDialog } from './components/DeleteConfirmDialog'
 import { IndividualDeactivationConfirmDialog } from './components/IndividualDeactivationConfirmDialog'
 
 export type IndividualOffersActionsBarProps = {
@@ -148,7 +148,7 @@ export const IndividualOffersActionsBar = ({
   const { mutate } = useSWRConfig()
 
   const deleteButtonRef = useRef<HTMLButtonElement>(null)
-  const dactivateButtonRef = useRef<HTMLButtonElement>(null)
+  const deactivateButtonRef = useRef<HTMLButtonElement>(null)
 
   const snackBar = useSnackBar()
   const [isDeactivationDialogOpen, setIsDeactivationDialogOpen] =
@@ -159,6 +159,14 @@ export const IndividualOffersActionsBar = ({
     finalSearchFilters,
     selectedVenueId: selectedPartnerVenue.id,
   })
+  const deactivatableOffers = selectedOffers.filter((offer) =>
+    [OfferStatus.ACTIVE, OfferStatus.SOLD_OUT, OfferStatus.EXPIRED].includes(
+      offer.status
+    )
+  )
+  const selectedDraftOffers = selectedOffers.filter(
+    (offer) => offer.status === OfferStatus.DRAFT
+  )
 
   const handleClose = () => {
     clearSelectedOffers()
@@ -168,15 +176,12 @@ export const IndividualOffersActionsBar = ({
     await updateIndividualOffersStatus(
       isActivating,
       areAllOffersSelected,
-      selectedOffers
-        .filter((offer) =>
-          isActivating
-            ? offer.status === OfferStatus.INACTIVE
-            : offer.status === OfferStatus.ACTIVE ||
-              offer.status === OfferStatus.SOLD_OUT ||
-              offer.status === OfferStatus.EXPIRED
-        )
-        .map((offer) => offer.id),
+      (isActivating
+        ? selectedOffers.filter(
+            (offer) => offer.status === OfferStatus.INACTIVE
+          )
+        : deactivatableOffers
+      ).map((offer) => offer.id),
       snackBar,
       apiFilters,
       searchButtonId
@@ -198,22 +203,29 @@ export const IndividualOffersActionsBar = ({
     try {
       await api.deleteDraftOffers({
         body: {
-          ids: selectedOffers.map((offer) => offer.id),
+          ids: selectedDraftOffers.map((offer) => offer.id),
         },
       })
-      setIsDeleteDialogOpen(false)
-      snackBar.success(
-        computeDeletionSuccessMessage(
-          selectedOffers.filter((o) => o.status === OfferStatus.DRAFT).length
-        ),
-        searchButtonId
-      )
-      await mutate([GET_OFFERS_QUERY_KEY, apiFilters])
-      clearSelectedOffers()
     } catch {
       setIsDeleteDialogOpen(false)
       snackBar.error(
-        computeDeletionErrorMessage(selectedOffers.length),
+        computeDeletionErrorMessage(selectedDraftOffers.length),
+        searchButtonId
+      )
+      return
+    }
+
+    setIsDeleteDialogOpen(false)
+    snackBar.success(
+      computeDeletionSuccessMessage(selectedDraftOffers.length),
+      searchButtonId
+    )
+    clearSelectedOffers()
+    try {
+      await mutate([GET_OFFERS_QUERY_KEY, apiFilters])
+    } catch {
+      snackBar.error(
+        'La suppression a réussi, mais la liste n’a pas pu être actualisée.',
         searchButtonId
       )
     }
@@ -242,7 +254,7 @@ export const IndividualOffersActionsBar = ({
               onClick={() => setIsDeactivationDialogOpen(true)}
               icon={fullHideIcon}
               variant={ButtonVariant.SECONDARY}
-              ref={dactivateButtonRef}
+              ref={deactivateButtonRef}
               label="Mettre en pause"
             />
           )}
@@ -268,27 +280,23 @@ export const IndividualOffersActionsBar = ({
 
       <IndividualDeactivationConfirmDialog
         areAllOffersSelected={areAllOffersSelected}
-        nbSelectedOffers={
-          selectedOffers.filter(
-            (offer) =>
-              offer.status === OfferStatus.ACTIVE ||
-              offer.status === OfferStatus.SOLD_OUT ||
-              offer.status === OfferStatus.EXPIRED
-          ).length
+        isSingleOffer={
+          deactivatableOffers.length === 1 &&
+          (!areAllOffersSelected ||
+            selectedOffers.length <= MAX_OFFERS_TO_DISPLAY)
         }
         onConfirm={handleDeactivateOffers}
         onCancel={() => setIsDeactivationDialogOpen(false)}
         isDialogOpen={isDeactivationDialogOpen}
+        refToFocusOnClose={deactivateButtonRef}
       />
 
-      <DeleteConfirmDialog
-        nbSelectedOffers={
-          selectedOffers.filter((offer) => offer.status === OfferStatus.DRAFT)
-            .length
-        }
+      <DeleteOfferDialog
+        offerCount={selectedDraftOffers.length}
         onConfirm={handleDelete}
-        onCancel={() => setIsDeleteDialogOpen(false)}
-        isDialogOpen={isDeleteDialogOpen}
+        onClose={() => setIsDeleteDialogOpen(false)}
+        isOpen={isDeleteDialogOpen}
+        refToFocusOnClose={deleteButtonRef}
       />
     </>
   )
