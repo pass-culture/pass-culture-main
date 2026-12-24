@@ -150,6 +150,10 @@ class PdfError(Exception):
     pass
 
 
+class FileNameError(Exception):
+    pass
+
+
 class UploadEligibiliyDocumentsPayload(HttpBodyModel):
     venueId: int
     files: typing.Annotated[list[BaseFile], ArgsAsListBeforeValidator] = pydantic.Field(min_length=1)
@@ -242,31 +246,13 @@ class UploadEligibiliyDocumentsPayload(HttpBodyModel):
                 doc_result.file_errors.append(FileError(index=i, error="Le fichier est trop volumineux"))
                 continue
 
-            # sanitize file name and check the extension and mimetype
-            if not file.filename:
-                doc_result.file_errors.append(FileError(index=i, error="Le nom du fichier ne peut pas être vide"))
-                continue
-
-            sanitized_file_name = secure_filename(file.filename)
-            if len(sanitized_file_name) > MAX_VENUE_ELIGIBILITY_FILE_NAME_LENGTH:
-                doc_result.file_errors.append(
-                    FileError(
-                        index=i,
-                        error=f"Le nom du fichier doit faire au maximum {MAX_VENUE_ELIGIBILITY_FILE_NAME_LENGTH} caractères",
-                    )
+            # check and sanitize file name
+            try:
+                sanitized_file_name, file_ext = self._check_file_name(
+                    file_name=file.filename, mimetype=file.mimetype, allowed_extensions=constraints.allowed_extensions
                 )
-                continue
-
-            file_ext = os.path.splitext(sanitized_file_name)[-1]
-            if file_ext not in constraints.allowed_extensions:
-                doc_result.file_errors.append(FileError(index=i, error="L'extension du fichier n'est pas autorisée"))
-                continue
-
-            expected_mime_type = MIME_TYPE_BY_EXTENSION[file_ext]
-            if expected_mime_type != file.mimetype:
-                doc_result.file_errors.append(
-                    FileError(index=i, error="L'extension du fichier ne correspond pas au mimetype")
-                )
+            except FileNameError as e:
+                doc_result.file_errors.append(FileError(index=i, error=str(e)))
                 continue
 
             # check file content
@@ -308,7 +294,33 @@ class UploadEligibiliyDocumentsPayload(HttpBodyModel):
 
         return doc_result
 
-    def _check_pdf(self, file_content: bytes) -> BytesIO:
+    @staticmethod
+    def _check_file_name(file_name: str | None, mimetype: str, allowed_extensions: frozenset[str]) -> tuple[str, str]:
+        if not file_name:
+            raise FileNameError("Le nom du fichier ne peut pas être vide")
+
+        invalid_chars = ("/", "\\", "..")
+        if any(char in file_name for char in invalid_chars) or file_name.startswith("."):
+            raise FileNameError("Le nom du fichier contient des caractères invalides")
+
+        sanitized_file_name = secure_filename(file_name)
+        if len(sanitized_file_name) > MAX_VENUE_ELIGIBILITY_FILE_NAME_LENGTH:
+            raise FileNameError(
+                f"Le nom du fichier doit faire au maximum {MAX_VENUE_ELIGIBILITY_FILE_NAME_LENGTH} caractères"
+            )
+
+        file_ext = os.path.splitext(sanitized_file_name)[-1]
+        if file_ext not in allowed_extensions:
+            raise FileNameError("L'extension du fichier n'est pas autorisée")
+
+        expected_mime_type = MIME_TYPE_BY_EXTENSION[file_ext]
+        if expected_mime_type != mimetype:
+            raise FileNameError("L'extension du fichier ne correspond pas au mimetype")
+
+        return sanitized_file_name, file_ext
+
+    @staticmethod
+    def _check_pdf(file_content: bytes) -> BytesIO:
         try:
             reader = pypdf.PdfReader(BytesIO(file_content))
         except PyPdfError:
