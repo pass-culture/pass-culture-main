@@ -84,7 +84,7 @@ dependencies = [
   "time-machine==3.6.0",
   "transitions ==0.9.3",
   "tzdata==2026.6",
-  "urllib3==2.8.0",
+  "urllib3==2.8.1",
   "weasyprint==70.0",
   "werkzeug==3.1.9",
   "wtforms==3.3.2",
