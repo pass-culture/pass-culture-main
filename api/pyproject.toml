@@ -16,7 +16,7 @@ dependencies = [
   "bcrypt==5.1.0",
   "beautifulsoup4==4.15.0",
   "boto3==1.44.5",
-  "brevo-python==5.1.0",
+  "brevo-python==5.2.0",
   "celery[redis] ==5.7.0",
   "certifi==2026.11.20",
   "click==8.5.1",

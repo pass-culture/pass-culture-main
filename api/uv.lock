@@ -365,7 +365,7 @@ wheels = [
 
 [[package]]
 name = "brevo-python"
-version = "5.1.0"
+version = "5.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "httpx" },
@@ -373,9 +373,9 @@ dependencies = [
     { name = "pydantic-core" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c1/c6/d12adf1cff3f9a0e1c2fd40418c597a7b0b7e5cf55a0302e07dab5c598f8/brevo_python-5.1.0.tar.gz", hash = "sha256:2dfafc749fe2ff7122355ea3c3f13879442f50a7b44f997769c2d90e1c462298", size = 527064, upload-time = "2026-10-13T16:51:57.611Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/dd/f2/7a466457c7711a941ba8c8e1c958133c78a4be44f944a0992242f00cfc91/brevo_python-5.2.0.tar.gz", hash = "sha256:ceef49a5b19945363dd84e07e09d93081df5e45c68c75e59883d45b2a9c887a0", size = 642303, upload-time = "2026-12-14T11:06:36.639Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/17/93/18e0473d18e814afb8f91c9598e041b44813305b12a410fd487b523fdc3a/brevo_python-5.1.0-py3-none-any.whl", hash = "sha256:f52dba6ca8d784ff2b6250ff8dacfc58fe55143158bf97f5df3cada5d36507b3", size = 1013953, upload-time = "2026-10-13T16:51:56.087Z" },
+    { url = "https://files.pythonhosted.org/packages/7f/91/472e77a697ed941ad7450f33650489476227aa56b407407cfb2daa67b616/brevo_python-5.2.0-py3-none-any.whl", hash = "sha256:b07e3d76cc666eecd7434b0bf146ea24f776c5f0687783d98099f2a01ace6f21", size = 1225334, upload-time = "2026-12-14T11:06:35.352Z" },
 ]
 
 [[package]]
@@ -2110,7 +2110,7 @@ requires-dist = [
     { name = "bcrypt", specifier = "==5.1.0" },
     { name = "beautifulsoup4", specifier = "==4.15.0" },
     { name = "boto3", specifier = "==1.44.5" },
-    { name = "brevo-python", specifier = "==5.1.0" },
+    { name = "brevo-python", specifier = "==5.2.0" },
     { name = "celery", extras = ["redis"], specifier = "==5.7.0" },
     { name = "certifi", specifier = "==2026.11.20" },
     { name = "click", specifier = "==8.5.1" },
