@@ -38,7 +38,7 @@ describe('<IndividualOffersLine />', () => {
     expect(screen.getByTestId('thumb-icon')).toBeVisible()
     expect(screen.getByText(offer.name)).toBeVisible()
     expect(screen.getByText('Le 01/02/2026 11:00')).toBeVisible()
-    expect(screen.getByText('publiée')).toBeVisible()
+    expect(screen.getByText('Publiée')).toBeVisible()
     expect(screen.getByRole('link', { name: "Voir l'offre" })).toBeVisible()
     expect(screen.getByText('IndividualOffersTag')).toBeVisible()
   })

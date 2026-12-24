@@ -80,7 +80,7 @@ describe('OfferStatusCell', () => {
       }),
     })
 
-    expect(screen.getByText('publiée')).toBeInTheDocument()
+    expect(screen.getByText('Publiée')).toBeInTheDocument()
   })
 
   it('should show the status if the offer was published in the past', () => {
@@ -92,6 +92,6 @@ describe('OfferStatusCell', () => {
       }),
     })
 
-    expect(screen.getByText('publiée')).toBeInTheDocument()
+    expect(screen.getByText('Publiée')).toBeInTheDocument()
   })
 })

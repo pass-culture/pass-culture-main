@@ -43,17 +43,17 @@ describe('IndividualBookingsStatusCell', () => {
 
     renderIndividualBookingStatusCell(props)
 
-    const title = screen.getByText('validée', { selector: 'p' })
+    const title = screen.getByText('Validée', { selector: 'p' })
     expect(title).toBeInTheDocument()
   })
 
   it.each([
-    [BookingRecapStatus.BOOKED, 'réservée'],
-    [BookingRecapStatus.VALIDATED, 'validée'],
-    [BookingRecapStatus.CANCELLED, 'annulée'],
-    [BookingRecapStatus.REIMBURSED, 'remboursée'],
-    [BookingRecapStatus.CONFIRMED, 'confirmée'],
-    [BookingRecapStatus.PENDING_REIMBURSEMENT, 'en attente de remboursement'],
+    [BookingRecapStatus.BOOKED, 'Réservée'],
+    [BookingRecapStatus.VALIDATED, 'Validée'],
+    [BookingRecapStatus.CANCELLED, 'Annulée'],
+    [BookingRecapStatus.REIMBURSED, 'Remboursée'],
+    [BookingRecapStatus.CONFIRMED, 'Confirmée'],
+    [BookingRecapStatus.PENDING_REIMBURSEMENT, 'En attente de remboursement'],
   ])('should display the right status', (bookingStatus, expectedLabel) => {
     const props = {
       booking: bookingRecapFactory({

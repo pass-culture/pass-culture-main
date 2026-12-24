@@ -45,7 +45,7 @@ describe('<CollectiveOffersBookableLine />', () => {
       screen.getByText(`Prévu le ${expectedDisplayedDate} - 105 participants`)
     ).toBeVisible()
     expect(screen.getByRole('link', { name: "Voir l'offre" })).toBeVisible()
-    expect(screen.getByText('réservée')).toBeVisible()
+    expect(screen.getByText('Réservée')).toBeVisible()
     expect(screen.getByText('Dans 11 jours')).toBeVisible()
   })
 
@@ -73,7 +73,7 @@ describe('<CollectiveOffersBookableLine />', () => {
     expect(
       screen.getByRole('link', { name: 'Modifier la date limite' })
     ).toBeVisible()
-    expect(screen.getByText('publiée')).toBeVisible()
+    expect(screen.getByText('Publiée')).toBeVisible()
     expect(screen.getByText('Expire dans 3 jours')).toBeVisible()
   })
 

@@ -135,7 +135,7 @@ test.describe('Adage confirmation', () => {
         `100€30 participants`,
         'DE LA TOUR',
         'À déterminer',
-        'préréservée',
+        'Préréservée',
       ],
     ]
 
@@ -206,7 +206,7 @@ test.describe('Adage confirmation', () => {
         `100€30 participants`,
         'DE LA TOUR',
         'À déterminer',
-        'réservée',
+        'Réservée',
       ],
     ]
 
@@ -248,7 +248,7 @@ test.describe('Adage confirmation', () => {
     expect(emailResponse3.To).toBe(EMAIL1)
     expect(emailResponse3.Bcc).toBe(EMAIL2)
 
-    await expect(page.getByText('annulée')).toBeVisible()
+    await expect(page.getByText('Annulée')).toBeVisible()
 
     expectedResults = [
       BOOKABLE_OFFERS_COLUMNS,
@@ -259,7 +259,7 @@ test.describe('Adage confirmation', () => {
         `100€30 participants`,
         'DE LA TOUR',
         'À déterminer',
-        'annulée',
+        'Annulée',
       ],
     ]
 

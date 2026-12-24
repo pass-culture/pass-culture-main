@@ -106,7 +106,7 @@ describe('OfferNameCell', () => {
       offerLink: '#',
     })
 
-    expect(screen.getByText('mon temps fort')).toBeInTheDocument()
+    expect(screen.getByText('Mon temps fort')).toBeInTheDocument()
     expect(screen.getByText('Offre nom')).toBeInTheDocument()
   })
 

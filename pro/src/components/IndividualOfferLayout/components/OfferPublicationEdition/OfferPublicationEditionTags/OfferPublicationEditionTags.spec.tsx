@@ -29,7 +29,7 @@ describe('OfferPublicationEditionTags', () => {
       }),
     })
 
-    expect(screen.getByText('désactivée')).toBeInTheDocument()
+    expect(screen.getByText('Désactivée')).toBeInTheDocument()
   })
 
   it('should render the "publiée" tag if the offer is active', () => {
@@ -39,7 +39,7 @@ describe('OfferPublicationEditionTags', () => {
       }),
     })
 
-    expect(screen.getByText('publiée')).toBeInTheDocument()
+    expect(screen.getByText('Publiée')).toBeInTheDocument()
   })
 
   it('should render the "publiée" tag if the offer is published', () => {
@@ -49,7 +49,7 @@ describe('OfferPublicationEditionTags', () => {
       }),
     })
 
-    expect(screen.getByText('publiée')).toBeInTheDocument()
+    expect(screen.getByText('Publiée')).toBeInTheDocument()
   })
 
   it('should render the publication date tag if the offer is scheduled', () => {

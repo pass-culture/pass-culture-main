@@ -14,47 +14,47 @@ describe('CollectiveStatusLabel', () => {
   const testCases: TestCaseProps[] = [
     {
       displayedStatus: CollectiveOfferDisplayedStatus.UNDER_REVIEW,
-      expectedLabel: 'en instruction',
+      expectedLabel: 'En instruction',
     },
     {
       displayedStatus: CollectiveOfferDisplayedStatus.REJECTED,
-      expectedLabel: 'non conforme',
+      expectedLabel: 'Non conforme',
     },
     {
       displayedStatus: CollectiveOfferDisplayedStatus.HIDDEN,
-      expectedLabel: 'en pause',
+      expectedLabel: 'En pause',
     },
     {
       displayedStatus: CollectiveOfferDisplayedStatus.PUBLISHED,
-      expectedLabel: 'publiée',
+      expectedLabel: 'Publiée',
     },
     {
       displayedStatus: CollectiveOfferDisplayedStatus.PREBOOKED,
-      expectedLabel: 'préréservée',
+      expectedLabel: 'Préréservée',
     },
     {
       displayedStatus: CollectiveOfferDisplayedStatus.BOOKED,
-      expectedLabel: 'réservée',
+      expectedLabel: 'Réservée',
     },
     {
       displayedStatus: CollectiveOfferDisplayedStatus.EXPIRED,
-      expectedLabel: 'expirée',
+      expectedLabel: 'Expirée',
     },
     {
       displayedStatus: CollectiveOfferDisplayedStatus.ARCHIVED,
-      expectedLabel: 'archivée',
+      expectedLabel: 'Archivée',
     },
     {
       displayedStatus: CollectiveOfferDisplayedStatus.DRAFT,
-      expectedLabel: 'brouillon',
+      expectedLabel: 'Brouillon',
     },
     {
       displayedStatus: CollectiveOfferDisplayedStatus.ENDED,
-      expectedLabel: 'terminée',
+      expectedLabel: 'Terminée',
     },
     {
       displayedStatus: CollectiveOfferDisplayedStatus.REIMBURSED,
-      expectedLabel: 'remboursée',
+      expectedLabel: 'Remboursée',
     },
   ]
 

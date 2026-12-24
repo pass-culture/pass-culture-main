@@ -34,7 +34,7 @@ test.describe('Search individual offers', () => {
 
     const expectedResults = [
       ['', 'Titre', 'Localisation', 'Stocks', 'Status'],
-      ['', offerName1.name, `${venue.fullAddress}`, '1 000', 'publiée'],
+      ['', offerName1.name, `${venue.fullAddress}`, '1 000', 'Publiée'],
     ]
 
     await expectIndividualOffersOrBookingsAreFound(page, expectedResults)
@@ -62,7 +62,7 @@ test.describe('Search individual offers', () => {
 
     const expectedResults = [
       ['', 'Titre', 'Localisation', 'Stocks', 'Status'],
-      ['', offerName2.name + ean, `${venue.fullAddress}`, '1 000', 'publiée'],
+      ['', offerName2.name + ean, `${venue.fullAddress}`, '1 000', 'Publiée'],
     ]
 
     await expectIndividualOffersOrBookingsAreFound(page, expectedResults)
@@ -98,7 +98,7 @@ test.describe('Search individual offers', () => {
 
     const expectedResults = [
       ['', 'Titre', 'Localisation', 'Stocks', 'Status'],
-      ['', offerName3.name, `${venue.fullAddress}`, '1 000', 'publiée'],
+      ['', offerName3.name, `${venue.fullAddress}`, '1 000', 'Publiée'],
     ]
 
     await expectIndividualOffersOrBookingsAreFound(page, expectedResults)
@@ -140,12 +140,12 @@ test.describe('Search individual offers', () => {
 
     const expectedResults = [
       ['', 'Titre', 'Localisation', 'Stocks', 'Status'],
-      ['', offerName6.name, `${venue.fullAddress}`, '1 000', 'publiée'],
-      ['', offerName5.name, `${venue.fullAddress}`, '1 000', 'publiée'],
-      ['', offerName4.name, `${venue.fullAddress}`, '1 000', 'publiée'],
-      ['', offerName3.name, `${venue.fullAddress}`, '1 000', 'publiée'],
-      ['', offerName2.name, `${venue.fullAddress}`, '1 000', 'publiée'],
-      ['', offerName1.name, `${venue.fullAddress}`, '1 000', 'publiée'],
+      ['', offerName6.name, `${venue.fullAddress}`, '1 000', 'Publiée'],
+      ['', offerName5.name, `${venue.fullAddress}`, '1 000', 'Publiée'],
+      ['', offerName4.name, `${venue.fullAddress}`, '1 000', 'Publiée'],
+      ['', offerName3.name, `${venue.fullAddress}`, '1 000', 'Publiée'],
+      ['', offerName2.name, `${venue.fullAddress}`, '1 000', 'Publiée'],
+      ['', offerName1.name, `${venue.fullAddress}`, '1 000', 'Publiée'],
     ]
 
     await expectIndividualOffersOrBookingsAreFound(page, expectedResults)
@@ -176,7 +176,7 @@ test.describe('Search individual offers', () => {
 
     const expectedResults = [
       ['', 'Titre', 'Localisation', 'Stocks', 'Status'],
-      ['', offerName4.name, `${venue.fullAddress}`, '1 000', 'publiée'],
+      ['', offerName4.name, `${venue.fullAddress}`, '1 000', 'Publiée'],
     ]
 
     await expectIndividualOffersOrBookingsAreFound(page, expectedResults)
@@ -215,13 +215,13 @@ test.describe('Search individual offers', () => {
 
     const expectedResults = [
       ['', 'Titre', 'Localisation', 'Stocks', 'Status'],
-      ['', offerName7.name, `${venue.fullAddress}`, '0', 'épuisée'],
-      ['', offerName6.name, `${venue.fullAddress}`, '1 000', 'publiée'],
-      ['', offerName5.name, `${venue.fullAddress}`, '1 000', 'publiée'],
-      ['', offerName4.name, `${venue.fullAddress}`, '1 000', 'publiée'],
-      ['', offerName3.name, `${venue.fullAddress}`, '1 000', 'publiée'],
-      ['', offerName2.name, `${venue.fullAddress}`, '1 000', 'publiée'],
-      ['', offerName1.name, `${venue.fullAddress}`, '1 000', 'publiée'],
+      ['', offerName7.name, `${venue.fullAddress}`, '0', 'Épuisée'],
+      ['', offerName6.name, `${venue.fullAddress}`, '1 000', 'Publiée'],
+      ['', offerName5.name, `${venue.fullAddress}`, '1 000', 'Publiée'],
+      ['', offerName4.name, `${venue.fullAddress}`, '1 000', 'Publiée'],
+      ['', offerName3.name, `${venue.fullAddress}`, '1 000', 'Publiée'],
+      ['', offerName2.name, `${venue.fullAddress}`, '1 000', 'Publiée'],
+      ['', offerName1.name, `${venue.fullAddress}`, '1 000', 'Publiée'],
     ]
 
     await expectIndividualOffersOrBookingsAreFound(page, expectedResults)
@@ -278,8 +278,8 @@ test.describe('Search individual offers', () => {
 
     const expectedResults = [
       ['', 'Titre', 'Localisation', 'Stocks', 'Status'],
-      ['', offerName6.name, `${venue.fullAddress}`, '1 000', 'publiée'],
-      ['', offerName5.name, `${venue.fullAddress}`, '1 000', 'publiée'],
+      ['', offerName6.name, `${venue.fullAddress}`, '1 000', 'Publiée'],
+      ['', offerName5.name, `${venue.fullAddress}`, '1 000', 'Publiée'],
     ]
 
     await expectIndividualOffersOrBookingsAreFound(page, expectedResults)
@@ -312,13 +312,13 @@ test.describe('Search individual offers', () => {
 
     const expectedResults2 = [
       ['', 'Titre', 'Localisation', 'Stocks', 'Status'],
-      ['', offerName7.name, `${venue.fullAddress}`, '0', 'épuisée'],
-      ['', offerName6.name, `${venue.fullAddress}`, '1 000', 'publiée'],
-      ['', offerName5.name, `${venue.fullAddress}`, '1 000', 'publiée'],
-      ['', offerName4.name, `${venue.fullAddress}`, '1 000', 'publiée'],
-      ['', offerName3.name, `${venue.fullAddress}`, '1 000', 'publiée'],
-      ['', offerName2.name, `${venue.fullAddress}`, '1 000', 'publiée'],
-      ['', offerName1.name, `${venue.fullAddress}`, '1 000', 'publiée'],
+      ['', offerName7.name, `${venue.fullAddress}`, '0', 'Épuisée'],
+      ['', offerName6.name, `${venue.fullAddress}`, '1 000', 'Publiée'],
+      ['', offerName5.name, `${venue.fullAddress}`, '1 000', 'Publiée'],
+      ['', offerName4.name, `${venue.fullAddress}`, '1 000', 'Publiée'],
+      ['', offerName3.name, `${venue.fullAddress}`, '1 000', 'Publiée'],
+      ['', offerName2.name, `${venue.fullAddress}`, '1 000', 'Publiée'],
+      ['', offerName1.name, `${venue.fullAddress}`, '1 000', 'Publiée'],
     ]
 
     await expectIndividualOffersOrBookingsAreFound(page, expectedResults2)

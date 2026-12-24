@@ -46,11 +46,11 @@ describe('AdageOfferDetailsSection', () => {
         domains: [
           {
             id: 1,
-            name: 'test domain 1',
+            name: 'Test domain 1',
           },
           {
             id: 2,
-            name: 'test domain 2',
+            name: 'Test domain 2',
           },
         ],
       },
@@ -59,8 +59,8 @@ describe('AdageOfferDetailsSection', () => {
     expect(
       screen.getByRole('heading', { name: 'Domaines artistiques' })
     ).toBeInTheDocument()
-    expect(screen.getByText('test domain 1')).toBeInTheDocument()
-    expect(screen.getByText('test domain 2')).toBeInTheDocument()
+    expect(screen.getByText('Test domain 1')).toBeInTheDocument()
+    expect(screen.getByText('Test domain 2')).toBeInTheDocument()
   })
 
   it('should not display the domains section if the offer has no domains', () => {
