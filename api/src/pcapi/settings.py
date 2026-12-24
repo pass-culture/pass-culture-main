@@ -495,9 +495,16 @@ SLACK_DATABASE_ALERT_CHANNEL = os.environ.get("SLACK_DATABASE_ALERT_CHANNEL", "a
 
 
 # OUTSCALE
+OUTSCALE_BACKEND = os.environ.get("OUTSCALE_BACKEND", "LocalBackend")
+## beneficiary doc storage
 OUTSCALE_ACCESS_KEY = secrets_utils.get("OUTSCALE_ACCESS_KEY", "")
 OUTSCALE_SECRET_KEY = secrets_utils.get("OUTSCALE_SECRET_KEY", "")
 OUTSCALE_SECNUM_BUCKET_NAME = os.environ.get("OUTSCALE_SECNUM_BUCKET_NAME", "")
+## pro signup doc storage
+OUTSCALE_SIGNUP_DOC_UPLOAD_ACCESS_KEY = secrets_utils.get("OUTSCALE_SIGNUP_DOC_UPLOAD_ACCESS_KEY", "")
+OUTSCALE_SIGNUP_DOC_UPLOAD_SECRET_KEY = secrets_utils.get("OUTSCALE_SIGNUP_DOC_UPLOAD_SECRET_KEY", "")
+OUTSCALE_SIGNUP_DOC_BUCKET_NAME = os.environ.get("OUTSCALE_SIGNUP_DOC_BUCKET_NAME", "")
+## shared
 OUTSCALE_REGION = os.environ.get("OUTSCALE_REGION", "cloudgouv-eu-west-1")
 OUTSCALE_ENDPOINT_URL = os.environ.get("OUTSCALE_ENDPOINT_URL", "https://oos.cloudgouv-eu-west-1.outscale.com")
 
