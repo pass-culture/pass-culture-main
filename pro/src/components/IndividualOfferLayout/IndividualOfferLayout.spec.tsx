@@ -147,7 +147,7 @@ describe('IndividualOfferLayout', () => {
       expect(
         await screen.findByRole('button', { name: 'Gérer la publication' })
       ).toBeInTheDocument()
-      expect(screen.getByText('publiée')).toBeInTheDocument()
+      expect(screen.getByText('Publiée')).toBeInTheDocument()
     })
 
     it('should not display status in creation', () => {
@@ -378,7 +378,7 @@ describe('IndividualOfferLayout', () => {
 
       renderIndividualOfferLayout({ props })
 
-      expect(await screen.findByText('publiée')).toBeInTheDocument()
+      expect(await screen.findByText('Publiée')).toBeInTheDocument()
       expect(
         screen.queryByRole('button', { name: 'Modifier' })
       ).not.toBeInTheDocument()

@@ -63,7 +63,7 @@ describe('<CollectiveOffersTemplateLine />', () => {
     expect(
       screen.getByRole('button', { name: 'Créer une offre réservable' })
     ).toBeVisible()
-    expect(screen.getByText('publiée')).toBeVisible()
+    expect(screen.getByText('Publiée')).toBeVisible()
   })
 
   it('should display the right content for an under review template offer', () => {
@@ -73,7 +73,7 @@ describe('<CollectiveOffersTemplateLine />', () => {
     renderCollectiveOffersTemplateLine(offer)
 
     expect(screen.getByText(offer.name)).toBeVisible()
-    expect(screen.getByText('en instruction')).toBeVisible()
+    expect(screen.getByText('En instruction')).toBeVisible()
     expect(screen.getByRole('link', { name: "Voir l'offre" })).toBeVisible()
   })
 

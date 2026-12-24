@@ -72,7 +72,7 @@ test.describe('Create collective offers', () => {
         `${commonOfferData.price}€${totalParticipants} participants`,
         'COLLEGE 123 75000',
         `1 boulevard Poissonnière 75002 Paris`,
-        'publiée',
+        'Publiée',
       ],
     ])
   })
@@ -103,7 +103,7 @@ test.describe('Create collective offers', () => {
         `${commonOfferData.price}€${totalParticipants} participants`,
         'COLLEGE 123 75000',
         '3 RUE DE VALOIS 75008 Paris',
-        'publiée',
+        'Publiée',
       ],
       [],
     ])
@@ -137,7 +137,7 @@ test.describe('Create collective offers', () => {
         `${commonOfferData.price}€${totalParticipants} participants`,
         'COLLEGE 123 75000',
         'Libellé de mon adresse custom - Place de la gare 12312 Y',
-        'publiée',
+        'Publiée',
       ],
       [],
       [],
@@ -169,7 +169,7 @@ test.describe('Create collective offers', () => {
         `${commonOfferData.price}€${totalParticipants} participants`,
         'COLLEGE 123 75000',
         "Dans l'établissement",
-        'publiée',
+        'Publiée',
       ],
       [],
       [],
@@ -204,7 +204,7 @@ test.describe('Create collective offers', () => {
         `${commonOfferData.price}€${totalParticipants} participants`,
         'COLLEGE 123 75000',
         'À déterminer',
-        'publiée',
+        'Publiée',
       ],
       [],
       [],
@@ -234,7 +234,7 @@ test.describe('Create collective offers', () => {
         `${commonOfferData.title}`,
         'Toute l’année scolaire',
         `1 boulevard Poissonnière 75002 Paris`,
-        'publiée',
+        'Publiée',
       ],
     ])
   })
@@ -319,7 +319,7 @@ test.describe('Create collective offers', () => {
         `${commonOfferData.price}€${totalParticipants} participants`,
         commonOfferData.institution,
         '3 RUE DE VALOIS 75008 Paris',
-        'brouillon',
+        'Brouillon',
       ],
       [
         '',
@@ -328,7 +328,7 @@ test.describe('Create collective offers', () => {
         '-',
         'DE LA TOUR',
         'À déterminer',
-        'brouillon',
+        'Brouillon',
       ],
     ])
 
@@ -390,7 +390,7 @@ test.describe('Create collective offers', () => {
     )
     await expect(publishedOfferRow).toContainText(commonOfferData.institution)
     await expect(publishedOfferRow).toContainText('3 RUE DE VALOIS 75008 Paris')
-    await expect(publishedOfferRow).toContainText('publiée')
+    await expect(publishedOfferRow).toContainText('Publiée')
   })
 })
 

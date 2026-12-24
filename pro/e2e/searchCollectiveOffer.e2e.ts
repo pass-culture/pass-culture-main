@@ -40,7 +40,7 @@ function getPublishedCollectiveOfferRow(
     '100€30 participants',
     INSTITUTION_NAME,
     'À déterminer',
-    'publiée',
+    'Publiée',
   ]
 }
 
@@ -112,7 +112,7 @@ test.describe('Search collective offers', () => {
         '-',
         'DE LA TOUR',
         "Dans l'établissement",
-        'archivée',
+        'Archivée',
       ],
     ])
   })
@@ -228,7 +228,7 @@ test.describe('Search collective offers', () => {
         '-',
         'DE LA TOUR',
         'À déterminer',
-        'brouillon',
+        'Brouillon',
       ],
     ])
 

@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axe } from 'vitest-axe'
 
@@ -105,8 +105,9 @@ describe('BookableOfferSummary', () => {
       renderBookableOfferSummary(props)
 
       const title = screen.getByRole('heading', { name: 'Test Offer' })
-      const status = screen.getByText('publiée')
-      expect(status.closest('.header-container')).toContainElement(title)
+      const header = title.closest('.header-container')
+      expect(header).toBeInstanceOf(HTMLElement)
+      const status = within(header as HTMLElement).getByText('Publiée')
       expect(
         title.compareDocumentPosition(status) & Node.DOCUMENT_POSITION_FOLLOWING
       ).toBeTruthy()

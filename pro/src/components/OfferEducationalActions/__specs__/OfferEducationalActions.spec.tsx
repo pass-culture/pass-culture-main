@@ -233,7 +233,7 @@ describe('OfferEducationalActions', () => {
     expect(
       screen.getByRole('button', { name: 'Mettre en pause' })
     ).toBeInTheDocument()
-    expect(screen.getByText('publiée')).toBeInTheDocument()
+    expect(screen.getByText('Publiée')).toBeInTheDocument()
   })
 
   it('should not display adage publish button when action is not allowed', () => {
