@@ -17,7 +17,19 @@ describe('Tag', () => {
   it('should always render a label', () => {
     renderTag({ label: 'Département' })
 
-    expect(screen.getByText('Département')).toBeInTheDocument()
+    expect(screen.getByText('Département')).toBeVisible()
+  })
+
+  it('should capitalize text label only', () => {
+    renderTag({ label: 'publiée' })
+
+    expect(screen.getByText('Publiée')).toBeVisible()
+  })
+
+  it('should not capitalize non-textual label', () => {
+    renderTag({ label: <span>publiée</span> })
+
+    expect(screen.getByText('publiée')).toBeVisible()
   })
 
   it('should render an icon if provided', () => {
