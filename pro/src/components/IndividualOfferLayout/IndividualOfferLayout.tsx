@@ -22,6 +22,7 @@ import {
   ButtonVariant,
 } from '@/design-system/Button/types'
 import fullTrashIcon from '@/icons/full-trash.svg'
+import { NatureFormatTag } from '@/pages/IndividualOfferV2/commons/components/NatureFormatTag/NatureFormatTag'
 import { IndividualOfferTitle } from '@/pages/IndividualOfferWizard/IndividualOfferTitle/IndividualOfferTitle'
 import { getPanelId, getTabId } from '@/ui-kit/Tabs/Tabs'
 
@@ -67,7 +68,6 @@ export const IndividualOfferLayout = ({
 
   const snackBar = useSnackBar()
   const navigate = useNavigate()
-
   const shouldDisplayOfferName = mode === OFFER_WIZARD_MODE.CREATION
 
   const onDeleteOfferWithAlreadyExistingEan = async () => {
@@ -99,9 +99,12 @@ export const IndividualOfferLayout = ({
   return (
     <>
       <div className={styles['header-container']}>
-        <h1 className={styles.title}>
-          <IndividualOfferTitle offer={offer} mode={mode} />
-        </h1>
+        <div className={styles['header-title']}>
+          <NatureFormatTag />
+          <h1 className={styles.title}>
+            <IndividualOfferTitle offer={offer} mode={mode} />
+          </h1>
+        </div>
 
         <div className={styles['status-container']}>
           {offer &&
