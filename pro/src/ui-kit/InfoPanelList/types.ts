@@ -44,8 +44,7 @@ type UnorderedInfoPanelListProps = BaseInfoPanelListProps & {
 }
 
 export type InfoPanelListProps =
-  | OrderedInfoPanelListProps
-  | UnorderedInfoPanelListProps
+  OrderedInfoPanelListProps | UnorderedInfoPanelListProps
 
 export type InfoPanelItemProps =
   | {
