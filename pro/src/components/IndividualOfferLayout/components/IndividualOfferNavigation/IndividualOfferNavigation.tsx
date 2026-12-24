@@ -24,9 +24,12 @@ export const IndividualOfferNavigation = () => {
 
   const mode = useOfferWizardMode()
 
+  const isOfferNfd = !!offer?.nature && !!offer.format
+
   const steps = getSteps({
     isEvent,
     mode,
+    isOfferNfd,
   })
 
   const stepList = steps.map(

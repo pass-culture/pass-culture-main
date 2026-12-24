@@ -4,17 +4,24 @@ import cn from 'classnames'
 import { useEffect } from 'react'
 import { Outlet, useLocation, useMatch, useParams } from 'react-router'
 
+import { ContentLayout } from '@/app/App/layouts/ContentLayout/ContentLayout'
 import { FullLayout } from '@/app/App/layouts/FullLayout/FullLayout'
 import {
   IndividualOfferContextProvider,
   useIndividualOfferContext,
 } from '@/commons/context/IndividualOfferContext/IndividualOfferContext'
+import { OFFER_WIZARD_MODE } from '@/commons/core/Offers/constants'
 import { useAppDispatch } from '@/commons/hooks/useAppDispatch'
 import { useAppSelector } from '@/commons/hooks/useAppSelector'
 import { useNatureFormatLabels } from '@/commons/hooks/useNatureFormatLabels'
+import { useOfferWizardMode } from '@/commons/hooks/useOfferWizardMode'
 import { resetNFD } from '@/commons/store/nfd/reducer'
+import { scrollToTop } from '@/commons/utils/scrollToTop'
+import { IndividualOfferLayout } from '@/components/IndividualOfferLayout/IndividualOfferLayout'
 import { Stepper } from '@/design-system/Stepper/Stepper'
 import { Tag } from '@/design-system/Tag/Tag'
+import { SummaryContent } from '@/ui-kit/SummaryLayout/SummaryContent'
+import { SummaryLayout } from '@/ui-kit/SummaryLayout/SummaryLayout'
 
 import styles from './IndividualOfferV2.module.scss'
 
@@ -31,8 +38,28 @@ const NatureFormatTag = () => {
   return <Tag label={`${natureLabel} / ${formatLabel}`} />
 }
 
+const IndividualOfferV2Edition = () => {
+  const { offer } = useIndividualOfferContext()
+  const { pathname } = useLocation()
+
+  useEffect(scrollToTop, [pathname])
+
+  return (
+    <ContentLayout>
+      <IndividualOfferLayout offer={offer}>
+        <SummaryLayout>
+          <SummaryContent className={styles['edition-content']}>
+            <Outlet />
+          </SummaryContent>
+        </SummaryLayout>
+      </IndividualOfferLayout>
+    </ContentLayout>
+  )
+}
+
 export const IndividualOfferV2 = () => {
   const { pathname } = useLocation()
+  const mode = useOfferWizardMode()
   const { offerId } = useParams<{ offerId: string }>()
   const dispatch = useAppDispatch()
   const offerPathPrefix = offerId
@@ -50,6 +77,14 @@ export const IndividualOfferV2 = () => {
   const isConfirmation = useMatch(
     '/offre/individuelle/v2/:offerId/creation/confirmation'
   )
+
+  if (mode === OFFER_WIZARD_MODE.EDITION) {
+    return (
+      <IndividualOfferContextProvider>
+        <IndividualOfferV2Edition />
+      </IndividualOfferContextProvider>
+    )
+  }
 
   return (
     <IndividualOfferContextProvider>
