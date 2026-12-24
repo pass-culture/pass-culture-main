@@ -2204,7 +2204,7 @@ dev = [
     { name = "ruff", specifier = "==0.17.6" },
     { name = "squawk-cli", specifier = "==2.74.0" },
     { name = "types-protobuf", specifier = "==7.35.1.20261215" },
-    { name = "types-python-dateutil", specifier = "==2.9.0.20261122" },
+    { name = "types-python-dateutil", specifier = "==2.9.0.20261217" },
     { name = "types-pytz", specifier = "==2026.6.0.20261206" },
     { name = "types-pyyaml", specifier = "==6.0.12.20261206" },
 ]
@@ -3396,11 +3396,11 @@ wheels = [
 
 [[package]]
 name = "types-python-dateutil"
-version = "2.9.0.20261122"
+version = "2.9.0.20261217"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/9c/e1/061ae807e1d0dc1cd54ae2b43e04bbda4faa80d5ce2b81ed1bedd34d2c27/types_python_dateutil-2.9.0.20261122.tar.gz", hash = "sha256:1db0012e9e63028891e36fd8a9f685dc4e8cf89353fbefcf6b1eb55538e9f7ed", size = 17919, upload-time = "2026-11-22T08:59:23.569Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b6/32/0d264701bf2809e69987dd5af1f40dd3edf327cec134e00fd3ca3be18db9/types_python_dateutil-2.9.0.20261217.tar.gz", hash = "sha256:43618d75843c6ef0fc49ff4456bcedec448f1ff8057bbf014faa5a39f965e5dd", size = 18152, upload-time = "2026-12-17T07:52:43.342Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a1/46/38042f56835e926128d129e1d327bef8bf3803ec791af393f9f5e827bc96/types_python_dateutil-2.9.0.20261122-py3-none-any.whl", hash = "sha256:c2c257d7ce04f8ede622bb2452223461ee3016872f59d2351522723073e226ff", size = 18519, upload-time = "2026-11-22T08:59:22.835Z" },
+    { url = "https://files.pythonhosted.org/packages/3c/75/4184d025ab6be38c5b3f691ea812ba0e507c2f5461210895ab5e0a2e997a/types_python_dateutil-2.9.0.20261217-py3-none-any.whl", hash = "sha256:248f55f1e513cef8290e89899335a951ec08a135c634843b84807bb64c486c95", size = 18567, upload-time = "2026-12-17T07:52:42.625Z" },
 ]
 
 [[package]]
