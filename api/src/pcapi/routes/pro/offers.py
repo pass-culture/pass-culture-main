@@ -355,16 +355,16 @@ def delete_stocks(offer_id: int, body: offers_serialize.DeleteStockListBody) -> 
     rest.check_user_has_access_to_offerer(current_user, offer.venue.managingOffererId)
     rest.check_venue_is_opened(offer.venue)
 
-    stocks_to_delete = [stock for stock in offer.stocks if stock.id in body.ids_to_delete]
+    stock_ids_to_delete = [stock.id for stock in offer.stocks if stock.id in body.ids_to_delete]
     try:
-        offers_api.batch_delete_stocks(stocks_to_delete, current_user.real_user.id, current_user.is_impersonated)
+        offers_api.batch_delete_stocks(stock_ids_to_delete, current_user.real_user.id, current_user.is_impersonated)
     except exceptions.OfferException as error:
         raise api_errors.ApiErrors(error.errors)
 
     stocks, total_stock_count = get_stocks_with_count(offer)
 
     return offers_serialize.GetStocksResponseModel(
-        total_stock_count=total_stock_count, stocks=stocks, edited_stock_count=len(stocks_to_delete)
+        total_stock_count=total_stock_count, stocks=stocks, edited_stock_count=len(stock_ids_to_delete)
     )
 
 
