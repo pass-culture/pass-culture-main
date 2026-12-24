@@ -22,7 +22,6 @@ COMMON_MANDATORY_FIELDS: typing.Final[list[FieldEnum]] = [
 
 # Common fields of Bien
 BIEN_CAPABILITIES: typing.Final[list[FieldEnum]] = [
-    FieldEnum.ACCESSIBILITY_VENUE,
     FieldEnum.COUNTERMARK,
     FieldEnum.DESCRIPTION,
     FieldEnum.EAN,
