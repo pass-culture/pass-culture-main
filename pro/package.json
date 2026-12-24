@@ -40,7 +40,7 @@
     "@algolia/autocomplete-core": "1.19.14",
     "@algolia/autocomplete-plugin-query-suggestions": "1.19.15",
     "@algolia/autocomplete-plugin-recent-searches": "1.19.14",
-    "@algolia/autocomplete-preset-algolia": "1.19.14",
+    "@algolia/autocomplete-preset-algolia": "1.19.15",
     "@firebase/analytics": "0.10.27",
     "@firebase/app": "0.16.8",
     "@firebase/remote-config": "0.10.1",
