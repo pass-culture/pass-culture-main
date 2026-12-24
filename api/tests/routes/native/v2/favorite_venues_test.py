@@ -1,10 +1,14 @@
 import pytest
 
+from pcapi.core.external.batch import models as batch_models
+from pcapi.core.external.batch import testing as push_testing
 from pcapi.core.favorites import factories as favorite_factories
 from pcapi.core.favorites.models import FavoriteVenue
 from pcapi.core.offerers import factories as offerers_factories
+from pcapi.core.offerers import models as offerers_models
 from pcapi.core.testing import assert_num_queries
 from pcapi.core.users import factories as users_factories
+from pcapi.core.users import testing as users_testing
 from pcapi.models import db
 
 
@@ -138,6 +142,70 @@ class CreateFavoriteTest:
         assert second_response.status_code == 200
         assert second_response.json["id"] == first_response.json["id"]
         assert db.session.query(FavoriteVenue).count() == 1
+
+    def when_user_creates_a_favorite_it_updates_external_user_and_tracks_event(self, client):
+        user = users_factories.UserFactory()
+        venue = offerers_factories.VenueFactory(
+            name="Librairie avec un nom vraiment très long qui dépasse les soixante-quatre caractères",
+            publicName="Librairie du coin",
+            venueTypeCode=offerers_models.VenueTypeCode.BOOKSTORE,
+            offererAddress__address__city="Lyon",
+        )
+
+        response = client.with_token(user).post(FAVORITES_BASE_URL, json={"venueId": venue.id})
+
+        assert response.status_code == 200
+        expected_push_counts = (
+            1  # for user attribute update in android
+            + 1  # for user attribute update in iOS
+            + 1  # for favorite tracking
+        )
+        assert len(push_testing.requests) == expected_push_counts
+        assert len(users_testing.brevo_requests) == 1
+
+        tracking_event = next(
+            event
+            for event in push_testing.requests
+            if event.get("event_name") == batch_models.BatchEvent.HAS_ADDED_VENUE_TO_FAVORITES.value
+        )
+        assert tracking_event["user_id"] == user.id
+        assert tracking_event["event_payload"] == {
+            "venue_id": venue.id,
+            "venue_name": "Librairie avec un nom vraiment très long qui dépasse les...",
+            "venue_publicName": "Librairie du coin",
+            "venue_type": "BOOKSTORE",
+            "venue_city": "Lyon",
+        }
+
+    def when_user_creates_a_favorite_twice_it_tracks_event_once(self, client):
+        user = users_factories.UserFactory()
+        venue = offerers_factories.VenueFactory()
+        client = client.with_token(user)
+
+        client.post(FAVORITES_BASE_URL, json={"venueId": venue.id})
+        response = client.post(FAVORITES_BASE_URL, json={"venueId": venue.id})
+
+        assert response.status_code == 200
+        tracking_events = [
+            event
+            for event in push_testing.requests
+            if event.get("event_name") == batch_models.BatchEvent.HAS_ADDED_VENUE_TO_FAVORITES.value
+        ]
+        assert len(tracking_events) == 1
+        assert len(push_testing.requests) == 3
+        assert len(users_testing.brevo_requests) == 1
+
+    @pytest.mark.settings(MAX_FAVORITES=1)
+    def when_user_reaches_the_limit_nothing_is_tracked(self, client):
+        user = users_factories.UserFactory()
+        favorite_factories.FavoriteVenueFactory(user=user)
+        venue = offerers_factories.VenueFactory()
+
+        response = client.with_token(user).post(FAVORITES_BASE_URL, json={"venueId": venue.id})
+
+        assert response.status_code == 400
+        assert push_testing.requests == []
+        assert users_testing.brevo_requests == []
 
     @pytest.mark.settings(MAX_FAVORITES=1)
     def when_user_creates_one_favorite_above_the_limit(self, client):
