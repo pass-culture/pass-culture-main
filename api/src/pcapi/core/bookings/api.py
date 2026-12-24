@@ -730,7 +730,8 @@ def _execute_cancel_booking(
     with transaction():
         with db.session.no_autoflush:
             stock = offers_repository.get_and_lock_stock(stock_id=booking.stockId)
-            db.session.refresh(booking)
+            # Lock the booking too: validation does not lock the stock (see `mark_as_used`)
+            db.session.refresh(booking, with_for_update={"key_share": True, "of": models.Booking})
             logger.info(
                 "Cancelling booking...",
                 extra={
@@ -1016,6 +1017,9 @@ def cancel_booking_on_closed_offerer_or_venue(
 
 
 def mark_as_used(booking: models.Booking, validation_author_type: models.BookingValidationAuthorType) -> None:
+    # Lock the booking until the end of the transaction and reload it, so that it cannot be
+    # cancelled between the checks and the update
+    db.session.refresh(booking, with_for_update={"key_share": True, "of": models.Booking})
     validation.check_is_usable(booking)
 
     booking.mark_as_used(validation_author_type)
