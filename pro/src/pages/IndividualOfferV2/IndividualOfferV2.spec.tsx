@@ -11,8 +11,11 @@ import { getIndividualOfferFactory } from '@/commons/utils/factories/individualA
 import { sharedCurrentUserFactory } from '@/commons/utils/factories/storeFactories'
 import { makeGetVenueResponseModel } from '@/commons/utils/factories/venueFactories'
 import { renderWithProviders } from '@/commons/utils/renderWithProviders'
+import { scrollToTop } from '@/commons/utils/scrollToTop'
 
 import { IndividualOfferV2 } from './IndividualOfferV2'
+
+vi.mock('@/commons/utils/scrollToTop', () => ({ scrollToTop: vi.fn() }))
 
 function Selection() {
   const { nature, format } = useAppSelector((state) => state.nfd)
@@ -87,6 +90,44 @@ describe('<IndividualOfferV2 />', () => {
         ],
       },
     ])
+  })
+
+  it('brings the offer title back into view when switching edition tabs', async () => {
+    const user = userEvent.setup()
+    const offer = getIndividualOfferFactory({
+      id: 42,
+      name: 'Le comte de Montecristo',
+      nature: NatureEnum.BIEN,
+      format: FormatEnum.LIVRE_PAPIER,
+    })
+    vi.spyOn(api, 'getOffer').mockResolvedValue(offer)
+    renderWithProviders(null, {
+      features: ['WIP_NFD'],
+      initialRouterEntries: ['/offre/individuelle/v2/42/edition/description'],
+      routes: [
+        {
+          path: '/offre/individuelle/v2/:offerId/edition/:step',
+          element: <IndividualOfferV2 />,
+        },
+      ],
+      storeOverrides: {
+        user: {
+          currentUser: sharedCurrentUserFactory(),
+          selectedPartnerVenue: makeGetVenueResponseModel({ id: 1 }),
+        },
+      },
+    })
+
+    expect(
+      await screen.findByRole('heading', { name: offer.name })
+    ).toBeVisible()
+    vi.mocked(scrollToTop).mockClear()
+
+    await user.click(screen.getByRole('tab', { name: 'Tarifs et modalités' }))
+
+    expect(scrollToTop).toHaveBeenCalled()
+    expect(screen.getByRole('heading', { name: offer.name })).toBeVisible()
+    expect(screen.queryByText('Bien / Livre')).not.toBeInTheDocument()
   })
 
   it('should keep nature and format in the store', async () => {

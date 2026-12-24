@@ -1,6 +1,7 @@
 import { getOfferEnhancementActionsVisibility } from 'commons/core/Offers/utils/getOfferEnhancementActionsVisibility'
 
 import type { GetIndividualOfferResponseModelV2 } from '@/apiClient/v1'
+import { useActiveFeature } from '@/commons/hooks/useActiveFeature'
 import { useAppSelector } from '@/commons/hooks/useAppSelector'
 import { ensureSelectedPartnerVenue } from '@/commons/store/user/selectors'
 import { getDepartmentCode } from '@/commons/utils/getDepartmentCode'
@@ -9,6 +10,7 @@ import { DisplayOfferInAppLink } from '@/components/DisplayOfferInAppLink/Displa
 import { OfferHeadlineCard } from '@/components/IndividualOfferLayout/components/OfferHeadlineCard/OfferHeadlineCard'
 import { OfferHighlightCard } from '@/components/IndividualOfferLayout/components/OfferHighlightCard/OfferHighlightCard'
 import { OfferAppPreview } from '@/components/OfferAppPreview/OfferAppPreview'
+import { OfferAppPreviewV2 } from '@/components/OfferAppPreviewV2/OfferAppPreviewV2'
 import {
   ButtonColor,
   ButtonSize,
@@ -35,6 +37,7 @@ export const IndividualOfferExposureScreen = ({
   const isClosed = withVenueHelpers(selectedPartnerVenue).isClosed
   const { shouldDisplayHighlightAction, shouldDisplayHeadlineAction } =
     getOfferEnhancementActionsVisibility(offer)
+  const isOfferNfd = useActiveFeature('WIP_NFD') && offer.nature !== null
 
   return (
     <SummaryLayout className={styles['individual-offer-exposure-screen']}>
@@ -79,7 +82,11 @@ export const IndividualOfferExposureScreen = ({
             disabled={isClosed}
           />
         </div>
-        <OfferAppPreview offer={offer} />
+        {isOfferNfd ? (
+          <OfferAppPreviewV2 offer={offer} />
+        ) : (
+          <OfferAppPreview offer={offer} />
+        )}
       </SummaryAside>
     </SummaryLayout>
   )

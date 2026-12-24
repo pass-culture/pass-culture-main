@@ -52,6 +52,7 @@ import { TextInput } from '@/design-system/TextInput/TextInput'
 import strokeLeftIcon from '@/icons/stroke-left.svg'
 import strokeRightIcon from '@/icons/stroke-right.svg'
 import { getAfterSubmitPath } from '@/pages/IndividualOffer/commons/utils/getAfterSubmitPath'
+import { ActionBar } from '@/pages/IndividualOffer/components/ActionBar/ActionBar'
 import { PhysicalLocationSubform } from '@/pages/IndividualOffer/IndividualOfferLocation/components/LocationForm/PhysicalLocationSubform/PhysicalLocationSubform'
 import { FAILED_PATCH_OFFER_USER_MESSAGE } from '@/pages/IndividualOffer/IndividualOfferPriceTable/commons/constants'
 import {
@@ -300,6 +301,9 @@ const IndividualOfferV2TarifModalites = () => {
             <HasCapability name={FieldEnum.LOCATION}>
               <FormLayout.Section title="Où récupérer l’offre">
                 <PhysicalLocationSubform isDisabled={false} />
+                {mode === OFFER_WIZARD_MODE.EDITION && (
+                  <Banner title="Les modalités d’accessibilité de votre structure sont visibles sur votre offre sur l’application. Si vous souhaitez les modifier, vous pouvez le faire dans votre l’onglet “Page sur l’app”." />
+                )}
               </FormLayout.Section>
             </HasCapability>
             <FormLayout.Section title="Informations pratiques">
@@ -460,28 +464,40 @@ const IndividualOfferV2TarifModalites = () => {
               </FormLayout.Section>
             </HasCapability>
           </FormLayout>
-          <ActionsBarSticky hasSideNav={false} isEmbedded>
-            <ActionsBarSticky.Left>
-              <Button
-                color={ButtonColor.NEUTRAL}
-                variant={ButtonVariant.SECONDARY}
-                onClick={handlePreviousStep}
-                label="Étape précédente"
-                icon={strokeLeftIcon}
-                iconPosition={IconPositionEnum.LEFT}
-              />
-            </ActionsBarSticky.Left>
-            <ActionsBarSticky.Right>
-              <Button
-                type="submit"
-                color={ButtonColor.BRAND}
-                variant={ButtonVariant.PRIMARY}
-                label="Enregistrer et continuer"
-                icon={strokeRightIcon}
-                iconPosition={IconPositionEnum.RIGHT}
-              />
-            </ActionsBarSticky.Right>
-          </ActionsBarSticky>
+          {mode === OFFER_WIZARD_MODE.EDITION ? (
+            <ActionBar
+              isEmbedded
+              isDisabled={
+                form.formState.isSubmitting ||
+                (!form.formState.isDirty &&
+                  isNotify === Boolean(initialValues?.bookingEmail))
+              }
+              step={INDIVIDUAL_OFFER_WIZARD_STEP_IDS.TARIFS_V2}
+            />
+          ) : (
+            <ActionsBarSticky hasSideNav={false} isEmbedded>
+              <ActionsBarSticky.Left>
+                <Button
+                  color={ButtonColor.NEUTRAL}
+                  variant={ButtonVariant.SECONDARY}
+                  onClick={handlePreviousStep}
+                  label="Étape précédente"
+                  icon={strokeLeftIcon}
+                  iconPosition={IconPositionEnum.LEFT}
+                />
+              </ActionsBarSticky.Left>
+              <ActionsBarSticky.Right>
+                <Button
+                  type="submit"
+                  color={ButtonColor.BRAND}
+                  variant={ButtonVariant.PRIMARY}
+                  label="Enregistrer et continuer"
+                  icon={strokeRightIcon}
+                  iconPosition={IconPositionEnum.RIGHT}
+                />
+              </ActionsBarSticky.Right>
+            </ActionsBarSticky>
+          )}
           {navigationGuardDialog}
         </form>
       </FormProvider>
