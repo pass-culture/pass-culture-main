@@ -305,7 +305,6 @@ class Returns200Test:
             "NO_CREDIT_LINK",
             "PRICE",
             "PROGRAM_PUBLICATION",
-            "ACCESSIBILITY_VENUE",
             "COUNTERMARK",
             "DESCRIPTION",
             "EAN",

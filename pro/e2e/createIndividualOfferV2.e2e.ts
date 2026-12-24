@@ -91,9 +91,6 @@ test.describe('Create individual offers with nature and format (WIP_NFD)', () =>
     await expect(
       page.getByRole('heading', { name: 'Tarifs et modalités' })
     ).toBeVisible()
-    await expect(
-      page.getByText('Accessibilité de votre structure')
-    ).toBeVisible()
     await checkAccessibility()
 
     await page.getByRole('button', { name: 'Étape précédente' }).click()

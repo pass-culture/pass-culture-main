@@ -15,7 +15,6 @@ import {
   formatPacificFranc,
 } from '@/commons/utils/convertEuroToPacificFranc'
 import { formatPrice } from '@/commons/utils/formatPrice'
-import { AccessibilitySummarySection } from '@/components/AccessibilitySummarySection/AccessibilitySummarySection'
 import {
   type Description,
   SummaryDescriptionList,
@@ -131,12 +130,6 @@ export const PriceAndConditionsSection = ({
       <SummarySubSection title="Où récupérer l'offre" shouldShowDivider={false}>
         <SummaryDescriptionList descriptions={addressDescriptions} />
       </SummarySubSection>
-      <AccessibilitySummarySection
-        accessibleItem={offer}
-        accessibleWording="Accessible :"
-        sectionTitle="Accessibilité de votre structure"
-        shouldShowDivider={false}
-      />
       <SummarySubSection
         title="Informations pratiques"
         shouldShowDivider={false}
