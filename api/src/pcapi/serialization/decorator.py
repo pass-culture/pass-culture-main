@@ -3,10 +3,10 @@ import typing
 from functools import wraps
 
 import flask
-import pydantic.v1
 import spectree
 from pydantic import RootModel
 from spectree import Response as SpectreeResponse
+from spectree.plugins.base import Context
 from spectree.utils import get_multidict_items
 from werkzeug.exceptions import BadRequest
 from werkzeug.exceptions import UnsupportedMediaType
@@ -73,6 +73,9 @@ def _fill_form() -> dict:
     return req_data
 
 
+FORM_MIMETYPES: typing.Final = frozenset(("application/x-www-form-urlencoded", "multipart/form-data"))
+
+
 # When using this decorator, you should pass the following arguments when necessary:
 # - query: the query parameters
 # - body : the body of the request
@@ -125,9 +128,9 @@ def spectree_serialize(
     on_empty_status = on_empty_status or on_success_status
 
     def decorate_validation(route: typing.Callable[..., typing.Any]) -> typing.Callable[[typing.Any], typing.Any]:
-        body_in_kwargs = route.__annotations__.get("body")
-        query_in_kwargs = route.__annotations__.get("query")
-        form_in_kwargs = route.__annotations__.get("form")
+        route_body_model = route.__annotations__.get("body")
+        route_query_model = route.__annotations__.get("query")
+        route_form_model = route.__annotations__.get("form")
 
         if 403 not in on_error_statuses:
             on_error_statuses.append(403)
@@ -147,59 +150,63 @@ def spectree_serialize(
             before=before,
             cookies=cookies,
             deprecated=deprecated,
-            form=form_in_kwargs,
+            form=route_form_model,
             headers=headers,
-            json=body_in_kwargs,
-            query=query_in_kwargs,
+            json=route_body_model,
+            query=route_query_model,
             resp=spectree_response,
             tags=tags,
         )
         def sync_validate(*args: typing.Any, **kwargs: typing.Any) -> flask.Response:
-            if body_in_kwargs:
+            # TODO (jcicurel-pass, 2026-12-07): check in which case the error logs happen in prod
+
+            # the context is built by spectree, according to the request and the api.validate arguments: query, json, form, headers and cookies
+            # each context attribute will be a Pydantic instance, which we pass as a kwarg to the route after some additional validation
+            # the only way that the context is not set is when skip_validation is True in api.validate, which we do not use
+            context: Context | None = getattr(flask.request, "context", None)
+
+            # fill the "body" kwarg
+            if route_body_model:
                 try:
-                    body_params = flask.request.get_json()
-                except UnsupportedMediaType:
-                    # TODO (jcicurel-pass, 2026-12-07): check in which case the error logs happen in prod
-                    logger.error("Unexpected error in spectree_serialize")
-                    return flask.make_response(
-                        'Please send a "Content-Type: application/json" HTTP header',
-                        400,
-                    )
-                except BadRequest:
-                    # Since pydantic validator is applied before this method and use a silent json parser,
-                    # the only case we should end here is with an PATCH/POST with no validator for body params
-                    # or a GET request with a invalid body.
-                    logger.error("Unexpected error in spectree_serialize")
+                    # spectree calls get_json(silent=True), we call the non-silent version to catch additional errors
+                    flask.request.get_json()
+                except UnsupportedMediaType:  # content type is not application/json
+                    logger.exception("Unexpected error in spectree_serialize")
+                    return flask.make_response('Please send a "Content-Type: application/json" HTTP header', 400)
+                except BadRequest:  # json parsing error
+                    logger.exception("Unexpected error in spectree_serialize")
                     raise
 
-                try:
-                    kwargs["body"] = body_in_kwargs(**(body_params or {}))
-                except (pydantic.v1.ValidationError, pydantic.ValidationError):
-                    # If we end up here, it means that the client did
-                    # not send the correct HTTP header. Otherwise, the
-                    # validation error would have been caught by the
-                    # `before` handler in `api.validate()` decorator.
-                    logger.error("Unexpected error in spectree_serialize")
-                    return flask.make_response(
-                        'Please send a "Content-Type: application/json" HTTP header',
-                        400,
-                    )
+                if context is None or context.json is None:
+                    logger.exception("Unexpected error in spectree_serialize")
+                    raise BadRequest
 
-            if query_in_kwargs:
-                # warning: the model argument in get_multidict_items allows to check, for each multidict key, if the key corresponds to a list field
+                kwargs["body"] = context.json
+
+            # fill the "query" kwarg
+            if route_query_model:
+                if context is None or context.query is None:
+                    logger.exception("Unexpected error in spectree_serialize")
+                    raise BadRequest
+
+                # warning: in spectree, the model argument in get_multidict_items allows to check, for each multidict key, if the key corresponds to a list field
                 # it does not work well in some cases so we still need to use ArgsAsListBeforeValidator in the pydantic models
                 # when all pydantic models are migrated to v2 and spectree is bumped to v3, check whether we can remove ArgsAsListBeforeValidator
-                content = get_multidict_items(flask.request.args, model=query_in_kwargs)
-                kwargs["query"] = query_in_kwargs(**content)
+                kwargs["query"] = context.query
 
-            if form_in_kwargs:
-                try:
-                    kwargs["form"] = form_in_kwargs(**_fill_form())
-                except (pydantic.v1.ValidationError, pydantic.ValidationError):
-                    logger.error("Unexpected error in spectree_serialize")
+            # fill the "form" kwarg
+            if route_form_model:
+                if flask.request.mimetype not in FORM_MIMETYPES:
+                    logger.exception("Unexpected error in spectree_serialize")
                     return flask.make_response(
                         'Please send a "Content-Type: application/x-www-form-urlencoded" HTTP header', 400
                     )
+
+                if context is None or context.form is None:
+                    logger.exception("Unexpected error in spectree_serialize")
+                    raise BadRequest
+
+                kwargs["form"] = context.form
 
             result = route(*args, **kwargs)
 
