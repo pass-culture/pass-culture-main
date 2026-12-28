@@ -5492,13 +5492,24 @@ class NotifyTaggedVenuesStillClosedTest:
             offerers_api.notify_tagged_venues_still_closed(30)
         assert not mails_testing.outbox
 
+    def test_nothing_sent_if_there_is_no_more_closure_request_tag(self):
+        two_months_ago = datetime.datetime.now(datetime.UTC) - datetime.timedelta(days=60)
+        venue = offerers_factories.VenueFactory()
+        history_factories.ActionHistoryFactory(
+            venueId=venue.id, actionType=history_constants.ActionType.VENUE_ADD_CLOSURE_TAG, actionDate=two_months_ago
+        )
+
+        with atomic():
+            offerers_api.notify_tagged_venues_still_closed(30)
+        assert not mails_testing.outbox
+
     def test_ignore_venue_that_already_has_been_notified(self):
         today = datetime.datetime.now(datetime.UTC)
         one_month_ago = today - datetime.timedelta(days=30)
         two_months_ago = today - datetime.timedelta(days=60)
         three_months_ago = today - datetime.timedelta(days=90)
 
-        first_venue = offerers_factories.VenueFactory()
+        first_venue = offerers_factories.VenueFactory(criteria=[criteria_api.get_closure_request_tag()])
         history_factories.ActionHistoryFactory(
             venueId=first_venue.id,
             actionType=history_constants.ActionType.VENUE_ADD_CLOSURE_TAG,
@@ -5510,7 +5521,7 @@ class NotifyTaggedVenuesStillClosedTest:
             actionDate=one_month_ago,
         )
 
-        second_venue = offerers_factories.VenueFactory()
+        second_venue = offerers_factories.VenueFactory(criteria=[criteria_api.get_closure_request_tag()])
         history_factories.ActionHistoryFactory(
             venueId=second_venue.id,
             actionType=history_constants.ActionType.VENUE_ADD_CLOSURE_TAG,
@@ -5522,15 +5533,17 @@ class NotifyTaggedVenuesStillClosedTest:
             actionDate=three_months_ago,
         )
 
-        # 1. identify action history rows to fetch
-        # 2. fetch action history rows
-        # 3. fetch related venues
-        # 4. fetch all history rows for these venues
-        # 5. fetch venues' addresses (through offerer address)
-        # 6. fetch venues' managing offerers
-        # 7. save venue closure notification event for first venue
-        # 8. save venue closure notification event for second venue
-        with assert_num_queries(8):
+        # 1. fetch closure request tag (to check wether venues' still have it)
+        # 2. identify action history rows to fetch
+        # 3. fetch action history rows
+        # 4. fetch related venues
+        # 5. fetch all history rows for these venues
+        # 6. fetch venues' managing offerers' status
+        # 7. fetch venues' criteria
+        # 8. fetch venues' addresses (through offerer address)
+        # 9. save venue closure notification event for first venue
+        # 10. save venue closure notification event for second venue
+        with assert_num_queries(10):
             with atomic():
                 # first call should acknowledge that the venue has been notified
                 offerers_api.notify_tagged_venues_still_closed(30)
@@ -5540,13 +5553,15 @@ class NotifyTaggedVenuesStillClosedTest:
                 TransactionalEmail.VENUE_STILL_NOT_CLOSED_REMINDER.value
             )
 
-        # 1. identify action history rows to fetch
-        # 2. fetch action history rows
-        # 3. fetch related venues
-        # 4. fetch all history rows for these venues
-        # 5. fetch venues' addresses (through offerer address)
-        # 6. fetch venues' managing offerers
-        with assert_num_queries(6):
+        # 1. fetch closure request tag (to check wether venues' still have it)
+        # 2. identify action history rows to fetch
+        # 3. fetch action history rows
+        # 4. fetch related venues
+        # 5. fetch all history rows for these venues
+        # 6. fetch venues' managing offerers' status
+        # 7. fetch venues' criteria
+        # 8. fetch venues' addresses (through offerer address)
+        with assert_num_queries(8):
             with atomic():
                 offerers_api.notify_tagged_venues_still_closed(30)
             assert len(mails_testing.outbox) == 2  # no new e-mail
@@ -5556,7 +5571,9 @@ class NotifyTaggedVenuesStillClosedTest:
         SIRET = "01020302600013"
         PUBLIC_NAME = "Le Petit Traintrain"
         two_months_ago = datetime.datetime.now(datetime.UTC) - datetime.timedelta(days=60)
-        venue = offerers_factories.VenueFactory(siret=SIRET, publicName=PUBLIC_NAME)
+        venue = offerers_factories.VenueFactory(
+            siret=SIRET, publicName=PUBLIC_NAME, criteria=[criteria_api.get_closure_request_tag()]
+        )
         history_factories.ActionHistoryFactory(
             venueId=venue.id, actionType=history_constants.ActionType.VENUE_ADD_CLOSURE_TAG, actionDate=two_months_ago
         )

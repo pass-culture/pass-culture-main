@@ -30,7 +30,7 @@ def get_latest_venue_closure_event(venue_id: int) -> models.ActionHistory | None
 def get_lastest_event_related_to_venue_closure_in_the_last_days(days_count: int) -> Query:
     before = datetime.now(UTC).replace(tzinfo=None) - timedelta(days=days_count)
 
-    events = (
+    query = (
         db.session.query(sa_func.max(models.ActionHistory.id))
         .join(models.ActionHistory.venue)
         .filter(models.ActionHistory.actionType == constants.ActionType.VENUE_ADD_CLOSURE_TAG)
@@ -41,6 +41,7 @@ def get_lastest_event_related_to_venue_closure_in_the_last_days(days_count: int)
 
     return (
         db.session.query(models.ActionHistory)
-        .filter(models.ActionHistory.id.in_({row[0] for row in events}))
+        .filter(models.ActionHistory.id.in_({row[0] for row in query}))
         .options(sa_orm.selectinload(models.ActionHistory.venue).selectinload(offerers_models.Venue.action_history))
+        .options(sa_orm.selectinload(models.ActionHistory.venue).selectinload(offerers_models.Venue.criteria))
     )

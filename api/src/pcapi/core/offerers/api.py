@@ -3944,9 +3944,15 @@ def _has_venue_already_been_notified(venue: models.Venue) -> bool:
         return False
 
 
-def notify_tagged_venues_still_closed(days_count: int) -> None:
-    query = history_repository.get_lastest_event_related_to_venue_closure_in_the_last_days(days_count)
+def _has_tag(venue: models.Venue, looking_for: criteria_models.Criterion) -> bool:
+    return any(tag == looking_for for tag in venue.criteria)
 
+
+def notify_tagged_venues_still_closed(days_count: int) -> None:
+    closure_request_tag = criteria_api.get_closure_request_tag()
+    db.session.flush()
+
+    query = history_repository.get_lastest_event_related_to_venue_closure_in_the_last_days(days_count)
     query = query.options(
         sa_orm.selectinload(history_models.ActionHistory.venue)
         .selectinload(offerers_models.Venue.offererAddress)
@@ -3955,8 +3961,12 @@ def notify_tagged_venues_still_closed(days_count: int) -> None:
         .selectinload(models.Venue.managingOfferer)
         .load_only(models.Offerer.validationStatus),
     )
+
     for event in query:
-        if not event.venue.bookingEmail or _has_venue_already_been_notified(event.venue):
+        if not event.venue.bookingEmail:
+            continue
+
+        if not _has_tag(event.venue, closure_request_tag) or _has_venue_already_been_notified(event.venue):
             continue
 
         if not is_offerer_opened(event.venue.managingOfferer):
@@ -3988,6 +3998,9 @@ def notify_tagged_venues_still_closed(days_count: int) -> None:
 
 
 def force_close_venue_after_closure_tag(days_count: int) -> None:
+    closure_request_tag = criteria_api.get_closure_request_tag()
+    db.session.flush()
+
     query = history_repository.get_lastest_event_related_to_venue_closure_in_the_last_days(days_count)
     events = query.options(
         sa_orm.selectinload(history_models.ActionHistory.venue)
@@ -3998,6 +4011,9 @@ def force_close_venue_after_closure_tag(days_count: int) -> None:
     venues = [event.venue for event in events]
 
     for venue in venues:
+        if not _has_tag(venue, closure_request_tag):
+            continue
+
         close_venue(venue, comment=f"Fermé automatiquement après {days_count} jours")
 
 
