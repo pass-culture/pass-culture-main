@@ -251,7 +251,7 @@ def signin(body: users_serializers.LoginUserBodyModel) -> users_serializers.Shar
         raise ApiErrors({"captchaToken": "The given token is invalid"})
 
     try:
-        user = auth_api.get_user_with_credentials(body.identifier, body.password)
+        user = auth_api.sign_user_in(body.identifier, body.password)
     except auth_exceptions.InvalidIdentifier as e:
         auth_logging.log_sigin_error(logger, email=body.identifier, exception=e, api_version="v3")
         raise UnauthorizedError(errors={"identifier": ["Identifiant ou mot de passe incorrect"]})

@@ -136,7 +136,7 @@ def check_user_and_credentials(user: User | None, password: str, allow_inactive:
         raise exceptions.UnvalidatedAccount("User account is not validated")
 
 
-def get_user_with_credentials(identifier: str, password: str, allow_inactive: bool = False) -> User:
+def sign_user_in(identifier: str, password: str, allow_inactive: bool = False) -> User:
     user = users_repository.find_user_by_email(identifier)
     check_user_and_credentials(user, password, allow_inactive)
     return typing.cast(User, user)

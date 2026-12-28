@@ -140,7 +140,7 @@ def block_user_connection(user_id: int) -> None:
 
 
 def check_first_factor(identifier: str, password: str) -> users_models.User:
-    user = api.get_user_with_credentials(identifier, password, allow_inactive=True)
+    user = api.sign_user_in(identifier, password, allow_inactive=True)
 
     _check_user_can_authenticate(user)
     check_user_id_banned(user.id)

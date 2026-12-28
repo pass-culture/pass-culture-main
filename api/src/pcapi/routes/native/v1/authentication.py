@@ -66,7 +66,7 @@ def signin(body: authentication.SigninRequest) -> authentication.SigninResponse:
             auth_logging.log_sigin_error(logger, email=body.identifier, exception=exc, api_version="v1")
             raise api_errors.ApiErrors({"token": "Le token est invalide"}, 401)
     try:
-        user = auth_api.get_user_with_credentials(body.identifier, body.password, allow_inactive=True)
+        user = auth_api.sign_user_in(body.identifier, body.password, allow_inactive=True)
     except auth_exceptions.UnvalidatedAccount as exc:
         auth_logging.log_sigin_error(logger, email=body.identifier, exception=exc, api_version="v1")
         raise ApiErrors({"code": "EMAIL_NOT_VALIDATED", "general": ["L'email n'a pas été validé."]}) from exc

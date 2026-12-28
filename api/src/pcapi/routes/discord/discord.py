@@ -171,7 +171,7 @@ def discord_signin_post() -> Response | str:
         return render_template("discord_signin.html", form=form)
 
     try:
-        user = auth_api.get_user_with_credentials(email, password, allow_inactive=True)
+        user = auth_api.sign_user_in(email, password, allow_inactive=True)
     except (auth_exceptions.UnvalidatedAccount, auth_exceptions.CredentialsException) as e:
         auth_logging.log_sigin_error(logger, email=email, exception=e, api_version="v3")
         form.error_message = GENERIC_AUTHENTICATION_ERROR
