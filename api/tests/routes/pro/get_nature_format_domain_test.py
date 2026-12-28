@@ -103,7 +103,6 @@ def test_get_capabilities(client, nature, format, capabilities, mandatory_fields
             "NO_CREDIT_LINK",
             "PRICE",
             "PROGRAM_PUBLICATION",
-            "ACCESSIBILITY_VENUE",
             "COUNTERMARK",
             "DESCRIPTION",
             "EAN",

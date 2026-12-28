@@ -379,7 +379,6 @@ FIELDS_EVENEMENT: typing.Final[dict[FormatEnum, FormatFields]] = {
         + [
             FieldEnum.AUTHOR,
             FieldEnum.EXPLOITATION_VISA,
-            FieldEnum.ACCESSIBILITY_VENUE,
             FieldEnum.ALLOCINE_GENRE,
         ],
         "mandatory_fields": COMMON_MANDATORY_FIELDS + EVENEMENT_MANDATORY_FIELDS + [FieldEnum.ALLOCINE_GENRE],

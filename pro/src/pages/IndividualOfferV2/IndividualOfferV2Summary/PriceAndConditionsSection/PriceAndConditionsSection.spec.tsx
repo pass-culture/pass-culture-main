@@ -184,17 +184,6 @@ describe('<PriceAndConditionsSection />', () => {
     expect(getValue('Adresse')).toHaveTextContent('-')
   })
 
-  it('displays the venue accessibility with a dedicated title', async () => {
-    renderSection(makeOffer())
-
-    expect(
-      await screen.findByText('Accessibilité de votre structure')
-    ).toBeInTheDocument()
-    expect(
-      screen.queryByText('Modalités d’accessibilité')
-    ).not.toBeInTheDocument()
-  })
-
   it.each([
     { isOnboarding: false, baseUrl: '' },
     { isOnboarding: true, baseUrl: '/onboarding' },
