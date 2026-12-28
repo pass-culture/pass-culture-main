@@ -49,6 +49,7 @@ import strokeLeftIcon from '@/icons/stroke-left.svg'
 import strokeRightIcon from '@/icons/stroke-right.svg'
 import { useIndividualOfferImageUpload } from '@/pages/IndividualOffer/commons/useIndividualOfferImageUpload'
 import { getAfterSubmitPath } from '@/pages/IndividualOffer/commons/utils/getAfterSubmitPath'
+import { ActionBar } from '@/pages/IndividualOffer/components/ActionBar/ActionBar'
 import { isOfferProductBasedButNotSynchronized } from '@/pages/IndividualOfferV2/commons/utils/offerSynchroStatus'
 import { DEFAULT_DESCRIPTION_FORM_VALUES } from '@/pages/IndividualOfferV2/IndividualOfferV2Description/utils/constants'
 import {
@@ -369,36 +370,39 @@ const IndividualOfferV2Description = (): JSX.Element => {
               </FormLayout.Section>
             </HasCapability>
           </FormLayout>
-          <ActionsBarSticky hasSideNav={false} isEmbedded={true}>
-            <ActionsBarSticky.Left>
-              <Button
-                color={ButtonColor.NEUTRAL}
-                variant={ButtonVariant.SECONDARY}
-                onClick={handlePreviousStep}
-                label="Étape précédente"
-                icon={strokeLeftIcon}
-                iconPosition={IconPositionEnum.LEFT}
-                isLoading={isSubmitting}
-              />
-            </ActionsBarSticky.Left>
+          {mode === OFFER_WIZARD_MODE.EDITION ? (
+            <ActionBar
+              isEmbedded
+              isDisabled={isSubmitting || (!isDirty && !hasUpsertedImage)}
+              step={INDIVIDUAL_OFFER_WIZARD_STEP_IDS.DESCRIPTION_V2}
+            />
+          ) : (
+            <ActionsBarSticky hasSideNav={false} isEmbedded={true}>
+              <ActionsBarSticky.Left>
+                <Button
+                  color={ButtonColor.NEUTRAL}
+                  variant={ButtonVariant.SECONDARY}
+                  onClick={handlePreviousStep}
+                  label="Étape précédente"
+                  icon={strokeLeftIcon}
+                  iconPosition={IconPositionEnum.LEFT}
+                  isLoading={isSubmitting}
+                />
+              </ActionsBarSticky.Left>
 
-            <ActionsBarSticky.Right>
-              <Button
-                type="submit"
-                color={ButtonColor.BRAND}
-                variant={ButtonVariant.PRIMARY}
-                label="Enregistrer et continuer"
-                icon={strokeRightIcon}
-                iconPosition={IconPositionEnum.RIGHT}
-                disabled={
-                  !isDirty &&
-                  !hasUpsertedImage &&
-                  mode !== OFFER_WIZARD_MODE.CREATION
-                }
-                isLoading={isSubmitting}
-              />
-            </ActionsBarSticky.Right>
-          </ActionsBarSticky>
+              <ActionsBarSticky.Right>
+                <Button
+                  type="submit"
+                  color={ButtonColor.BRAND}
+                  variant={ButtonVariant.PRIMARY}
+                  label="Enregistrer et continuer"
+                  icon={strokeRightIcon}
+                  iconPosition={IconPositionEnum.RIGHT}
+                  isLoading={isSubmitting}
+                />
+              </ActionsBarSticky.Right>
+            </ActionsBarSticky>
+          )}
           {navigationGuardDialog}
         </form>
       </FormProvider>

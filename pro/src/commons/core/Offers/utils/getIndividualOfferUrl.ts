@@ -57,11 +57,11 @@ const routes = {
   },
   [INDIVIDUAL_OFFER_WIZARD_STEP_IDS.DESCRIPTION_V2]: {
     [OFFER_WIZARD_MODE.CREATION]: `/offre/individuelle/v2/:offerId/creation/description`,
-    [OFFER_WIZARD_MODE.EDITION]: ``,
+    [OFFER_WIZARD_MODE.EDITION]: `/offre/individuelle/v2/:offerId/edition/description_v2`,
   },
   [INDIVIDUAL_OFFER_WIZARD_STEP_IDS.TARIFS_V2]: {
     [OFFER_WIZARD_MODE.CREATION]: `/offre/individuelle/v2/:offerId/creation/tarifs-modalites`,
-    [OFFER_WIZARD_MODE.EDITION]: ``,
+    [OFFER_WIZARD_MODE.EDITION]: `/offre/individuelle/v2/:offerId/edition/tarifs-modalites`,
   },
   [INDIVIDUAL_OFFER_WIZARD_STEP_IDS.NFD]: {
     [OFFER_WIZARD_MODE.CREATION]: `/offre/individuelle/v2/:offerId?/creation/nature-format-domaine`,
@@ -95,6 +95,8 @@ export const getIndividualOfferPath = ({
     INDIVIDUAL_OFFER_WIZARD_STEP_IDS.DESCRIPTION_V2,
     INDIVIDUAL_OFFER_WIZARD_STEP_IDS.TARIFS_V2,
     INDIVIDUAL_OFFER_WIZARD_STEP_IDS.SUMMARY_V2,
+    INDIVIDUAL_OFFER_WIZARD_STEP_IDS.PUBLICATION_V2,
+    INDIVIDUAL_OFFER_WIZARD_STEP_IDS.CONFIRMATION_V2,
   ].includes(step)
 
   if (isV2Route) {

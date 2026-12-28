@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react'
 
+import { FormatEnum, NatureEnum } from '@/apiClient/v1'
 import {
   IndividualOfferContext,
   type IndividualOfferContextValues,
@@ -198,6 +199,31 @@ describe('IndividualOfferNavigation', () => {
 
       const summaryStep = screen.queryByRole('tab', { name: LABELS.SUMMARY })
       expect(summaryStep).not.toBeInTheDocument()
+    })
+
+    it('should display V2 steps and select the active one for an NFD offer', () => {
+      renderIndividualOfferNavigation({
+        path: '/offre/individuelle/v2/1/edition/tarifs-modalites',
+        contextValues: individualOfferContextValuesFactory({
+          offer: getIndividualOfferFactory({
+            id: 1,
+            nature: NatureEnum.BIEN,
+            format: FormatEnum.CD,
+          }),
+        }),
+        options: { features: ['WIP_NFD'] },
+      })
+
+      expect(
+        screen.getByRole('tab', { name: 'Tarifs et modalités' })
+      ).toHaveAttribute('aria-selected', 'true')
+      expect(screen.getByRole('tab', { name: 'Description' })).toHaveAttribute(
+        'href',
+        '/offre/individuelle/v2/1/edition/description_v2'
+      )
+      expect(
+        screen.queryByRole('tab', { name: LABELS.MEDIA })
+      ).not.toBeInTheDocument()
     })
   })
 
