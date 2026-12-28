@@ -16,6 +16,7 @@ from pcapi.utils import date as date_utils
 
 @pytest.mark.usefixtures("db_session")
 class EducationalWorkflowTest:
+    @time_machine.travel("2026-12-01")
     def test_collective_workflow(self, db_session):
         now = date_utils.get_naive_utc_now()
         start_datetime = now + datetime.timedelta(days=1)
