@@ -129,7 +129,7 @@ export const PartnerPageCard = ({
     setDraftAlternativeText(values.alternativeText ?? '')
     try {
       await handleOnImageUpload(values)
-      snackBar.success(successMessage)
+      snackBar.success(successMessage, pageAccessId)
     } catch {
       snackBar.error(
         "Une erreur est survenue lors de l'importation de votre image",

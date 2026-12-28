@@ -461,6 +461,7 @@ export const ModalImageUpsertOrEdit = ({
           {open && !isLoadingImage && !image && (
             <UploadZone
               ref={uploadZoneRef}
+              autoFocus
               icon={strokePictureIcon}
               accept={ALLOWED_IMAGE_TYPES_TO_EXTENSIONS}
               maxSize={MAX_FILE_SIZE}

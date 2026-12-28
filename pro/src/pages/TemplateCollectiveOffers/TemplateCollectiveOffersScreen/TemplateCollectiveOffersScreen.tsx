@@ -139,6 +139,7 @@ export const TemplateCollectiveOffersScreen = ({
   const columns = getCollectiveOfferColumns({
     isBookableTable: false,
     isReadOnly: isClosed,
+    searchButtonId,
   })
 
   const { contentWrapperRef, scrollToContentWrapper } = useAccessibleScroll({

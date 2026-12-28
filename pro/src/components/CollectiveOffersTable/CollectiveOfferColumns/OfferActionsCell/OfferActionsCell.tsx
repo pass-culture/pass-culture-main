@@ -60,9 +60,13 @@ import styles from './OfferActionsCell.module.scss'
 
 export interface OfferActionsCellProps {
   offer: CollectiveOffer
+  searchButtonId?: string
 }
 
-export const OfferActionsCell = ({ offer }: OfferActionsCellProps) => {
+export const OfferActionsCell = ({
+  offer,
+  searchButtonId,
+}: OfferActionsCellProps) => {
   const isMarseilleActive = useActiveFeature('ENABLE_MARSEILLE')
 
   const navigate = useNavigate()
@@ -210,7 +214,11 @@ export const OfferActionsCell = ({ offer }: OfferActionsCellProps) => {
       await mutate(collectiveOffersQueryKeys)
 
       setIsArchivedModalOpen(false)
-      snackBar.success('Une offre a bien été archivée', actionButtonId)
+      // The archived offer row (and its actions button) may disappear from the list
+      snackBar.success(
+        'Une offre a bien été archivée',
+        searchButtonId ?? actionButtonId
+      )
     } catch {
       snackBar.error(
         'Une erreur est survenue lors de l’archivage de l’offre',

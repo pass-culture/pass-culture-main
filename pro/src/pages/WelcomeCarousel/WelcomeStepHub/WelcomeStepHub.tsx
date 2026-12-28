@@ -31,6 +31,12 @@ export const WelcomeStepHub = (): JSX.Element => {
   useEffect(() => {
     claimNavigationFocus(titleRef.current)
   }, [])
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: focusing the title
+  useEffect(() => {
+    titleRef.current?.focus()
+  }, [showErrorContainer])
+
   return (
     <>
       {showErrorContainer && (

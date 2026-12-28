@@ -1,7 +1,7 @@
 /** biome-ignore-all lint/correctness/useUniqueElementIds: SideNavLinks is used once per page. There cannot be id duplications. */
 
 import classnames from 'classnames'
-import { type KeyboardEvent, useId, useRef, useState } from 'react'
+import { type KeyboardEvent, useCallback, useId, useRef, useState } from 'react'
 import { Link } from 'react-router'
 
 import {
@@ -141,10 +141,21 @@ export const LateralMenu = ({ isLateralPanelOpen }: SideNavLinksProps) => {
     (state) => state.user.selectedPartnerVenue
   )
   const isNFDEnabled = useActiveFeature('WIP_NFD')
+  const createOfferBtnRef = useRef<HTMLButtonElement>(null)
 
-  const closeCreateOfferPanel = () => setIsCreateOfferOpen(false)
+  const closeCreateOfferPanel = () => {
+    setIsCreateOfferOpen(false)
+    createOfferBtnRef.current?.focus()
+  }
 
-  useOnClickOrFocusOutside(createOfferRef, closeCreateOfferPanel)
+  const closeCreateOfferPanelOnOutsideInteraction = useCallback(() => {
+    setIsCreateOfferOpen(false)
+  }, [])
+
+  useOnClickOrFocusOutside(
+    createOfferRef,
+    closeCreateOfferPanelOnOutsideInteraction
+  )
 
   const handleCreateOfferKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Escape') {
@@ -199,6 +210,7 @@ export const LateralMenu = ({ isLateralPanelOpen }: SideNavLinksProps) => {
           {!isClosed && (
             <>
               <Button
+                ref={createOfferBtnRef}
                 label="Créer une offre"
                 variant={ButtonVariant.PRIMARY}
                 icon={isCreateOfferOpen ? fullUpIcon : fullDownIcon}

@@ -14,6 +14,7 @@ import {
 const mockLeftClick = vi.fn()
 const mockRightClick = vi.fn()
 const defaultProps: ToggleButtonGroupProps = {
+  ariaLabel: 'Affichage',
   left: {
     id: 'left',
     label: 'left',
@@ -120,5 +121,20 @@ describe('ToggleButtonGroup', () => {
         'false'
       )
     })
+    expect(screen.getByRole('tab', { name: 'right' })).toHaveFocus()
+  })
+
+  it('should name the tab list and keep only the selected tab in the tab order', () => {
+    render()
+
+    expect(screen.getByRole('tablist', { name: 'Affichage' })).toBeVisible()
+    expect(screen.getByRole('tab', { name: 'left' })).toHaveAttribute(
+      'tabindex',
+      '0'
+    )
+    expect(screen.getByRole('tab', { name: 'right' })).toHaveAttribute(
+      'tabindex',
+      '-1'
+    )
   })
 })

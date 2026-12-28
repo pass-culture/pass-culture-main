@@ -1,6 +1,6 @@
 import cn from 'classnames'
 import { format } from 'date-fns'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 
 import {
   SettlementDisplayedStatus,
@@ -31,11 +31,11 @@ import {
 import { Tag } from '@/design-system/Tag/Tag'
 import fullDownIcon from '@/icons/full-down.svg'
 import fullNextIcon from '@/icons/full-next.svg'
+import fullUpIcon from '@/icons/full-up.svg'
 import strokeInstitutionIcon from '@/icons/stroke-institution.svg'
 import strokeRepaymentIcon from '@/icons/stroke-repayment.svg'
 import { InvoiceDownloadActionsBar } from '@/pages/Reimbursements/ReimbursementsInvoices/InvoiceTable/InvoiceDownloadActionsBar'
 import { type Column, Table, TableVariant } from '@/ui-kit/Table/Table'
-import { Tooltip } from '@/ui-kit/Tooltip/Tooltip'
 
 import { SettlementRowInvoicesModal } from '../SettlementRowInvoicesModal/SettlementRowInvoicesModal'
 import { SettlementRowInvoicesTable } from '../SettlementRowInvoicesTable/SettlementRowInvoicesTable'
@@ -119,6 +119,9 @@ export const SettlementTable = ({
     useState<ExtendedSettlementResponseModel | null>(null)
 
   const { logEvent } = useAnalytics()
+  const invoicesIdPrefix = useId()
+  const getInvoicesId = (row: ExtendedSettlementResponseModel) =>
+    `${invoicesIdPrefix}-invoices-${row.id}`
 
   function toggleRowToDisplay(row: ExtendedSettlementResponseModel) {
     // do not send a log when we close the currently displayed row
@@ -161,11 +164,7 @@ export const SettlementTable = ({
       sortable: true,
       ordererField: 'bankAccount',
       render: (settlement) => (
-        <Tooltip content={settlement.bankAccount}>
-          <p className={styles['cell-bank-account']}>
-            {settlement.bankAccount}
-          </p>
-        </Tooltip>
+        <p className={styles['cell-bank-account']}>{settlement.bankAccount}</p>
       ),
     },
     {
@@ -215,64 +214,78 @@ export const SettlementTable = ({
     {
       id: 'actions',
       label: 'Actions',
-      render: (settlement) => (
-        <div className={styles['cell-actions']}>
-          {
-            // EXECUTED -> display a button to show the invoices
-            settlement.status === SettlementDisplayedStatus.EXECUTED &&
-              settlement.invoicesCount > 0 && (
+      render: (settlement) => {
+        // On tablet, the invoices open in a modal instead of an expandable row
+        const isExpanded =
+          !isTabletOrSmaller && rowInvoicesToDisplay?.id === settlement.id
+        const toggleLabel = isExpanded ? 'Voir moins' : 'Voir plus'
+
+        return (
+          <div className={styles['cell-actions']}>
+            {
+              // EXECUTED -> display a button to show the invoices
+              settlement.status === SettlementDisplayedStatus.EXECUTED &&
+                settlement.invoicesCount > 0 && (
+                  <Button
+                    label={toggleLabel}
+                    // Keeps the visible label first, then identifies the settlement
+                    aria-label={`${toggleLabel} : justificatifs du virement ${settlement.label ?? getSettlementDateLabel(settlement)}`}
+                    aria-expanded={isTabletOrSmaller ? undefined : isExpanded}
+                    aria-controls={
+                      isExpanded ? getInvoicesId(settlement) : undefined
+                    }
+                    variant={ButtonVariant.TERTIARY}
+                    size={ButtonSize.SMALL}
+                    color={ButtonColor.NEUTRAL}
+                    iconPosition={IconPositionEnum.RIGHT}
+                    icon={isExpanded ? fullUpIcon : fullDownIcon}
+                    onClick={() => toggleRowToDisplay(settlement)}
+                  />
+                )
+            }
+
+            {
+              // REJECTED -> link to the bank accounts tab
+              settlement.status ===
+                SettlementDisplayedStatus.REJECTED_UNRESOLVED && (
                 <Button
-                  label="Voir plus"
-                  variant={ButtonVariant.TERTIARY}
+                  as="router-link"
+                  variant={ButtonVariant.PRIMARY}
+                  to="/administration/gestion-financiere/informations-bancaires"
+                  label="Remplacer le compte"
                   size={ButtonSize.SMALL}
-                  color={ButtonColor.NEUTRAL}
-                  iconPosition={IconPositionEnum.RIGHT}
-                  icon={fullDownIcon}
-                  onClick={() => toggleRowToDisplay(settlement)}
+                  onClick={() =>
+                    logEvent(
+                      SettlementEvents.CLICKED_EDIT_BANK_ACCOUNT_AFTER_REJECT,
+                      { settlementId: settlement.id }
+                    )
+                  }
                 />
               )
-          }
+            }
 
-          {
-            // REJECTED -> link to the bank accounts tab
-            settlement.status ===
-              SettlementDisplayedStatus.REJECTED_UNRESOLVED && (
-              <Button
-                as="router-link"
-                variant={ButtonVariant.PRIMARY}
-                to="/administration/gestion-financiere/informations-bancaires"
-                label="Remplacer le compte"
-                size={ButtonSize.SMALL}
-                onClick={() =>
-                  logEvent(
-                    SettlementEvents.CLICKED_EDIT_BANK_ACCOUNT_AFTER_REJECT,
-                    { settlementId: settlement.id }
-                  )
-                }
-              />
-            )
-          }
+            {
+              // REJECTED_PROCESSED
+              settlement.status ===
+                SettlementDisplayedStatus.REJECTED_PROCESSED && (
+                <p className={styles['cell-rejected']}>
+                  En attente de réémission
+                </p>
+              )
+            }
 
-          {
-            // REJECTED_PROCESSED
-            settlement.status ===
-              SettlementDisplayedStatus.REJECTED_PROCESSED && (
-              <p className={styles['cell-rejected']}>
-                En attente de réémission
-              </p>
-            )
-          }
-
-          {
-            // REJECTED_SOLVED
-            settlement.status === SettlementDisplayedStatus.REJECTED_SOLVED && (
-              <p className={styles['cell-rejected']}>
-                {getResolvedByLabel(settlement)}
-              </p>
-            )
-          }
-        </div>
-      ),
+            {
+              // REJECTED_SOLVED
+              settlement.status ===
+                SettlementDisplayedStatus.REJECTED_SOLVED && (
+                <p className={styles['cell-rejected']}>
+                  {getResolvedByLabel(settlement)}
+                </p>
+              )
+            }
+          </div>
+        )
+      },
       header: (
         <p className={cn(styles['cell-header'], styles['cell-actions'])}>
           Actions
@@ -287,9 +300,11 @@ export const SettlementTable = ({
     }
     return {
       content: (
-        <SettlementRowInvoicesTable
-          invoices={rowInvoicesToDisplay?.invoices || []}
-        />
+        <div id={getInvoicesId(row)}>
+          <SettlementRowInvoicesTable
+            invoices={rowInvoicesToDisplay?.invoices || []}
+          />
+        </div>
       ),
       headerId: 'actions',
       rawDisplay: true,

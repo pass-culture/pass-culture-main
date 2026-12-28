@@ -67,6 +67,8 @@ export type UploadZoneBaseProps = {
    */
   filesCount?: number
   disabled?: boolean
+  /** Moves the focus to the input when the zone is displayed (e.g. when it replaces the focused element) */
+  autoFocus?: boolean
   /** Error message coming from the form (e.g. a required field) */
   error?: string
   /** Callback triggered with the files that passed the validation */
@@ -140,6 +142,7 @@ export const UploadZone = ({
   maxFiles,
   filesCount,
   disabled = false,
+  autoFocus = false,
   error,
   onFilesAdded,
   onFilesRejected,
@@ -310,6 +313,8 @@ export const UploadZone = ({
           name={name}
           className={styles['zone-input']}
           disabled={disabled}
+          // biome-ignore lint/a11y/noAutofocus: opt-in, for when the zone replaces the focused element
+          autoFocus={autoFocus}
           aria-labelledby={labelledByIds}
           // Without a label, axe ignores the instruction referenced by `aria-labelledby`
           // when it is out of the screen (e.g. below the fold in a scrolling container),

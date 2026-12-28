@@ -16,12 +16,15 @@ type ToggleSideProps = {
 }
 
 export interface ToggleButtonGroupProps {
+  /** Accessible name of the tab list */
+  ariaLabel: string
   left: ToggleSideProps
   right: ToggleSideProps
   selected: 'left' | 'right'
 }
 
 export const ToggleButtonGroup = ({
+  ariaLabel,
   left,
   right,
   selected,
@@ -50,17 +53,19 @@ export const ToggleButtonGroup = ({
     if (nextSelected) {
       nextSelected.handleClick?.()
       setActiveState(nextSelected.id)
+      document.getElementById(nextSelected.id)?.focus()
     }
   }
 
   return (
-    <div className={styles['btn-group']} role="tablist">
+    <div className={styles['btn-group']} role="tablist" aria-label={ariaLabel}>
       <button
         id={left.id}
         type="button"
         role="tab"
-        aria-controls={left.controls}
+        aria-controls={activeState === left.id ? left.controls : ''}
         aria-selected={activeState === left.id}
+        tabIndex={activeState === left.id ? 0 : -1}
         onClick={() => {
           if (activeState === right.id) {
             setActiveState(left.id)
@@ -80,13 +85,14 @@ export const ToggleButtonGroup = ({
             className={styles['btn-group-btn-icon']}
           />
         )}
-        <p>{left.label}</p>
+        {left.label}
       </button>
       <button
         id={right.id}
         role="tab"
-        aria-controls={right.controls}
+        aria-controls={activeState === right.id ? right.controls : ''}
         aria-selected={activeState === right.id}
+        tabIndex={activeState === right.id ? 0 : -1}
         type="button"
         onClick={() => {
           if (activeState === left.id) {
@@ -107,7 +113,7 @@ export const ToggleButtonGroup = ({
             className={styles['btn-group-btn-icon']}
           />
         )}
-        <p>{right.label}</p>
+        {right.label}
       </button>
     </div>
   )

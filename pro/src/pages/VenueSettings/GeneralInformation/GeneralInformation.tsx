@@ -284,7 +284,9 @@ const GeneralInformation = () => {
                 disabled={disabled || isClosed}
                 onAddressChosen={onAddressSelect}
                 error={errors.addressAutocomplete?.message}
-                renderManual={() => <AddressManual />}
+                renderManual={(manualAddressId) => (
+                  <AddressManual manualAddressId={manualAddressId} />
+                )}
                 manual={manuallySetAddress}
                 onManualChange={toggleManuallySetAddress}
               />

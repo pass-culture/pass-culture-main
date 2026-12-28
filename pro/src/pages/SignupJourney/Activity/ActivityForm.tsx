@@ -178,7 +178,7 @@ export const ActivityForm = (): JSX.Element => {
                         icon={fullTrashIcon}
                         onClick={() => {
                           remove(index)
-                          setFocus(`socialUrls.${index - 1}.url`)
+                          setFocus(`socialUrls.${Math.max(index - 1, 0)}.url`)
                         }}
                         disabled={watchSocialUrls.length <= 1}
                         tooltip={'Supprimer l’url'}

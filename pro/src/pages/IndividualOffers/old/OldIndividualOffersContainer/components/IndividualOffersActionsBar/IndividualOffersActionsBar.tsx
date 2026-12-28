@@ -160,7 +160,11 @@ export const IndividualOffersActionsBar = ({
     selectedVenueId: selectedPartnerVenue.id,
   })
 
-  const handleClose = () => {
+  const cancelSelection = () => {
+    // The actions bar unmounts once the selection is cleared
+    if (searchButtonId) {
+      document.getElementById(searchButtonId)?.focus()
+    }
     clearSelectedOffers()
   }
 
@@ -182,7 +186,7 @@ export const IndividualOffersActionsBar = ({
       searchButtonId
     )
 
-    handleClose()
+    clearSelectedOffers()
   }
 
   const handleActivate = async () => {
@@ -231,7 +235,7 @@ export const IndividualOffersActionsBar = ({
         </ActionsBarSticky.Left>
         <ActionsBarSticky.Right>
           <Button
-            onClick={handleClose}
+            onClick={cancelSelection}
             variant={ButtonVariant.SECONDARY}
             color={ButtonColor.NEUTRAL}
             label="Annuler"

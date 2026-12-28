@@ -17,6 +17,7 @@ interface AddressManualProps {
   readOnlyFields?: string[]
   gpsCalloutMessage?: string
   prefix?: '' | 'location.' | 'address.'
+  manualAddressId?: string
 }
 
 function getError(
@@ -45,6 +46,7 @@ export const AddressManual = ({
   readOnlyFields = [],
   gpsCalloutMessage,
   prefix = '',
+  manualAddressId,
 }: AddressManualProps): JSX.Element => {
   const methods = useFormContext<
     FlatAddressFormValues | AddressFormValues | LocationFormValues
@@ -74,7 +76,7 @@ export const AddressManual = ({
   }
 
   return (
-    <div className={styles['address-manual-wrapper']}>
+    <div className={styles['address-manual-wrapper']} id={manualAddressId}>
       <FormLayout.Row mdSpaceAfter>
         <TextInput
           label="Adresse postale"

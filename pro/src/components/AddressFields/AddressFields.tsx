@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import type { UseFormRegisterReturn } from 'react-hook-form'
 
 import type { AdresseData } from '@/apiClient/adresse/types'
@@ -23,7 +23,7 @@ type AddressFieldsProps = {
   manual?: boolean
   onManualChange?: (next: boolean) => void
 
-  renderManual: () => React.ReactNode
+  renderManual: (manualAddressId: string) => React.ReactNode
   requiredIndicator?: RequiredIndicator
 }
 
@@ -42,6 +42,8 @@ export const AddressFields = ({
 }: AddressFieldsProps): JSX.Element => {
   const [internalManual, setInternalManual] = useState(false)
   const isManual = manual ?? internalManual
+  const manualAddressId = useId()
+  const automaticAddressId = useId()
 
   const setManual = (next: boolean) => {
     onManualChange?.(next)
@@ -54,6 +56,7 @@ export const AddressFields = ({
     <>
       <FormLayout.Row mdSpaceAfter>
         <AddressSelect
+          id={automaticAddressId}
           {...addressRegister}
           className={className}
           disabled={disabled || isManual}
@@ -69,6 +72,8 @@ export const AddressFields = ({
           type="button"
           variant={ButtonVariant.TERTIARY}
           color={ButtonColor.NEUTRAL}
+          aria-controls={isManual ? manualAddressId : automaticAddressId}
+          aria-expanded={isManual}
           icon={isManual ? fullBackIcon : fullNextIcon}
           onClick={() => setManual(!isManual)}
           disabled={disabled}
@@ -78,7 +83,7 @@ export const AddressFields = ({
               : 'Vous ne trouvez pas votre adresse ?'
           }
         />
-        {isManual && renderManual?.()}
+        {isManual && renderManual?.(manualAddressId)}
       </FormLayout.Row>
     </>
   )

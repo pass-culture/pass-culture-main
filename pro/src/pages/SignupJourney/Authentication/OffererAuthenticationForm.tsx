@@ -87,7 +87,9 @@ export const OffererAuthenticationForm = (): JSX.Element => {
             setValue('inseeCode', addressData.inseeCode)
           }}
           onManualChange={toggleManuallySetAddress}
-          renderManual={() => <AddressManual />}
+          renderManual={(manualAddressId) => (
+            <AddressManual manualAddressId={manualAddressId} />
+          )}
           description={
             watch('isOpenToPublic') === 'true'
               ? 'Cette adresse postale sera affichée sur le pass Culture.'

@@ -15,10 +15,12 @@ import { PriceAndParticipantsCell } from './PriceAndParticipantsCell/PriceAndPar
 interface GetCollectiveOfferColumnsProps {
   isBookableTable: boolean
   isReadOnly: boolean
+  searchButtonId?: string
 }
 export function getCollectiveOfferColumns({
   isBookableTable,
   isReadOnly,
+  searchButtonId,
 }: GetCollectiveOfferColumnsProps): Column<CollectiveOffer>[] {
   const columns: Column<CollectiveOffer>[] = [
     {
@@ -73,7 +75,9 @@ export function getCollectiveOfferColumns({
     columns.push({
       id: 'actions',
       label: 'Actions',
-      render: (offer: CollectiveOffer) => <OfferActionsCell offer={offer} />,
+      render: (offer: CollectiveOffer) => (
+        <OfferActionsCell offer={offer} searchButtonId={searchButtonId} />
+      ),
     })
   }
 

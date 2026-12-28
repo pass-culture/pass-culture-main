@@ -56,6 +56,7 @@ export const SearchInput = forwardRef(
 
                           props.onChange(syntheticEvent)
                         }
+                        input.focus()
                       }
                     },
                   }

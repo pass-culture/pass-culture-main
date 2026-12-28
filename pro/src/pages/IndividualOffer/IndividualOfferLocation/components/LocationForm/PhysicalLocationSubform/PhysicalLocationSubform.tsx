@@ -144,10 +144,11 @@ export const PhysicalLocationSubform = ({
             disabled={isDisabled}
             error={errors.location?.addressAutocomplete?.message}
             onAddressChosen={updateAddressFromAutocomplete}
-            renderManual={() => (
+            renderManual={(manualAddressId) => (
               <AddressManual
                 readOnlyFields={readOnlyFieldsForAddressManual}
                 prefix="location."
+                manualAddressId={manualAddressId}
               />
             )}
             manual={isManualEdition}

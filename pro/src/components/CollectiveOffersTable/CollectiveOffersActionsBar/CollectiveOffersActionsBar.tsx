@@ -254,6 +254,14 @@ export function CollectiveOffersActionsBar<
     }
   }
 
+  function cancelSelection() {
+    // The actions bar unmounts once the selection is cleared
+    if (searchButtonId) {
+      document.getElementById(searchButtonId)?.focus()
+    }
+    clearSelectedOfferIds()
+  }
+
   const getTemplateOffersCTAs = () => {
     const templateCTAs = (
       <>
@@ -286,7 +294,7 @@ export function CollectiveOffersActionsBar<
         </ActionsBarSticky.Left>
         <ActionsBarSticky.Right>
           <Button
-            onClick={clearSelectedOfferIds}
+            onClick={cancelSelection}
             variant={ButtonVariant.SECONDARY}
             color={ButtonColor.NEUTRAL}
             label="Annuler"

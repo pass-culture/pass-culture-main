@@ -1,4 +1,4 @@
-import React, { type ForwardedRef, useRef, useState } from 'react'
+import React, { type ForwardedRef, useEffect, useRef, useState } from 'react'
 
 import type { Currency } from '@/commons/core/shared/types'
 import { Checkbox } from '@/design-system/Checkbox/Checkbox'
@@ -101,7 +101,17 @@ export const PriceInput = React.forwardRef(
     const step = currency === 'XPF' ? 1 : 0.01
     const labelCurrency = currency === 'XPF' ? '(en F)' : '(en €)'
 
+    const shouldRefocusCheckbox = useRef(false)
+
+    useEffect(() => {
+      if (shouldRefocusCheckbox.current) {
+        freeRef.current?.focus()
+        shouldRefocusCheckbox.current = false
+      }
+    }, [isFree])
+
     const onCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      shouldRefocusCheckbox.current = true
       const nextIsFree = e.target.checked
       const nextFieldValue = nextIsFree ? 0 : ''
 
@@ -129,7 +139,7 @@ export const PriceInput = React.forwardRef(
         name={name}
         disabled={disabled || (isFree && showFreeCheckbox)}
         label={`${label} ${labelCurrency}`}
-        error={error}
+        error={isFree ? undefined : error}
         step={step}
         min={0}
         max={max}

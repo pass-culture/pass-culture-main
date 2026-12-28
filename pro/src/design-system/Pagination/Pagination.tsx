@@ -1,4 +1,5 @@
 import cn from 'classnames'
+import { useRef } from 'react'
 
 import {
   TABLET_MEDIA_QUERY,
@@ -41,6 +42,8 @@ export const Pagination = ({
 }: PaginationProps): JSX.Element | null => {
   const isSmallScreen = useMediaQuery(TABLET_MEDIA_QUERY)
   const isMobile = forceMobile || isSmallScreen
+  const firstPageBtnRef = useRef<HTMLButtonElement>(null)
+  const lastPageBtnRef = useRef<HTMLButtonElement>(null)
 
   // At least 2 pages are needed to display something, else we just display nothing
   if (pageCount <= 1) {
@@ -52,6 +55,14 @@ export const Pagination = ({
   const isLastPage = currentPage === pageCount
 
   const centerPages = generateNearestPages(currentPage, pageCount, { isMobile })
+
+  const handlePageClick = (page: number) => {
+    onPageClick(page)
+    // The previous/next arrows get disabled on the first/last page: the focus moves
+    // to the first/last page button, which is always displayed and enabled.
+    if (page === 1) firstPageBtnRef.current?.focus()
+    if (page === pageCount) lastPageBtnRef.current?.focus()
+  }
 
   return (
     <nav
@@ -73,7 +84,7 @@ export const Pagination = ({
               styles['pagination-link'],
               styles['pagination-link-prev']
             )}
-            onClick={() => onPageClick(currentPage - 1)}
+            onClick={() => handlePageClick(currentPage - 1)}
           >
             <SvgIcon src={fullLeftIcon} alt="" width="16" />
             {!isMobile && <>Page précédente</>}
@@ -86,6 +97,7 @@ export const Pagination = ({
           aria-current={isFirstPage ? 'page' : undefined}
         >
           <button
+            ref={firstPageBtnRef}
             type="button"
             aria-label={
               isFirstPage
@@ -95,7 +107,7 @@ export const Pagination = ({
             className={cn(styles['pagination-link'], {
               [styles['pagination-link-current']]: isFirstPage,
             })}
-            onClick={() => onPageClick(1)}
+            onClick={() => handlePageClick(1)}
           >
             1
           </button>
@@ -125,7 +137,7 @@ export const Pagination = ({
               className={cn(styles['pagination-link'], {
                 [styles['pagination-link-current']]: isCurrentPage(page),
               })}
-              onClick={() => onPageClick(page)}
+              onClick={() => handlePageClick(page)}
             >
               {page}
             </button>
@@ -146,6 +158,7 @@ export const Pagination = ({
           aria-current={isLastPage ? 'page' : undefined}
         >
           <button
+            ref={lastPageBtnRef}
             type="button"
             aria-label={
               isLastPage
@@ -155,7 +168,7 @@ export const Pagination = ({
             className={cn(styles['pagination-link'], {
               [styles['pagination-link-current']]: isLastPage,
             })}
-            onClick={() => onPageClick(pageCount)}
+            onClick={() => handlePageClick(pageCount)}
           >
             {pageCount}
             <span className={styles['visually-hidden']}>Dernière page</span>
@@ -176,7 +189,7 @@ export const Pagination = ({
               styles['pagination-link'],
               styles['pagination-link-next']
             )}
-            onClick={() => onPageClick(currentPage + 1)}
+            onClick={() => handlePageClick(currentPage + 1)}
           >
             {!isMobile && <>Page suivante</>}
             <SvgIcon src={fullRightIcon} alt="" width="16" />

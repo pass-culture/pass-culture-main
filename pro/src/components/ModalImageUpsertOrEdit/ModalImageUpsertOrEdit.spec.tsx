@@ -448,6 +448,25 @@ describe('ModalImageUpsertOrEdit', () => {
         ).not.toBeInTheDocument()
       })
 
+      it('should move the focus to the upload zone', async () => {
+        const mockImageUrl = 'http://example.com/image.jpg'
+        renderModalImageCrop({
+          initialValues: {
+            croppedImageUrl: mockImageUrl,
+            originalImageUrl: mockImageUrl,
+          },
+        })
+        await waitForRender()
+
+        await user.click(
+          screen.getByRole('button', { name: 'Remplacer l’image' })
+        )
+
+        expect(
+          screen.getByLabelText('Importez ou déposez le fichier ici')
+        ).toHaveFocus()
+      })
+
       it('should disable the save button', async () => {
         const mockImageUrl = 'http://example.com/image.jpg'
         renderModalImageCrop({
