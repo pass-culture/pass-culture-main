@@ -16,6 +16,7 @@ from pcapi.connectors.api_recaptcha import check_web_recaptcha_token
 from pcapi.core import token as token_utils
 from pcapi.core.auth import api as auth_api
 from pcapi.core.auth import exceptions as auth_exceptions
+from pcapi.core.auth import logging as auth_logging
 from pcapi.core.finance import models as finance_models
 from pcapi.core.history import api as history_api
 from pcapi.core.history import constants as history_constants
@@ -245,14 +246,17 @@ def signin(body: users_serializers.LoginUserBodyModel) -> users_serializers.Shar
             original_action="loginUser",
             minimal_score=settings.RECAPTCHA_MINIMAL_SCORE,
         )
-    except ReCaptchaException:
+    except ReCaptchaException as e:
+        auth_logging.log_sigin_error(logger, email=body.identifier, exception=e, api_version="v3")
         raise ApiErrors({"captchaToken": "The given token is invalid"})
 
     try:
         user = auth_api.get_user_with_credentials(body.identifier, body.password)
-    except auth_exceptions.InvalidIdentifier:
+    except auth_exceptions.InvalidIdentifier as e:
+        auth_logging.log_sigin_error(logger, email=body.identifier, exception=e, api_version="v3")
         raise UnauthorizedError(errors={"identifier": ["Identifiant ou mot de passe incorrect"]})
-    except auth_exceptions.UnvalidatedAccount:
+    except auth_exceptions.UnvalidatedAccount as e:
+        auth_logging.log_sigin_error(logger, email=body.identifier, exception=e, api_version="v3")
         raise UnauthorizedError(errors={"identifier": ["Ce compte n'est pas validé."]})
 
     if user.has_admin_role:
@@ -262,19 +266,7 @@ def signin(body: users_serializers.LoginUserBodyModel) -> users_serializers.Shar
     login_user(user)
     users_api.update_last_connection_date(user)
 
-    logger.info(
-        "Successful authentication attempt",
-        extra={
-            "identifier": user.email,
-            "user": user.id,
-            "avoid_current_user": True,
-            "success": True,
-            "api_version": "v3",
-            "feature": "users",
-            "action": "login",
-        },
-        technical_message_id="users.login",
-    )
+    auth_logging.log_sigin_success(logger, user=user, api_version="v3")
 
     return users_serializers.SharedLoginUserResponseModel.model_validate(user)
 

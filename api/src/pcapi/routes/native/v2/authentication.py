@@ -13,6 +13,7 @@ from pcapi.connectors.sso import SSOProviderName
 from pcapi.connectors.sso.exceptions import SSOException
 from pcapi.core.auth import api as auth_api
 from pcapi.core.auth import exceptions as auth_exceptions
+from pcapi.core.auth import logging as auth_logging
 from pcapi.core.auth.api import attach_sso_to_user
 from pcapi.core.auth.api import get_sso_user_from_auth_token
 from pcapi.core.users import api as users_api
@@ -53,39 +54,34 @@ def signin(body: authentication.SigninRequestV2) -> authentication.SigninRespons
     if FeatureToggle.ENABLE_NATIVE_APP_RECAPTCHA.is_active():
         try:
             api_recaptcha.check_native_app_recaptcha_token(body.token)
-        except (api_recaptcha.ReCaptchaException, api_recaptcha.InvalidRecaptchaTokenException):
+        except (api_recaptcha.ReCaptchaException, api_recaptcha.InvalidRecaptchaTokenException) as exc:
+            auth_logging.log_sigin_error(logger, email=body.identifier, exception=exc, api_version="v2")
             raise ApiErrors({"token": "Le token est invalide"}, 401)
+
     try:
         user = auth_api.get_user_with_credentials(body.identifier, body.password, allow_inactive=True)
     except auth_exceptions.UnvalidatedAccount as exc:
+        auth_logging.log_sigin_error(logger, email=body.identifier, exception=exc, api_version="v2")
         raise ApiErrors({"code": "EMAIL_NOT_VALIDATED", "general": ["L'email n'a pas été validé."]}) from exc
     except auth_exceptions.CredentialsException as exc:
+        auth_logging.log_sigin_error(logger, email=body.identifier, exception=exc, api_version="v2")
         raise ApiErrors({"general": ["Identifiant ou Mot de passe incorrect"]}) from exc
 
     if user.account_state.is_deleted or user.account_state == user_models.AccountState.ANONYMIZED:
+        auth_logging.log_sigin_error(
+            logger,
+            email=body.identifier,
+            exception=Exception("User anoymized or deleted"),
+            api_version="v2",
+        )
         raise ApiErrors({"general": ["Identifiant ou Mot de passe incorrect"]})
 
-    logger.info(
-        "Successful authentication attempt",
-        extra={
-            "identifier": body.identifier,
-            "user": user.id,
-            "avoid_current_user": True,
-            "success": True,
-            "api_version": "v2",
-            "feature": "users",
-            "action": "login",
-        },
-        technical_message_id="users.login",
-    )
+    auth_logging.log_sigin_success(logger, user=user, api_version="v2")
 
     users_api.save_device_info_and_notify_user(user, body.device_info)
 
     users_api.update_last_connection_date(user)
-    tokens = create_user_jwt_tokens(
-        user=user,
-        device_info=body.device_info,
-    )
+    tokens = create_user_jwt_tokens(user=user, device_info=body.device_info)
     return authentication.SigninResponseV2(
         access_token=tokens.access,
         refresh_token=tokens.refresh,
