@@ -15,6 +15,12 @@
   }
 }
 
+.header-title {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-spacing-s);
+}
+
 .title {
   @include fonts.title1;
 
