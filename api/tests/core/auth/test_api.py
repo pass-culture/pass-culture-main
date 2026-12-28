@@ -1,8 +1,10 @@
 import pytest
 
+from pcapi import settings
 from pcapi.connectors.sso import SSOUser
 from pcapi.core.auth import exceptions as auth_exceptions
 from pcapi.core.auth.api import attach_sso_to_user
+from pcapi.core.auth.api import check_user_and_credentials
 from pcapi.core.auth.api import extract_roles_from_google_workspace_groups
 from pcapi.core.history import factories as history_factories
 from pcapi.core.users import constants as users_constants
@@ -15,6 +17,51 @@ from .factories import GoogleWorkspaceGroupList
 
 
 pytestmark = pytest.mark.usefixtures("db_session")
+
+
+class CheckUserAndCredentialsTest:
+    def test_unknown_user(self):
+        with pytest.raises(auth_exceptions.InvalidIdentifier):
+            check_user_and_credentials(None, "doe")
+
+    def test_user_with_invalid_password(self):
+        user = users_factories.UserFactory.build(isActive=True)
+        with pytest.raises(auth_exceptions.InvalidIdentifier):
+            check_user_and_credentials(user, "123")
+
+    def test_inactive_user_with_invalid_password(self):
+        user = users_factories.UserFactory.build(isActive=False, isEmailValidated=False)
+        with pytest.raises(auth_exceptions.InvalidIdentifier):
+            check_user_and_credentials(user, "123")
+
+    def test_user_pending_validation_wrong_password(self):
+        user = users_factories.UserFactory.build(isActive=True)
+        with pytest.raises(auth_exceptions.InvalidIdentifier):
+            check_user_and_credentials(user, "doe")
+
+    def test_user_pending_email_validation_wrong_password(self):
+        user = users_factories.UserFactory.build(isActive=True, isEmailValidated=False)
+        with pytest.raises(auth_exceptions.InvalidIdentifier):
+            check_user_and_credentials(user, "doe")
+
+    def test_with_inactive_user(self):
+        user = users_factories.UserFactory.build(isActive=False)
+        with pytest.raises(auth_exceptions.InvalidIdentifier):
+            check_user_and_credentials(user, settings.TEST_DEFAULT_PASSWORD)
+
+    def test_user_pending_validation(self):
+        user = users_factories.UserFactory.build(isActive=True, isEmailValidated=False)
+        with pytest.raises(auth_exceptions.UnvalidatedAccount):
+            check_user_and_credentials(user, settings.TEST_DEFAULT_PASSWORD)
+
+    def test_user_pending_email_validation(self):
+        user = users_factories.UserFactory.build(isActive=True, isEmailValidated=False)
+        with pytest.raises(auth_exceptions.UnvalidatedAccount):
+            check_user_and_credentials(user, settings.TEST_DEFAULT_PASSWORD)
+
+    def test_user_with_valid_password(self):
+        user = users_factories.UserFactory.build(isActive=True)
+        check_user_and_credentials(user, settings.TEST_DEFAULT_PASSWORD)
 
 
 @pytest.mark.settings(ENV="staging")

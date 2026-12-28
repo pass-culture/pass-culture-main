@@ -1,4 +1,5 @@
 import re
+import typing
 
 import google.auth
 import googleapiclient.discovery
@@ -14,8 +15,9 @@ from pcapi.connectors.sso import SSOProviderName
 from pcapi.connectors.sso import SSOUser
 from pcapi.core.auth import exceptions
 from pcapi.core.auth import repository
-from pcapi.core.users import repository as users_repo
+from pcapi.core.users import repository as users_repository
 from pcapi.core.users.models import User
+from pcapi.utils import crypto
 
 
 TOKEN_URI = "https://accounts.google.com/o/oauth2/token"
@@ -25,6 +27,8 @@ BACKOFFICE_SERVICE_ACCOUNT_SCOPES = ("https://www.googleapis.com/auth/admin.dire
 BACKOFFICE_ROLE_NAME_RE = re.compile(
     r"^backoffice-((?P<env>(development|testing|staging|production|integration))-)(?P<role>.+)$"
 )
+
+_HASHED_PLACEHOLDER = crypto.hash_password("placeholder")
 
 
 def delegate_credentials(
@@ -103,7 +107,7 @@ def attach_sso_to_user(user: User, sso_user: SSOUser, provider: str) -> User:
     if repository.get_sso_user_by_provider_and_id(sso_provider, sso_user.sub) is not None:
         raise exceptions.SSOAttachedToAnotherAccount
 
-    users_repo.create_single_sign_on(
+    users_repository.create_single_sign_on(
         user,
         sso_provider,
         sso_user.sub,
@@ -111,3 +115,28 @@ def attach_sso_to_user(user: User, sso_user: SSOUser, provider: str) -> User:
     )
 
     return user
+
+
+def check_user_and_credentials(user: User | None, password: str, allow_inactive: bool = False) -> None:
+    # Order is important to prevent end-user to guess user emails
+    # We need to check email and password before checking email validation
+    if not user:
+        # Hash the given password, just like we would do if the user
+        # or the password existed. This avoids user enumeration by comparing
+        # server response time.
+        crypto.check_password(password, _HASHED_PLACEHOLDER)
+        raise exceptions.InvalidIdentifier("User not found")
+    if not user.password:
+        # same as before
+        crypto.check_password(password, _HASHED_PLACEHOLDER)
+        raise exceptions.InvalidIdentifier("User does not have a password")
+    if not (user.checkPassword(password) and (user.isActive or allow_inactive)):
+        raise exceptions.InvalidIdentifier("Password invalid")
+    if not user.isEmailValidated:
+        raise exceptions.UnvalidatedAccount("User account is not validated")
+
+
+def get_user_with_credentials(identifier: str, password: str, allow_inactive: bool = False) -> User:
+    user = users_repository.find_user_by_email(identifier)
+    check_user_and_credentials(user, password, allow_inactive)
+    return typing.cast(User, user)

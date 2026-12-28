@@ -13,9 +13,10 @@ from pcapi.connectors import discord as discord_connector
 from pcapi.connectors.api_recaptcha import InvalidRecaptchaTokenException
 from pcapi.connectors.api_recaptcha import ReCaptchaException
 from pcapi.connectors.api_recaptcha import check_web_recaptcha_token
+from pcapi.core.auth import api as auth_api
+from pcapi.core.auth import exceptions as auth_exceptions
 from pcapi.core.users import exceptions as users_exceptions
 from pcapi.core.users import models as user_models
-from pcapi.core.users import repository as users_repo
 from pcapi.models import db
 from pcapi.models.feature import FeatureToggle
 from pcapi.routes.discord.forms.forms import SigninForm
@@ -168,12 +169,12 @@ def discord_signin_post() -> Response | str:
         return render_template("discord_signin.html", form=form)
 
     try:
-        user = users_repo.get_user_with_credentials(email, password, allow_inactive=True)
-    except users_exceptions.UnvalidatedAccount:
+        user = auth_api.get_user_with_credentials(email, password, allow_inactive=True)
+    except auth_exceptions.UnvalidatedAccount:
         form.error_message = GENERIC_AUTHENTICATION_ERROR
         return render_template("discord_signin.html", form=form)
 
-    except users_exceptions.CredentialsException:
+    except auth_exceptions.CredentialsException:
         form.error_message = GENERIC_AUTHENTICATION_ERROR
         return render_template("discord_signin.html", form=form)
 

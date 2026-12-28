@@ -9,12 +9,14 @@ import pcapi.core.token as token_utils
 from pcapi.connectors import api_recaptcha
 from pcapi.connectors import apple_oauth
 from pcapi.connectors import google_oauth
+from pcapi.core.auth import api as auth_api
+from pcapi.core.auth import exceptions as auth_exceptions
 from pcapi.core.external.attributes import api as external_attributes_api
 from pcapi.core.subscription.dms import api as dms_subscription_api
 from pcapi.core.users import api as users_api
 from pcapi.core.users import exceptions as users_exceptions
 from pcapi.core.users import models as user_models
-from pcapi.core.users import repository as users_repo
+from pcapi.core.users import repository as users_repository
 from pcapi.core.users.models import User
 from pcapi.core.users.password_utils import check_password_strength
 from pcapi.core.users.repository import find_user_by_email
@@ -62,10 +64,10 @@ def signin(body: authentication.SigninRequest) -> authentication.SigninResponse:
         except (api_recaptcha.ReCaptchaException, api_recaptcha.InvalidRecaptchaTokenException):
             raise api_errors.ApiErrors({"token": "Le token est invalide"}, 401)
     try:
-        user = users_repo.get_user_with_credentials(body.identifier, body.password, allow_inactive=True)
-    except users_exceptions.UnvalidatedAccount as exc:
+        user = auth_api.get_user_with_credentials(body.identifier, body.password, allow_inactive=True)
+    except auth_exceptions.UnvalidatedAccount as exc:
         raise ApiErrors({"code": "EMAIL_NOT_VALIDATED", "general": ["L'email n'a pas été validé."]}) from exc
-    except users_exceptions.CredentialsException as exc:
+    except auth_exceptions.CredentialsException as exc:
         raise ApiErrors({"general": ["Identifiant ou Mot de passe incorrect"]}) from exc
 
     logger.info(
@@ -155,10 +157,10 @@ def change_password(body: ChangePasswordRequest) -> None:
         raise ApiErrors({"code": "NO_CURRENT_PASSWORD"})
 
     try:
-        users_repo.check_user_and_credentials(current_user, body.current_password)
-    except users_exceptions.InvalidIdentifier:
+        auth_api.check_user_and_credentials(current_user, body.current_password)
+    except auth_exceptions.InvalidIdentifier:
         raise ApiErrors({"code": "INVALID_PASSWORD", "currentPassword": ["Le mot de passe est incorrect"]})
-    except users_exceptions.CredentialsException:
+    except auth_exceptions.CredentialsException:
         raise ForbiddenError()
 
     try:
@@ -273,9 +275,9 @@ def sso_authorize(sso_provider: str, body: authentication.OAuthSigninRequest) ->
     sso_user_id = sso_user.sub
     sso_extra_data = sso_user.extra_data
 
-    single_sign_on = users_repo.get_single_sign_on(sso_provider, sso_user_id)
+    single_sign_on = users_repository.get_single_sign_on(sso_provider, sso_user_id)
     if not single_sign_on:
-        user = users_repo.find_user_by_email(email)
+        user = users_repository.find_user_by_email(email)
     else:
         user = single_sign_on.user
 
@@ -333,7 +335,7 @@ def sso_authorize(sso_provider: str, body: authentication.OAuthSigninRequest) ->
 
                 current_provider_sso.ssoExtraData = extra_data or None
         else:
-            users_repo.create_single_sign_on(
+            users_repository.create_single_sign_on(
                 user,
                 sso_provider,
                 sso_user_id,

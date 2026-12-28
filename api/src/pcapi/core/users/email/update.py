@@ -5,12 +5,13 @@ from datetime import datetime
 import pcapi.core.external.brevo as external_contacts
 from pcapi import settings
 from pcapi.core import token as token_utils
+from pcapi.core.auth import api as auth_api
+from pcapi.core.auth import exceptions as auth_exceptions
 from pcapi.core.mails import transactional as transactional_mails
 from pcapi.core.users import api
 from pcapi.core.users import constants
 from pcapi.core.users import exceptions
 from pcapi.core.users import models
-from pcapi.core.users import repository as users_repository
 from pcapi.core.users import sessions
 from pcapi.core.users.api import SingleSignOnProviders
 from pcapi.core.users.api import revoke_sso_access
@@ -323,10 +324,10 @@ def generate_email_change_token_expiration_date() -> datetime:
 
 def check_user_password(user: models.User, password: str) -> None:
     try:
-        users_repository.check_user_and_credentials(user, password)
-    except exceptions.InvalidIdentifier as exc:
+        auth_api.check_user_and_credentials(user, password)
+    except auth_exceptions.InvalidIdentifier as exc:
         raise exceptions.EmailUpdateInvalidPassword() from exc
-    except exceptions.UnvalidatedAccount as exc:
+    except auth_exceptions.UnvalidatedAccount as exc:
         # This should not happen. But, if it did:
         # 1. log the error
         # 2. raise the same error as above, so the end client

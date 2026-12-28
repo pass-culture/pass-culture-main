@@ -1,6 +1,7 @@
 import flask
 
 from pcapi.connectors import api_recaptcha
+from pcapi.core.auth import exceptions as auth_exceptions
 from pcapi.core.auth import mfa_api
 from pcapi.core.users import exceptions as users_exceptions
 from pcapi.models.api_errors import ApiErrors
@@ -64,9 +65,9 @@ def signin(body: authentication.SigninRequestV3) -> authentication.SigninRespons
 
     try:
         user = mfa_api.check_first_factor(body.identifier, body.password)
-    except users_exceptions.UnvalidatedAccount as exc:
+    except auth_exceptions.UnvalidatedAccount as exc:
         raise ApiErrors({"code": "EMAIL_NOT_VALIDATED", "general": ["L'email n'a pas été validé."]}) from exc
-    except users_exceptions.CredentialsException as exc:
+    except auth_exceptions.CredentialsException as exc:
         raise ApiErrors({"general": ["Identifiant ou Mot de passe incorrect"]}) from exc
     except mfa_api.MultifactorAuthenticationBanned as exc:
         raise ApiErrors({"banExpiration": exc.ban_expiration}, status_code=403) from exc
@@ -91,7 +92,7 @@ def signin(body: authentication.SigninRequestV3) -> authentication.SigninRespons
 def otp_challenge(body: authentication.OtpChallengeRequestV3) -> flask.Response:
     try:
         session = mfa_api.load_auth_session(body.mfa_token, authentication.SecondFactor.OTP_MAIL)
-    except users_exceptions.InvalidToken as exc:
+    except auth_exceptions.InvalidToken as exc:
         raise ApiErrors({"token": ["Token invalide"]}, status_code=401) from exc
     except mfa_api.MultifactorAuthenticationBanned as exc:
         raise ApiErrors({"banExpiration": exc.ban_expiration}, status_code=403) from exc
@@ -145,7 +146,7 @@ def submit_otp_response(body: authentication.OtpRequestV3) -> flask.Response:
         session = mfa_api.load_auth_session(body.mfa_token, authentication.SecondFactor.OTP_MAIL)
         step = mfa_api.get_otp_mail_step(session)
         is_valid_response = mfa_api.is_otp_mail_response_valid(session.user_id, step, body.response)
-    except users_exceptions.InvalidToken as exc:
+    except auth_exceptions.InvalidToken as exc:
         raise ApiErrors({"token": ["Token invalide"]}, status_code=401) from exc
     except mfa_api.MultifactorAuthenticationBanned as exc:
         raise ApiErrors({"banExpiration": exc.ban_expiration}, status_code=403) from exc
@@ -174,8 +175,8 @@ def submit_otp_response(body: authentication.OtpRequestV3) -> flask.Response:
         user = mfa_api.get_session_user(session)
         access, refresh = mfa_api.conclude_authentication(user, session.device_info)
     except (
-        users_exceptions.InvalidToken,
-        users_exceptions.InvalidIdentifier,
+        auth_exceptions.InvalidToken,
+        auth_exceptions.InvalidIdentifier,
         users_exceptions.UserDoesNotExist,
     ) as exc:
         raise ApiErrors({"general": ["Identifiant ou Mot de passe incorrect"]}) from exc

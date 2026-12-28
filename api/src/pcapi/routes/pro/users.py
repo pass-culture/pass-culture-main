@@ -14,6 +14,8 @@ from pcapi.connectors import harvestr
 from pcapi.connectors.api_recaptcha import ReCaptchaException
 from pcapi.connectors.api_recaptcha import check_web_recaptcha_token
 from pcapi.core import token as token_utils
+from pcapi.core.auth import api as auth_api
+from pcapi.core.auth import exceptions as auth_exceptions
 from pcapi.core.finance import models as finance_models
 from pcapi.core.history import api as history_api
 from pcapi.core.history import constants as history_constants
@@ -25,7 +27,7 @@ from pcapi.core.users import email as email_api
 from pcapi.core.users import exceptions as users_exceptions
 from pcapi.core.users import gdpr_api
 from pcapi.core.users import models as users_models
-from pcapi.core.users import repository as users_repo
+from pcapi.core.users import repository as users_repository
 from pcapi.core.users.api import update_password_and_external_user
 from pcapi.core.users.api import update_user_password
 from pcapi.core.users.email import repository as email_repository
@@ -84,7 +86,7 @@ def signup_pro(body: users_serializers.ProUserCreationBodyV2Model) -> None:
 
         users_api.create_and_send_signup_email_confirmation(new_user, structure_simulation_info)
     except users_exceptions.UserAlreadyExistsException:
-        user = users_repo.find_user_by_email(body.email)
+        user = users_repository.find_user_by_email(body.email)
         assert user
         token = users_api.create_reset_password_token(user)
         transactional_mails.send_double_signup_to_pro_email(user, token)
@@ -247,10 +249,10 @@ def signin(body: users_serializers.LoginUserBodyModel) -> users_serializers.Shar
         raise ApiErrors({"captchaToken": "The given token is invalid"})
 
     try:
-        user = users_repo.get_user_with_credentials(body.identifier, body.password)
-    except users_exceptions.InvalidIdentifier:
+        user = auth_api.get_user_with_credentials(body.identifier, body.password)
+    except auth_exceptions.InvalidIdentifier:
         raise UnauthorizedError(errors={"identifier": ["Identifiant ou mot de passe incorrect"]})
-    except users_exceptions.UnvalidatedAccount:
+    except auth_exceptions.UnvalidatedAccount:
         raise UnauthorizedError(errors={"identifier": ["Ce compte n'est pas validé."]})
 
     if user.has_admin_role:
@@ -425,7 +427,7 @@ def reset_password(body: ResetPasswordBodyModel) -> None:
         )
     except ReCaptchaException:
         raise ApiErrors({"token": "The given token is invalid"})
-    user = users_repo.find_user_by_email(body.email)
+    user = users_repository.find_user_by_email(body.email)
 
     if not user or not user.isActive:
         # Here we also return a 204 to prevent attacker from discovering which email exists in db

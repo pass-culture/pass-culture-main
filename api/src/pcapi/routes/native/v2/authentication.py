@@ -11,13 +11,14 @@ from pcapi.connectors import api_recaptcha
 from pcapi.connectors.sso import SSOProviderFactory
 from pcapi.connectors.sso import SSOProviderName
 from pcapi.connectors.sso.exceptions import SSOException
+from pcapi.core.auth import api as auth_api
 from pcapi.core.auth import exceptions as auth_exceptions
 from pcapi.core.auth.api import attach_sso_to_user
 from pcapi.core.auth.api import get_sso_user_from_auth_token
 from pcapi.core.users import api as users_api
 from pcapi.core.users import exceptions as users_exceptions
 from pcapi.core.users import models as user_models
-from pcapi.core.users import repository as users_repo
+from pcapi.core.users import repository as users_repository
 from pcapi.core.users.sessions import create_user_jwt_tokens
 from pcapi.core.users.sessions import refresh_user_jwt_tokens
 from pcapi.models import api_errors
@@ -55,10 +56,10 @@ def signin(body: authentication.SigninRequestV2) -> authentication.SigninRespons
         except (api_recaptcha.ReCaptchaException, api_recaptcha.InvalidRecaptchaTokenException):
             raise ApiErrors({"token": "Le token est invalide"}, 401)
     try:
-        user = users_repo.get_user_with_credentials(body.identifier, body.password, allow_inactive=True)
-    except users_exceptions.UnvalidatedAccount as exc:
+        user = auth_api.get_user_with_credentials(body.identifier, body.password, allow_inactive=True)
+    except auth_exceptions.UnvalidatedAccount as exc:
         raise ApiErrors({"code": "EMAIL_NOT_VALIDATED", "general": ["L'email n'a pas été validé."]}) from exc
-    except users_exceptions.CredentialsException as exc:
+    except auth_exceptions.CredentialsException as exc:
         raise ApiErrors({"general": ["Identifiant ou Mot de passe incorrect"]}) from exc
 
     if user.account_state.is_deleted or user.account_state == user_models.AccountState.ANONYMIZED:
@@ -189,9 +190,9 @@ def sso_authorize(sso_provider: str, body: authentication.OAuthSigninRequestV2) 
     sso_user_id = sso_user.sub
     sso_extra_data = sso_user.extra_data
 
-    single_sign_on = users_repo.get_single_sign_on(sso_provider, sso_user_id)
+    single_sign_on = users_repository.get_single_sign_on(sso_provider, sso_user_id)
     if not single_sign_on:
-        user = users_repo.find_user_by_email(email)
+        user = users_repository.find_user_by_email(email)
     else:
         user = single_sign_on.user
 
@@ -251,7 +252,7 @@ def sso_authorize(sso_provider: str, body: authentication.OAuthSigninRequestV2) 
 
                 current_provider_sso.ssoExtraData = extra_data or None
         else:
-            users_repo.create_single_sign_on(
+            users_repository.create_single_sign_on(
                 user,
                 sso_provider,
                 sso_user_id,

@@ -7,18 +7,6 @@ class UserException(CoreException):
     pass
 
 
-class CredentialsException(UserException):
-    pass
-
-
-class InvalidIdentifier(CredentialsException):
-    pass
-
-
-class UnvalidatedAccount(CredentialsException):
-    pass
-
-
 class UserAlreadyExistsException(UserException):
     pass
 
