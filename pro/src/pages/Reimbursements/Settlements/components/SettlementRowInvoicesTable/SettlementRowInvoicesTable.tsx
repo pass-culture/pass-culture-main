@@ -32,14 +32,14 @@ const columns = [
     ),
   },
   {
-    id: 'date',
+    id: 'date-invoice',
     label: "Date d'émission",
     render: (invoice: ExtendedInvoiceResponseModel) => (
       <p>{format(new Date(invoice.date), FORMAT_DD_MM_YYYY)}</p>
     ),
   },
   {
-    id: 'amount',
+    id: 'amount-invoice',
     label: 'Montant',
     render: (invoice: ExtendedInvoiceResponseModel) => (
       <p
@@ -57,7 +57,7 @@ const columns = [
     ),
   },
   {
-    id: 'actions',
+    id: 'actions-invoice',
     label: 'Actions',
     render: (invoice: ExtendedInvoiceResponseModel) => (
       <div className={styles['cell-actions']}>
@@ -75,6 +75,7 @@ export const SettlementRowInvoicesTable = ({
 
   return (
     <Table
+      title="Justificatifs"
       a11ySummary="Chaque ligne correspond à un justificatif du virement. Les colonnes présentent sa référence, sa date d’émission, son montant et les actions de téléchargement."
       data={invoices.map((i) => ({
         ...i,
