@@ -16,6 +16,7 @@ from pcapi.connectors.sso import SSOUser
 from pcapi.core.auth import exceptions
 from pcapi.core.auth import repository
 from pcapi.core.users import repository as users_repository
+from pcapi.core.users.models import AccountState
 from pcapi.core.users.models import User
 from pcapi.utils import crypto
 
@@ -130,6 +131,14 @@ def check_user_and_credentials(user: User | None, password: str, allow_inactive:
         # same as before
         crypto.check_password(password, _HASHED_PLACEHOLDER)
         raise exceptions.InvalidIdentifier("User does not have a password")
+    if user.account_state.is_deleted:
+        # same as before
+        crypto.check_password(password, _HASHED_PLACEHOLDER)
+        raise exceptions.DeletedUser("User is deleted")
+    if user.account_state == AccountState.ANONYMIZED:
+        # same as before
+        crypto.check_password(password, _HASHED_PLACEHOLDER)
+        raise exceptions.AnonymisedUser("User is anonymized")
     if not (user.checkPassword(password) and (user.isActive or allow_inactive)):
         raise exceptions.InvalidIdentifier("Password invalid")
     if not user.isEmailValidated:

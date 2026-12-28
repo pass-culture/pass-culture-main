@@ -67,15 +67,6 @@ def signin(body: authentication.SigninRequestV2) -> authentication.SigninRespons
         auth_logging.log_sigin_error(logger, email=body.identifier, exception=exc, api_version="v2")
         raise ApiErrors({"general": ["Identifiant ou Mot de passe incorrect"]}) from exc
 
-    if user.account_state.is_deleted or user.account_state == user_models.AccountState.ANONYMIZED:
-        auth_logging.log_sigin_error(
-            logger,
-            email=body.identifier,
-            exception=Exception("User anoymized or deleted"),
-            api_version="v2",
-        )
-        raise ApiErrors({"general": ["Identifiant ou Mot de passe incorrect"]})
-
     auth_logging.log_sigin_success(logger, user=user, api_version="v2")
 
     users_api.save_device_info_and_notify_user(user, body.device_info)

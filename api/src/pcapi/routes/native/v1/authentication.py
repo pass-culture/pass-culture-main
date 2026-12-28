@@ -70,27 +70,15 @@ def signin(body: authentication.SigninRequest) -> authentication.SigninResponse:
     except auth_exceptions.UnvalidatedAccount as exc:
         auth_logging.log_sigin_error(logger, email=body.identifier, exception=exc, api_version="v1")
         raise ApiErrors({"code": "EMAIL_NOT_VALIDATED", "general": ["L'email n'a pas été validé."]}) from exc
+    except auth_exceptions.DeletedUser as exc:
+        auth_logging.log_sigin_error(logger, email=body.identifier, exception=exc, api_version="v1")
+        raise ApiErrors({"code": "ACCOUNT_DELETED", "general": ["Le compte a été supprimé"]})
+    except auth_exceptions.AnonymisedUser as exc:
+        auth_logging.log_sigin_error(logger, email=body.identifier, exception=exc, api_version="v1")
+        raise ApiErrors({"code": "ACCOUNT_ANONYMIZED", "general": ["Le compte a été anonymisé"]})
     except auth_exceptions.CredentialsException as exc:
         auth_logging.log_sigin_error(logger, email=body.identifier, exception=exc, api_version="v1")
         raise ApiErrors({"general": ["Identifiant ou Mot de passe incorrect"]}) from exc
-
-    if user.account_state.is_deleted:
-        auth_logging.log_sigin_error(
-            logger,
-            email=body.identifier,
-            exception=Exception("User deleted"),
-            api_version="v1",
-        )
-        raise ApiErrors({"code": "ACCOUNT_DELETED", "general": ["Le compte a été supprimé"]})
-
-    if user.account_state == user_models.AccountState.ANONYMIZED:
-        auth_logging.log_sigin_error(
-            logger,
-            email=body.identifier,
-            exception=Exception("User Anonymized"),
-            api_version="v1",
-        )
-        raise ApiErrors({"code": "ACCOUNT_ANONYMIZED", "general": ["Le compte a été anonymisé"]})
 
     auth_logging.log_sigin_success(logger, user=user, api_version="v1")
     users_api.save_device_info_and_notify_user(user, body.device_info)

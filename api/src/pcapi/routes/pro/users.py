@@ -252,12 +252,12 @@ def signin(body: users_serializers.LoginUserBodyModel) -> users_serializers.Shar
 
     try:
         user = auth_api.sign_user_in(body.identifier, body.password)
-    except auth_exceptions.InvalidIdentifier as e:
-        auth_logging.log_sigin_error(logger, email=body.identifier, exception=e, api_version="v3")
-        raise UnauthorizedError(errors={"identifier": ["Identifiant ou mot de passe incorrect"]})
     except auth_exceptions.UnvalidatedAccount as e:
         auth_logging.log_sigin_error(logger, email=body.identifier, exception=e, api_version="v3")
         raise UnauthorizedError(errors={"identifier": ["Ce compte n'est pas validé."]})
+    except auth_exceptions.CredentialsException as e:
+        auth_logging.log_sigin_error(logger, email=body.identifier, exception=e, api_version="v3")
+        raise UnauthorizedError(errors={"identifier": ["Identifiant ou mot de passe incorrect"]})
 
     if user.has_admin_role:
         raise UnauthorizedError(errors={"identifier": ["Vous ne pouvez pas vous connecter avec un compte ADMIN."]})

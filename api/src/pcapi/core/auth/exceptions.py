@@ -37,5 +37,13 @@ class UnvalidatedAccount(CredentialsException):
     pass
 
 
+class DeletedUser(CredentialsException):
+    pass
+
+
+class AnonymisedUser(CredentialsException):
+    pass
+
+
 class InvalidToken(AuthException):
     pass

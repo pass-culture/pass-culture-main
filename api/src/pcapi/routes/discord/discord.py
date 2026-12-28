@@ -14,7 +14,6 @@ from pcapi.connectors.api_recaptcha import InvalidRecaptchaTokenException
 from pcapi.connectors.api_recaptcha import ReCaptchaException
 from pcapi.connectors.api_recaptcha import check_web_recaptcha_token
 from pcapi.core.auth import api as auth_api
-from pcapi.core.auth import exceptions as auth_exceptions
 from pcapi.core.auth import logging as auth_logging
 from pcapi.core.users import exceptions as users_exceptions
 from pcapi.core.users import models as user_models
@@ -172,18 +171,8 @@ def discord_signin_post() -> Response | str:
 
     try:
         user = auth_api.sign_user_in(email, password, allow_inactive=True)
-    except (auth_exceptions.UnvalidatedAccount, auth_exceptions.CredentialsException) as e:
+    except Exception as e:
         auth_logging.log_sigin_error(logger, email=email, exception=e, api_version="v3")
-        form.error_message = GENERIC_AUTHENTICATION_ERROR
-        return render_template("discord_signin.html", form=form)
-
-    if user.account_state.is_deleted:
-        auth_logging.log_sigin_error(logger, email=email, exception=Exception("User deleted"), api_version="v3")
-        form.error_message = GENERIC_AUTHENTICATION_ERROR
-        return render_template("discord_signin.html", form=form)
-
-    if user.account_state == user_models.AccountState.ANONYMIZED:
-        auth_logging.log_sigin_error(logger, email=email, exception=Exception("User anonymized"), api_version="v3")
         form.error_message = GENERIC_AUTHENTICATION_ERROR
         return render_template("discord_signin.html", form=form)
 
