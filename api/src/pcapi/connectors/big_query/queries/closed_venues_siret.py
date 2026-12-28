@@ -26,12 +26,19 @@ class ClosedVenuesSirenQuery(BaseQuery):
     @property
     def raw_query(self) -> str:
         return f"""
-            select
+            SELECT
                 siret,
-                etatAdministratifEtablissement as status,
-            from
-                -- TODO: table name might not the right
+                etatAdministratifEtablissement as status
+            FROM
                 `{settings.BIG_QUERY_CLEANED_TABLE_BASENAME}.siret_data`
-            where
-                DATE(dateDernierTraitementEtablissement) >= DATE_SUB(CURRENT_DATE(), INTERVAL {self.days_count} DAY)
+            WHERE
+                DATE(update_date) >= DATE_SUB(CURRENT_DATE(), INTERVAL {self.days_count} DAY)
+            QUALIFY
+                ROW_NUMBER() OVER (
+                    PARTITION BY
+                        siret
+                    ORDER BY
+                        update_date DESC,
+                        "dateDernierTraitementEtablissement" DESC
+                ) = 1;
         """
