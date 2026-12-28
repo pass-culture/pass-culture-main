@@ -144,7 +144,8 @@ describe('<IndividualOfferPriceTableScreen />', () => {
   })
 
   describe('digital non-event offer', () => {
-    it('should display activation code callout and activation code button', async () => {
+    it('should display activation code callout and activation code button in creation mode', async () => {
+      vi.mocked(useOfferWizardMode).mockReturnValue(OFFER_WIZARD_MODE.CREATION)
       const offer = getIndividualOfferFactory({
         id: 12,
         isEvent: false,
@@ -160,6 +161,23 @@ describe('<IndividualOfferPriceTableScreen />', () => {
           name: "Ajouter des codes d'activation",
         })
       ).toBeInTheDocument()
+      expect(screen.getByText("Codes d'activation")).toBeInTheDocument()
+    })
+    it('should not display activation code callout in edition mode', async () => {
+      vi.mocked(useOfferWizardMode).mockReturnValue(OFFER_WIZARD_MODE.EDITION)
+      const offer = getIndividualOfferFactory({
+        id: 12,
+        isEvent: false,
+        isDigital: true,
+        subcategoryId: MOCKED_SUBCATEGORY.NON_EVENT_OFFLINE.id,
+      })
+
+      renderPriceTableScreen({ props: { offer, offerStocks: [] } })
+
+      expect(
+        await screen.findByRole('heading', { name: LABELS.section })
+      ).toBeInTheDocument()
+      expect(screen.queryByText("Codes d'activation")).not.toBeInTheDocument()
     })
   })
 
