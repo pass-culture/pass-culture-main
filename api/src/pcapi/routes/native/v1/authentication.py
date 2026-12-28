@@ -251,9 +251,11 @@ def sso_authorize(sso_provider: str, body: authentication.OAuthSigninRequest) ->
         sso_user = google_oauth.get_google_user(body.authorization_code, is_web)
 
     if not sso_user.email_verified:
-        logger.warning(
-            "SSO access denied: email not verified",
-            extra={"sso_provider": sso_provider},
+        auth_logging.log_sso_email_not_verified_error(
+            logger,
+            email=sso_user.email,
+            api_version="v1",
+            sso_provider=sso_provider,
         )
         raise ApiErrors(_SSO_ACCESS_DENIED_ERROR)
 
@@ -273,15 +275,8 @@ def sso_authorize(sso_provider: str, body: authentication.OAuthSigninRequest) ->
         user = single_sign_on.user
 
     if not user:
-        logger.info(
-            "Successful SSO authentication but no matching email found, sending account creation token",
-            extra={
-                "sso_provider": sso_provider,
-                "avoid_current_user": True,
-                "feature": "users",
-                "action": f"login.sso.{sso_provider}",
-            },
-            technical_message_id=f"users.login.sso.{sso_provider}",
+        auth_logging.log_sso_no_matching_email_error(
+            logger, email=sso_user.email, api_version="v1", sso_provider=sso_provider
         )
         encoded_account_creation_token = users_api.create_account_creation_token(sso_user)
         # the frontends (web, ios & android app) will handle this error and redirect to the account creation form
@@ -296,9 +291,8 @@ def sso_authorize(sso_provider: str, body: authentication.OAuthSigninRequest) ->
         )
 
     if user.account_state.is_deleted or user.account_state == user_models.AccountState.ANONYMIZED:
-        logger.warning(
-            "SSO access denied: account state is not allowed",
-            extra={"sso_provider": sso_provider, "account_state": user.account_state},
+        auth_logging.log_sso_invalid_user_state_error(
+            logger, user_id=user.id, account_state=user.account_state, api_version="v1", sso_provider=sso_provider
         )
         raise ApiErrors(_SSO_ACCESS_DENIED_ERROR)
 
@@ -336,16 +330,7 @@ def sso_authorize(sso_provider: str, body: authentication.OAuthSigninRequest) ->
     users_api.save_device_info_and_notify_user(user, body.device_info)
 
     users_api.update_last_connection_date(user)
-    logger.info(
-        "Successful authentication attempt",
-        extra={
-            "sso_provider": sso_provider,
-            "avoid_current_user": True,
-            "feature": "users",
-            "action": f"login.sso.{sso_provider}",
-        },
-        technical_message_id=f"users.login.sso.{sso_provider}",
-    )
+    auth_logging.log_sso_sigin_success(logger, user_id=user.id, api_version="v1", sso_provider=sso_provider)
     tokens = create_user_jwt_tokens(user=user, device_info=body.device_info)
     return authentication.SigninResponse(
         access_token=tokens.access,

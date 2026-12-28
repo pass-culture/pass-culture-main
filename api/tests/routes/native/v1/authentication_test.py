@@ -48,7 +48,7 @@ class SigninTest:
             response = client.post("/native/v1/signin", json=data)
         assert response.status_code == 200
         assert response.json["accountState"] == AccountState.ACTIVE.value
-        assert "Successful authentication attempt" in caplog.messages
+        assert "User signed in successfully" in caplog.messages
 
     def test_account_suspended_upon_user_request_account_state(self, client):
         data = {"identifier": "user@test.com", "password": settings.TEST_DEFAULT_PASSWORD}
@@ -167,7 +167,7 @@ class SigninTest:
             response = client.post("/native/v1/signin", json=data)
         assert response.status_code == 400
         assert response.json == {"general": ["Identifiant ou Mot de passe incorrect"]}
-        assert "Failed authentication attempt" in caplog.messages
+        assert "User failed to sign in" in caplog.messages
 
     def test_unknown_user_logs_in(self, client, caplog):
         data = {"identifier": "user@test.com", "password": settings.TEST_DEFAULT_PASSWORD}
@@ -177,7 +177,7 @@ class SigninTest:
             response = client.post("/native/v1/signin", json=data)
         assert response.status_code == 400
         assert response.json == {"general": ["Identifiant ou Mot de passe incorrect"]}
-        assert "Failed authentication attempt" in caplog.messages
+        assert "User failed to sign in" in caplog.messages
 
     def test_user_without_password_logs_in(self, client, caplog):
         user = users_factories.UserFactory(password=None, isActive=True)
@@ -352,7 +352,7 @@ class SSOSigninTest:
 
         assert response.status_code == 200
         assert response.json["accountState"] == AccountState.ACTIVE.value
-        assert "Successful authentication attempt" in caplog.messages
+        assert "User signed in successfully" in caplog.messages
 
     @patch("pcapi.connectors.google_oauth.get_google_user")
     def test_account_is_deleted(self, mocked_google_oauth, client):

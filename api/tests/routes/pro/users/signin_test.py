@@ -61,7 +61,7 @@ class Returns200Test:
             "roles": ["BENEFICIARY"],
         }
         assert user.lastConnectionDate > now
-        assert "Failed authentication attempt" not in caplog.messages
+        assert "User failed to sign in" not in caplog.messages
 
     def when_previous_account_still_logged_and_new_user_is_known(self, client, caplog):
         user1 = users_factories.ProFactory()
@@ -153,7 +153,7 @@ class Returns401Test:
 
         assert response.status_code == 400
         assert response.json["identifier"] == ["Saisissez une chaîne de caractères valide"]
-        assert "Failed authentication attempt" not in caplog.messages
+        assert "User failed to sign in" not in caplog.messages
 
     def when_identifier_is_incorrect(self, client, caplog):
         user = users_factories.UserFactory()
@@ -164,7 +164,7 @@ class Returns401Test:
 
         assert response.status_code == 401
         assert response.json["identifier"] == ["Identifiant ou mot de passe incorrect"]
-        assert "Failed authentication attempt" in caplog.messages
+        assert "User failed to sign in" in caplog.messages
 
     def when_password_is_missing(self, client):
         user = users_factories.UserFactory()
@@ -184,7 +184,7 @@ class Returns401Test:
 
         assert response.status_code == 401
         assert response.json["identifier"] == ["Identifiant ou mot de passe incorrect"]
-        assert "Failed authentication attempt" in caplog.messages
+        assert "User failed to sign in" in caplog.messages
 
     def when_account_is_not_validated(self, client):
         user = users_factories.UserFactory(isEmailValidated=False)

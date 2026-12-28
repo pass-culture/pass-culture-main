@@ -52,13 +52,16 @@ class MultifactorAuthenticationTooManyAttempts(MultifactorAuthenticationViolatio
 
 
 class MultifactorAuthenticationBanned(Exception):
-    def __init__(self, ban_expiration: int) -> None:
+    def __init__(self, ban_expiration: int, user_id: int) -> None:
         super().__init__()
         self.ban_expiration = ban_expiration
+        self.user_id = user_id
 
 
 class MultifactorAuthenticationExpiredSession(Exception):
-    pass
+    def __init__(self, user_id: int) -> None:
+        super().__init__()
+        self.user_id = user_id
 
 
 class OnlySSOLoginAllowed(Exception):
@@ -93,7 +96,7 @@ def check_user_id_banned(user_id: int) -> None:
     ban_expiration = get_redis_client().ttl(USER_BAN_REDIS_KEY % user_id)
     if ban_expiration != -2:
         # a banned user cannot continue an authentication process
-        raise MultifactorAuthenticationBanned(max(int(time.time()) + ban_expiration, 0))
+        raise MultifactorAuthenticationBanned(max(int(time.time()) + ban_expiration, 0), user_id)
 
 
 def block_user_connection(user_id: int) -> None:
@@ -150,7 +153,7 @@ def check_first_factor(identifier: str, password: str) -> users_models.User:
 
 def save_auth_session(session: MfaAuthSession) -> str:
     if session.expiration < time.time():
-        raise MultifactorAuthenticationExpiredSession()
+        raise MultifactorAuthenticationExpiredSession(session.user_id)
 
     return token_utils.create_token(
         token_type=token_utils.TokenType.NATIVE_AUTH_SESSION,
@@ -263,20 +266,6 @@ def get_session_user(session: MfaAuthSession) -> users_models.User:
 
 def conclude_authentication(user: users_models.User, device_info: DeviceInfoV2) -> tuple[str, str]:
     _check_user_can_authenticate(user)
-
-    logger.info(
-        "Successful authentication attempt",
-        extra={
-            "identifier": user.email,
-            "user": user.id,
-            "avoid_current_user": True,
-            "success": True,
-            "api_version": "v3",
-            "feature": "users",
-            "action": "login",
-        },
-        technical_message_id="users.login",
-    )
     users_api.save_device_info_and_notify_user(user, device_info)
     users_api.update_last_connection_date(user)
     tokens = create_user_jwt_tokens(

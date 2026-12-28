@@ -54,7 +54,7 @@ class GetListLogsTest(GetEndpointHelper):
             ("OFFER_CREATION", "offer", "created"),
             ("BOOKING", "bookings", "book"),
             ("CANCEL_BOOKING", "bookings", "cancel"),
-            ("USER_LOGIN", "users", "login"),
+            ("USER_LOGIN", "auth", "sign_in"),
         ],
     )
     def test_search_type(self, authenticated_client, search_type, feature, action):

@@ -163,7 +163,7 @@ class SigninTest:
             response = client.post(self.url, json=data)
         assert response.status_code == 400
         assert response.json == {"general": ["Identifiant ou Mot de passe incorrect"]}
-        assert "Failed authentication attempt" in caplog.messages
+        assert "User failed to sign in" in caplog.messages
         assert redis.keys(SESSION_KEY_PATTERN % "*") == []
 
         assert _count_native_sessions(user.id) == 0
@@ -180,7 +180,7 @@ class SigninTest:
             response = client.post(self.url, json=data)
         assert response.status_code == 400
         assert response.json == {"general": ["Identifiant ou Mot de passe incorrect"]}
-        assert "Failed authentication attempt" in caplog.messages
+        assert "User failed to sign in" in caplog.messages
         assert redis.keys(SESSION_KEY_PATTERN % "*") == []
 
     def test_user_without_password_logs_in(self, client, caplog, redis):
