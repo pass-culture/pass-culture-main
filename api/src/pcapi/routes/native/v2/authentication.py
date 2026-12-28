@@ -55,19 +55,19 @@ def signin(body: authentication.SigninRequestV2) -> authentication.SigninRespons
         try:
             api_recaptcha.check_native_app_recaptcha_token(body.token)
         except (api_recaptcha.ReCaptchaException, api_recaptcha.InvalidRecaptchaTokenException) as exc:
-            auth_logging.log_sigin_error(logger, email=body.identifier, exception=exc, api_version="v2")
+            auth_logging.log_basic_signin_error(logger, email=body.identifier, exception=exc, api_version="v2")
             raise ApiErrors({"token": "Le token est invalide"}, 401)
 
     try:
         user = auth_api.sign_user_in(body.identifier, body.password, allow_inactive=True)
     except auth_exceptions.UnvalidatedAccount as exc:
-        auth_logging.log_sigin_error(logger, email=body.identifier, exception=exc, api_version="v2")
+        auth_logging.log_basic_signin_error(logger, email=body.identifier, exception=exc, api_version="v2")
         raise ApiErrors({"code": "EMAIL_NOT_VALIDATED", "general": ["L'email n'a pas été validé."]}) from exc
     except auth_exceptions.CredentialsException as exc:
-        auth_logging.log_sigin_error(logger, email=body.identifier, exception=exc, api_version="v2")
+        auth_logging.log_basic_signin_error(logger, email=body.identifier, exception=exc, api_version="v2")
         raise ApiErrors({"general": ["Identifiant ou Mot de passe incorrect"]}) from exc
 
-    auth_logging.log_sigin_success(logger, user=user, api_version="v2")
+    auth_logging.log_basic_signin_success(logger, user=user, api_version="v2")
 
     users_api.save_device_info_and_notify_user(user, body.device_info)
 

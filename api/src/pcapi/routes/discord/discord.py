@@ -165,18 +165,18 @@ def discord_signin_post() -> Response | str:
             minimal_score=settings.RECAPTCHA_MINIMAL_SCORE,
         )
     except (ReCaptchaException, InvalidRecaptchaTokenException) as e:
-        auth_logging.log_sigin_error(logger, email=email, exception=e, api_version="v3")
+        auth_logging.log_basic_signin_error(logger, email=email, exception=e, api_version="v3")
         form.error_message = "La vérification a échoué. Recharge la page et réessaie"
         return render_template("discord_signin.html", form=form)
 
     try:
         user = auth_api.sign_user_in(email, password, allow_inactive=True)
     except Exception as e:
-        auth_logging.log_sigin_error(logger, email=email, exception=e, api_version="v3")
+        auth_logging.log_basic_signin_error(logger, email=email, exception=e, api_version="v3")
         form.error_message = GENERIC_AUTHENTICATION_ERROR
         return render_template("discord_signin.html", form=form)
 
-    auth_logging.log_sigin_success(logger, user=user, api_version="v3")
+    auth_logging.log_basic_signin_success(logger, user=user, api_version="v3")
 
     url_redirection = discord_connector.build_discord_redirection_uri(user.id)
     return redirect(url_redirection)

@@ -7,7 +7,12 @@ FEATURE_NAME = "auth"
 ACTION_SIGN_IN = "sign_in"
 
 
-def log_sigin_success(target_logger: logging.Logger, *, user: users_models.User, api_version: str = "v1") -> None:
+def log_basic_signin_success(
+    target_logger: logging.Logger,
+    *,
+    user: users_models.User,
+    api_version: str = "v1",
+) -> None:
     target_logger.info(
         "User signed in successfully",
         extra={
@@ -15,6 +20,7 @@ def log_sigin_success(target_logger: logging.Logger, *, user: users_models.User,
             "action": ACTION_SIGN_IN,
             "user_id": user.id,
             "api_version": api_version,
+            "auth_type": "basic",
             # legacy fields
             "avoid_current_user": True,
             "success": True,
@@ -23,7 +29,7 @@ def log_sigin_success(target_logger: logging.Logger, *, user: users_models.User,
     )
 
 
-def log_sigin_error(
+def log_basic_signin_error(
     target_logger: logging.Logger,
     *,
     email: str,
@@ -39,6 +45,7 @@ def log_sigin_error(
             "expection_class": type(exception).__name__,
             "expection_message": str(exception),
             "api_version": api_version,
+            "auth_type": "basic",
             # legacy fields
             "avoid_current_user": True,
             "success": False,

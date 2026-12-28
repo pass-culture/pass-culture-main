@@ -247,16 +247,16 @@ def signin(body: users_serializers.LoginUserBodyModel) -> users_serializers.Shar
             minimal_score=settings.RECAPTCHA_MINIMAL_SCORE,
         )
     except ReCaptchaException as e:
-        auth_logging.log_sigin_error(logger, email=body.identifier, exception=e, api_version="v3")
+        auth_logging.log_basic_signin_error(logger, email=body.identifier, exception=e, api_version="v3")
         raise ApiErrors({"captchaToken": "The given token is invalid"})
 
     try:
         user = auth_api.sign_user_in(body.identifier, body.password)
     except auth_exceptions.UnvalidatedAccount as e:
-        auth_logging.log_sigin_error(logger, email=body.identifier, exception=e, api_version="v3")
+        auth_logging.log_basic_signin_error(logger, email=body.identifier, exception=e, api_version="v3")
         raise UnauthorizedError(errors={"identifier": ["Ce compte n'est pas validé."]})
     except auth_exceptions.CredentialsException as e:
-        auth_logging.log_sigin_error(logger, email=body.identifier, exception=e, api_version="v3")
+        auth_logging.log_basic_signin_error(logger, email=body.identifier, exception=e, api_version="v3")
         raise UnauthorizedError(errors={"identifier": ["Identifiant ou mot de passe incorrect"]})
 
     if user.has_admin_role:
@@ -266,7 +266,7 @@ def signin(body: users_serializers.LoginUserBodyModel) -> users_serializers.Shar
     login_user(user)
     users_api.update_last_connection_date(user)
 
-    auth_logging.log_sigin_success(logger, user=user, api_version="v3")
+    auth_logging.log_basic_signin_success(logger, user=user, api_version="v3")
 
     return users_serializers.SharedLoginUserResponseModel.model_validate(user)
 
