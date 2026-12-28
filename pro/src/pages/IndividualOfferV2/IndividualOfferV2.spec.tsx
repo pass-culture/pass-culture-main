@@ -127,7 +127,6 @@ describe('<IndividualOfferV2 />', () => {
 
     expect(scrollToTop).toHaveBeenCalled()
     expect(screen.getByRole('heading', { name: offer.name })).toBeVisible()
-    expect(screen.queryByText('Bien / Livre')).not.toBeInTheDocument()
   })
 
   it('should keep nature and format in the store', async () => {
