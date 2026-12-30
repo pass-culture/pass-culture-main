@@ -206,7 +206,7 @@ describe('<IndividualOfferV2Description />', () => {
     ).toBeInTheDocument()
   })
 
-  describe('with an existing offer and a new nature/format', () => {
+  describe('with an existing offer', () => {
     const offer = getIndividualOfferFactory({
       id: 12,
       name: 'Ancien livre',
@@ -217,7 +217,7 @@ describe('<IndividualOfferV2Description />', () => {
       hasStocks: true,
     })
 
-    const renderWithOffer = (nfd: NFDState) =>
+    const renderWithOffer = () =>
       renderWithProviders(null, {
         initialRouterEntries: [
           '/offre/individuelle/v2/12/creation/description',
@@ -236,7 +236,6 @@ describe('<IndividualOfferV2Description />', () => {
           },
         ],
         storeOverrides: {
-          nfd,
           user: {
             currentUser: sharedCurrentUserFactory(),
             selectedPartnerVenue: makeGetVenueResponseModel({ id: 1 }),
@@ -247,25 +246,12 @@ describe('<IndividualOfferV2Description />', () => {
     beforeEach(() => {
       vi.spyOn(api, 'getOffer').mockResolvedValue(offer)
       vi.spyOn(api, 'getNatureFormatDomain').mockResolvedValue([])
-      vi.spyOn(api, 'getCapabilities').mockResolvedValue({
-        capabilities: [FieldEnum.TITLE_BIEN],
-        mandatoryFields: [FieldEnum.TITLE],
-      })
-      vi.spyOn(api, 'getStocks').mockResolvedValue({
-        stocks: [{ id: 1 }, { id: 2 }] as never,
-        totalStockCount: 2,
-        editedStockCount: 0,
-      })
-      vi.spyOn(api, 'deleteStocks').mockResolvedValue(undefined as never)
-      vi.spyOn(api, 'deleteThumbnail').mockResolvedValue(undefined as never)
-      vi.spyOn(api, 'patchOffer').mockResolvedValue({
-        ...offer,
-        format: FormatEnum.CD,
-      })
+      vi.spyOn(api, 'deleteThumbnail').mockResolvedValue(undefined)
+      vi.spyOn(api, 'patchOffer').mockResolvedValue(offer)
     })
 
-    it('should display the offer data when nature/format are unchanged', async () => {
-      renderWithOffer({ nature: null, format: null })
+    it('should display the offer data', async () => {
+      renderWithOffer()
 
       expect(await screen.findByLabelText(/Titre du bien/)).toHaveValue(
         'Ancien livre'
@@ -278,7 +264,7 @@ describe('<IndividualOfferV2Description />', () => {
     ])(
       'shows an update message only when existing details change ($changeTitle)',
       async ({ changeTitle, showsMessage }) => {
-        const { router } = renderWithOffer({ nature: null, format: null })
+        const { router } = renderWithOffer()
         const titleInput = await screen.findByLabelText(/Titre du bien/)
 
         if (changeTitle) {
@@ -309,7 +295,7 @@ describe('<IndividualOfferV2Description />', () => {
           alternativeText: '',
         },
       })
-      const { router } = renderWithOffer({ nature: null, format: null })
+      const { router } = renderWithOffer()
 
       await userEvent.click(
         await screen.findByRole('button', { name: 'Supprimer' })
@@ -324,46 +310,6 @@ describe('<IndividualOfferV2Description />', () => {
       expect(api.deleteThumbnail).toHaveBeenCalledWith({
         path: { offer_id: 12 },
       })
-      expect(router.state.location.state?.successMessage).toBe(
-        'Votre offre a bien été modifiée.'
-      )
-    })
-
-    it('should display an empty form and reset the offer on save', async () => {
-      const { router, store } = renderWithOffer({
-        nature: NatureEnum.BIEN,
-        format: FormatEnum.CD,
-      })
-
-      const titleInput = await screen.findByLabelText(/Titre du bien/)
-      expect(titleInput).toHaveValue('')
-      expect(api.getCapabilities).toHaveBeenCalledWith({
-        query: { nature: NatureEnum.BIEN, format: FormatEnum.CD },
-      })
-
-      await userEvent.type(titleInput, 'Nouveau CD')
-      await userEvent.click(
-        screen.getByRole('button', { name: 'Enregistrer et continuer' })
-      )
-
-      expect(
-        await screen.findByRole('heading', { name: 'Tarifs' })
-      ).toBeInTheDocument()
-      expect(api.deleteStocks).toHaveBeenCalledWith({
-        path: { offer_id: 12 },
-        body: { ids_to_delete: [1, 2] },
-      })
-      expect(api.patchOffer).toHaveBeenCalledWith({
-        path: { offer_id: 12 },
-        body: expect.objectContaining({
-          nature: NatureEnum.BIEN,
-          format: FormatEnum.CD,
-          name: 'Nouveau CD',
-          description: null,
-          withdrawalType: null,
-        }),
-      })
-      expect(store.getState().nfd).toEqual({ nature: null, format: null })
       expect(router.state.location.state?.successMessage).toBe(
         'Votre offre a bien été modifiée.'
       )
