@@ -31,4 +31,4 @@ entropy = 4.5
 [[rules]]
 id = "pc-email"
 description = "Detected a pass Culture email"
-regex = '''\b.*@passculture\.app\b'''
+regex = '''\b[^%]*@passculture\.app\b'''
