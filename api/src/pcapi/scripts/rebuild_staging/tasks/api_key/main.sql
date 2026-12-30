@@ -1,0 +1,1 @@
+UPDATE api_key SET secret = random_text(32)::bytea;

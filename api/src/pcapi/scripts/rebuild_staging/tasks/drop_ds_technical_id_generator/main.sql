@@ -1,0 +1,1 @@
+DROP FUNCTION fake_ds_technical_id_from_id(id BIGINT);

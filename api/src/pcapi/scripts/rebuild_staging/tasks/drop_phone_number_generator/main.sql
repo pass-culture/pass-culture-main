@@ -1,0 +1,1 @@
+ DROP FUNCTION fake_phone_number_from_id(id BIGINT);

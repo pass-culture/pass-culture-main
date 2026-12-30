@@ -1,0 +1,1 @@
+DROP FUNCTION fake_bic_from_id(id BIGINT);

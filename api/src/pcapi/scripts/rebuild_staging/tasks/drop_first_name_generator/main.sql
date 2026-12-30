@@ -1,0 +1,1 @@
+ DROP FUNCTION fake_first_name(id bigint);

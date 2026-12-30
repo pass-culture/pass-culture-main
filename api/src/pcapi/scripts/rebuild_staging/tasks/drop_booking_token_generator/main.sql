@@ -1,0 +1,1 @@
+DROP FUNCTION generate_booking_token_from_id(id BIGINT);

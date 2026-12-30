@@ -1,0 +1,1 @@
+TRUNCATE TABLE native_user_session;

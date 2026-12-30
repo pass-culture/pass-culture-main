@@ -1,0 +1,1 @@
+DROP FUNCTION fake_iban_from_id(id BIGINT)
