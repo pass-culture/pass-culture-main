@@ -2,13 +2,31 @@ import typing
 
 from flask import current_app
 
+from pcapi.utils.module_loading import import_string
+
 
 if typing.TYPE_CHECKING:
     from flask import Flask
 
     from pcapi.flask_integration.app_builder.common import AppBuilder
+    from pcapi.routes.middlewares.base import BaseMiddleware
 
-
+MIDDLEWARE_DICT = {
+    "atomic": "pcapi.routes.middlewares.atomic.Atomic",
+    "backoffice_headers": "pcapi.routes.middlewares.backoffice_headers.BackofficeHeaders",
+    "db_session": "pcapi.routes.middlewares.db_session.DbSession",
+    "headers": "pcapi.routes.middlewares.headers.Headers",
+    "logs": "pcapi.routes.middlewares.logs.Logs",
+    "sentry": "pcapi.routes.middlewares.sentry.Sentry",
+}
+_FLASK_HOOKS = (
+    "url_value_preprocessor",
+    "before_request",
+    "context_processor",
+    "after_request",
+    "teardown_request",
+    "teardown_appcontext",
+)
 _current_app: "Flask | None" = None
 
 
@@ -22,7 +40,7 @@ def build_app(builder: "AppBuilder") -> "Flask":
     _register_app(app)
     builder.after_app_creation(app)
     builder.install_extensions(app)
-    builder.install_middleware(app)
+    builder.install_middlewares(app)
     with app.app_context():
         builder.install_routes(app)
         builder.install_handlers(app)
@@ -50,3 +68,33 @@ def get_current_app() -> "Flask | None":
         return current_app
     except RuntimeError:
         return _current_app
+
+
+def _get_middleware(name: str) -> "BaseMiddleware":
+
+    path = MIDDLEWARE_DICT.get(name, "")
+    if not path:
+        raise ValueError(f"Middleware {name} not found. Is it in pcapi.flask_integration.utils.MIDDLEWARE_DICT ?")
+
+    middleware_class = import_string(path)
+    return middleware_class()
+
+
+def install_middlewares(app: "Flask", middleware_str: str) -> bool:
+    if not middleware_str:
+        return False
+
+    middleware_list = [m.strip() for m in middleware_str.split(",") if m.strip()]
+
+    for middleware_name in middleware_list:
+        middleware = _get_middleware(middleware_name)
+        for hook_name in _FLASK_HOOKS:
+            callback = getattr(middleware, hook_name)
+
+            if getattr(callback, "__isabstractmethod__", False):
+                # do not install empty callbacks
+                continue
+
+            hook = getattr(app, hook_name)
+            hook(callback)
+    return True

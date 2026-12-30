@@ -2,9 +2,8 @@ import typing
 
 from pcapi import settings
 from pcapi.core.users.sessions import install_backoffice_login
+from pcapi.flask_integration import utils
 from pcapi.flask_integration.common import AppBuilder
-from pcapi.flask_integration.utils import build_app
-from pcapi.routes import middlewares
 from pcapi.routes.backoffice.utils import static as static_utils
 from pcapi.utils.metrics import setup_metrics
 
@@ -28,9 +27,20 @@ class BackofficeAppBuilder(AppBuilder):
         app.config["USE_GLOBAL_ATOMIC"] = True
         app.config["NAME"] = settings.BACKOFFICE_APP_NAME
 
-    def install_middleware(self, app: "Flask") -> None:
-        super().install_middleware(app)
-        app.after_request(middlewares.add_headers)
+    def install_middlewares(self, app: "Flask") -> None:
+        # TODO remove this function once the right configuration is in prod
+        if not utils.install_middlewares(app, settings.FLASK_MIDDLEWARES):
+            from pcapi.routes import middlewares
+
+            atomic = middlewares.atomic.Atomic()  # type: ignore [abstract]
+            app.before_request(atomic.before_request)
+            app.before_request(middlewares.sentry.Sentry().before_request)  # type: ignore [abstract]
+            app.after_request(middlewares.logs.Logs().after_request)  # type: ignore [abstract]
+            app.after_request(middlewares.headers.Headers().after_request)  # type: ignore [abstract]
+            app.after_request(atomic.after_request)
+            app.after_request(middlewares.backoffice_headers.BackofficeHeaders().after_request)  # type: ignore [abstract]
+            app.teardown_request(middlewares.db_session.DbSession().teardown_request)  # type: ignore[abstract, type-var]
+            app.teardown_request(atomic.teardown_request)  # type: ignore[type-var]
 
     def install_handlers(self, app: "Flask") -> None:
         super().install_handlers(app)
@@ -53,4 +63,4 @@ class BackofficeAppBuilder(AppBuilder):
 
 
 def create_app() -> "Flask":
-    return build_app(BackofficeAppBuilder())
+    return utils.build_app(BackofficeAppBuilder())
