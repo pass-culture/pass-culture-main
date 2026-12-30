@@ -13,6 +13,39 @@ from pcapi.models.api_errors import OBJECT_NOT_FOUND_ERROR_MESSAGE
 
 
 @pytest.mark.usefixtures("db_session")
+class DeleteDraftOfferStocksTest:
+    def test_delete_all_draft_stocks_without_listing_ids(self, client):
+        draft = offers_factories.DraftOfferFactory()
+        user_offerer = offerers_factories.UserOffererFactory(offerer=draft.venue.managingOfferer)
+        offers_factories.StockFactory.create_batch(3, offer=draft)
+        other_stock = offers_factories.StockFactory(offer__venue=draft.venue)
+        auth_client = client.with_session_auth(user_offerer.user.email)
+
+        response = auth_client.delete(f"/offers/{draft.id}/stocks/")
+
+        assert response.status_code == 204
+        assert db.session.query(offer_models.Stock).one() == other_stock
+
+    def test_can_delete_draft_stocks_twice(self, client):
+        stock = offers_factories.StockFactory(offer=offers_factories.DraftOfferFactory())
+        user_offerer = offerers_factories.UserOffererFactory(offerer=stock.offer.venue.managingOfferer)
+        auth_client = client.with_session_auth(user_offerer.user.email)
+
+        assert auth_client.delete(f"/offers/{stock.offerId}/stocks/").status_code == 204
+        assert auth_client.delete(f"/offers/{stock.offerId}/stocks/").status_code == 204
+
+    def test_cannot_delete_all_stocks_of_a_published_offer(self, client):
+        stock = offers_factories.StockFactory()
+        user_offerer = offerers_factories.UserOffererFactory(offerer=stock.offer.venue.managingOfferer)
+
+        response = client.with_session_auth(user_offerer.user.email).delete(f"/offers/{stock.offerId}/stocks/")
+
+        assert response.status_code == 400
+        assert response.json == {"global": ["Seuls les stocks d’une offre en brouillon peuvent être réinitialisés."]}
+        assert db.session.query(offer_models.Stock).one() == stock
+
+
+@pytest.mark.usefixtures("db_session")
 class Returns200Test:
     def test_delete_multiple_stocks_by_offer_id(self, client):
         # Given

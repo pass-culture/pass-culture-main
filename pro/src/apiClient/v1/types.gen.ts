@@ -11039,6 +11039,45 @@ export type getOffersByOfferIdStocksStatsResponses = {
 
 export type getOffersByOfferIdStocksStatsResponse = getOffersByOfferIdStocksStatsResponses[keyof getOffersByOfferIdStocksStatsResponses];
 
+export type deleteOffersByOfferIdStocksData = {
+    body?: never;
+    path: {
+        offer_id: number;
+    };
+    query?: never;
+    url: '/offers/{offer_id}/stocks/';
+};
+
+export type deleteOffersByOfferIdStocksErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Unprocessable Content
+     */
+    422: ValidationError;
+};
+
+export type deleteOffersByOfferIdStocksError = deleteOffersByOfferIdStocksErrors[keyof deleteOffersByOfferIdStocksErrors];
+
+export type deleteOffersByOfferIdStocksResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type deleteOffersByOfferIdStocksResponse = deleteOffersByOfferIdStocksResponses[keyof deleteOffersByOfferIdStocksResponses];
+
 export type getOffersByOfferIdStocksData = {
     body?: never;
     path: {
