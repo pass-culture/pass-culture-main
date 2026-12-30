@@ -4,6 +4,7 @@ import psycopg2.errors
 import sqlalchemy as sa
 import sqlalchemy.exc as sa_exc
 import sqlalchemy.orm as sa_orm
+from sqlalchemy.dialects import postgresql
 
 from pcapi import settings
 from pcapi.models import Model
@@ -69,22 +70,37 @@ class ReferenceScheme(Model):
     )
 
     @classmethod
+    def _locked_query(cls, name: str, year: int | None) -> sa_orm.Query["ReferenceScheme"]:
+        return (
+            db.session.query(cls)
+            .populate_existing()
+            .with_for_update(nowait=False)
+            .filter_by(
+                name=name,
+                year=year,
+            )
+        )
+
+    @classmethod
     def get_and_lock(cls, name: str, year: int | None = None) -> "ReferenceScheme":
         # Here we wait for the lock. If another transaction has a
         # lock, that's fine: we'll wait for that other transaction to
         # commit and release the lock, so that we get the latest,
         # updated reference.
         with log_elapsed(logger, "Waited to acquire lock to update ReferenceScheme"):
-            return (
-                db.session.query(cls)
-                .populate_existing()
-                .with_for_update(nowait=False)
-                .filter_by(
-                    name=name,
-                    year=year,
-                )
-                .one()
+            scheme = cls._locked_query(name, year).one_or_none()
+            if scheme:
+                print(1)
+                return scheme
+
+            print(2)
+            db.session.execute(
+                postgresql.insert(cls)
+                .values(name=name, year=year, nextNumber=1, prefix="F")
+                .on_conflict_do_nothing(index)
             )
+            db.session.flush()
+            return cls._locked_query(name, year).one()
 
     def increment_after_use(self) -> None:
         # Here we do NOT wait for the lock to be available. If we're
