@@ -1273,7 +1273,7 @@ wheels = [
 
 [[package]]
 name = "google-cloud-storage"
-version = "3.17.2"
+version = "3.18.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "google-api-core" },
@@ -1283,9 +1283,9 @@ dependencies = [
     { name = "google-resumable-media" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/32/88/b90f3c94896ee5a8ae3eda9af98a6847c395eb15e9917fb43ffeb48a584e/google_cloud_storage-3.17.2.tar.gz", hash = "sha256:ef92d6520abd37c757a962f8702c72786ff833f8d5aa6ebeb528a0688189f64c", size = 17359031, upload-time = "2026-11-23T18:19:56.097Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/23/43/32b078a4c2ff5f4583c072486e8b517eea81558f8620f71e2818b0030504/google_cloud_storage-3.18.2.tar.gz", hash = "sha256:18ca009b2b2d620a392651b66417d52e8111a6a14ecfdf5374f237d3463bca14", size = 17376960, upload-time = "2026-12-17T06:48:00.546Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/94/00/0fe4cb53eb14046ad9ea5462f683491a43128646b6d3656cb3f58e337a77/google_cloud_storage-3.17.2-py3-none-any.whl", hash = "sha256:5d5a1d0c9d6a4f96180a35a958bbfe81bf57ad2fab87e4ee9f78117b8d5f5f68", size = 346718, upload-time = "2026-11-23T18:19:54.215Z" },
+    { url = "https://files.pythonhosted.org/packages/eb/36/11ae311d08766f056e3619a6609273765bdf21c55b2683e6a5b009bc779d/google_cloud_storage-3.18.2-py3-none-any.whl", hash = "sha256:dd34504c126b0bbbd6111b2377dd61aa338a95d31347b523a644821a1b634467", size = 350742, upload-time = "2026-12-17T06:47:58.83Z" },
 ]
 
 [[package]]
@@ -2133,7 +2133,7 @@ requires-dist = [
     { name = "google-cloud-iam", specifier = "==2.27.0" },
     { name = "google-cloud-logging", specifier = "==3.17.3" },
     { name = "google-cloud-secret-manager", specifier = "==2.34.0" },
-    { name = "google-cloud-storage", specifier = "==3.17.2" },
+    { name = "google-cloud-storage", specifier = "==3.18.2" },
     { name = "googleapis-common-protos", specifier = "==1.76.0" },
     { name = "googlemaps", specifier = "==4.10.0" },
     { name = "gql", extras = ["requests"], specifier = "==4.4.0" },
