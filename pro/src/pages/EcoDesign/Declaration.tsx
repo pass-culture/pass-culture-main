@@ -1,14 +1,12 @@
 import cn from 'classnames'
 import {
   type KeyboardEvent as ReactKeyboardEvent,
-  useCallback,
   useId,
   useRef,
   useState,
 } from 'react'
 
 import { FullLayout } from '@/app/App/layouts/FullLayout/FullLayout'
-import { useOnClickOrFocusOutside } from '@/commons/hooks/useOnClickOrFocusOutside'
 import { ASSETS_BUCKET_URL } from '@/commons/utils/config'
 import { Button } from '@/design-system/Button/Button'
 import { ButtonColor, ButtonVariant } from '@/design-system/Button/types'
@@ -31,23 +29,6 @@ export const EcoDesignDeclaration = () => {
   const nonValidatedCriteriaWrapperRef = useRef<HTMLDivElement>(null)
   const validatedCriteriaId = useRef<HTMLButtonElement>(null)
   const nonValidatedCriteriaButtonRef = useRef<HTMLButtonElement>(null)
-
-  const closeValidatedCriteriaOnOutsideInteraction = useCallback(() => {
-    setIsValidatedCriteriaOpen(false)
-  }, [])
-
-  const closeNonValidatedCriteriaOnOutsideInteraction = useCallback(() => {
-    setIsNonValidatedCriteriaOpen(false)
-  }, [])
-
-  useOnClickOrFocusOutside(
-    validatedCriteriaWrapperRef,
-    closeValidatedCriteriaOnOutsideInteraction
-  )
-  useOnClickOrFocusOutside(
-    nonValidatedCriteriaWrapperRef,
-    closeNonValidatedCriteriaOnOutsideInteraction
-  )
 
   const handleCriteriaKeyDown = (
     event: ReactKeyboardEvent<HTMLButtonElement>,

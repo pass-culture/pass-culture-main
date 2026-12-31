@@ -1,4 +1,10 @@
-import { type ForwardedRef, forwardRef, useState } from 'react'
+import {
+  type ForwardedRef,
+  forwardRef,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react'
 
 import { Banner } from '@/design-system/Banner/Banner'
 import { Button } from '@/design-system/Button/Button'
@@ -40,6 +46,9 @@ export const EmailSpellCheckInput = forwardRef(
     const [emailValidationTip, setEmailValidationTip] = useState<
       string | null
     >()
+    const inputRef = useRef<HTMLInputElement>(null)
+
+    useImperativeHandle(ref, () => inputRef.current as HTMLInputElement)
 
     const handleEmailValidationOnBlur = (
       event: React.FocusEvent<HTMLInputElement>
@@ -63,7 +72,7 @@ export const EmailSpellCheckInput = forwardRef(
     return (
       <>
         <TextInput
-          ref={ref}
+          ref={inputRef}
           label={label}
           name={name}
           description={description}
@@ -74,30 +83,33 @@ export const EmailSpellCheckInput = forwardRef(
           {...props}
           onBlur={handleEmailValidationOnBlur} // Override props.onBlur() to handle internal behavior that shows the tip
         />
-        {emailValidationTip && (
-          <div className={styles['email-validation-error']}>
-            <Banner
-              description={
-                <>
-                  <p>Voulez-vous plutôt dire {emailValidationTip} ?</p>
-                  {/* Can't this be added as an action ? (needs autofocus and href optional */}
-                  <Button
-                    variant={ButtonVariant.TERTIARY}
-                    color={ButtonColor.NEUTRAL}
-                    icon={fullNextIcon}
-                    onClick={() => {
-                      onApplyTip(emailValidationTip)
-                      resetEmailValidation()
-                    }}
-                    autoFocus
-                    label="Appliquer la modification"
-                  />
-                </>
-              }
-              title="Correction suggérée"
-            />
-          </div>
-        )}
+        {/* Always rendered so that screen readers announce the suggestion */}
+        <div aria-live="polite">
+          {emailValidationTip && (
+            <div className={styles['email-validation-error']}>
+              <Banner
+                description={
+                  <>
+                    <p>Voulez-vous plutôt dire {emailValidationTip} ?</p>
+                    {/* Can't this be added as an action ? (needs href optional) */}
+                    <Button
+                      variant={ButtonVariant.TERTIARY}
+                      color={ButtonColor.NEUTRAL}
+                      icon={fullNextIcon}
+                      onClick={() => {
+                        onApplyTip(emailValidationTip)
+                        resetEmailValidation()
+                        inputRef.current?.focus()
+                      }}
+                      label="Appliquer la modification"
+                    />
+                  </>
+                }
+                title="Correction suggérée"
+              />
+            </div>
+          )}
+        </div>
       </>
     )
   }

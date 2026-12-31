@@ -7,6 +7,7 @@ import { FormLayout } from '@/components/FormLayout/FormLayout'
 import { Banner, BannerVariants } from '@/design-system/Banner/Banner'
 import { TextInput } from '@/design-system/TextInput/TextInput'
 import fullNextIcon from '@/icons/full-next.svg'
+import { EAN_SEARCH_INPUT_ID } from '@/pages/IndividualOffer/IndividualOfferDescription/components/DetailsEanSearch/DetailsEanSearch'
 import { Select } from '@/ui-kit/form/Select/Select'
 import { TimePicker } from '@/ui-kit/form/TimePicker/TimePicker'
 
@@ -99,7 +100,7 @@ export const DetailsSubForm = ({
             title="EAN requis"
             actions={[
               {
-                href: '#eanSearch',
+                href: `#${EAN_SEARCH_INPUT_ID}`,
                 label: 'Scanner ou rechercher un produit par EAN',
                 type: 'link',
                 icon: fullNextIcon,

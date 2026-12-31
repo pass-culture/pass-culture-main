@@ -1,4 +1,4 @@
-import { type SubmitEventHandler, useId, useState } from 'react'
+import { type SubmitEventHandler, useId, useRef, useState } from 'react'
 
 import {
   type FilterConfigType,
@@ -39,6 +39,7 @@ export const OffersTableSearch = ({
 }: OffersTableSearchProps) => {
   const { onFiltersToggle, filtersVisibility } = useStoredFilterConfig(type)
   const [isExpanded, setIsExpanded] = useState(filtersVisibility)
+  const searchButtonRef = useRef<HTMLButtonElement>(null)
 
   const toggleFiltersVisibility = () => {
     const willBeExpanded = !isExpanded
@@ -79,12 +80,16 @@ export const OffersTableSearch = ({
         id={collapseableFilterBarId}
         isDisabled={!hasActiveFilters}
         isHidden={!isExpanded}
-        onReset={onResetFilters}
+        onReset={() => {
+          onResetFilters()
+          searchButtonRef.current?.focus()
+        }}
       >
         {children}
       </OffersTableFilterBar>
 
       <Separator
+        ref={searchButtonRef}
         className={styles['offers-table-search-separator']}
         button={{
           type: 'submit',

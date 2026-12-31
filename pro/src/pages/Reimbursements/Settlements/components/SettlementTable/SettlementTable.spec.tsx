@@ -139,11 +139,11 @@ describe('<SettlementTable />', () => {
     expect(screen.getByRole('cell', { name: '3' })).toBeVisible()
     expect(screen.getByRole('cell', { name: 'Virement émis' })).toBeVisible()
     expect(screen.getByRole('cell', { name: /^\+ 150,00\s€$/ })).toBeVisible()
-    expect(screen.getByRole('button', { name: 'Voir plus' })).toBeVisible()
-    const tooltips = screen.getAllByRole('tooltip', { hidden: true })
-    expect(tooltips).toHaveLength(2)
-    expect(tooltips[0]).toHaveTextContent('Tout sélectionner')
-    expect(tooltips[1]).toHaveTextContent('Compte principal')
+    expect(
+      screen.getByRole('button', {
+        name: 'Voir plus : justificatifs du virement VIR001',
+      })
+    ).toBeVisible()
   })
 
   it('renders the settlement row with formatted data for a debit note', () => {
@@ -176,11 +176,11 @@ describe('<SettlementTable />', () => {
     expect(screen.getByRole('cell', { name: '1' })).toBeVisible()
     expect(screen.getByRole('cell', { name: 'Virement émis' })).toBeVisible()
     expect(screen.getByRole('cell', { name: /^- 150,00\s€$/ })).toBeVisible()
-    expect(screen.getByRole('button', { name: 'Voir plus' })).toBeVisible()
-    const tooltips = screen.getAllByRole('tooltip', { hidden: true })
-    expect(tooltips).toHaveLength(2)
-    expect(tooltips[0]).toHaveTextContent('Tout sélectionner')
-    expect(tooltips[1]).toHaveTextContent('pass Culture')
+    expect(
+      screen.getByRole('button', {
+        name: 'Voir plus : justificatifs du virement 01/06/2024',
+      })
+    ).toBeVisible()
   })
 
   it('renders the rejected settlement differently', async () => {
@@ -200,7 +200,7 @@ describe('<SettlementTable />', () => {
 
     expect(screen.queryByRole('cell', { name: '3' })).not.toBeInTheDocument()
     expect(
-      screen.queryByRole('button', { name: 'Voir plus' })
+      screen.queryByRole('button', { name: /^Voir plus/ })
     ).not.toBeInTheDocument()
 
     const replaceButton = screen.getByRole('link', {
@@ -231,7 +231,7 @@ describe('<SettlementTable />', () => {
 
     expect(screen.queryByRole('cell', { name: '3' })).not.toBeInTheDocument()
     expect(
-      screen.queryByRole('button', { name: 'Voir plus' })
+      screen.queryByRole('button', { name: /^Voir plus/ })
     ).not.toBeInTheDocument()
     expect(
       screen.queryByRole('cell', { name: 'En attente de réémission' })
@@ -251,7 +251,7 @@ describe('<SettlementTable />', () => {
 
     expect(screen.queryByRole('cell', { name: '3' })).not.toBeInTheDocument()
     expect(
-      screen.queryByRole('button', { name: 'Voir plus' })
+      screen.queryByRole('button', { name: /^Voir plus/ })
     ).not.toBeInTheDocument()
     expect(
       screen.queryByRole('cell', { name: 'Voir VIR1, VIR2' })
@@ -322,8 +322,23 @@ describe('<SettlementTable />', () => {
 
     expect(screen.queryByTestId('invoices-table')).not.toBeInTheDocument()
 
-    const seeMoreButton = screen.getByRole('button', { name: 'Voir plus' })
+    const seeMoreButton = screen.getByRole('button', {
+      name: 'Voir plus : justificatifs du virement VIR001',
+    })
+    expect(seeMoreButton).toHaveAttribute('aria-expanded', 'false')
+    expect(seeMoreButton).not.toHaveAttribute('aria-controls')
+
     await user.click(seeMoreButton)
+
+    expect(seeMoreButton).toHaveAccessibleName(
+      'Voir moins : justificatifs du virement VIR001'
+    )
+    expect(seeMoreButton).toHaveAttribute('aria-expanded', 'true')
+    const controlledId = seeMoreButton.getAttribute('aria-controls')
+    expect(controlledId).toBeTruthy()
+    expect(document.getElementById(controlledId ?? '')).toContainElement(
+      screen.getByTestId('invoices-table')
+    )
 
     expect(mockLogEvent).toHaveBeenCalledExactlyOnceWith(
       SettlementEvents.CLICKED_SETTLEMENT_ACCORDION,
@@ -336,6 +351,7 @@ describe('<SettlementTable />', () => {
     // a second clic closes the row and does not send another log
     await user.click(seeMoreButton)
     expect(screen.queryByTestId('invoices-table')).not.toBeInTheDocument()
+    expect(seeMoreButton).toHaveAttribute('aria-expanded', 'false')
 
     expect(mockLogEvent).toHaveBeenCalledTimes(1)
   })
@@ -348,7 +364,8 @@ describe('<SettlementTable />', () => {
 
     expect(screen.queryByTestId('invoices-modal')).not.toBeInTheDocument()
 
-    const seeMoreButton = screen.getByRole('button', { name: 'Voir plus' })
+    const seeMoreButton = screen.getByRole('button', { name: /^Voir plus/ })
+    expect(seeMoreButton).not.toHaveAttribute('aria-expanded')
     await user.click(seeMoreButton)
 
     expect(screen.getByTestId('invoices-modal')).toBeInTheDocument()

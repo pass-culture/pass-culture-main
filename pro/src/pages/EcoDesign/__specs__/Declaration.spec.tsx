@@ -83,44 +83,4 @@ describe('EcoDesign declaration page', () => {
       expect(button).toHaveFocus()
     }
   )
-
-  it.each([
-    [validatedButtonName, validatedCriteriaText],
-    [nonValidatedButtonName, nonValidatedCriteriaText],
-  ])(
-    'should close the criteria accordion when focus moves outside it',
-    async (buttonName, criteriaText) => {
-      renderWithProviders(<EcoDesignDeclaration />)
-
-      await userEvent.click(screen.getByRole('button', { name: buttonName }))
-      await userEvent.click(
-        screen.getByRole('heading', { name: 'Déclaration RGESN' })
-      )
-
-      expect(screen.queryByText(criteriaText)).not.toBeInTheDocument()
-    }
-  )
-
-  it('should close each criteria accordion when focus moves to the other button', async () => {
-    renderWithProviders(<EcoDesignDeclaration />)
-
-    const validatedButton = screen.getByRole('button', {
-      name: validatedButtonName,
-    })
-    const nonValidatedButton = screen.getByRole('button', {
-      name: nonValidatedButtonName,
-    })
-
-    await userEvent.click(validatedButton)
-    await userEvent.tab()
-
-    expect(nonValidatedButton).toHaveFocus()
-    expect(screen.queryByText(validatedCriteriaText)).not.toBeInTheDocument()
-
-    await userEvent.click(nonValidatedButton)
-    await userEvent.tab({ shift: true })
-
-    expect(validatedButton).toHaveFocus()
-    expect(screen.queryByText(nonValidatedCriteriaText)).not.toBeInTheDocument()
-  })
 })

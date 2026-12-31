@@ -1,5 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { format } from 'date-fns'
+import { useRef } from 'react'
 import {
   FormProvider,
   useFieldArray,
@@ -125,6 +126,12 @@ const BeginningTimesForm = (): JSX.Element => {
   const { fields, append, remove } = useFieldArray({
     name: 'beginningTimes',
   })
+  const addTimeBtnRef = useRef<HTMLButtonElement>(null)
+
+  const onRemoveTime = (index: number) => {
+    addTimeBtnRef.current?.focus()
+    remove(index)
+  }
 
   return (
     <fieldset>
@@ -157,7 +164,7 @@ const BeginningTimesForm = (): JSX.Element => {
                       <button
                         type="button"
                         className={styles['time-slot-clear-button']}
-                        onClick={() => remove(index)}
+                        onClick={() => onRemoveTime(index)}
                       >
                         <SvgIcon
                           alt={`Supprimer l'horaire ${index + 1}`}
@@ -172,6 +179,7 @@ const BeginningTimesForm = (): JSX.Element => {
             ))}
           </div>
           <Button
+            ref={addTimeBtnRef}
             variant={ButtonVariant.TERTIARY}
             color={ButtonColor.NEUTRAL}
             icon={fullMoreIcon}

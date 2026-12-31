@@ -61,6 +61,7 @@ export const SiretInputForm = ({
     setValue,
     handleSubmit,
     setError,
+    setFocus,
     watch,
     formState: { errors, isSubmitting },
   } = hookForm
@@ -72,6 +73,10 @@ export const SiretInputForm = ({
     if (!shouldSubmit) {
       return
     }
+
+    // The submit button is disabled during the request: keep the focus on the
+    // field, where the errors are reported (snackbars give it back on close).
+    setFocus('siret')
 
     try {
       if (handleSiretData) {

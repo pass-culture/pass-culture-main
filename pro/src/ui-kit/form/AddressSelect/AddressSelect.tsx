@@ -53,6 +53,7 @@ export type AddressSelectProps = {
   required?: boolean
 
   requiredIndicator?: RequiredIndicator
+  id: string
 }
 
 export const AddressSelect = forwardRef(
@@ -71,6 +72,7 @@ export const AddressSelect = forwardRef(
       onBlur,
       required = true,
       requiredIndicator = 'symbol',
+      id,
     }: AddressSelectProps,
     ref: Ref<HTMLInputElement>
   ) => {
@@ -138,6 +140,7 @@ export const AddressSelect = forwardRef(
 
     return (
       <SelectAutocomplete
+        id={id}
         name={name}
         label={label}
         options={addressOptions}

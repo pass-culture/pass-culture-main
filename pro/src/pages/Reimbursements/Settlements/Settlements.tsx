@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import useSWR from 'swr'
 
@@ -99,7 +99,23 @@ export const Settlements = (): JSX.Element => {
     }
   )
 
-  if (getOffererBankAccountsAndAttachedVenuesQuery.isLoading || isLoading) {
+  const isPageLoading =
+    getOffererBankAccountsAndAttachedVenuesQuery.isLoading || isLoading
+
+  const resultsRef = useRef<HTMLDivElement>(null)
+  const hasShownResults = useRef(false)
+  // A new search replaces the panel with the spinner: bring the focus back
+  useEffect(() => {
+    if (isPageLoading || searchParams.size === 0) {
+      return
+    }
+    if (hasShownResults.current) {
+      resultsRef.current?.focus()
+    }
+    hasShownResults.current = true
+  }, [isPageLoading, searchParams])
+
+  if (isPageLoading) {
     return <Spinner />
   }
 
@@ -124,13 +140,15 @@ export const Settlements = (): JSX.Element => {
         onReset={handleResetFilters}
       />
 
-      <SettlementTable
-        settlements={settlements}
-        isLoading={isLoading}
-        hasSettlement={hasSettlement}
-        hasBankAccount={bankAccounts.length > 0}
-        onFilterReset={handleResetFilters}
-      />
+      <div ref={resultsRef} tabIndex={-1}>
+        <SettlementTable
+          settlements={settlements}
+          isLoading={isLoading}
+          hasSettlement={hasSettlement}
+          hasBankAccount={bankAccounts.length > 0}
+          onFilterReset={handleResetFilters}
+        />
+      </div>
     </div>
   )
 }

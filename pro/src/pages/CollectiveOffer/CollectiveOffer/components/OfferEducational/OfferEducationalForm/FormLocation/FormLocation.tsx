@@ -126,8 +126,9 @@ export const FormLocation = ({
                   <AddressFields
                     addressRegister={register('addressAutocomplete')}
                     onAddressChosen={onAddressSelect}
-                    renderManual={() => (
+                    renderManual={(manualAddressId) => (
                       <AddressManual
+                        manualAddressId={manualAddressId}
                         gpsCalloutMessage={
                           'Les coordonnées GPS permettent aux enseignants de trouver votre offre sur ADAGE.'
                         }

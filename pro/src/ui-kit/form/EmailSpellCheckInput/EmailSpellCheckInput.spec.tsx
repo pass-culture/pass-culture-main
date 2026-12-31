@@ -17,7 +17,6 @@ const FormWrapper = () => {
       yup.object().shape({ email: yup.string().required().test(emailSchema) })
     ),
   })
-
   const { register, setValue } = hookForm
 
   return (
@@ -99,9 +98,8 @@ describe('EmailSpellCheckInput', () => {
     const applyButton = screen.getByRole('button', {
       name: /Appliquer la modification/,
     })
-    expect(applyButton).toHaveFocus()
-
-    await userEvent.keyboard('{enter}')
+    await userEvent.click(applyButton)
+    expect(emailField).toHaveFocus()
 
     await waitFor(() => {
       expect(

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import {
@@ -41,6 +41,15 @@ export function ManagedVenueItem({
   const selectedAdminOfferer = useAppSelector(
     (state) => state.user.selectedAdminOfferer
   )
+  // Selecting a SIRET removes its button: focus the checkbox it enables
+  const checkboxRef = useRef<HTMLInputElement>(null)
+  const hadPricingPoint = useRef(venue.hasPricingPoint)
+  useEffect(() => {
+    if (venue.hasPricingPoint && !hadPricingPoint.current) {
+      checkboxRef.current?.focus()
+    }
+  }, [venue.hasPricingPoint])
+
   function handleVenueChange(
     event: React.ChangeEvent<HTMLInputElement>,
     id: number
@@ -58,6 +67,7 @@ export function ManagedVenueItem({
     <div className={styles['dialog-checkbox-container']}>
       <div className={styles['dialog-checkbox-label']}>
         <Checkbox
+          ref={checkboxRef}
           disabled={
             (Boolean(venue.bankAccountId) &&
               venue.bankAccountId !== selectedBankAccount.id) ||

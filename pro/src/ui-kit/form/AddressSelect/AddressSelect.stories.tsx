@@ -178,6 +178,7 @@ export const WithinFormValidation: StoryObj<typeof AddressSelect> = {
 
     return (
       <AddressSelect
+        id="address"
         label="Adresse postale"
         {...register('addressText')}
         error={errors.addressText?.message}

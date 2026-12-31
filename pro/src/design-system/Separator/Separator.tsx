@@ -1,4 +1,5 @@
 import cx from 'classnames'
+import type { Ref } from 'react'
 
 import { Button } from '@/design-system/Button/Button'
 import type { ButtonProps } from '@/design-system/Button/types'
@@ -21,6 +22,7 @@ type SeparatorWithoutContentProps = SeparatorBaseProps & {
   weight?: 'thin' | 'bold'
   label?: never
   button?: never
+  ref?: never
 }
 
 type SeparatorWithLabelProps = SeparatorBaseProps & {
@@ -33,6 +35,7 @@ type SeparatorWithLabelProps = SeparatorBaseProps & {
    */
   label: string
   button?: never
+  ref?: never
 }
 
 type SeparatorWithButtonProps = SeparatorBaseProps & {
@@ -46,6 +49,10 @@ type SeparatorWithButtonProps = SeparatorBaseProps & {
    * Every button variant is allowed.
    */
   button: ButtonProps
+  /**
+   * Ref forwarded to the central button.
+   */
+  ref?: Ref<HTMLButtonElement>
 }
 
 export type SeparatorProps =
@@ -68,6 +75,7 @@ export const Separator = ({
   label,
   button,
   className,
+  ref,
 }: SeparatorProps): JSX.Element => {
   if (!label && !button) {
     return <hr className={cx(styles.separator, styles[weight], className)} />
@@ -77,7 +85,7 @@ export const Separator = ({
     <div className={cx(styles['separator-with-content'], className)}>
       <div aria-hidden="true" className={styles.line} />
       {button ? (
-        <Button {...button} />
+        <Button ref={ref} {...button} />
       ) : (
         <p className={styles.label}>{label}</p>
       )}

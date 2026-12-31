@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import useSWR from 'swr'
 
@@ -122,10 +122,24 @@ const ReimbursementsInvoices = (): JSX.Element => {
     setSearchParams(DEFAULT_INVOICES_FILTERS)
   }, [setSearchParams])
 
-  if (
+  const isPageLoading =
     getOffererBankAccountsAndAttachedVenuesQuery.isLoading ||
     getInvoicesQuery.isLoading
-  ) {
+
+  const resultsRef = useRef<HTMLDivElement>(null)
+  const hasShownResults = useRef(false)
+  // A new search replaces the panel with the spinner: bring the focus back
+  useEffect(() => {
+    if (isPageLoading || searchParams.size === 0) {
+      return
+    }
+    if (hasShownResults.current) {
+      resultsRef.current?.focus()
+    }
+    hasShownResults.current = true
+  }, [isPageLoading, searchParams])
+
+  if (isPageLoading) {
     return <Spinner />
   }
 
@@ -150,18 +164,20 @@ const ReimbursementsInvoices = (): JSX.Element => {
 
       <InvoicesFilters onReset={handleResetFilters} />
 
-      {getInvoicesQuery.error ? (
-        <InvoicesServerError />
-      ) : (
-        <InvoiceTable
-          data={invoices}
-          hasInvoice={hasInvoice}
-          hasBankAccount={bankAccounts.length > 0}
-          isLoading={getInvoicesQuery.isLoading}
-          isCaledonian={isCaledonian}
-          onFilterReset={handleResetFilters}
-        />
-      )}
+      <div ref={resultsRef} tabIndex={-1}>
+        {getInvoicesQuery.error ? (
+          <InvoicesServerError />
+        ) : (
+          <InvoiceTable
+            data={invoices}
+            hasInvoice={hasInvoice}
+            hasBankAccount={bankAccounts.length > 0}
+            isLoading={getInvoicesQuery.isLoading}
+            isCaledonian={isCaledonian}
+            onFilterReset={handleResetFilters}
+          />
+        )}
+      </div>
     </div>
   )
 }

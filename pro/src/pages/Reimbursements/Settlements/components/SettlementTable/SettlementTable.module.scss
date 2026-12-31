@@ -4,16 +4,11 @@
 
 .cell-bank-account {
   max-width: rem.torem(116px);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 
   @media (max-width: size.$tablet) {
     max-width: 100%;
     text-align: end;
-    white-space: initial;
-    overflow: initial;
-    text-overflow: initial;
   }
 }
 

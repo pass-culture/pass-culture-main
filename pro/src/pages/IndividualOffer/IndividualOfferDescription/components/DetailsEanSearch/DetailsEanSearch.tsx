@@ -22,6 +22,9 @@ import {
   generateEanSearchValidationSchema,
 } from './validationSchema'
 
+// Also targeted by the "Scanner ou rechercher un produit par EAN" link of the EAN required banner
+export const EAN_SEARCH_INPUT_ID = 'eanSearch'
+
 export type DetailsEanSearchProps = {
   required: boolean
   disabled: boolean
@@ -103,6 +106,7 @@ export const DetailsEanSearch = ({
           <div className={styles['details-ean-search']}>
             <div>
               <TextInput
+                id={EAN_SEARCH_INPUT_ID}
                 label="Scanner ou rechercher un produit par EAN"
                 error={
                   errors.eanSearch?.message ||

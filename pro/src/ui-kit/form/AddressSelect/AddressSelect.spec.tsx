@@ -20,6 +20,7 @@ const renderAddressSelect = (
 const defaultProps: AddressSelectProps = {
   name: 'addressText',
   label: 'Adresse postale',
+  id: 'address',
 }
 
 const mockAPIResponse: AdresseData[] = [

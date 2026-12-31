@@ -1,5 +1,5 @@
 import classNames from 'classnames'
-import type { SubmitEvent } from 'react'
+import { type SubmitEvent, useRef } from 'react'
 
 import { useAnalytics } from '@/app/App/analytics/firebase'
 import { DEFAULT_PRE_FILTERS } from '@/commons/core/Bookings/constants'
@@ -54,6 +54,12 @@ export const PreFilters = ({
   isDownloading,
 }: PreFiltersProps): JSX.Element => {
   const { logEvent } = useAnalytics()
+  const primaryButtonRef = useRef<HTMLButtonElement>(null)
+
+  const handleResetPreFilters = () => {
+    resetPreFilters()
+    primaryButtonRef.current?.focus()
+  }
 
   const requestFilteredBookings = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -127,7 +133,7 @@ export const PreFilters = ({
               <Button
                 icon={fullRefreshIcon}
                 disabled={!hasPreFilters}
-                onClick={resetPreFilters}
+                onClick={handleResetPreFilters}
                 variant={ButtonVariant.TERTIARY}
                 color={ButtonColor.NEUTRAL}
                 type="button"
@@ -139,6 +145,7 @@ export const PreFilters = ({
 
         {isAdministrationSpace && download && (
           <DownloadDropdown
+            triggerButtonRef={primaryButtonRef}
             isDisabled={isDownloading || isFiltersDisabled || isLocalLoading}
             label="Télécharger les réservations"
             logEventNames={{
@@ -153,6 +160,7 @@ export const PreFilters = ({
           <div className={styles['button-group-buttons']}>
             {!isAdministrationSpace && (
               <Button
+                ref={primaryButtonRef}
                 disabled={isTableLoading || isLocalLoading || isFiltersDisabled}
                 variant={ButtonVariant.PRIMARY}
                 onClick={() => {

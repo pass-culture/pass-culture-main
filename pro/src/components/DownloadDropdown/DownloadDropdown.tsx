@@ -18,6 +18,7 @@ interface DownloadDropdownProps {
   }
   onSelect: (type: 'CSV' | 'XLS') => Promise<void>
   title?: string
+  triggerButtonRef?: React.RefObject<HTMLButtonElement | null>
 }
 export const DownloadDropdown = ({
   isDisabled = false,
@@ -25,6 +26,7 @@ export const DownloadDropdown = ({
   logEventNames: logEventName,
   onSelect,
   title,
+  triggerButtonRef,
 }: Readonly<DownloadDropdownProps>) => {
   const { logEvent } = useAnalytics()
 
@@ -39,6 +41,7 @@ export const DownloadDropdown = ({
       width="trigger"
       trigger={
         <Button
+          ref={triggerButtonRef}
           label={label}
           variant={ButtonVariant.PRIMARY}
           icon={isOpen ? fullUpIcon : fullDownIcon}
