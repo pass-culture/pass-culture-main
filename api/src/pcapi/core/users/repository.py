@@ -1,5 +1,4 @@
 import logging
-import typing
 from datetime import date
 from datetime import datetime
 
@@ -12,62 +11,11 @@ from sqlalchemy.sql.functions import func
 import pcapi.core.offerers.models as offerers_models
 import pcapi.utils.email as email_utils
 from pcapi.models import db
-from pcapi.utils import crypto
 
-from . import exceptions
 from . import models
 
 
 logger = logging.getLogger(__name__)
-
-
-HASHED_PLACEHOLDER = crypto.hash_password("placeholder")
-
-
-def check_user_and_credentials(user: models.User | None, password: str, allow_inactive: bool = False) -> None:
-    # Order is important to prevent end-user to guess user emails
-    # We need to check email and password before checking email validation
-    if not user or not user.password:
-        # Hash the given password, just like we would do if the user
-        # or the password existed. This avoids user enumeration by comparing
-        # server response time.
-        crypto.check_password(password, HASHED_PLACEHOLDER)
-        raise exceptions.InvalidIdentifier()
-    if not (user.checkPassword(password) and (user.isActive or allow_inactive)):
-        logger.info(
-            "Failed authentication attempt",
-            extra={
-                "identifier": user.email,
-                "user": user.id,
-                "avoid_current_user": True,
-                "success": False,
-                "feature": "users",
-                "action": "login",
-            },
-            technical_message_id="users.login",
-        )
-        raise exceptions.InvalidIdentifier()
-    if not user.isEmailValidated:
-        raise exceptions.UnvalidatedAccount()
-
-
-def get_user_with_credentials(identifier: str, password: str, allow_inactive: bool = False) -> models.User:
-    user = find_user_by_email(identifier)
-    if not user:
-        logger.info(
-            "Failed authentication attempt",
-            extra={
-                "identifier": identifier,
-                "user": None,
-                "avoid_current_user": True,
-                "success": False,
-                "feature": "users",
-                "action": "login",
-            },
-            technical_message_id="users.login",
-        )
-    check_user_and_credentials(user, password, allow_inactive)
-    return typing.cast(models.User, user)
 
 
 def find_user_by_id(user_id: int) -> models.User | None:

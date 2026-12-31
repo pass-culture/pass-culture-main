@@ -1,6 +1,10 @@
+import logging
+
 import flask
 
 from pcapi.connectors import api_recaptcha
+from pcapi.core.auth import exceptions as auth_exceptions
+from pcapi.core.auth import logging as auth_logging
 from pcapi.core.auth import mfa_api
 from pcapi.core.users import exceptions as users_exceptions
 from pcapi.models.api_errors import ApiErrors
@@ -12,6 +16,9 @@ from pcapi.serialization.decorator import spectree_serialize
 from pcapi.utils.transaction_manager import atomic
 
 from .. import blueprint
+
+
+logger = logging.getLogger(__name__)
 
 
 def _get_available_mfa(factor: authentication.SecondFactor, token: str) -> authentication.AvailableMfaV3:
@@ -59,20 +66,24 @@ def signin(body: authentication.SigninRequestV3) -> authentication.SigninRespons
     if FeatureToggle.ENABLE_NATIVE_APP_RECAPTCHA.is_active():
         try:
             api_recaptcha.check_native_app_recaptcha_token(body.captcha_token)
-        except (api_recaptcha.ReCaptchaException, api_recaptcha.InvalidRecaptchaTokenException):
+        except (api_recaptcha.ReCaptchaException, api_recaptcha.InvalidRecaptchaTokenException) as exc:
+            auth_logging.log_mfa_credentials_check_error(logger, email=body.identifier, exception=exc, api_version="v3")
             raise ApiErrors({"token": "Le token est invalide"}, 401)
 
     try:
         user = mfa_api.check_first_factor(body.identifier, body.password)
-    except users_exceptions.UnvalidatedAccount as exc:
+    except auth_exceptions.UnvalidatedAccount as exc:
+        auth_logging.log_mfa_credentials_check_error(logger, email=body.identifier, exception=exc, api_version="v3")
         raise ApiErrors({"code": "EMAIL_NOT_VALIDATED", "general": ["L'email n'a pas été validé."]}) from exc
-    except users_exceptions.CredentialsException as exc:
+    except auth_exceptions.CredentialsException as exc:
+        auth_logging.log_mfa_credentials_check_error(logger, email=body.identifier, exception=exc, api_version="v3")
         raise ApiErrors({"general": ["Identifiant ou Mot de passe incorrect"]}) from exc
     except mfa_api.MultifactorAuthenticationBanned as exc:
+        auth_logging.log_mfa_credentials_check_error(logger, email=body.identifier, exception=exc, api_version="v3")
         raise ApiErrors({"banExpiration": exc.ban_expiration}, status_code=403) from exc
 
     session, token = mfa_api.create_auth_session(user, body.device_info)
-
+    auth_logging.log_mfa_credentials_check_success(logger, user_id=user.id, api_version="v3")
     return authentication.SigninResponseV3(
         available_mfas=[_get_available_mfa(mfa, token) for mfa in session.available_second_factors],
         expiration=session.expiration,
@@ -91,11 +102,17 @@ def signin(body: authentication.SigninRequestV3) -> authentication.SigninRespons
 def otp_challenge(body: authentication.OtpChallengeRequestV3) -> flask.Response:
     try:
         session = mfa_api.load_auth_session(body.mfa_token, authentication.SecondFactor.OTP_MAIL)
-    except users_exceptions.InvalidToken as exc:
+    except (
+        auth_exceptions.InvalidToken,
+        users_exceptions.InvalidToken,
+    ) as exc:  # TODO (tcoudray-pass, 30/12/26) InvalidToken should only be an auth exception
+        auth_logging.log_mfa_otp_challenge_error(logger, user_id=None, exception=exc, api_version="v3")
         raise ApiErrors({"token": ["Token invalide"]}, status_code=401) from exc
     except mfa_api.MultifactorAuthenticationBanned as exc:
+        auth_logging.log_mfa_otp_challenge_error(logger, user_id=exc.user_id, exception=exc, api_version="v3")
         raise ApiErrors({"banExpiration": exc.ban_expiration}, status_code=403) from exc
     except mfa_api.MultifactorAuthenticationViolation as exc:
+        auth_logging.log_mfa_otp_challenge_error(logger, user_id=exc.user_id, exception=exc, api_version="v3")
         return _block_user_connection(exc)
 
     if session.current_step and not mfa_api.can_send_next_email(session.current_step):
@@ -108,6 +125,7 @@ def otp_challenge(body: authentication.OtpChallengeRequestV3) -> flask.Response:
         try:
             mfa_api.send_otp_to_user(session.user_id, step.otp)
         except users_exceptions.UserDoesNotExist as exc:
+            auth_logging.log_mfa_otp_challenge_error(logger, user_id=session.user_id, exception=exc, api_version="v3")
             raise ApiErrors({"token": ["Token invalide"]}, status_code=401) from exc
 
         new_email_sent = True
@@ -115,8 +133,10 @@ def otp_challenge(body: authentication.OtpChallengeRequestV3) -> flask.Response:
     try:
         token = mfa_api.save_auth_session(session)
     except mfa_api.MultifactorAuthenticationExpiredSession as exc:
+        auth_logging.log_mfa_otp_challenge_error(logger, user_id=exc.user_id, exception=exc, api_version="v3")
         raise ApiErrors({"session": ["Session déjà expirée"]}, status_code=422) from exc
 
+    auth_logging.log_mfa_otp_challenge_success(logger, user_id=session.user_id, api_version="v3")
     return make_json_response(
         authentication.OtpChallengeResponseV3(
             new_email_sent=new_email_sent,
@@ -145,17 +165,24 @@ def submit_otp_response(body: authentication.OtpRequestV3) -> flask.Response:
         session = mfa_api.load_auth_session(body.mfa_token, authentication.SecondFactor.OTP_MAIL)
         step = mfa_api.get_otp_mail_step(session)
         is_valid_response = mfa_api.is_otp_mail_response_valid(session.user_id, step, body.response)
-    except users_exceptions.InvalidToken as exc:
+    except (
+        auth_exceptions.InvalidToken,
+        users_exceptions.InvalidToken,
+    ) as exc:  # TODO (tcoudray-pass, 30/12/26) InvalidToken should only be an auth exception
+        auth_logging.log_mfa_otp_response_error(logger, user_id=None, exception=exc, api_version="v3")
         raise ApiErrors({"token": ["Token invalide"]}, status_code=401) from exc
     except mfa_api.MultifactorAuthenticationBanned as exc:
+        auth_logging.log_mfa_otp_response_error(logger, user_id=exc.user_id, exception=exc, api_version="v3")
         raise ApiErrors({"banExpiration": exc.ban_expiration}, status_code=403) from exc
     except mfa_api.MultifactorAuthenticationViolation as exc:
+        auth_logging.log_mfa_otp_response_error(logger, user_id=exc.user_id, exception=exc, api_version="v3")
         return _block_user_connection(exc)
 
     if not is_valid_response:
         try:
             token = mfa_api.save_auth_session(session)
         except mfa_api.MultifactorAuthenticationExpiredSession as exc:
+            auth_logging.log_mfa_otp_response_error(logger, user_id=exc.user_id, exception=exc, api_version="v3")
             raise ApiErrors({"session": ["Session déjà expirée"]}, status_code=422) from exc
         return make_json_response(
             authentication.OtpResponseV3(
@@ -173,13 +200,11 @@ def submit_otp_response(body: authentication.OtpRequestV3) -> flask.Response:
     try:
         user = mfa_api.get_session_user(session)
         access, refresh = mfa_api.conclude_authentication(user, session.device_info)
-    except (
-        users_exceptions.InvalidToken,
-        users_exceptions.InvalidIdentifier,
-        users_exceptions.UserDoesNotExist,
-    ) as exc:
+    except (auth_exceptions.InvalidToken, auth_exceptions.InvalidIdentifier, users_exceptions.UserDoesNotExist) as exc:
+        auth_logging.log_mfa_otp_response_error(logger, user_id=session.user_id, exception=exc, api_version="v3")
         raise ApiErrors({"general": ["Identifiant ou Mot de passe incorrect"]}) from exc
 
+    auth_logging.log_mfa_otp_response_success(logger, user_id=user.id, api_version="v3")
     return make_json_response(
         authentication.OtpResponseV3(
             expiration=0,

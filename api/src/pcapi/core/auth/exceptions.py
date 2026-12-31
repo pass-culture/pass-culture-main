@@ -23,3 +23,27 @@ class SSOUnverifiedEmail(AuthException):
 
 class SSOAccountNotActive(AuthException):
     code = "SSO_ACCOUNT_NOT_ACTIVE"
+
+
+class CredentialsException(Exception):
+    pass
+
+
+class InvalidIdentifier(CredentialsException):
+    pass
+
+
+class UnvalidatedAccount(CredentialsException):
+    pass
+
+
+class DeletedUser(CredentialsException):
+    pass
+
+
+class AnonymisedUser(CredentialsException):
+    pass
+
+
+class InvalidToken(AuthException):
+    pass

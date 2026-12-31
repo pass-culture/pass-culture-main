@@ -9,12 +9,15 @@ import pcapi.core.token as token_utils
 from pcapi.connectors import api_recaptcha
 from pcapi.connectors import apple_oauth
 from pcapi.connectors import google_oauth
+from pcapi.core.auth import api as auth_api
+from pcapi.core.auth import exceptions as auth_exceptions
+from pcapi.core.auth import logging as auth_logging
 from pcapi.core.external.attributes import api as external_attributes_api
 from pcapi.core.subscription.dms import api as dms_subscription_api
 from pcapi.core.users import api as users_api
 from pcapi.core.users import exceptions as users_exceptions
 from pcapi.core.users import models as user_models
-from pcapi.core.users import repository as users_repo
+from pcapi.core.users import repository as users_repository
 from pcapi.core.users.models import User
 from pcapi.core.users.password_utils import check_password_strength
 from pcapi.core.users.repository import find_user_by_email
@@ -59,35 +62,25 @@ def signin(body: authentication.SigninRequest) -> authentication.SigninResponse:
     if FeatureToggle.ENABLE_NATIVE_APP_RECAPTCHA.is_active():
         try:
             api_recaptcha.check_native_app_recaptcha_token(body.token)
-        except (api_recaptcha.ReCaptchaException, api_recaptcha.InvalidRecaptchaTokenException):
+        except (api_recaptcha.ReCaptchaException, api_recaptcha.InvalidRecaptchaTokenException) as exc:
+            auth_logging.log_basic_signin_error(logger, email=body.identifier, exception=exc, api_version="v1")
             raise api_errors.ApiErrors({"token": "Le token est invalide"}, 401)
     try:
-        user = users_repo.get_user_with_credentials(body.identifier, body.password, allow_inactive=True)
-    except users_exceptions.UnvalidatedAccount as exc:
+        user = auth_api.sign_user_in(body.identifier, body.password, allow_inactive=True)
+    except auth_exceptions.UnvalidatedAccount as exc:
+        auth_logging.log_basic_signin_error(logger, email=body.identifier, exception=exc, api_version="v1")
         raise ApiErrors({"code": "EMAIL_NOT_VALIDATED", "general": ["L'email n'a pas été validé."]}) from exc
-    except users_exceptions.CredentialsException as exc:
+    except auth_exceptions.DeletedUser as exc:
+        auth_logging.log_basic_signin_error(logger, email=body.identifier, exception=exc, api_version="v1")
+        raise ApiErrors({"code": "ACCOUNT_DELETED", "general": ["Le compte a été supprimé"]})
+    except auth_exceptions.AnonymisedUser as exc:
+        auth_logging.log_basic_signin_error(logger, email=body.identifier, exception=exc, api_version="v1")
+        raise ApiErrors({"code": "ACCOUNT_ANONYMIZED", "general": ["Le compte a été anonymisé"]})
+    except auth_exceptions.CredentialsException as exc:
+        auth_logging.log_basic_signin_error(logger, email=body.identifier, exception=exc, api_version="v1")
         raise ApiErrors({"general": ["Identifiant ou Mot de passe incorrect"]}) from exc
 
-    logger.info(
-        "Successful authentication attempt",
-        extra={
-            "identifier": body.identifier,
-            "user": user.id,
-            "avoid_current_user": True,
-            "success": True,
-            "api_version": "v1",
-            "feature": "users",
-            "action": "login",
-        },
-        technical_message_id="users.login",
-    )
-
-    if user.account_state.is_deleted:
-        raise ApiErrors({"code": "ACCOUNT_DELETED", "general": ["Le compte a été supprimé"]})
-
-    if user.account_state == user_models.AccountState.ANONYMIZED:
-        raise ApiErrors({"code": "ACCOUNT_ANONYMIZED", "general": ["Le compte a été anonymisé"]})
-
+    auth_logging.log_basic_signin_success(logger, user=user, api_version="v1")
     users_api.save_device_info_and_notify_user(user, body.device_info)
 
     users_api.update_last_connection_date(user)
@@ -155,10 +148,10 @@ def change_password(body: ChangePasswordRequest) -> None:
         raise ApiErrors({"code": "NO_CURRENT_PASSWORD"})
 
     try:
-        users_repo.check_user_and_credentials(current_user, body.current_password)
-    except users_exceptions.InvalidIdentifier:
+        auth_api.check_user_and_credentials(current_user, body.current_password)
+    except auth_exceptions.InvalidIdentifier:
         raise ApiErrors({"code": "INVALID_PASSWORD", "currentPassword": ["Le mot de passe est incorrect"]})
-    except users_exceptions.CredentialsException:
+    except auth_exceptions.CredentialsException:
         raise ForbiddenError()
 
     try:
@@ -258,9 +251,11 @@ def sso_authorize(sso_provider: str, body: authentication.OAuthSigninRequest) ->
         sso_user = google_oauth.get_google_user(body.authorization_code, is_web)
 
     if not sso_user.email_verified:
-        logger.warning(
-            "SSO access denied: email not verified",
-            extra={"sso_provider": sso_provider},
+        auth_logging.log_sso_email_not_verified_error(
+            logger,
+            email=sso_user.email,
+            api_version="v1",
+            sso_provider=sso_provider,
         )
         raise ApiErrors(_SSO_ACCESS_DENIED_ERROR)
 
@@ -273,22 +268,15 @@ def sso_authorize(sso_provider: str, body: authentication.OAuthSigninRequest) ->
     sso_user_id = sso_user.sub
     sso_extra_data = sso_user.extra_data
 
-    single_sign_on = users_repo.get_single_sign_on(sso_provider, sso_user_id)
+    single_sign_on = users_repository.get_single_sign_on(sso_provider, sso_user_id)
     if not single_sign_on:
-        user = users_repo.find_user_by_email(email)
+        user = users_repository.find_user_by_email(email)
     else:
         user = single_sign_on.user
 
     if not user:
-        logger.info(
-            "Successful SSO authentication but no matching email found, sending account creation token",
-            extra={
-                "sso_provider": sso_provider,
-                "avoid_current_user": True,
-                "feature": "users",
-                "action": f"login.sso.{sso_provider}",
-            },
-            technical_message_id=f"users.login.sso.{sso_provider}",
+        auth_logging.log_sso_no_matching_email_error(
+            logger, email=sso_user.email, api_version="v1", sso_provider=sso_provider
         )
         encoded_account_creation_token = users_api.create_account_creation_token(sso_user)
         # the frontends (web, ios & android app) will handle this error and redirect to the account creation form
@@ -303,9 +291,8 @@ def sso_authorize(sso_provider: str, body: authentication.OAuthSigninRequest) ->
         )
 
     if user.account_state.is_deleted or user.account_state == user_models.AccountState.ANONYMIZED:
-        logger.warning(
-            "SSO access denied: account state is not allowed",
-            extra={"sso_provider": sso_provider, "account_state": user.account_state},
+        auth_logging.log_sso_invalid_user_state_error(
+            logger, user_id=user.id, account_state=user.account_state, api_version="v1", sso_provider=sso_provider
         )
         raise ApiErrors(_SSO_ACCESS_DENIED_ERROR)
 
@@ -333,7 +320,7 @@ def sso_authorize(sso_provider: str, body: authentication.OAuthSigninRequest) ->
 
                 current_provider_sso.ssoExtraData = extra_data or None
         else:
-            users_repo.create_single_sign_on(
+            users_repository.create_single_sign_on(
                 user,
                 sso_provider,
                 sso_user_id,
@@ -343,16 +330,7 @@ def sso_authorize(sso_provider: str, body: authentication.OAuthSigninRequest) ->
     users_api.save_device_info_and_notify_user(user, body.device_info)
 
     users_api.update_last_connection_date(user)
-    logger.info(
-        "Successful authentication attempt",
-        extra={
-            "sso_provider": sso_provider,
-            "avoid_current_user": True,
-            "feature": "users",
-            "action": f"login.sso.{sso_provider}",
-        },
-        technical_message_id=f"users.login.sso.{sso_provider}",
-    )
+    auth_logging.log_sso_sigin_success(logger, user_id=user.id, api_version="v1", sso_provider=sso_provider)
     tokens = create_user_jwt_tokens(user=user, device_info=body.device_info)
     return authentication.SigninResponse(
         access_token=tokens.access,

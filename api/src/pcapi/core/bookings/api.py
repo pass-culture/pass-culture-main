@@ -15,6 +15,7 @@ from sqlalchemy.sql.base import ExecutableOption
 
 import pcapi.core.external_bookings.api as external_bookings_api
 import pcapi.core.external_bookings.exceptions as external_bookings_exceptions
+import pcapi.core.external_bookings.logging as external_bookings_logging
 import pcapi.core.finance.api as finance_api
 import pcapi.core.finance.exceptions as finance_exceptions
 import pcapi.core.finance.models as finance_models
@@ -343,19 +344,6 @@ def _book_offer(
             ),
         )
 
-        log_extra_data = {
-            "provider_id": stock.offer.lastProviderId,
-            "venue_id": stock.offer.venueId,
-            "offer_id": stock.offerId,
-            "stock_id": stock.id,
-            "stock_id_at_providers": stock.idAtProviders,
-            "booking_quantity": booking.quantity,
-            "booking_id": booking.id,
-            "user_id": beneficiary.id,
-            "feature": "external_bookings",
-            "action": "book",
-        }
-
         booking.dateCreated = date_utils.get_naive_utc_now()
         booking.cancellationLimitDate = compute_booking_cancellation_limit_date(
             stock.beginningDatetime, booking.dateCreated
@@ -387,22 +375,10 @@ def _book_offer(
                     booking=booking,
                     beneficiary=beneficiary,
                 )
-                logger.info(
-                    "Cinema tickets successfully booked",
-                    extra=log_extra_data,
-                    technical_message_id="providers.external.booking",
-                )
+                external_bookings_logging.log_booking_success(logger, stock=stock, booking=booking)
                 histogram_metric_status = "success"
             except Exception as e:
-                logger.warning(
-                    "Unable to book cinema tickets",
-                    extra={
-                        **log_extra_data,
-                        "exception_type": e.__class__.__name__,
-                        "exception_message": str(e),
-                    },
-                    technical_message_id="providers.external.booking",
-                )
+                external_bookings_logging.log_booking_error(logger, stock=stock, booking=booking, exception=e)
                 histogram_metric_status = "failure"
                 raise
             finally:
@@ -436,20 +412,10 @@ def _book_offer(
                 else:
                     stock.quantity = stock.dnBookedQuantity + remaining_quantity + booking.quantity
 
-                logger.info(
-                    "Event tickets successfully booked",
-                    extra=log_extra_data,
-                )
+                external_bookings_logging.log_booking_success(logger, stock=stock, booking=booking)
                 histogram_metric_status = "success"
             except Exception as e:
-                logger.warning(
-                    "Unable to book event tickets",
-                    extra={
-                        **log_extra_data,
-                        "exception_message": str(e),
-                        "exception_type": e.__class__.__name__,
-                    },
-                )
+                external_bookings_logging.log_booking_error(logger, stock=stock, booking=booking, exception=e)
                 histogram_metric_status = "failure"
                 raise
             finally:
@@ -761,31 +727,17 @@ def _execute_cancel_booking(
                     provider = booking.stock.offer.lastProvider
                     assert provider  # to make mypy happy
                     barcodes = [external_booking.barcode for external_booking in booking.externalBookings]
-                    log_extra_data = {
-                        "beneficiary_user_id": booking.userId,
-                        "booking_id": booking.id,
-                        "offer_id": booking.stock.offerId,
-                        "provider_id": provider.id,
-                        "venue_id": booking.stock.offer.venueId,
-                        "feature": "external_bookings",
-                        "action": "cancel",
-                    }
                     try:
                         start_time = time.time()
                         external_bookings_api.cancel_tickets(barcodes, provider=provider, stock=stock)
-                        logger.info(
-                            "[Core] Tickets successfully cancelled on provider side",
-                            extra=log_extra_data,
-                        )
+                        external_bookings_logging.log_cancel_success(logger, stock=booking.stock, booking=booking)
                         histogram_metric_status = "success"
                     except Exception as exc:
-                        logger.warning(
-                            "[Core] Unable to cancel tickets on provider side",
-                            extra={
-                                **log_extra_data,
-                                "exception_class": exc.__class__.__name__,
-                                "exception_message": str(exc),
-                            },
+                        external_bookings_logging.log_cancel_error(
+                            logger,
+                            stock=booking.stock,
+                            booking=booking,
+                            exception=exc,
                         )
                         histogram_metric_status = "failure"
                         raise

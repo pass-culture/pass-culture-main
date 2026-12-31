@@ -13,9 +13,10 @@ from pcapi.connectors import discord as discord_connector
 from pcapi.connectors.api_recaptcha import InvalidRecaptchaTokenException
 from pcapi.connectors.api_recaptcha import ReCaptchaException
 from pcapi.connectors.api_recaptcha import check_web_recaptcha_token
+from pcapi.core.auth import api as auth_api
+from pcapi.core.auth import logging as auth_logging
 from pcapi.core.users import exceptions as users_exceptions
 from pcapi.core.users import models as user_models
-from pcapi.core.users import repository as users_repo
 from pcapi.models import db
 from pcapi.models.feature import FeatureToggle
 from pcapi.routes.discord.forms.forms import SigninForm
@@ -163,41 +164,19 @@ def discord_signin_post() -> Response | str:
             original_action="discordSignin",
             minimal_score=settings.RECAPTCHA_MINIMAL_SCORE,
         )
-    except (ReCaptchaException, InvalidRecaptchaTokenException):
+    except (ReCaptchaException, InvalidRecaptchaTokenException) as e:
+        auth_logging.log_basic_signin_error(logger, email=email, exception=e, api_version="v3")
         form.error_message = "La vérification a échoué. Recharge la page et réessaie"
         return render_template("discord_signin.html", form=form)
 
     try:
-        user = users_repo.get_user_with_credentials(email, password, allow_inactive=True)
-    except users_exceptions.UnvalidatedAccount:
+        user = auth_api.sign_user_in(email, password, allow_inactive=True)
+    except Exception as e:
+        auth_logging.log_basic_signin_error(logger, email=email, exception=e, api_version="v3")
         form.error_message = GENERIC_AUTHENTICATION_ERROR
         return render_template("discord_signin.html", form=form)
 
-    except users_exceptions.CredentialsException:
-        form.error_message = GENERIC_AUTHENTICATION_ERROR
-        return render_template("discord_signin.html", form=form)
-
-    if user.account_state.is_deleted:
-        form.error_message = GENERIC_AUTHENTICATION_ERROR
-        return render_template("discord_signin.html", form=form)
-
-    if user.account_state == user_models.AccountState.ANONYMIZED:
-        form.error_message = GENERIC_AUTHENTICATION_ERROR
-        return render_template("discord_signin.html", form=form)
-
-    logger.info(
-        "Successful authentication attempt",
-        extra={
-            "identifier": user.email,
-            "user": user.id,
-            "avoid_current_user": True,
-            "success": True,
-            "api_version": "v3",
-            "feature": "discord",
-            "action": "login",
-        },
-        technical_message_id="discord.login",
-    )
+    auth_logging.log_basic_signin_success(logger, user=user, api_version="v3")
 
     url_redirection = discord_connector.build_discord_redirection_uri(user.id)
     return redirect(url_redirection)

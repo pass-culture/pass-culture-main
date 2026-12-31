@@ -19,6 +19,9 @@ from pcapi.routes.native.v2.serialization.common_models import DeviceInfoV2
 from pcapi.routes.native.v3.serialization import authentication
 from pcapi.utils.redis import get_redis_client
 
+from . import api
+from . import exceptions
+
 
 logger = logging.getLogger(__name__)
 
@@ -49,13 +52,16 @@ class MultifactorAuthenticationTooManyAttempts(MultifactorAuthenticationViolatio
 
 
 class MultifactorAuthenticationBanned(Exception):
-    def __init__(self, ban_expiration: int) -> None:
+    def __init__(self, ban_expiration: int, user_id: int) -> None:
         super().__init__()
         self.ban_expiration = ban_expiration
+        self.user_id = user_id
 
 
 class MultifactorAuthenticationExpiredSession(Exception):
-    pass
+    def __init__(self, user_id: int) -> None:
+        super().__init__()
+        self.user_id = user_id
 
 
 class OnlySSOLoginAllowed(Exception):
@@ -83,14 +89,14 @@ def _get_available_mfas(user: users_models.User) -> list[authentication.SecondFa
 
 def _check_user_can_authenticate(user: users_models.User) -> None:
     if user.account_state.is_deleted or user.account_state == users_models.AccountState.ANONYMIZED:
-        raise users_exceptions.InvalidIdentifier()
+        raise exceptions.InvalidIdentifier()
 
 
 def check_user_id_banned(user_id: int) -> None:
     ban_expiration = get_redis_client().ttl(USER_BAN_REDIS_KEY % user_id)
     if ban_expiration != -2:
         # a banned user cannot continue an authentication process
-        raise MultifactorAuthenticationBanned(max(int(time.time()) + ban_expiration, 0))
+        raise MultifactorAuthenticationBanned(max(int(time.time()) + ban_expiration, 0), user_id)
 
 
 def block_user_connection(user_id: int) -> None:
@@ -137,7 +143,7 @@ def block_user_connection(user_id: int) -> None:
 
 
 def check_first_factor(identifier: str, password: str) -> users_models.User:
-    user = users_repository.get_user_with_credentials(identifier, password, allow_inactive=True)
+    user = api.sign_user_in(identifier, password, allow_inactive=True)
 
     _check_user_can_authenticate(user)
     check_user_id_banned(user.id)
@@ -147,7 +153,7 @@ def check_first_factor(identifier: str, password: str) -> users_models.User:
 
 def save_auth_session(session: MfaAuthSession) -> str:
     if session.expiration < time.time():
-        raise MultifactorAuthenticationExpiredSession()
+        raise MultifactorAuthenticationExpiredSession(session.user_id)
 
     return token_utils.create_token(
         token_type=token_utils.TokenType.NATIVE_AUTH_SESSION,
@@ -181,7 +187,7 @@ def get_hashed_password_salt(user: users_models.User) -> str:
 def load_auth_session(token: str, second_factor: authentication.SecondFactor) -> MfaAuthSession:
     data = token_utils.load_token(token_type=token_utils.TokenType.NATIVE_AUTH_SESSION, token=token)
     if not data:
-        raise users_exceptions.InvalidToken()
+        raise exceptions.InvalidToken()
 
     session = MfaAuthSession.model_validate(data)
     check_user_id_banned(session.user_id)
@@ -253,27 +259,13 @@ def get_session_user(session: MfaAuthSession) -> users_models.User:
     current_password_salt = get_hashed_password_salt(user)
     has_password_changed = session.hashed_salt != current_password_salt
     if has_password_changed:
-        raise users_exceptions.InvalidToken()
+        raise exceptions.InvalidToken()
 
     return user
 
 
 def conclude_authentication(user: users_models.User, device_info: DeviceInfoV2) -> tuple[str, str]:
     _check_user_can_authenticate(user)
-
-    logger.info(
-        "Successful authentication attempt",
-        extra={
-            "identifier": user.email,
-            "user": user.id,
-            "avoid_current_user": True,
-            "success": True,
-            "api_version": "v3",
-            "feature": "users",
-            "action": "login",
-        },
-        technical_message_id="users.login",
-    )
     users_api.save_device_info_and_notify_user(user, device_info)
     users_api.update_last_connection_date(user)
     tokens = create_user_jwt_tokens(
