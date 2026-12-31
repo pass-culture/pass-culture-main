@@ -40,6 +40,21 @@
     }
   }
 
+  .btn-badge {
+    @include fonts.body-accent-xs;
+    border-radius: var(--size-border-radius-l);
+    width: var(--size-icon-m);
+    height: var(--size-icon-m);
+    background: var(--color-border-brand-primary);
+
+    color: var(--color-text-inverted);
+    line-height: var(--size-icon-m);
+
+    &-alt {
+      @include a11y.visually-hidden;
+    }
+  }
+
   &:focus-visible {
     @include outline.focus-outline;
   }

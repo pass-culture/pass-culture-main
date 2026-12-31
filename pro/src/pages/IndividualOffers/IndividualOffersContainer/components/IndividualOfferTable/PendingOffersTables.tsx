@@ -1,7 +1,9 @@
-import { GET_THING_OFFER_QUERY_KEY } from 'commons/config/swrQueryKeys'
 import { useAppSelector } from 'commons/hooks/useAppSelector'
 import { ensureSelectedPartnerVenue } from 'commons/store/user/selectors'
 import { EmptyIndividualOffersContainer } from 'pages/IndividualOffers/IndividualOffersContainer/components/EmptyIndividualOffersContainer/EmptyIndividualOffersContainer'
+import type { FormFilters } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOffersFilters/IndividualOffersFilters'
+import { searchOffersQueryAndKey } from 'pages/IndividualOffers/IndividualOffersContainer/components/IndividualOfferTable/utils'
+import type { SortTypes } from 'pages/IndividualOffers/IndividualOffersContainer/IndividualOffersContainer'
 import useSWR from 'swr'
 
 import { api } from 'apiClient/api'
@@ -13,43 +15,64 @@ type PublishedIndividualOffersContainerProps = {
   isThing: boolean
   counts: OffersCountsResponseModel
   searchButtonId: string
+  sortType: SortTypes
+  searchFilters: FormFilters
+  nameOrEan: string | null
 }
 
 export const PendingOffersTables = ({
+  nameOrEan,
   isThing,
   counts,
   searchButtonId,
+  sortType,
+  searchFilters,
 }: PublishedIndividualOffersContainerProps): JSX.Element => {
   const selectedPartnerVenue = useAppSelector(ensureSelectedPartnerVenue)
 
   const apiCall = isThing ? api.listThingOffers : api.listEventOffers
-  const { data: initialScheduledOffers } = useSWR(
-    [GET_THING_OFFER_QUERY_KEY, isThing, OfferStatus.SCHEDULED, null],
-    () =>
-      apiCall({
-        query: {
-          venueId: selectedPartnerVenue.id,
-          status: OfferStatus.SCHEDULED,
-          limit: 3,
-        },
-      })
+  const { query: scheduledQuery, key: scheduledKey } = searchOffersQueryAndKey({
+    nameOrEan,
+    venueId: selectedPartnerVenue.id,
+    isThing,
+    sortType,
+    status: OfferStatus.SCHEDULED,
+    searchFilters,
+  })
+  const { data: initialScheduledOffers } = useSWR(scheduledKey, () =>
+    apiCall(scheduledQuery)
   )
-  const { data: initialDraftOffers } = useSWR(
-    [GET_THING_OFFER_QUERY_KEY, isThing, OfferStatus.DRAFT, null],
-    () =>
-      apiCall({
-        query: {
-          venueId: selectedPartnerVenue.id,
-          status: OfferStatus.DRAFT,
-          limit: 3,
-        },
-      })
+
+  const { query: draftQuery, key: draftKey } = searchOffersQueryAndKey({
+    nameOrEan,
+    venueId: selectedPartnerVenue.id,
+    isThing,
+    sortType,
+    status: OfferStatus.DRAFT,
+    searchFilters,
+  })
+  const { data: initialDraftOffers } = useSWR(draftKey, () =>
+    apiCall(draftQuery)
+  )
+
+  const { query: pendingQuery, key: pendingKey } = searchOffersQueryAndKey({
+    nameOrEan,
+    venueId: selectedPartnerVenue.id,
+    isThing,
+    sortType,
+    status: OfferStatus.PENDING,
+    searchFilters,
+  })
+  const { data: initialPendingOffers } = useSWR(pendingKey, () =>
+    apiCall(pendingQuery)
   )
 
   if (
     (isThing && counts.things.total === 0) ||
     (!isThing && counts.events.total === 0) ||
-    (initialScheduledOffers?.total === 0 && initialDraftOffers?.total === 0)
+    (initialScheduledOffers?.total === 0 &&
+      initialDraftOffers?.total === 0 &&
+      initialPendingOffers?.total === 0)
   ) {
     return (
       <EmptyIndividualOffersContainer
@@ -67,16 +90,9 @@ export const PendingOffersTables = ({
         offerStatus={OfferStatus.SCHEDULED}
         label="Offres programmées"
         searchButtonId={searchButtonId}
-        doApiCall={(nextCursor: string | null) => {
-          return apiCall({
-            query: {
-              venueId: selectedPartnerVenue.id,
-              status: OfferStatus.SCHEDULED,
-              cursor: nextCursor,
-              limit: nextCursor ? 10 : 3,
-            },
-          })
-        }}
+        sortType={sortType}
+        searchFilters={searchFilters}
+        nameOrEan={nameOrEan}
       />
 
       <IndividualOfferTable
@@ -85,16 +101,9 @@ export const PendingOffersTables = ({
         offerStatus={OfferStatus.DRAFT}
         label="Offres brouillons"
         searchButtonId={searchButtonId}
-        doApiCall={(nextCursor: string | null) => {
-          return apiCall({
-            query: {
-              venueId: selectedPartnerVenue.id,
-              status: OfferStatus.DRAFT,
-              cursor: nextCursor,
-              limit: nextCursor ? 10 : 3,
-            },
-          })
-        }}
+        sortType={sortType}
+        searchFilters={searchFilters}
+        nameOrEan={nameOrEan}
       />
 
       <IndividualOfferTable
@@ -103,16 +112,9 @@ export const PendingOffersTables = ({
         offerStatus={OfferStatus.PENDING}
         label="Offres en instruction"
         searchButtonId={searchButtonId}
-        doApiCall={(nextCursor: string | null) => {
-          return apiCall({
-            query: {
-              venueId: selectedPartnerVenue.id,
-              status: OfferStatus.PENDING,
-              cursor: nextCursor,
-              limit: nextCursor ? 10 : 3,
-            },
-          })
-        }}
+        sortType={sortType}
+        searchFilters={searchFilters}
+        nameOrEan={nameOrEan}
       />
     </>
   )

@@ -1,0 +1,5 @@
+@use "styles/mixins/_fonts.scss" as fonts;
+
+.seperator {
+  margin: var(--size-spacing-xl) 0;
+}

@@ -10,12 +10,12 @@ import {
 } from 'chart.js'
 import 'chartjs-adapter-date-fns'
 import { noop } from 'commons/utils/noop'
-import { ToggleButtonGroup } from 'pages/Homepage/components/StatsCard/components/ToggleButtonGroup/ToggleButtonGroup'
 import { useId, useMemo, useRef, useState } from 'react'
 import { Bar } from 'react-chartjs-2'
 import { Table, TableVariant } from 'ui-kit/Table/Table'
 
 import { getDateTimeToFrenchText } from '@/commons/utils/date'
+import { ToggleButtonGroup } from '@/components/ToggleButtonGroup/ToggleButtonGroup'
 import strokeSignalIcon from '@/icons/stroke-signal.svg'
 import strokeTableIcon from '@/icons/stroke-table.svg'
 
@@ -131,7 +131,7 @@ export const CumulatedViews = ({ periodStats }: CumulatedViewsProps) => {
   }
   return (
     <div className={styles['cumulated-views']}>
-      <ToggleButtonGroup left={left} right={right} selected="left" />
+      <ToggleButtonGroup items={[left, right]} initialSelectedId={left.id} />
       {selectedTab === 'chart' && (
         <div
           className={styles['chart']}
