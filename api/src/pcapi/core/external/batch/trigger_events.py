@@ -5,12 +5,14 @@ import pcapi.core.bookings.models as bookings_models
 import pcapi.core.finance.models as finance_models
 import pcapi.core.offers.models as offers_models
 import pcapi.core.subscription.models as subscription_models
+from pcapi.core.artist.models import Artist
 from pcapi.core.external.batch import serialization
 from pcapi.core.external.batch import tasks as batch_tasks
 from pcapi.core.external.batch.models import BatchEvent
 from pcapi.core.external.batch.utils import format_date
 from pcapi.core.external.batch.utils import shorten_for_batch
 from pcapi.core.mails.transactional.utils import format_price
+from pcapi.core.offerers.models import Venue
 from pcapi.utils.transaction_manager import on_commit
 
 
@@ -43,6 +45,27 @@ def _format_offer_attributes(offer: offers_models.Offer) -> dict:
         "expiry_date": expiry_date,
     }
     return {key: value for key, value in offer_attributes.items() if value is not None}
+
+
+def _format_artist_attributes(artist: Artist) -> dict:
+    artist_attributes = {
+        "artist_id": artist.id,
+        "artist_name": shorten_for_batch(artist.name, max_length=64, placeholder="...", preserve_words=True),
+    }
+    return {key: value for key, value in artist_attributes.items() if value is not None}
+
+
+def _format_venue_attributes(venue: Venue) -> dict:
+    venue_attributes = {
+        "venue_id": venue.id,
+        "venue_name": shorten_for_batch(venue.name, max_length=64, placeholder="...", preserve_words=True),
+        "venue_publicName": shorten_for_batch(venue.publicName, max_length=64, placeholder="...", preserve_words=True)
+        if venue.publicName
+        else None,
+        "venue_type": venue.venueTypeCode.name if venue.venueTypeCode else None,
+        "venue_city": venue.offererAddress.address.city if venue.offererAddress else None,
+    }
+    return {key: value for key, value in venue_attributes.items() if value is not None}
 
 
 def track_deposit_activated_event(user_id: int, deposit: finance_models.Deposit) -> None:
@@ -87,6 +110,24 @@ def track_offer_added_to_favorites_event(user_id: int, offer: offers_models.Offe
     formatted_offer_attributes = _format_offer_attributes(offer)
     payload = serialization.TrackBatchEventRequest(
         event_name=event_name, event_payload=formatted_offer_attributes, user_id=user_id
+    )
+    on_commit(partial(batch_tasks.track_event_task.delay, payload.model_dump()))
+
+
+def track_artist_added_to_favorites_event(user_id: int, artist: Artist) -> None:
+    event_name = BatchEvent.HAS_ADDED_ARTIST_TO_FAVORITES
+    formatted_artist_attributes = _format_artist_attributes(artist)
+    payload = serialization.TrackBatchEventRequest(
+        event_name=event_name, event_payload=formatted_artist_attributes, user_id=user_id
+    )
+    on_commit(partial(batch_tasks.track_event_task.delay, payload.model_dump()))
+
+
+def track_venue_added_to_favorites_event(user_id: int, venue: Venue) -> None:
+    event_name = BatchEvent.HAS_ADDED_VENUE_TO_FAVORITES
+    formatted_venue_attributes = _format_venue_attributes(venue)
+    payload = serialization.TrackBatchEventRequest(
+        event_name=event_name, event_payload=formatted_venue_attributes, user_id=user_id
     )
     on_commit(partial(batch_tasks.track_event_task.delay, payload.model_dump()))
 
