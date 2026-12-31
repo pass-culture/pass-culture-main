@@ -61,7 +61,7 @@
     "downshift": "9.6.0",
     "libphonenumber-js": "1.13.18",
     "lodash.invert": "4.3.0",
-    "magic-bytes.js": "^1.13.1",
+    "magic-bytes.js": "^1.14.2",
     "pica": "10.0.3",
     "qrcode.react": "4.2.0",
     "react": "19.3.1",
