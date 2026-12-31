@@ -1,3 +1,6 @@
+import threading
+from concurrent.futures import ThreadPoolExecutor
+
 import pytest
 import sqlalchemy as sa
 import sqlalchemy.sql as sa_sql
@@ -30,8 +33,64 @@ class ReferenceSchemeTest:
         db.session.refresh(scheme)
         assert scheme.nextNumber == 2
 
+    @pytest.mark.usefixtures("clean_database")
+    def test_usage_on_first_insert(self):
+        assert (
+            db.session.query(models.ReferenceScheme)
+            .filter(models.ReferenceScheme.name == "x", models.ReferenceScheme.year == 2027)
+            .one_or_none()
+        ) is None
+
+        scheme = models.ReferenceScheme.get_and_lock("x", 2027)
+        db.session.flush()
+
+        assert scheme.prefix == "F"
+        assert scheme.nextNumber == 1
+        assert scheme.year == 2027
+
+    @pytest.mark.usefixtures("clean_database")
+    def test_usage_on_first_insert_with_conflict(self, app):
+        assert (
+            db.session.query(models.ReferenceScheme)
+            .filter(
+                models.ReferenceScheme.prefix == "F",
+                models.ReferenceScheme.name == "x",
+                models.ReferenceScheme.year == 2027,
+            )
+            .one_or_none()
+        ) is None
+
+        start = threading.Barrier(2, timeout=5)
+
+        def call():
+            start.wait()
+            scheme = models.ReferenceScheme.get_and_lock("invoice.reference", year)
+            reference = scheme.formatted_reference
+            scheme.increment_after_use()
+            db.session.commit()
+            return reference
+
+        with ThreadPoolExecutor(2) as pool:
+            # Generate a conflict (2 txs with same prefix + name + year)
+            futures = [
+                pool.submit(call),
+                pool.submit(call),
+            ]
+
+            [f.result() for f in futures]
+
+        assert (
+            db.session.query(models.ReferenceScheme)
+            .filter(
+                models.ReferenceScheme.prefix == "F",
+                models.ReferenceScheme.name == "x",
+                models.ReferenceScheme.year == 2027,
+            )
+            .one_or_none()
+        ) is not None
+
     @pytest.mark.usefixtures("db_session")
-    def test_usage(self):
+    def test_usage_on_existing_increment(self):
         scheme = factories.ReferenceSchemeFactory(name="x", year=2023)
         scheme.nextNumber = 1
         db.session.add(scheme)
