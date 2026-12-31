@@ -128,6 +128,7 @@ def get_pricing_ordering_date(
         eventDatetime = booking.stock.beginningDatetime
     else:
         eventDatetime = booking.collectiveStock.endDatetime
+    assert booking.dateUsed  # helps mypy
     # IMPORTANT: if you change this, you must also adapt the SQL query
     # in `core.offerers.api.link_venue_to_pricing_point()`
     return max(
