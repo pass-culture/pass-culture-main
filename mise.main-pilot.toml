@@ -27,7 +27,7 @@ pnpm = { version = "11.29.0", os = ["linux", "macos/arm64"] }
 "npm:pnpm" = { version = "11.11.0", os = ["macos/x64"], minimum_release_age = "7d" }
 python = "3.13.18"
 "pipx:semgrep" = { version = "1.188.0", os = ["linux", "macos/arm64"], minimum_release_age = "7d" }
-uv = "0.13.5"
+uv = "0.14.0"
 
 [env]
 # psycopg2
