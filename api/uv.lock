@@ -2202,7 +2202,7 @@ dev = [
     { name = "pytest-split", specifier = "==0.11.0" },
     { name = "requests-mock", specifier = "==1.12.1" },
     { name = "ruff", specifier = "==0.17.6" },
-    { name = "squawk-cli", specifier = "==2.74.0" },
+    { name = "squawk-cli", specifier = "==2.76.0" },
     { name = "types-protobuf", specifier = "==7.35.1.20261215" },
     { name = "types-python-dateutil", specifier = "==2.9.0.20261217" },
     { name = "types-pytz", specifier = "==2026.6.0.20261206" },
@@ -3248,16 +3248,17 @@ wheels = [
 
 [[package]]
 name = "squawk-cli"
-version = "2.74.0"
+version = "2.76.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/98/46/fcc42e8c89ea975d0ee937672f7c37ce4d7a3ca424217dfe02393d645591/squawk_cli-2.74.0.tar.gz", hash = "sha256:2299f3ae35f7c49b633ac09aef42996bfd8d01227b244b2106213bcb59efe8ea", size = 1993453, upload-time = "2026-11-23T00:15:33.803Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/0b/e7/7005a550b4dc30691e91fc42940c19b88eab68d31fb6792d4464e0dbe635/squawk_cli-2.76.0.tar.gz", hash = "sha256:b073c19e92b3f53edb3eac8d51f7531e46326823452a93d319606be0ae553842", size = 2276016, upload-time = "2026-12-22T02:21:03.625Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a8/fb/5d5ee49695377c9ca712d0f9e44b237d9775b8418ae5513ff320537f8154/squawk_cli-2.74.0-py3-none-macosx_10_12_x86_64.whl", hash = "sha256:e772bad200dac851caef8002e76145adf425089f74835d921d2efbe85c8387c5", size = 6318040, upload-time = "2026-11-23T00:15:32.303Z" },
-    { url = "https://files.pythonhosted.org/packages/39/bf/e6f08c2a2c83d1dd8205ab682d237b49324b7411dd2cf507b3da513a1981/squawk_cli-2.74.0-py3-none-macosx_11_0_arm64.whl", hash = "sha256:444fdd8609bfd28a6f1b86a675ee6815ce68f50f1a5af4b501eada6438da4e9f", size = 5944489, upload-time = "2026-11-23T00:15:30.57Z" },
-    { url = "https://files.pythonhosted.org/packages/b4/69/1865df26e3e5d2eed1c1731d0da61b800052c34f9b8d3de7e2dc3548be82/squawk_cli-2.74.0-py3-none-manylinux_2_28_aarch64.whl", hash = "sha256:4dd187c3a888b27f3d63f77068316930e7e3d9065368c6dbda7c365707c9c918", size = 8420656, upload-time = "2026-11-23T00:15:25.938Z" },
-    { url = "https://files.pythonhosted.org/packages/69/45/972d469d907a015bb71347780937aa2266671419c552aeb38d4127729e9a/squawk_cli-2.74.0-py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:0c1f01c3502d5a0f1ccc6cabac285995911cf2d3f33a617c0cc3374a1638abc1", size = 8427176, upload-time = "2026-11-23T00:15:28.396Z" },
-    { url = "https://files.pythonhosted.org/packages/65/47/9a7a0509e5c54696ea05181256fa258ba4ab6d7f9ac4d2732f10b33d4eb0/squawk_cli-2.74.0-py3-none-win32.whl", hash = "sha256:583ae5dd8788b5bc2b774555c5eee76b5d678058fb4b0dbf38506136dfd6ac2e", size = 5781465, upload-time = "2026-11-23T00:15:37.139Z" },
-    { url = "https://files.pythonhosted.org/packages/02/5a/1ee1957c97f04402c6ab0f706790884cb53ca2d1f28b196383269552ecd5/squawk_cli-2.74.0-py3-none-win_amd64.whl", hash = "sha256:742272f3e0b264b024771c5c6c8279370ed10b2b58f80dac1aee9a2ebb3c8244", size = 6617828, upload-time = "2026-11-23T00:15:35.449Z" },
+    { url = "https://files.pythonhosted.org/packages/ef/03/84c9ace75b04eb5eac6676d0a60a9ea7761d2cf4a736cede87f69f718d85/squawk_cli-2.76.0-py3-none-macosx_10_12_x86_64.whl", hash = "sha256:5132166900ece2c4d35f898f76047b2dc37987ea7cf0dbff9756ebd1caa5e2a4", size = 6628656, upload-time = "2026-12-22T02:21:01.997Z" },
+    { url = "https://files.pythonhosted.org/packages/82/1f/a33c8cceb2da7ca7c6297024bd2952ef05824254d3c115fe248817b0647a/squawk_cli-2.76.0-py3-none-macosx_11_0_arm64.whl", hash = "sha256:724ad6d08e92ed9ba2e3457c50fa14c921693ac704682d4c74346ee3bf564a11", size = 6230699, upload-time = "2026-12-22T02:21:00.294Z" },
+    { url = "https://files.pythonhosted.org/packages/54/a7/6519aa494bbf5c233564cf5d1a11c6fe531ba41d0af1735dfe105f3aa6be/squawk_cli-2.76.0-py3-none-manylinux_2_28_aarch64.whl", hash = "sha256:1ba27465be07cb3cd3e60be31b2faf627b9773fe3e05e3eb485d9061c4725bd3", size = 9042153, upload-time = "2026-12-22T02:20:54.329Z" },
+    { url = "https://files.pythonhosted.org/packages/12/37/610423774b2d5116d30bf3a9d10ae61658ea2cf9578f81fb28fa2ac1975a/squawk_cli-2.76.0-py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:1adb43445bf8e3f9f30c115abc5a366a4076e364c173dc3e7dae5f3249662be1", size = 8978304, upload-time = "2026-12-22T02:20:58.358Z" },
+    { url = "https://files.pythonhosted.org/packages/8e/76/ef1a6a15f6852324dd35bfd4fcd812244cbde2b8b4e7bb04ced8aac7e096/squawk_cli-2.76.0-py3-none-manylinux_2_39_riscv64.whl", hash = "sha256:ea4335de1dc7c7eb604b8e6bfb0698e464f64f3492cf2ed91d72474fa7127708", size = 8812713, upload-time = "2026-12-22T02:20:56.529Z" },
+    { url = "https://files.pythonhosted.org/packages/0d/d6/36cfc1c5a48ea17c7bfdbc5c6fc53838ec647bf1d1ce1e8bcafce7708dfc/squawk_cli-2.76.0-py3-none-win32.whl", hash = "sha256:20365382a31aac29803092d2fb42bfc57b20290145bc9bcb66d04da9a40b354e", size = 6043706, upload-time = "2026-12-22T02:21:06.667Z" },
+    { url = "https://files.pythonhosted.org/packages/53/2f/e380f72b9663346e7a3e06f32261b0550f94ed7eb2d1d2b5476cd8a15795/squawk_cli-2.76.0-py3-none-win_amd64.whl", hash = "sha256:965aff061befe81bd1ac099181d687533ed83999da74287458737b5cde627bb0", size = 6920366, upload-time = "2026-12-22T02:21:05.152Z" },
 ]
 
 [[package]]
