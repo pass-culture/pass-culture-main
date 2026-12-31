@@ -186,7 +186,7 @@ def _create_partial_commercial_gesture_multiple_individual_offer(
     # Generate the commercial gestures
     for bookings_batch in batched(bookings, 2):
         bookings = list(bookings_batch)
-        amount = sum(booking.total_amount for booking in bookings) / 2
+        amount = decimal.Decimal(sum(booking.total_amount for booking in bookings) / 2)
         validation.check_commercial_gesture_bookings(bookings)
         validation.check_commercial_gesture_total_amount(amount, bookings)
         commercial_gesture = finance_api.create_finance_commercial_gesture(

@@ -100,7 +100,7 @@ dev = [
   "djlint==1.54.12",
   "ipdb==0.13.13",
   "jsbeautifier==2.0.3",                  # djlint requires 1.15.1 which is broken
-  "mypy==2.4.1",
+  "mypy==2.5.0",
   "pgcli==4.7.1",
   "psycopg[binary]==3.3.11",
   "pytest==9.2.0",
