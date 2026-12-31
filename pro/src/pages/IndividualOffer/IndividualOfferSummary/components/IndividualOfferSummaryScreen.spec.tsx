@@ -632,6 +632,9 @@ describe('IndividualOfferSummaryScreen', () => {
       )
 
       expect(
+        await screen.findByText('Confirmation page: creation')
+      ).toBeInTheDocument()
+      expect(
         screen.queryByText('Félicitations, vous avez créé votre offre !')
       ).not.toBeInTheDocument()
     })
@@ -653,6 +656,9 @@ describe('IndividualOfferSummaryScreen', () => {
         await screen.findByRole('button', { name: /Publier l’offre/ })
       )
 
+      expect(
+        await screen.findByText('Confirmation page: creation')
+      ).toBeInTheDocument()
       expect(
         screen.queryByText('Félicitations, vous avez créé votre offre !')
       ).not.toBeInTheDocument()
@@ -676,6 +682,9 @@ describe('IndividualOfferSummaryScreen', () => {
         await screen.findByRole('button', { name: /Publier l’offre/ })
       )
 
+      expect(
+        await screen.findByText('Confirmation page: creation')
+      ).toBeInTheDocument()
       expect(
         screen.queryByText('Félicitations, vous avez créé votre offre !')
       ).not.toBeInTheDocument()

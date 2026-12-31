@@ -39,6 +39,7 @@ describe('StatusToggleButton', () => {
   })
 
   it('should deactivate an offer and confirm', async () => {
+    const user = userEvent.setup()
     // given
     const toggle = vi.spyOn(api, 'patchOffersActiveStatus').mockResolvedValue()
     const snackBarSuccess = vi.fn()
@@ -51,10 +52,10 @@ describe('StatusToggleButton', () => {
     renderStatusToggleButton(props)
 
     // then
-    await userEvent.click(
-      screen.getByRole('button', { name: /Mettre en pause/ })
-    )
+    await user.click(screen.getByRole('button', { name: /Mettre en pause/ }))
 
+    expect(toggle).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('button', { name: 'Désactiver l’offre' }))
     expect(toggle).toHaveBeenCalledTimes(1)
     expect(toggle).toHaveBeenNthCalledWith(1, {
       body: { ids: [offerId], isActive: false },
@@ -66,6 +67,7 @@ describe('StatusToggleButton', () => {
   })
 
   it('should activate an offer and confirm', async () => {
+    const user = userEvent.setup()
     // given
     vi.spyOn(useAnalytics, 'useAnalytics').mockImplementation(() => ({
       logEvent: mockLogEvent,
@@ -89,7 +91,7 @@ describe('StatusToggleButton', () => {
     renderStatusToggleButton(props)
 
     // then
-    await userEvent.click(screen.getByText(/Publier/))
+    await user.click(screen.getByText(/Publier/))
     expect(toggleFunction).toHaveBeenCalledTimes(1)
     expect(toggleFunction).toHaveBeenNthCalledWith(1, {
       body: { ids: [offerId], isActive: true },
@@ -102,6 +104,7 @@ describe('StatusToggleButton', () => {
   })
 
   it('should display error', async () => {
+    const user = userEvent.setup()
     // given
     const toggleFunction = vi
       .spyOn(api, 'patchOffersActiveStatus')
@@ -116,7 +119,8 @@ describe('StatusToggleButton', () => {
     renderStatusToggleButton(props)
 
     // then
-    await userEvent.click(screen.getByText(/Mettre en pause/))
+    await user.click(screen.getByText(/Mettre en pause/))
+    await user.click(screen.getByRole('button', { name: 'Désactiver l’offre' }))
     expect(toggleFunction).toHaveBeenCalledTimes(1)
     expect(snackBarError).toHaveBeenNthCalledWith(
       1,
@@ -125,6 +129,7 @@ describe('StatusToggleButton', () => {
   })
 
   it('should display publication confirmation modal when publication date is in the future', async () => {
+    const user = userEvent.setup()
     vi.spyOn(useAnalytics, 'useAnalytics').mockImplementation(() => ({
       logEvent: mockLogEvent,
     }))
@@ -137,14 +142,14 @@ describe('StatusToggleButton', () => {
     })
 
     renderStatusToggleButton(props)
-    await userEvent.click(screen.getByText(/Publier/))
+    await user.click(screen.getByText(/Publier/))
 
     expect(
       await screen.findByText(
         /Attention, vous allez publier une offre programmée/
       )
     ).toBeInTheDocument()
-    await userEvent.click(screen.getByText(/Confirmer/))
+    await user.click(screen.getByText(/Confirmer/))
     expect(mockLogEvent).toHaveBeenCalledWith(
       Events.CLICKED_PUBLISH_FUTURE_OFFER_EARLIER,
       {
@@ -155,6 +160,7 @@ describe('StatusToggleButton', () => {
   })
 
   it('should not display publication confirmation modal when offer is already published', async () => {
+    const user = userEvent.setup()
     const toggle = vi.spyOn(api, 'patchOffersActiveStatus').mockResolvedValue()
 
     const futureDate = addDays(new Date(), 1)
@@ -167,8 +173,28 @@ describe('StatusToggleButton', () => {
 
     renderStatusToggleButton(props)
 
-    await userEvent.click(screen.getByText(/Mettre en pause/))
+    await user.click(screen.getByText(/Mettre en pause/))
 
+    expect(toggle).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('button', { name: 'Désactiver l’offre' }))
     expect(toggle).toHaveBeenCalledTimes(1)
+  })
+
+  it('should cancel deactivation without changing the offer', async () => {
+    const user = userEvent.setup()
+    const toggle = vi.spyOn(api, 'patchOffersActiveStatus').mockResolvedValue()
+    renderStatusToggleButton(props)
+    const button = screen.getByRole('button', { name: 'Mettre en pause' })
+
+    await user.click(button)
+    expect(
+      screen.getByRole('dialog', {
+        name: 'Êtes-vous sûr de vouloir désactiver votre offre ?',
+      })
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Annuler' }))
+
+    expect(toggle).not.toHaveBeenCalled()
+    expect(button).toHaveFocus()
   })
 })

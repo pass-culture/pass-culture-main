@@ -1,3 +1,4 @@
+import classNames from 'classnames'
 import { GET_THING_OFFER_QUERY_KEY } from 'commons/config/swrQueryKeys'
 import { useAppSelector } from 'commons/hooks/useAppSelector'
 import { ensureSelectedPartnerVenue } from 'commons/store/user/selectors'
@@ -17,6 +18,8 @@ import {
   type ThingOfferResponseModel,
 } from '@/apiClient/v1'
 import { useActiveFeature } from '@/commons/hooks/useActiveFeature'
+
+import styles from './IndividualOfferTable.module.scss'
 
 export type IndividualOfferTableProps = {
   label: string
@@ -46,7 +49,11 @@ export const IndividualOfferTable = ({
     ThingOfferResponseModel[] | EventOfferResponseModel[] | undefined
   >()
 
-  const { data: offers, isLoading } = useSWR(
+  const {
+    data: offers,
+    isLoading,
+    mutate: mutateCurrentPage,
+  } = useSWR(
     [GET_THING_OFFER_QUERY_KEY, isThing, offerStatus, nextPageCursor],
     () => doApiCall(nextPageCursor)
   )
@@ -58,6 +65,9 @@ export const IndividualOfferTable = ({
   return (
     <Accordion label={label} titleTag="h2">
       <Table
+        className={classNames(styles['offers-table'], {
+          [styles['things']]: isThing,
+        })}
         title="Offres individuelles"
         a11ySummary="Chaque ligne correspond à une offre individuelle. Les colonnes présentent son nom, sa localisation, ses stocks, sa publication et ses réservations."
         columns={getIndividualOfferColumns({
@@ -65,6 +75,40 @@ export const IndividualOfferTable = ({
           offerStatus: offerStatus,
           searchButtonId: searchButtonId,
           isNFDEnabled: isNFDEnabled,
+          onOfferRemoved: async (offerId) => {
+            setLoadedOffers((previous) =>
+              previous?.filter((offer) => offer.id !== offerId)
+            )
+            setSelectedOfferIds(new Set())
+            await mutateCurrentPage(
+              (current) =>
+                current && {
+                  ...current,
+                  offers: current.offers.filter(
+                    (offer) => offer.id !== offerId
+                  ),
+                  total: Math.max(0, current.total - 1),
+                },
+              { revalidate: false }
+            )
+          },
+          onOfferImageUploaded: async (offerId, url) => {
+            setLoadedOffers((previous) =>
+              previous?.map((offer) =>
+                offer.id === offerId ? { ...offer, thumbUrl: url } : offer
+              )
+            )
+            await mutateCurrentPage(
+              (current) =>
+                current && {
+                  ...current,
+                  offers: current.offers.map((offer) =>
+                    offer.id === offerId ? { ...offer, thumbUrl: url } : offer
+                  ),
+                },
+              { revalidate: false }
+            )
+          },
         })}
         data={
           loadedOffers && loadedOffers.length > 0

@@ -1,9 +1,12 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { addDays, subDays } from 'date-fns'
 
 import { api } from '@/apiClient/api'
-import { OfferStatus } from '@/apiClient/v1'
+import {
+  type GetIndividualOfferResponseModelV2,
+  OfferStatus,
+} from '@/apiClient/v1'
 import {
   getIndividualOfferFactory,
   getOfferStockFactory,
@@ -78,6 +81,138 @@ describe('OfferPublicationEdition', () => {
 
     expect(patchSpy).toHaveBeenCalledOnce()
   })
+
+  it('should confirm before saving a deactivated offer', async () => {
+    const user = userEvent.setup()
+    const patchSpy = vi
+      .spyOn(api, 'patchOffer')
+      .mockResolvedValue(
+        getIndividualOfferFactory({ publicationDatetime: null })
+      )
+    renderOfferPublicationEdition({
+      offer: getIndividualOfferFactory({
+        isActive: true,
+        publicationDatetime: subDays(new Date(), 1).toISOString(),
+      }),
+    })
+
+    await user.click(
+      screen.getByRole('button', { name: 'Gérer la publication' })
+    )
+    await user.click(
+      await screen.findByRole('button', { name: 'Désactiver l’offre' })
+    )
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+    expect(
+      screen.getByRole('dialog', {
+        name: 'Êtes-vous sûr de vouloir désactiver votre offre ?',
+      })
+    ).toBeInTheDocument()
+    expect(patchSpy).not.toHaveBeenCalled()
+    await user.click(
+      within(
+        screen.getByRole('dialog', {
+          name: 'Êtes-vous sûr de vouloir désactiver votre offre ?',
+        })
+      ).getByRole('button', { name: 'Désactiver l’offre' })
+    )
+    expect(patchSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: { publicationDatetime: null, bookingAllowedDatetime: null },
+      })
+    )
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Gérer la publication' })
+      ).toHaveFocus()
+    )
+    expect(
+      screen.queryByRole('dialog', { name: 'Publication et réservation' })
+    ).not.toBeInTheDocument()
+  })
+
+  it('should focus the manage button once a slow deactivation save completes', async () => {
+    const user = userEvent.setup()
+    let resolvePatch: (offer: GetIndividualOfferResponseModelV2) => void =
+      () => {}
+    vi.spyOn(api, 'patchOffer').mockImplementation(
+      () =>
+        new Promise<GetIndividualOfferResponseModelV2>((resolve) => {
+          resolvePatch = resolve
+        })
+    )
+    renderOfferPublicationEdition({
+      offer: getIndividualOfferFactory({
+        isActive: true,
+        publicationDatetime: subDays(new Date(), 1).toISOString(),
+      }),
+    })
+
+    await user.click(
+      screen.getByRole('button', { name: 'Gérer la publication' })
+    )
+    await user.click(
+      await screen.findByRole('button', { name: 'Désactiver l’offre' })
+    )
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+    await user.click(
+      within(
+        screen.getByRole('dialog', {
+          name: 'Êtes-vous sûr de vouloir désactiver votre offre ?',
+        })
+      ).getByRole('button', { name: 'Désactiver l’offre' })
+    )
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Enregistrer' })).toHaveFocus()
+    )
+
+    resolvePatch(getIndividualOfferFactory({ publicationDatetime: null }))
+
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Gérer la publication' })
+      ).toHaveFocus()
+    )
+  })
+
+  it.each(['Annuler', 'Fermer la boite de dialogue', 'Escape'])(
+    'should leave publication changes unsaved when closing deactivation with %s',
+    async (action) => {
+      const user = userEvent.setup()
+      const patchSpy = vi.spyOn(api, 'patchOffer')
+      renderOfferPublicationEdition({
+        offer: getIndividualOfferFactory({
+          isActive: true,
+          publicationDatetime: subDays(new Date(), 1).toISOString(),
+        }),
+      })
+
+      await user.click(
+        screen.getByRole('button', { name: 'Gérer la publication' })
+      )
+      await user.click(
+        await screen.findByRole('button', { name: 'Désactiver l’offre' })
+      )
+      await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+      const dialog = screen.getByRole('dialog', {
+        name: 'Êtes-vous sûr de vouloir désactiver votre offre ?',
+      })
+      if (action === 'Escape') {
+        await user.keyboard('{Escape}')
+      } else {
+        await user.click(within(dialog).getByRole('button', { name: action }))
+      }
+
+      expect(patchSpy).not.toHaveBeenCalled()
+      await waitFor(() =>
+        expect(
+          screen.getByRole('button', { name: 'Enregistrer' })
+        ).toHaveFocus()
+      )
+    }
+  )
 
   it('should display an error message if the patch fails', async () => {
     vi.spyOn(api, 'patchOffer').mockRejectedValueOnce('error')

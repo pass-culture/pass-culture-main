@@ -28,12 +28,14 @@ type RemoveHeadlineOfferParams = {
 
 type HeadlineOfferContextValues = {
   headlineOffer: HeadLineOfferResponseModel | null
+  isLoading: boolean
   upsertHeadlineOffer: (params: UpsertHeadlineOfferParams) => Promise<void>
   removeHeadlineOffer: (params: RemoveHeadlineOfferParams) => Promise<void>
 }
 
 const HeadlineOfferContext = createContext<HeadlineOfferContextValues>({
   headlineOffer: null,
+  isLoading: true,
   upsertHeadlineOffer: async () => noopAsync(),
   removeHeadlineOffer: async () => noopAsync(),
 })
@@ -77,6 +79,7 @@ export function HeadlineOfferContextProvider({
   // Sometimes rawHeadlineOffer still contains cached data while the offer is no longer an headline offer,
   // by different means that didn't trigger a mutation (e.g. the offer has 0 stock, is deactivated).
   const headlineOffer = error ? null : (rawHeadlineOffer ?? null)
+  const isLoading = rawHeadlineOffer === undefined && !error
 
   const upsertHeadlineOffer = useCallback(
     async ({ offerId, context }: UpsertHeadlineOfferParams) => {
@@ -140,10 +143,11 @@ export function HeadlineOfferContextProvider({
       value={useMemo(
         () => ({
           headlineOffer,
+          isLoading,
           upsertHeadlineOffer,
           removeHeadlineOffer,
         }),
-        [headlineOffer, upsertHeadlineOffer, removeHeadlineOffer]
+        [headlineOffer, isLoading, upsertHeadlineOffer, removeHeadlineOffer]
       )}
     >
       {children}

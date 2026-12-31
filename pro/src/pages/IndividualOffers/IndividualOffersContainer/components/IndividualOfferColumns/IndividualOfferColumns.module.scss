@@ -1,0 +1,12 @@
+@use "styles/mixins/_size.scss" as size;
+
+.cropped-cell {
+  overflow-wrap: anywhere;
+
+  @media (min-width: size.$laptop) {
+    overflow: hidden;
+    overflow-wrap: normal;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

@@ -32,6 +32,7 @@ type HeadlineOfferImageDialogsProps = {
   setIsFirstDialogOpen: (state: boolean) => void
   isInOfferJourney?: boolean
   refToFocusOnClose?: React.RefObject<HTMLButtonElement | null>
+  onImageUploaded?: (url: string) => void | Promise<void>
 }
 
 export const HeadlineOfferImageDialogs = ({
@@ -40,6 +41,7 @@ export const HeadlineOfferImageDialogs = ({
   offerId,
   isInOfferJourney = false,
   refToFocusOnClose,
+  onImageUploaded,
 }: HeadlineOfferImageDialogsProps) => {
   const { mutate } = useSWRConfig()
 
@@ -82,7 +84,7 @@ export const HeadlineOfferImageDialogs = ({
         offerId: offerId,
       }
 
-      await mutate(
+      const updatedThumbnail = await mutate(
         [GET_OFFERS_QUERY_KEY, apiFilters],
         api.createThumbnail({ body: thumbnail }),
         {
@@ -96,6 +98,9 @@ export const HeadlineOfferImageDialogs = ({
           revalidate: false,
         }
       )
+      if (updatedThumbnail) {
+        await onImageUploaded?.(updatedThumbnail.url)
+      }
       if (isInOfferJourney) {
         await mutate([GET_OFFER_QUERY_KEY, offerId])
       }

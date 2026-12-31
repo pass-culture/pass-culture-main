@@ -25,6 +25,7 @@ describe('IndividualOffers', () => {
     })
     vi.spyOn(api, 'listThingOffers').mockResolvedValue(emptyResponse)
     vi.spyOn(api, 'listEventOffers').mockResolvedValue(emptyResponse)
+    vi.spyOn(api, 'getVenueHeadlineOffer').mockRejectedValue({ status: 404 })
     renderWithProviders(<IndividualOffers />, {
       storeOverrides: {
         user: {
