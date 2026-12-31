@@ -1,0 +1,1 @@
+DROP FUNCTION fake_id_piece_number_from_id(id BIGINT);

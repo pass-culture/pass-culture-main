@@ -1,0 +1,1 @@
+UPDATE invoice SET token = 'anonymized-' || id::text;
