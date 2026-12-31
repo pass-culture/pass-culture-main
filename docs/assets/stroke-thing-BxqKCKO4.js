@@ -1,0 +1,1 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";var t;function e(){return(e=n((()=>{t=new URL(`stroke-thing-BaAe5Op7.svg`,import.meta.url).href})))()}export{t as n,e as t};
