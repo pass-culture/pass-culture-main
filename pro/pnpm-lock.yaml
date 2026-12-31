@@ -290,8 +290,8 @@ importers:
         specifier: 9.6.0
         version: 9.6.0(react@19.3.1)
       libphonenumber-js:
-        specifier: 1.13.18
-        version: 1.13.18
+        specifier: 1.13.19
+        version: 1.13.19
       lodash.invert:
         specifier: 4.3.0
         version: 4.3.0
@@ -3317,8 +3317,8 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
 
-  libphonenumber-js@1.13.18:
-    resolution: {integrity: sha512-2Llz3WJHYERXg0S23G9oSK2FX2eVDwjJlNiCaujI7CPedP44tFfChBv6f63hzuHQJnkIXoMOxQZ0M+XmEKjc3Q==}
+  libphonenumber-js@1.13.19:
+    resolution: {integrity: sha512-8M4x3urCocM+QsOy5jX4GQkWFBMCBQEw9GUO8ydnWmeiZhRV9cRLFAnDR/dkwEnlJWNGfe8sBL2/xaAiOf4yNw==}
 
   lightningcss-android-arm64@1.33.0:
     resolution: {integrity: sha512-gEpRTalKdosp4Bb8qWtc2iOgE5SeIHlpS1up9bFq2wAyYhl1UdTObYiHe98zEM9SQvSoqQZ1IQD0JNpg3Ml5pg==}
@@ -6885,7 +6885,7 @@ snapshots:
     transitivePeerDependencies:
       - '@clack/prompts'
 
-  libphonenumber-js@1.13.18: {}
+  libphonenumber-js@1.13.19: {}
 
   lightningcss-android-arm64@1.33.0:
     optional: true
