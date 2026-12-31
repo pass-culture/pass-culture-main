@@ -58,10 +58,10 @@ logger = logging.getLogger(__name__)
 OFFERS_HOMEPAGE_LIMIT = 3
 
 
-def get_or_create_offerer_address_from_collective_offer_location(
+def get_or_create_location_from_collective_offer_location(
     location_body: "collective_offers_serialize.CollectiveOfferLocationModel | None",
     venue: offerers_models.Venue,
-) -> offerers_models.OffererAddress | None:
+) -> offerers_models.Location | None:
     if not location_body or not location_body.location:
         return None
 
@@ -84,7 +84,7 @@ def get_or_create_offerer_address_from_collective_offer_location(
     if not address_body:
         return None
 
-    return offers_api.get_or_create_offerer_address_from_address_body(
+    return offers_api.get_or_create_location_from_address_body(
         address_body=address_body,
         venue=venue,
     )
@@ -148,7 +148,7 @@ def get_educational_domains_from_ids(educational_domain_ids: list[int] | None) -
 class CollectiveOfferLocation:
     location_type: models.CollectiveLocationType
     location_comment: str | None
-    offerer_address: offerers_models.OffererAddress | None
+    location: offerers_models.Location | None
 
 
 def create_collective_offer_template(
@@ -163,7 +163,7 @@ def create_collective_offer_template(
         national_program_id=offer_data.national_program_id, domains=educational_domains
     )
 
-    offerer_address = get_or_create_offerer_address_from_collective_offer_location(offer_data.location, venue)
+    location = get_or_create_location_from_collective_offer_location(offer_data.location, venue)
 
     collective_offer_template = models.CollectiveOfferTemplate(
         venueId=venue.id,
@@ -189,7 +189,7 @@ def create_collective_offer_template(
         author=user,
         locationType=offer_data.location.location_type if offer_data.location else None,
         locationComment=offer_data.location.location_comment if offer_data.location else None,
-        offererAddressId=offerer_address.id if offerer_address else None,
+        locationId=location.id if location else None,
     )
 
     validation.check_contact_request(offer=collective_offer_template, updates={})
@@ -237,7 +237,7 @@ def create_collective_offer(
             # if we are not creating from an offer template, we do not allow an invalid program
             raise
 
-    offerer_address = get_or_create_offerer_address_from_collective_offer_location(offer_data.location, venue)
+    location = get_or_create_location_from_collective_offer_location(offer_data.location, venue)
 
     collective_offer = models.CollectiveOffer(
         isActive=False,  # a DRAFT offer cannot be active
@@ -262,7 +262,7 @@ def create_collective_offer(
         author=user,
         locationType=offer_data.location.location_type if offer_data.location else None,
         locationComment=offer_data.location.location_comment if offer_data.location else None,
-        offererAddressId=offerer_address.id if offerer_address else None,
+        locationId=location.id if location else None,
     )
 
     db.session.add(collective_offer)
@@ -338,43 +338,43 @@ def _get_location_from_public_model(
     location_body: provider_api_collective_offers_serialize.CollectiveOfferLocation,
     venue: offerers_models.Venue,
 ) -> CollectiveOfferLocation:
-    offerer_address: offerers_models.OffererAddress | None = None
+    location: offerers_models.Location | None = None
     match location_body:
         case provider_api_collective_offers_serialize.CollectiveOfferLocationSchoolModel():
             location = CollectiveOfferLocation(
                 location_type=models.CollectiveLocationType.SCHOOL,
                 location_comment=None,
-                offerer_address=None,
+                location=None,
             )
 
         case provider_api_collective_offers_serialize.CollectiveOfferLocationToBeDefinedModel():
             location = CollectiveOfferLocation(
                 location_type=models.CollectiveLocationType.TO_BE_DEFINED,
                 location_comment=location_body.comment,
-                offerer_address=None,
+                location=None,
             )
 
         case provider_api_collective_offers_serialize.CollectiveOfferLocationAddressVenueModel():
-            offerer_address = offerers_api.get_or_create_offer_location(
+            location = offerers_api.get_or_create_offer_location(
                 venue_id=venue.id,
-                address_id=venue.offererAddress.addressId,
+                address_id=venue.location.addressId,
                 label=None,
             )
             location = CollectiveOfferLocation(
                 location_type=models.CollectiveLocationType.ADDRESS,
                 location_comment=None,
-                offerer_address=offerer_address,
+                location=location,
             )
 
         case provider_api_collective_offers_serialize.CollectiveOfferLocationAddressModel():
             address = provider_utils.get_address_or_raise_404(location_body.addressId)
-            if address.id == venue.offererAddress.addressId and location_body.addressLabel == venue.publicName:
-                offerer_address = offers_api.get_or_create_offerer_address_from_address_body(
+            if address.id == venue.location.addressId and location_body.addressLabel == venue.publicName:
+                location = offers_api.get_or_create_location_from_address_body(
                     offerers_schemas.LocationOnlyOnVenueModel(),
                     venue,
                 )
             else:
-                offerer_address = offerers_api.get_or_create_offer_location(
+                location = offerers_api.get_or_create_offer_location(
                     venue_id=venue.id,
                     address_id=address.id,
                     label=location_body.addressLabel,
@@ -383,7 +383,7 @@ def _get_location_from_public_model(
             location = CollectiveOfferLocation(
                 location_type=models.CollectiveLocationType.ADDRESS,
                 location_comment=None,
-                offerer_address=offerer_address,
+                location=location,
             )
 
         case _:
@@ -480,7 +480,7 @@ def create_collective_offer_public(
         bookingEmails=body.booking_emails,
         locationType=location.location_type,
         locationComment=location.location_comment,
-        offererAddressId=location.offerer_address.id if location.offerer_address else None,
+        locationId=location.location.id if location.location else None,
     )
 
     collective_stock = models.CollectiveStock(
@@ -568,7 +568,7 @@ def edit_collective_offer_public(
 
         new_values["locationType"] = location.location_type
         new_values["locationComment"] = location.location_comment
-        new_values["offererAddressId"] = location.offerer_address.id if location.offerer_address else None
+        new_values["locationId"] = location.location.id if location.location else None
         new_values.pop("location", None)
 
     # if the offer has additional fees, it means we already received a "new body" call for this offer
@@ -878,7 +878,7 @@ def duplicate_offer_and_stock(original_offer: models.CollectiveOffer) -> models.
         formats=original_offer.formats,
         locationType=original_offer.locationType,
         locationComment=original_offer.locationComment,
-        offererAddressId=original_offer.offererAddressId,
+        locationId=original_offer.locationId,
     )
 
     if original_offer.collectiveStock is not None:
@@ -1110,15 +1110,15 @@ def check_can_move_collective_offer_venue(
 def create_new_location_if_offer_uses_origin_venue_location(
     collective_offer: models.CollectiveOffer, destination_venue: offerers_models.Venue
 ) -> None:
-    # Use a different OA if the offer uses the venue's OA
+    # Use a different Location if the offer uses the venue's Location
     source_venue = collective_offer.venue
-    if collective_offer.offererAddress:
-        destination_oa = offerers_api.get_or_create_offer_location(
+    if collective_offer.location:
+        destination_location = offerers_api.get_or_create_offer_location(
             venue_id=destination_venue.id,
-            address_id=source_venue.offererAddress.addressId,
+            address_id=source_venue.location.addressId,
             label=source_venue.publicName,
         )
-        collective_offer.offererAddress = destination_oa
+        collective_offer.location = destination_location
 
 
 def move_collective_offer_venue(
@@ -1291,9 +1291,9 @@ def _update_collective_offer(
         # the schema checks that if location is present it cannot be null
         assert location_body is not None
 
-        offerer_address = get_or_create_offerer_address_from_collective_offer_location(location_body, offer.venue)
+        location = get_or_create_location_from_collective_offer_location(location_body, offer.venue)
 
-        new_values["offererAddress"] = offerer_address
+        new_values["location"] = location
         new_values["locationType"] = location_body.location_type
         new_values["locationComment"] = location_body.location_comment
 
@@ -1340,7 +1340,7 @@ def move_collective_offer(collective_offer_id: int, destination_venue_id: int) -
         db.session.query(models.CollectiveOffer)
         .filter_by(id=collective_offer_id)
         .options(
-            sa_orm.joinedload(models.CollectiveOffer.offererAddress),
+            sa_orm.joinedload(models.CollectiveOffer.location),
             sa_orm.joinedload(models.CollectiveOffer.venue),
         )
         .one_or_none()
@@ -1371,11 +1371,11 @@ def move_collective_offer(collective_offer_id: int, destination_venue_id: int) -
     logger.info("Move collective offer", extra=extra)
 
     collective_offer.venue = destination_venue
-    if collective_offer.offererAddress:
-        collective_offer.offererAddress = offerers_api.get_or_create_offer_location(
-            address_id=collective_offer.offererAddress.addressId,
+    if collective_offer.location:
+        collective_offer.location = offerers_api.get_or_create_offer_location(
+            address_id=collective_offer.location.addressId,
             venue_id=destination_venue_id,
-            label=collective_offer.offererAddress.label,
+            label=collective_offer.location.label,
         )
     db.session.add(collective_offer)
 
@@ -1449,7 +1449,7 @@ def move_collective_offer_template(collective_offer_template_id: int, destinatio
         db.session.query(models.CollectiveOfferTemplate)
         .filter_by(id=collective_offer_template_id)
         .options(
-            sa_orm.joinedload(models.CollectiveOfferTemplate.offererAddress),
+            sa_orm.joinedload(models.CollectiveOfferTemplate.location),
             sa_orm.joinedload(models.CollectiveOfferTemplate.venue),
         )
         .one_or_none()
@@ -1480,11 +1480,11 @@ def move_collective_offer_template(collective_offer_template_id: int, destinatio
     logger.info("Move collective offer template", extra=extra)
 
     collective_offer_template.venue = destination_venue
-    if collective_offer_template.offererAddress:
-        collective_offer_template.offererAddress = offerers_api.get_or_create_offer_location(
-            address_id=collective_offer_template.offererAddress.addressId,
+    if collective_offer_template.location:
+        collective_offer_template.location = offerers_api.get_or_create_offer_location(
+            address_id=collective_offer_template.location.addressId,
             venue_id=destination_venue_id,
-            label=collective_offer_template.offererAddress.label,
+            label=collective_offer_template.location.label,
         )
     db.session.add(collective_offer_template)
     db.session.flush()

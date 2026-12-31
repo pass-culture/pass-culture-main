@@ -147,17 +147,17 @@ class AddressLocation(serialization.ConfiguredBaseModel):
 
     @classmethod
     def build_from_offer(cls, offer: offers_models.Offer) -> "AddressLocation":
-        if not offer.offererAddress:
-            raise ValueError("offer.offererAddress is `None`")
+        if not offer.location:
+            raise ValueError("offer.location is `None`")
 
-        if offer.offererAddress.addressId is None:
-            raise ValueError("offer.offererAddress.addressId is `None`")
+        if offer.location.addressId is None:
+            raise ValueError("offer.location.addressId is `None`")
 
         return cls(
             type="address",
             venue_id=offer.venueId,
-            address_id=offer.offererAddress.addressId,
-            address_label=offer.offererAddress.label,  # type: ignore[arg-type]
+            address_id=offer.location.addressId,
+            address_label=offer.location.label,  # type: ignore[arg-type]
         )
 
     class Config:
@@ -631,10 +631,10 @@ class OfferResponse(serialization.ConfiguredBaseModel):
         if offer.hasUrl:
             return DigitalLocation.from_orm(offer)
         if (
-            offer.offererAddressId is not None
-            and offer.offererAddress is not None
-            and offer.offererAddress.addressId != offer.venue.offererAddress.addressId
-            and offer.offererAddress.label != offer.venue.publicName
+            offer.locationId is not None
+            and offer.location is not None
+            and offer.location.addressId != offer.venue.location.addressId
+            and offer.location.label != offer.venue.publicName
         ):
             return AddressLocation.build_from_offer(offer)
 

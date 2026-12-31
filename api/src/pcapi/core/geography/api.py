@@ -95,9 +95,7 @@ def compute_distance(first_point: models.Coordinates, second_point: models.Coord
 def get_coordinates(
     item: "educational_models.CollectiveOffer | educational_models.CollectiveOfferTemplate | offerers_models.Venue",
 ) -> models.Coordinates | None:
-    if item.offererAddress is None:
+    if item.location is None:
         return None
 
-    return models.Coordinates(
-        latitude=item.offererAddress.address.latitude, longitude=item.offererAddress.address.longitude
-    )
+    return models.Coordinates(latitude=item.location.address.latitude, longitude=item.location.address.longitude)

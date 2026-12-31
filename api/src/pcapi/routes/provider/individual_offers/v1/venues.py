@@ -84,9 +84,7 @@ def get_venue_by_siret(
 
     venue = (
         db.session.query(offerers_models.Venue)
-        .options(
-            sa_orm.joinedload(offerers_models.Venue.offererAddress).joinedload(offerers_models.OffererAddress.address)
-        )
+        .options(sa_orm.joinedload(offerers_models.Venue.location).joinedload(offerers_models.Location.address))
         .filter(offerers_models.Venue.siret == siret)
         .one_or_none()
     )

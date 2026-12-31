@@ -206,7 +206,7 @@ class VenueTypeCode(enum.Enum):
         return value
 
 
-class GetOffererAddressesWithOffersOption(enum.Enum):
+class GetLocationsWithOffersOption(enum.Enum):
     INDIVIDUAL_OFFERS_ONLY = "INDIVIDUAL_OFFERS_ONLY"
     COLLECTIVE_OFFERS_ONLY = "COLLECTIVE_OFFERS_ONLY"
     COLLECTIVE_OFFER_TEMPLATES_ONLY = "COLLECTIVE_OFFER_TEMPLATES_ONLY"

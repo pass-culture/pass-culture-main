@@ -86,14 +86,14 @@ class Returns200Test:
 
         [offer_json] = response.json
         assert offer_json["location"] == get_serialized_address(
-            offerer_address=offer.offererAddress, label=None, is_venue_location=True
+            location=offer.location, label=None, is_venue_location=True
         )
 
     def test_one_collective_offer_template_location_other_address(self, client):
         user_offerer = offerers_factories.UserOffererFactory()
         venue = offerers_factories.VenueFactory(managingOfferer=user_offerer.offerer)
-        oa = offerers_factories.OfferLocationFactory(venue=venue, address=geography_factories.AddressFactory())
-        offer = factories.CollectiveOfferTemplateOnOtherAddressLocationFactory(venue=venue, offererAddress=oa)
+        location = offerers_factories.OfferLocationFactory(venue=venue, address=geography_factories.AddressFactory())
+        offer = factories.CollectiveOfferTemplateOnOtherAddressLocationFactory(venue=venue, location=location)
 
         client = client.with_session_auth(user_offerer.user.email)
         with assert_num_queries(self.expected_num_queries):
@@ -102,7 +102,7 @@ class Returns200Test:
 
         [offer_json] = response.json
         assert offer_json["location"] == get_serialized_address(
-            offerer_address=offer.offererAddress, label=offer.offererAddress.label, is_venue_location=False
+            location=offer.location, label=offer.location.label, is_venue_location=False
         )
 
     def test_one_collective_offer_template_location_to_be_defined(self, client):
@@ -302,12 +302,12 @@ class Returns200Test:
         user_offerer = offerers_factories.UserOffererFactory()
         venue = offerers_factories.VenueFactory(managingOfferer=user_offerer.offerer)
 
-        oa = offerers_factories.OfferLocationFactory()
+        location = offerers_factories.OfferLocationFactory()
         offer_school = factories.CollectiveOfferTemplateOnSchoolLocationFactory(venue=venue)
-        offer_address = factories.CollectiveOfferTemplateOnOtherAddressLocationFactory(venue=venue, offererAddress=oa)
+        offer_address = factories.CollectiveOfferTemplateOnOtherAddressLocationFactory(venue=venue, location=location)
         factories.CollectiveOfferTemplateOnOtherAddressLocationFactory(
             venue=venue,
-            offererAddress=offerers_factories.OfferLocationFactory(
+            location=offerers_factories.OfferLocationFactory(
                 address=geography_factories.AddressFactory(street="3 rue des moutons")
             ),
         )
@@ -328,9 +328,11 @@ class Returns200Test:
         [response_offer] = response.json
         assert response_offer["id"] == offer_to_be_defined.id
 
-        oa_id = oa.id
+        location_id = location.id
         with assert_num_queries(self.expected_num_queries):
-            response = client.get(f"{URL}?locationType=ADDRESS&offererAddressId={oa_id}")
+            # TODO bulle check change url
+            # response = client.get(f"{URL}?locationType=ADDRESS&offererAddressId={location_id}")
+            response = client.get(f"{URL}?locationType=ADDRESS&locationId={location_id}")
 
         assert response.status_code == 200
         [response_offer] = response.json
@@ -384,12 +386,14 @@ class Return400Test:
         assert response.status_code == 400
         assert response.json == {"locationType": ["Input should be 'SCHOOL', 'ADDRESS' or 'TO_BE_DEFINED'"]}
 
-    def test_filter_offerer_address_not_accepted(self, client):
+    def test_filter_location_not_accepted(self, client):
         user_offerer = offerers_factories.UserOffererFactory()
 
         client = client.with_session_auth(user_offerer.user.email)
         with assert_num_queries(self.expected_num_queries):
-            response = client.get(f"{URL}?locationType=SCHOOL&offererAddressId=1")
+            # response = client.get(f"{URL}?locationType=SCHOOL&offererAddressId=1")
+            response = client.get(f"{URL}?locationType=SCHOOL&locationId=1")
 
         assert response.status_code == 400
-        assert response.json == {"": ["Cannot provide offererAddressId when locationType is not ADDRESS"]}
+        assert response.json == {"": ["Cannot provide locationId when locationType is not ADDRESS"]}
+        # assert response.json == {"": ["Cannot provide offererAddressId when locationType is not ADDRESS"]}

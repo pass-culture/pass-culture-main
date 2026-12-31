@@ -48,9 +48,9 @@ class GetTest:
                             "image": "https://example.com/banner.jpg",
                             "isOpenToPublic": venue.isOpenToPublic,
                             "address": {
-                                "street": venue.offererAddress.address.street,
-                                "postalCode": venue.offererAddress.address.postalCode,
-                                "city": venue.offererAddress.address.city,
+                                "street": venue.location.address.street,
+                                "postalCode": venue.location.address.postalCode,
+                                "city": venue.location.address.city,
                             },
                         },
                     }
@@ -59,7 +59,7 @@ class GetTest:
 
         def when_favorite_venue_has_no_address(self, client):
             user = users_factories.UserFactory()
-            venue = offerers_factories.VenueFactory(offererAddress=None)
+            venue = offerers_factories.VenueFactory(location=None)
             favorite = favorite_factories.FavoriteVenueFactory(user=user, venue=venue)
 
             response = client.with_token(user).get(FAVORITES_BASE_URL)
@@ -119,9 +119,9 @@ class CreateFavoriteTest:
                 "image": venue.bannerUrl,
                 "isOpenToPublic": venue.isOpenToPublic,
                 "address": {
-                    "street": venue.offererAddress.address.street,
-                    "postalCode": venue.offererAddress.address.postalCode,
-                    "city": venue.offererAddress.address.city,
+                    "street": venue.location.address.street,
+                    "postalCode": venue.location.address.postalCode,
+                    "city": venue.location.address.city,
                 },
             },
         }

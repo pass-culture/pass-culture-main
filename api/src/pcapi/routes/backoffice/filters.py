@@ -1569,25 +1569,25 @@ def format_modified_info_name(info_name: str) -> str:
             return "Abonné aux notifications push"
         case "confidenceRule.confidenceLevel":
             return "Validation des offres"
-        case "offererAddress.addressId":
+        case "location.addressId":
             return "Adresse - ID Adresse"
-        case "offererAddress.id":
+        case "location.id":
             return "OA ID"
-        case "offererAddress.address.inseeCode":
+        case "location.address.inseeCode":
             return "Adresse - Code Insee"
-        case "offererAddress.address.city":
+        case "location.address.city":
             return "Adresse - Ville"
-        case "offererAddress.address.postalCode":
+        case "location.address.postalCode":
             return "Adresse - Code postal"
-        case "offererAddress.address.street":
+        case "location.address.street":
             return "Adresse - Adresse"
-        case "offererAddress.address.banId":
+        case "location.address.banId":
             return "Adresse - Identifiant Base Adresse Nationale"
-        case "offererAddress.address.latitude":
+        case "location.address.latitude":
             return "Adresse - Latitude"
-        case "offererAddress.address.longitude":
+        case "location.address.longitude":
             return "Adresse - Longitude"
-        case "offererAddress.address.isManualEdition":
+        case "location.address.isManualEdition":
             return "Adresse - Edition manuelle"
         case "old_oa_label":
             return "Ancien label OA"

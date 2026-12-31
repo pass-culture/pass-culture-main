@@ -47,16 +47,16 @@ class GetBookingTest:
                 "isAutomaticallyUsed": False,
                 "offer": {
                     "address": {
-                        "city": booking.stock.offer.offererAddress.address.city,
+                        "city": booking.stock.offer.location.address.city,
                         "coordinates": {
-                            "latitude": float(booking.stock.offer.offererAddress.address.latitude),
-                            "longitude": float(booking.stock.offer.offererAddress.address.longitude),
+                            "latitude": float(booking.stock.offer.location.address.latitude),
+                            "longitude": float(booking.stock.offer.location.address.longitude),
                         },
-                        "id": booking.stock.offer.offererAddress.address.id,
-                        "label": booking.stock.offer.offererAddress.label,
-                        "postalCode": booking.stock.offer.offererAddress.address.postalCode,
-                        "street": booking.stock.offer.offererAddress.address.street,
-                        "timezone": booking.stock.offer.offererAddress.address.timezone,
+                        "id": booking.stock.offer.location.address.id,
+                        "label": booking.stock.offer.location.label,
+                        "postalCode": booking.stock.offer.location.address.postalCode,
+                        "street": booking.stock.offer.location.address.street,
+                        "timezone": booking.stock.offer.location.address.timezone,
                     },
                     "bookingContact": booking.stock.offer.bookingContact,
                     "extraData": {"ean": None},
@@ -68,7 +68,7 @@ class GetBookingTest:
                     "subcategoryId": booking.stock.offer.subcategoryId,
                     "url": booking.stock.offer.url,
                     "venue": {
-                        "address": {"id": booking.venue.offererAddress.address.id},
+                        "address": {"id": booking.venue.location.address.id},
                         "bannerUrl": booking.venue.bannerUrl,
                         "id": booking.venue.id,
                         "isOpenToPublic": booking.venue.isOpenToPublic,

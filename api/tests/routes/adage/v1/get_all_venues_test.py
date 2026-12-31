@@ -34,7 +34,7 @@ class Returns200Test:
         response = client.get("/adage/v1/venues")
 
         assert response.status_code == 200
-        venue_address = venue1.offererAddress.address
+        venue_address = venue1.location.address
         assert response.json == {
             "venues": [
                 {

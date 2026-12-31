@@ -74,10 +74,10 @@ def _get_adage_collective_offer_address(offer: models.CollectiveOffer) -> str:
             return "Dans l'établissement scolaire"
 
         case models.CollectiveLocationType.ADDRESS:
-            if offer.offererAddress is None:
+            if offer.location is None:
                 return ""
 
-            return offer.offererAddress.address.fullAddress
+            return offer.location.address.fullAddress
 
         case models.CollectiveLocationType.TO_BE_DEFINED:
             return offer.locationComment or ""
@@ -210,7 +210,7 @@ class EducationalBookingResponse(pydantic.BaseModel):
             yearId=int(collective_booking.educationalYearId),
             status=get_collective_booking_status(collective_booking),
             cancellationReason=collective_booking.cancellationReason,
-            venueTimezone=venue.offererAddress.address.timezone,
+            venueTimezone=venue.location.address.timezone,
             domainIds=[domain.id for domain in domains],
             domainLabels=[domain.name for domain in domains],
             interventionArea=offer.interventionArea,
@@ -339,7 +339,7 @@ class AdageCollectiveOffer(pydantic.BaseModel):
             additionalFees=[AdditionalFeeResponseV2.build(fee) for fee in stock.collectiveAdditionalFees],
             priceDetail=stock.priceDetail,
             venueName=venue.name,
-            venueTimezone=venue.offererAddress.address.timezone,
+            venueTimezone=venue.location.address.timezone,
             redactor=redactor,
         )
 
@@ -386,4 +386,4 @@ class CollectiveOffersFilter:
     period_ending_date: datetime.date | None = None
     formats: list[EacFormat] | None = None
     location_type: models.CollectiveLocationType | None = None
-    offerer_address_id: int | None = None
+    location_id: int | None = None

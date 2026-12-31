@@ -306,7 +306,7 @@ class CollectiveOffersPublicPostOfferTest(PublicAPIEndpointBaseHelper):
 
         offer = db.session.query(models.CollectiveOffer).filter_by(id=response.json["id"]).one()
 
-        assert offer.offererAddressId is None
+        assert offer.locationId is None
         assert offer.locationType == models.CollectiveLocationType.TO_BE_DEFINED
         assert offer.locationComment == "In Paris"
 
@@ -323,10 +323,10 @@ class CollectiveOffersPublicPostOfferTest(PublicAPIEndpointBaseHelper):
 
         offer = db.session.query(models.CollectiveOffer).filter_by(id=response.json["id"]).one()
 
-        assert offer.offererAddress != venue.offererAddress
-        assert offer.offererAddress.type is offerers_models.LocationType.OFFER_LOCATION
-        assert offer.offererAddress.label is None
-        assert offer.offererAddress.address == venue.offererAddress.address
+        assert offer.location != venue.location
+        assert offer.location.type is offerers_models.LocationType.OFFER_LOCATION
+        assert offer.location.label is None
+        assert offer.location.address == venue.location.address
         assert offer.locationType == models.CollectiveLocationType.ADDRESS
         assert offer.locationComment is None
 
@@ -349,15 +349,13 @@ class CollectiveOffersPublicPostOfferTest(PublicAPIEndpointBaseHelper):
         assert response.status_code == 200
 
         offer = db.session.query(models.CollectiveOffer).filter_by(id=response.json["id"]).one()
-        offerer_address = (
-            db.session.query(offerers_models.OffererAddress).filter_by(addressId=address.id, venueId=venue.id).one()
-        )
+        location = db.session.query(offerers_models.Location).filter_by(addressId=address.id, venueId=venue.id).one()
 
-        assert offer.offererAddressId == offerer_address.id
+        assert offer.locationId == location.id
         assert offer.locationType == models.CollectiveLocationType.ADDRESS
         assert offer.locationComment is None
 
-        assert offerer_address.label == "My second address"
+        assert location.label == "My second address"
 
     @time_machine.travel(time_travel_str)
     def test_post_offers_location_address_other_not_existing_venue(self, public_client, minimal_payload):

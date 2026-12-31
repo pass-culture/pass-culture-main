@@ -76,7 +76,7 @@ class Returns200Test:
 
         mocked_get_address.assert_not_called()
         address = db.session.query(geography_models.Address).one()
-        assert created_venue.offererAddress.addressId == address.id
+        assert created_venue.location.addressId == address.id
         assert address.street == REQUEST_BODY["address"]["street"]
         assert address.city == REQUEST_BODY["address"]["city"]
         assert address.postalCode == REQUEST_BODY["address"]["postalCode"]
@@ -146,7 +146,7 @@ class Returns200Test:
 
         mocked_get_address.assert_not_called()
         address = db.session.query(geography_models.Address).one()
-        assert created_venue.offererAddress.addressId == address.id
+        assert created_venue.location.addressId == address.id
         assert address.street == "3 Rue de Valois"
         assert address.city == request_body["address"]["city"]
         assert address.departmentCode == "75"
@@ -204,7 +204,7 @@ class Returns200Test:
         assert created_venue.action_history[0].authorUser == user
 
         address = db.session.query(geography_models.Address).one()
-        assert created_venue.offererAddress.addressId == address.id
+        assert created_venue.location.addressId == address.id
         assert address.street == request_body["address"]["street"]
         assert address.city == request_body["address"]["city"]
         assert address.departmentCode == "75"

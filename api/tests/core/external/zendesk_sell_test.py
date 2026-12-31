@@ -16,7 +16,7 @@ pytestmark = pytest.mark.usefixtures("db_session")
 @pytest.mark.settings(ZENDESK_SELL_BACKEND="pcapi.core.external.zendesk_sell.backends.zendesk_sell.ZendeskSellBackend")
 def test_create_offerer():
     offerer = offerers_factories.OffererFactory()
-    offerers_factories.VenueFactory(managingOfferer=offerer, offererAddress__address__departmentCode="95")
+    offerers_factories.VenueFactory(managingOfferer=offerer, location__address__departmentCode="95")
 
     with requests_mock.Mocker() as mock:
         posted = mock.post(
@@ -41,7 +41,7 @@ def test_create_offerer():
 def test_update_offerer():
     zendesk_id = 12
     offerer = offerers_factories.OffererFactory()
-    offerers_factories.VenueFactory(managingOfferer=offerer, offererAddress__address__departmentCode="20")
+    offerers_factories.VenueFactory(managingOfferer=offerer, location__address__departmentCode="20")
 
     with requests_mock.Mocker() as mock:
         put = mock.put(
@@ -69,7 +69,7 @@ def test_update_offerer():
 def test_create_venue():
     zendesk_parent_id = 123
     venue = offerers_factories.VenueFactory(
-        offererAddress__address__departmentCode="976", offererAddress__address__postalCode="97600"
+        location__address__departmentCode="976", location__address__postalCode="97600"
     )
     offers_factories.ThingOfferFactory(venue=venue, isActive=False)
 
@@ -95,9 +95,9 @@ def test_create_venue():
     assert posted_json["data"]["email"] == venue.bookingEmail
     assert posted_json["data"]["phone"] == venue.contact.phone_number
     assert posted_json["data"]["address"] == {
-        "line1": venue.offererAddress.address.street,
-        "city": venue.offererAddress.address.city,
-        "postal_code": venue.offererAddress.address.postalCode,
+        "line1": venue.location.address.street,
+        "city": venue.location.address.city,
+        "postal_code": venue.location.address.postalCode,
     }
     assert posted_json["data"]["custom_fields"]["Département"] == "976"
     assert posted_json["data"]["custom_fields"]["Région"] == "MAYOTTE"
@@ -117,7 +117,7 @@ def test_update_venue():
 
     # Wallis-et-Futuna
     venue = offerers_factories.VenueFactory(
-        offererAddress__address__departmentCode="986", offererAddress__address__postalCode="98600", contact=None
+        location__address__departmentCode="986", location__address__postalCode="98600", contact=None
     )
 
     with requests_mock.Mocker() as mock:
@@ -144,9 +144,9 @@ def test_update_venue():
     assert put_json["data"]["email"] == venue.bookingEmail
     assert put_json["data"]["phone"] is None
     assert put_json["data"]["address"] == {
-        "line1": venue.offererAddress.address.street,
-        "city": venue.offererAddress.address.city,
-        "postal_code": venue.offererAddress.address.postalCode,
+        "line1": venue.location.address.street,
+        "city": venue.location.address.city,
+        "postal_code": venue.location.address.postalCode,
     }
     assert put_json["data"]["custom_fields"]["Département"] == "986"
     assert put_json["data"]["custom_fields"]["Région"] == "WALLIS ET FUTUNA"
@@ -166,8 +166,8 @@ def test_create_venue_without_parent_offerer():
     ret_id = 10
     offerer = offerers_factories.OffererFactory()
     venue = offerers_factories.VenueFactory(
-        offererAddress__address__departmentCode="972",
-        offererAddress__address__postalCode="97200",
+        location__address__departmentCode="972",
+        location__address__postalCode="97200",
         managingOfferer=offerer,
     )
     offers_factories.ThingOfferFactory(venue=venue, isActive=False)
@@ -194,9 +194,9 @@ def test_create_venue_without_parent_offerer():
     assert posted_venue_json["data"]["email"] == venue.bookingEmail
     assert posted_venue_json["data"]["phone"] == venue.contact.phone_number
     assert posted_venue_json["data"]["address"] == {
-        "line1": venue.offererAddress.address.street,
-        "city": venue.offererAddress.address.city,
-        "postal_code": venue.offererAddress.address.postalCode,
+        "line1": venue.location.address.street,
+        "city": venue.location.address.city,
+        "postal_code": venue.location.address.postalCode,
     }
     assert posted_venue_json["data"]["custom_fields"]["Département"] == "972"
     assert posted_venue_json["data"]["custom_fields"]["Région"] == "MARTINIQUE"
@@ -217,8 +217,8 @@ def test_create_venue_and_parent_offerer():
     ret_id = 10
     offerer = offerers_factories.OffererFactory()
     venue = offerers_factories.VenueFactory(
-        offererAddress__address__departmentCode="972",
-        offererAddress__address__postalCode="97200",
+        location__address__departmentCode="972",
+        location__address__postalCode="97200",
         managingOfferer=offerer,
     )
     offers_factories.ThingOfferFactory(venue=venue, isActive=False)
@@ -256,9 +256,9 @@ def test_create_venue_and_parent_offerer():
     assert posted_venue_json["data"]["email"] == venue.bookingEmail
     assert posted_venue_json["data"]["phone"] == venue.contact.phone_number
     assert posted_venue_json["data"]["address"] == {
-        "line1": venue.offererAddress.address.street,
-        "city": venue.offererAddress.address.city,
-        "postal_code": venue.offererAddress.address.postalCode,
+        "line1": venue.location.address.street,
+        "city": venue.location.address.city,
+        "postal_code": venue.location.address.postalCode,
     }
     assert posted_venue_json["data"]["custom_fields"]["Département"] == "972"
     assert posted_venue_json["data"]["custom_fields"]["Région"] == "MARTINIQUE"

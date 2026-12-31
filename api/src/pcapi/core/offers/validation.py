@@ -422,19 +422,19 @@ def check_url_is_coherent_with_subcategory(subcategory: subcategories.Subcategor
         )
 
 
-def check_url_and_offererAddress_are_not_both_set(
-    url: HttpUrl | str | None, offererAddress: offerers_models.OffererAddress | None
+def check_url_and_location_are_not_both_set(
+    url: HttpUrl | str | None, location: offerers_models.Location | None
 ) -> None:
     """
     An offer is either:
-        - digital -> `url` is not null or empty & `offererAddress=None`
-        - physicial -> `offererAddress` is not null and `url=None`
+        - digital -> `url` is not null or empty & `location=None`
+        - physicial -> `location` is not null and `url=None`
     """
-    if url and offererAddress is not None:
-        raise api_errors.ApiErrors({"offererAddress": ["Une offre numérique ne peut pas avoir d'adresse"]})
+    if url and location is not None:
+        raise api_errors.ApiErrors({"location": ["Une offre numérique ne peut pas avoir d'adresse"]})
 
-    if not url and offererAddress is None:
-        raise api_errors.ApiErrors({"offererAddress": ["Une offre physique doit avoir une adresse"]})
+    if not url and location is None:
+        raise api_errors.ApiErrors({"location": ["Une offre physique doit avoir une adresse"]})
 
 
 def check_can_input_id_at_provider_for_this_price_category(
@@ -589,10 +589,10 @@ def check_booking_limit_datetime(
         else:
             offer = stock.offer
 
-        if offer.offererAddress and not isinstance(stock, educational_models.CollectiveStock):
-            reference_tz = offer.offererAddress.address.timezone
+        if offer.location and not isinstance(stock, educational_models.CollectiveStock):
+            reference_tz = offer.location.address.timezone
         else:
-            reference_tz = offer.venue.offererAddress.address.timezone
+            reference_tz = offer.venue.location.address.timezone
 
         if reference_tz is not None:  # update to timezone
             beginning = date.default_timezone_to_local_datetime(beginning, reference_tz)
@@ -683,7 +683,7 @@ def check_can_update_offer(
     # of an online offer, which can never be removed.
     if offer.status != OfferStatus.DRAFT:
         check_url_is_coherent_with_subcategory(subcategory, resulting_url)
-        check_url_and_offererAddress_are_not_both_set(resulting_url, get_field(offer, updates, "offererAddress"))
+        check_url_and_location_are_not_both_set(resulting_url, get_field(offer, updates, "location"))
     elif offer.url and resulting_url is None:
         check_url_is_coherent_with_subcategory(subcategory, None)
 

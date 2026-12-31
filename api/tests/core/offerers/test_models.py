@@ -292,11 +292,11 @@ class OffererIsTopActeurSQLExpressionTest:
 class OffererDepartmentCodesTest:
     def test_offerer_department_codes(self):
         offerer = factories.OffererFactory()
-        venue = factories.VenueFactory(managingOfferer=offerer, offererAddress__address__departmentCode="11")
-        factories.VenueFactory(managingOfferer=offerer, offererAddress__address__departmentCode="22")
-        factories.VenueFactory(managingOfferer=offerer, offererAddress__address__departmentCode="33")
-        factories.VenueFactory(managingOfferer=offerer, offererAddress__address__departmentCode="11")
-        deleted_venue = factories.VenueFactory(managingOfferer=offerer, offererAddress__address__departmentCode="44")
+        venue = factories.VenueFactory(managingOfferer=offerer, location__address__departmentCode="11")
+        factories.VenueFactory(managingOfferer=offerer, location__address__departmentCode="22")
+        factories.VenueFactory(managingOfferer=offerer, location__address__departmentCode="33")
+        factories.VenueFactory(managingOfferer=offerer, location__address__departmentCode="11")
+        deleted_venue = factories.VenueFactory(managingOfferer=offerer, location__address__departmentCode="44")
         deleted_venue.isSoftDeleted = True
         factories.OfferLocationFactory(venue=venue, address__departmentCode="55")
         db.session.flush()
@@ -316,11 +316,11 @@ class OffererDepartmentCodesTest:
 class OffererCitiesTest:
     def test_offerer_cities(self):
         offerer = factories.OffererFactory()
-        venue = factories.VenueFactory(managingOfferer=offerer, offererAddress__address__city="Marseille")
-        factories.VenueFactory(managingOfferer=offerer, offererAddress__address__city="Lyon")
-        factories.VenueFactory(managingOfferer=offerer, offererAddress__address__city="Toulouse")
-        factories.VenueFactory(managingOfferer=offerer, offererAddress__address__city="Lyon")
-        deleted_venue = factories.VenueFactory(managingOfferer=offerer, offererAddress__address__city="Nice")
+        venue = factories.VenueFactory(managingOfferer=offerer, location__address__city="Marseille")
+        factories.VenueFactory(managingOfferer=offerer, location__address__city="Lyon")
+        factories.VenueFactory(managingOfferer=offerer, location__address__city="Toulouse")
+        factories.VenueFactory(managingOfferer=offerer, location__address__city="Lyon")
+        deleted_venue = factories.VenueFactory(managingOfferer=offerer, location__address__city="Nice")
         deleted_venue.isSoftDeleted = True
         factories.OfferLocationFactory(venue=venue, address__city="Lille")
         db.session.flush()
@@ -516,59 +516,60 @@ class OffererConfidenceRuleTest:
             factories.OffererConfidenceRuleFactory(offerer=factories.OffererFactory(), confidenceLevel=None)
 
 
-class OffererAddressTest:
+class LocationTest:
     def test_unique_constraint(self):
-        offerer_address = factories.OfferLocationFactory()
+        location = factories.OfferLocationFactory()
 
         with pytest.raises(IntegrityError):
             factories.OfferLocationFactory(
-                venue=offerer_address.venue,
-                address=offerer_address.address,
-                label=offerer_address.label,
+                venue=location.venue,
+                address=location.address,
+                label=location.label,
             )
 
-    def test_unique_constraint_on_offerer_address_raises_when_label_is_null(self):
-        offerer_address = factories.VenueFactory(offererAddress__label=None).offererAddress
+    def test_unique_constraint_on_location_raises_when_label_is_null(self):
+        location = factories.VenueFactory(location__label=None).location
 
         with pytest.raises(IntegrityError):
             factories.VenueLocationFactory(
-                address=offerer_address.address,
+                address=location.address,
                 label=None,
-                venue=offerer_address.venue,
+                venue=location.venue,
             )
 
-    def test_unique_constraint_on_offerer_address_raises_when_label_is_filled(self):
-        offerer_address = factories.VenueFactory(offererAddress__label="label").offererAddress
+    def test_unique_constraint_on_location_raises_when_label_is_filled(self):
+        location = factories.VenueFactory(location__label="label").location
 
         with pytest.raises(IntegrityError):
             factories.VenueLocationFactory(
-                address=offerer_address.address,
-                label=offerer_address.label,
-                venue=offerer_address.venue,
+                address=location.address,
+                label=location.label,
+                venue=location.venue,
             )
 
-    def test_unique_constraint_on_offerer_address_validates(self):
-        offerer_address = factories.VenueFactory(offererAddress__label="label").offererAddress
+    def test_unique_constraint_on_location_validates(self):
+        location = factories.VenueFactory(location__label="label").location
 
-        factories.OffererAddressFactory(
-            address=offerer_address.address,
-            label=offerer_address.label,
+#TODO bulle replace
+        factories.LocationFactory(
+            address=location.address,
+            label=location.label,
             type=models.LocationType.OFFER_LOCATION,
-            venue=offerer_address.venue,
+            venue=location.venue,
         )
 
         factories.VenueFactory(
-            offererAddress__address=offerer_address.address,
-            offererAddress__label=offerer_address.label,
+            location__address=location.address,
+            location__label=location.label,
         )
 
     def test_unique_venue_location_per_venue_id(self):
-        offerer_address = factories.VenueFactory().offererAddress
+        location = factories.VenueFactory().location
 
         with pytest.raises(IntegrityError):
             factories.VenueLocationFactory(
-                venue=offerer_address.venue,
-                address=offerer_address.address,
+                venue=location.venue,
+                address=location.address,
             )
 
 
@@ -646,20 +647,20 @@ class VenueIsCaledonianTest:
         assert not venue.is_caledonian
 
 
-class VenueOffererAddressTest:
-    def test_venue_relationship_offerer_address(self):
+class VenueLocationTest:
+    def test_venue_relationship_location(self):
         venue = factories.VenueFactory()
-        offerer_address = venue.offererAddress
+        location = venue.location
         factories.VenueFactory(managingOfferer=venue.managingOfferer)
         factories.OfferLocationFactory(venue=venue)
 
         loaded_venue = (
             db.session.query(models.Venue)
             .filter_by(id=venue.id)
-            .options(sa_orm.joinedload(models.Venue.offererAddress))
+            .options(sa_orm.joinedload(models.Venue.location))
             .one()
         )
 
-        assert loaded_venue.offererAddress == offerer_address
-        assert loaded_venue.offererAddress.type == models.LocationType.VENUE_LOCATION
-        assert loaded_venue.offererAddress.venue == venue
+        assert loaded_venue.location == location
+        assert loaded_venue.location.type == models.LocationType.VENUE_LOCATION
+        assert loaded_venue.location.venue == venue

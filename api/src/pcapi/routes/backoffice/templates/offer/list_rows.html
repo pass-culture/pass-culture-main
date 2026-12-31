@@ -2,213 +2,197 @@
 {% import "components/badges.html" as badges with context %}
 {% from "components/connect_as.html" import build_connect_as_link %}
 {% for row in rows %}
-  {% set offer = row.Offer %}
-  {% set address = offer.offererAddress.address if offer.offererAddress else none %}
-  <tr id="offer-row-{{ offer.id }}">
-    <td>
-      <input type="checkbox"
-             class="form-check-input"
-             name="pc-table-multi-select-check-{{ offer.id }}"
-             data-id="{{ offer.id }}" />
-    </td>
-    <td class="text-center">
-      <div class="dropdown">
-        <button type="button"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-                class="btn p-0 btn-outline-primary-subtle-bg border-0 px-2 py-1">
-          <i class="bi bi-three-dots-vertical"></i>
-        </button>
-        <ul class="dropdown-menu">
-          <li class="dropdown-item">
-            <a class="btn btn-sm d-block w-100 text-start px-3"
-               href="{{ url_for('backoffice.offer.get_offer_details', offer_id=offer.id) }}">Voir le détail de l’offre</a>
-          </li>
-          {% if has_permission("PRO_FRAUD_ACTIONS") %}
-            <li class="dropdown-item">
-              <a class="btn btn-sm d-block w-100 text-start px-3"
-                 data-bs-toggle="modal"
-                 data-bs-target="#validate-offer-modal-{{ offer.id }}">Valider l'offre</a>
-            </li>
-            <li class="dropdown-item">
-              <a class="btn btn-sm d-block w-100 text-start px-3"
-                 data-bs-toggle="modal"
-                 data-bs-target="#pending-offer-modal-{{ offer.id }}">Annuler la validation</a>
-            </li>
-            <li class="dropdown-item">
-              <a class="btn btn-sm d-block w-100 text-start px-3"
-                 data-bs-toggle="modal"
-                 data-bs-target="#reject-offer-modal-{{ offer.id }}">Rejeter l'offre</a>
-            </li>
-          {% endif %}
-          {% if has_permission("ADVANCED_PRO_SUPPORT") %}
-            {% if offer.isActive %}
-              <li class="dropdown-item">
-                <a class="btn btn-sm d-block w-100 text-start px-3"
-                   data-bs-toggle="modal"
-                   data-bs-target="#deactivate-offer-modal-{{ offer.id }}">Mettre en pause</a>
-              </li>
-            {% else %}
-              <li class="dropdown-item">
-                <a class="btn btn-sm d-block w-100 text-start px-3"
-                   data-bs-toggle="modal"
-                   data-bs-target="#activate-offer-modal-{{ offer.id }}">Publier l'offre</a>
-              </li>
-            {% endif %}
-          {% endif %}
-          {% if has_permission("MANAGE_OFFER_INSTRUCTOR") %}
-            <li class="dropdown-item">
-              <a class="btn btn-sm d-block w-100 text-start px-3"
-                 data-bs-toggle="modal"
-                 data-bs-target="#set-instructor-modal-{{ offer.id }}">Attribuer un responsable</a>
-            </li>
-          {% endif %}
-          {% if has_permission("MANAGE_CULTURAL_OUTREACH") %}
-            <li class="dropdown-item">
-              <a class="btn btn-sm d-block w-100 text-start px-3"
-                 data-bs-toggle="modal"
-                 data-bs-target="#qualify-cultural-outreach-modal-{{ offer.id }}">Qualifier l'action de médiation</a>
-            </li>
-          {% endif %}
-          {% if has_permission("MANAGE_CULTURAL_OUTREACH") %}
-            <li class="dropdown-item">
-              <a class="btn btn-sm d-block w-100 text-start px-3"
-                 data-bs-toggle="modal"
-                 data-bs-target="#disqualify-cultural-outreach-modal-{{ offer.id }}">Disqualifier l'action de médiation</a>
-            </li>
-          {% endif %}
-          {% if has_permission("MANAGE_OFFERS") %}
-            <li class="dropdown-item">
-              <a class="btn btn-sm d-block w-100 text-start px-3"
-                 data-bs-toggle="modal"
-                 data-bs-target="#edit-offer-modal-{{ offer.id }}">Taguer / Pondérer</a>
-            </li>
-          {% endif %}
-        </ul>
-      </div>
-    </td>
-    <td class="px-2 py-3">
-      {% if row.offer_mediation %}
-        {% set mediation_url = row.offer_mediation.id | offer_mediation_link(row.offer_mediation.thumbCount) %}
-      {% elif row.product_mediation %}
-        {% set mediation_url = row.product_mediation | product_mediation_link %}
-      {% endif %}
-      {% if mediation_url %}
-        <div class="rounded pc-offer-table-image pc-offer-table-image-container"
-             style="background-image: url('{{ mediation_url }}')"></div>
-      {% else %}
-        <div class="rounded pc-offer-table-no-image pc-offer-table-image-container">
-          <i class="bi bi-file-image"></i>
-        </div>
-      {% endif %}
-    </td>
-    <td>{{ links.build_offer_details_link(offer) }}</td>
-    <td>{{ build_connect_as_link(connect_as[offer.id], offer.name, "link-primary") }}</td>
-    <td>
-      {% if offer.product and offer.product.extraData and offer.product.extraData.allocineId %}
-        {{ offer.product.extraData.allocineId }}
-      {% elif offer.product and offer.product.ean %}
-        {{ offer.product.ean }}
-      {% elif offer.ean %}
-        {{ offer.ean }}
-      {% endif %}
-    </td>
-    <td>{{ offer.subcategoryId | format_offer_category }}</td>
-    <td>{{ offer.subcategoryId | format_offer_subcategory }}</td>
-    {% if not has_permission("PRO_FRAUD_ACTIONS") %}
-      <td class="text-nowrap text-center">{{ row.booked_quantity }}</td>
-      <td class="text-nowrap text-center">{{ row.remaining_quantity }}</td>
-    {% endif %}
-    {% if has_permission("PRO_FRAUD_ACTIONS") or has_permission("VALIDATE_OFFERER") %}
-      <td>{% if row.rules %}{{ row.rules | join(", ") | escape }}{% endif %}</td>
-    {% endif %}
-    {% if has_permission("PRO_FRAUD_ACTIONS") %}
-      <td>
-        {% set compliance_score = offer.compliance.compliance_score if offer.compliance else "" %}
-        {{ compliance_score }}
-        {% set compliance_reasons = offer.compliance.compliance_reasons if offer.compliance else none %}
-        {% if compliance_reasons %}
-          <i class="bi bi-info-circle"
-             data-bs-toggle="tooltip"
-             data-bs-placement="top"
-             data-bs-custom-class="primary-tooltip"
-             data-bs-html="true"
-             data-bs-title="Raison de score faible : {{ compliance_reasons | format_compliance_reasons(return_markup=false) }}"></i>
+{% set offer = row.Offer %}
+{% set address = offer.location.address if offer.location else none %}
+<tr id="offer-row-{{ offer.id }}">
+  <td>
+    <input type="checkbox" class="form-check-input" name="pc-table-multi-select-check-{{ offer.id }}"
+      data-id="{{ offer.id }}" />
+  </td>
+  <td class="text-center">
+    <div class="dropdown">
+      <button type="button" data-bs-toggle="dropdown" aria-expanded="false"
+        class="btn p-0 btn-outline-primary-subtle-bg border-0 px-2 py-1">
+        <i class="bi bi-three-dots-vertical"></i>
+      </button>
+      <ul class="dropdown-menu">
+        <li class="dropdown-item">
+          <a class="btn btn-sm d-block w-100 text-start px-3"
+            href="{{ url_for('backoffice.offer.get_offer_details', offer_id=offer.id) }}">Voir le détail de l’offre</a>
+        </li>
+        {% if has_permission("PRO_FRAUD_ACTIONS") %}
+        <li class="dropdown-item">
+          <a class="btn btn-sm d-block w-100 text-start px-3" data-bs-toggle="modal"
+            data-bs-target="#validate-offer-modal-{{ offer.id }}">Valider l'offre</a>
+        </li>
+        <li class="dropdown-item">
+          <a class="btn btn-sm d-block w-100 text-start px-3" data-bs-toggle="modal"
+            data-bs-target="#pending-offer-modal-{{ offer.id }}">Annuler la validation</a>
+        </li>
+        <li class="dropdown-item">
+          <a class="btn btn-sm d-block w-100 text-start px-3" data-bs-toggle="modal"
+            data-bs-target="#reject-offer-modal-{{ offer.id }}">Rejeter l'offre</a>
+        </li>
         {% endif %}
-      </td>
-      <td>
-        {% if offer.compliance and offer.compliance.validation_status_prediction %}
-          {{ offer.compliance.validation_status_prediction | format_offer_compliance_llm_validation }}
-          {% if offer.compliance.validation_status_prediction_reason %}
-            <i class="bi bi-info-circle"
-               data-bs-toggle="tooltip"
-               data-bs-placement="top"
-               data-bs-custom-class="primary-tooltip"
-               data-bs-html="true"
-               data-bs-title="<strong>Explication de la prédiction</strong> : {{ offer.compliance.validation_status_prediction_reason }}"></i>
-          {% endif %}
-          <div class="d-flex align-items-center text-muted mt-1"
-               style="font-size: 0.85rem;
+        {% if has_permission("ADVANCED_PRO_SUPPORT") %}
+        {% if offer.isActive %}
+        <li class="dropdown-item">
+          <a class="btn btn-sm d-block w-100 text-start px-3" data-bs-toggle="modal"
+            data-bs-target="#deactivate-offer-modal-{{ offer.id }}">Mettre en pause</a>
+        </li>
+        {% else %}
+        <li class="dropdown-item">
+          <a class="btn btn-sm d-block w-100 text-start px-3" data-bs-toggle="modal"
+            data-bs-target="#activate-offer-modal-{{ offer.id }}">Publier l'offre</a>
+        </li>
+        {% endif %}
+        {% endif %}
+        {% if has_permission("MANAGE_OFFER_INSTRUCTOR") %}
+        <li class="dropdown-item">
+          <a class="btn btn-sm d-block w-100 text-start px-3" data-bs-toggle="modal"
+            data-bs-target="#set-instructor-modal-{{ offer.id }}">Attribuer un responsable</a>
+        </li>
+        {% endif %}
+        {% if has_permission("MANAGE_CULTURAL_OUTREACH") %}
+        <li class="dropdown-item">
+          <a class="btn btn-sm d-block w-100 text-start px-3" data-bs-toggle="modal"
+            data-bs-target="#qualify-cultural-outreach-modal-{{ offer.id }}">Qualifier l'action de médiation</a>
+        </li>
+        {% endif %}
+        {% if has_permission("MANAGE_CULTURAL_OUTREACH") %}
+        <li class="dropdown-item">
+          <a class="btn btn-sm d-block w-100 text-start px-3" data-bs-toggle="modal"
+            data-bs-target="#disqualify-cultural-outreach-modal-{{ offer.id }}">Disqualifier l'action de médiation</a>
+        </li>
+        {% endif %}
+        {% if has_permission("MANAGE_OFFERS") %}
+        <li class="dropdown-item">
+          <a class="btn btn-sm d-block w-100 text-start px-3" data-bs-toggle="modal"
+            data-bs-target="#edit-offer-modal-{{ offer.id }}">Taguer / Pondérer</a>
+        </li>
+        {% endif %}
+      </ul>
+    </div>
+  </td>
+  <td class="px-2 py-3">
+    {% if row.offer_mediation %}
+    {% set mediation_url = row.offer_mediation.id | offer_mediation_link(row.offer_mediation.thumbCount) %}
+    {% elif row.product_mediation %}
+    {% set mediation_url = row.product_mediation | product_mediation_link %}
+    {% endif %}
+    {% if mediation_url %}
+    <div class="rounded pc-offer-table-image pc-offer-table-image-container"
+      style="background-image: url('{{ mediation_url }}')"></div>
+    {% else %}
+    <div class="rounded pc-offer-table-no-image pc-offer-table-image-container">
+      <i class="bi bi-file-image"></i>
+    </div>
+    {% endif %}
+  </td>
+  <td>{{ links.build_offer_details_link(offer) }}</td>
+  <td>{{ build_connect_as_link(connect_as[offer.id], offer.name, "link-primary") }}</td>
+  <td>
+    {% if offer.product and offer.product.extraData and offer.product.extraData.allocineId %}
+    {{ offer.product.extraData.allocineId }}
+    {% elif offer.product and offer.product.ean %}
+    {{ offer.product.ean }}
+    {% elif offer.ean %}
+    {{ offer.ean }}
+    {% endif %}
+  </td>
+  <td>{{ offer.subcategoryId | format_offer_category }}</td>
+  <td>{{ offer.subcategoryId | format_offer_subcategory }}</td>
+  {% if not has_permission("PRO_FRAUD_ACTIONS") %}
+  <td class="text-nowrap text-center">{{ row.booked_quantity }}</td>
+  <td class="text-nowrap text-center">{{ row.remaining_quantity }}</td>
+  {% endif %}
+  {% if has_permission("PRO_FRAUD_ACTIONS") or has_permission("VALIDATE_OFFERER") %}
+  <td>{% if row.rules %}{{ row.rules | join(", ") | escape }}{% endif %}</td>
+  {% endif %}
+  {% if has_permission("PRO_FRAUD_ACTIONS") %}
+  <td>
+    {% set compliance_score = offer.compliance.compliance_score if offer.compliance else "" %}
+    {{ compliance_score }}
+    {% set compliance_reasons = offer.compliance.compliance_reasons if offer.compliance else none %}
+    {% if compliance_reasons %}
+    <i class="bi bi-info-circle" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-custom-class="primary-tooltip"
+      data-bs-html="true"
+      data-bs-title="Raison de score faible : {{ compliance_reasons | format_compliance_reasons(return_markup=false) }}"></i>
+    {% endif %}
+  </td>
+  <td>
+    {% if offer.compliance and offer.compliance.validation_status_prediction %}
+    {{ offer.compliance.validation_status_prediction | format_offer_compliance_llm_validation }}
+    {% if offer.compliance.validation_status_prediction_reason %}
+    <i class="bi bi-info-circle" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-custom-class="primary-tooltip"
+      data-bs-html="true"
+      data-bs-title="<strong>Explication de la prédiction</strong> : {{ offer.compliance.validation_status_prediction_reason }}"></i>
+    {% endif %}
+    <div class="d-flex align-items-center text-muted mt-1" style="font-size: 0.85rem;
                       line-height: 1.2">
-            <i class="bi bi-stars me-1 text-primary"></i>
-            <span>
-              Prédiction générée par IA, <span class="text-body-secondary fw-medium">à vérifier</span>
-            </span>
-          </div>
-        {% endif %}
-      </td>
+      <i class="bi bi-stars me-1 text-primary"></i>
+      <span>
+        Prédiction générée par IA, <span class="text-body-secondary fw-medium">à vérifier</span>
+      </span>
+    </div>
     {% endif %}
-    <td data-pc-sort-table-value="{% if row.prices.min_price %}{{ row.prices.min_price * 100 }}{% else %}0{% endif %}">
-      {% if row.prices.min_price is none %}
-        -
-      {% elif row.prices.min_price == row.prices.max_price %}
-        {{ row.prices.min_price | format_amount(target=offer.venue) }}
-      {% else %}
-        {{ row.prices.min_price | format_amount(target=offer.venue) }}
-        -
-        {{ row.prices.max_price | format_amount(target=offer.venue) }}
-      {% endif %}
-    </td>
-    {% if has_permission("MANAGE_OFFERS_AND_VENUES_TAGS") %}<td>{{ row.tags | format_as_badges }}</td>{% endif %}
-    <td data-pc-sort-table-value="{% if row.offer_event_datetimes %}{{ row.offer_event_datetimes[0].timestamp() }}{% else %}{% endif %}">
-      {% if row.offer_event_datetimes|length > 0 %}
-        {% set min_date = row.offer_event_datetimes[0] | format_date("%d/%m/%Y", address) %}
-        {% set max_date = row.offer_event_datetimes[-1] | format_date("%d/%m/%Y", address) %}
-        {{ min_date }}
-        {% if max_date != min_date %}→ {{ max_date }}{% endif %}
-      {% endif %}
-    </td>
-    <td data-pc-sort-table-value="{% if row.offer_booking_limit_datetimes|length > 0 %}{{ row.offer_booking_limit_datetimes[0].timestamp() }}{% else %}{% endif %}">
-      {% if row.offer_booking_limit_datetimes|length > 0 %}
-        {% set min_date = row.offer_booking_limit_datetimes[0] | format_date("%d/%m/%Y", address) %}
-        {% set max_date = row.offer_booking_limit_datetimes[-1] | format_date("%d/%m/%Y", address) %}
-        {{ min_date }}
-        {% if max_date != min_date %}→ {{ max_date }}{% endif %}
-      {% endif %}
-    </td>
-    <td>{{ links.build_pro_user_name_to_details_link(offer.author.id, offer.author.full_name) }}</td>
-    {% if has_permission("MANAGE_OFFER_INSTRUCTOR") %}
-      <td>{% if offer.instructor %}{{ offer.instructor.full_name }}{% endif %}</td>
+  </td>
+  {% endif %}
+  <td data-pc-sort-table-value="{% if row.prices.min_price %}{{ row.prices.min_price * 100 }}{% else %}0{% endif %}">
+    {% if row.prices.min_price is none %}
+    -
+    {% elif row.prices.min_price == row.prices.max_price %}
+    {{ row.prices.min_price | format_amount(target=offer.venue) }}
+    {% else %}
+    {{ row.prices.min_price | format_amount(target=offer.venue) }}
+    -
+    {{ row.prices.max_price | format_amount(target=offer.venue) }}
     {% endif %}
-    {% if has_permission("MANAGE_OFFERS_AND_VENUES_TAGS") %}<td>{{ offer.rankingWeight | empty_string_if_null }}</td>{% endif %}
-    <td>{{ offer.validation | format_offer_validation_status(with_badge=True) }}</td>
-    <td data-pc-sort-table-value="{{ offer.dateCreated.timestamp() }}">{{ offer.dateCreated | format_date }}</td>
-    <td>{{ offer.lastValidationDate | format_date }}</td>
-    <td>{% if address %}{{ address.departmentCode }}{% endif %}</td>
-    <td data-pc-sort-table-value="{{ offer.venue.managingOfferer.name | lower }}">
-      {{ links.build_offerer_name_to_details_link(offer.venue.managingOfferer) }}
-      {% call badges.badges_container() %}
-        {{ badges.build_offer_offerer_fraud_badges(row.offerer_badges) }}
-      {% endcall %}
-    </td>
-    <td data-pc-sort-table-value="{{ offer.venue.publicName | lower }}">
-      {{ links.build_venue_name_to_details_link(offer.venue) }}
-      {% call badges.badges_container() %}
-        {{ badges.build_offer_venue_fraud_badges(row.venue_badges) }}
-      {% endcall %}
-    </td>
-    <td>{{ links.build_venue_offers_icon_link_advanced(".list_offers", "Offres individuelles", offer.venue) }}</td>
-    <td>{% if offer.lastProviderId %}{{ offer.lastProvider.name | format_badge("primary") }}{% endif %}</td>
-    <td>{% if offer.culturalOutreach %}{{ offer.culturalOutreach.status | format_cultural_outreach_status }}{% endif %}</td>
-  </tr>
+  </td>
+  {% if has_permission("MANAGE_OFFERS_AND_VENUES_TAGS") %}<td>{{ row.tags | format_as_badges }}</td>{% endif %}
+  <td
+    data-pc-sort-table-value="{% if row.offer_event_datetimes %}{{ row.offer_event_datetimes[0].timestamp() }}{% else %}{% endif %}">
+    {% if row.offer_event_datetimes|length > 0 %}
+    {% set min_date = row.offer_event_datetimes[0] | format_date("%d/%m/%Y", address) %}
+    {% set max_date = row.offer_event_datetimes[-1] | format_date("%d/%m/%Y", address) %}
+    {{ min_date }}
+    {% if max_date != min_date %}→ {{ max_date }}{% endif %}
+    {% endif %}
+  </td>
+  <td
+    data-pc-sort-table-value="{% if row.offer_booking_limit_datetimes|length > 0 %}{{ row.offer_booking_limit_datetimes[0].timestamp() }}{% else %}{% endif %}">
+    {% if row.offer_booking_limit_datetimes|length > 0 %}
+    {% set min_date = row.offer_booking_limit_datetimes[0] | format_date("%d/%m/%Y", address) %}
+    {% set max_date = row.offer_booking_limit_datetimes[-1] | format_date("%d/%m/%Y", address) %}
+    {{ min_date }}
+    {% if max_date != min_date %}→ {{ max_date }}{% endif %}
+    {% endif %}
+  </td>
+  <td>{{ links.build_pro_user_name_to_details_link(offer.author.id, offer.author.full_name) }}</td>
+  {% if has_permission("MANAGE_OFFER_INSTRUCTOR") %}
+  <td>{% if offer.instructor %}{{ offer.instructor.full_name }}{% endif %}</td>
+  {% endif %}
+  {% if has_permission("MANAGE_OFFERS_AND_VENUES_TAGS") %}<td>{{ offer.rankingWeight | empty_string_if_null }}</td>{%
+  endif %}
+  <td>{{ offer.validation | format_offer_validation_status(with_badge=True) }}</td>
+  <td data-pc-sort-table-value="{{ offer.dateCreated.timestamp() }}">{{ offer.dateCreated | format_date }}</td>
+  <td>{{ offer.lastValidationDate | format_date }}</td>
+  <td>{% if address %}{{ address.departmentCode }}{% endif %}</td>
+  <td data-pc-sort-table-value="{{ offer.venue.managingOfferer.name | lower }}">
+    {{ links.build_offerer_name_to_details_link(offer.venue.managingOfferer) }}
+    {% call badges.badges_container() %}
+    {{ badges.build_offer_offerer_fraud_badges(row.offerer_badges) }}
+    {% endcall %}
+  </td>
+  <td data-pc-sort-table-value="{{ offer.venue.publicName | lower }}">
+    {{ links.build_venue_name_to_details_link(offer.venue) }}
+    {% call badges.badges_container() %}
+    {{ badges.build_offer_venue_fraud_badges(row.venue_badges) }}
+    {% endcall %}
+  </td>
+  <td>{{ links.build_venue_offers_icon_link_advanced(".list_offers", "Offres individuelles", offer.venue) }}</td>
+  <td>{% if offer.lastProviderId %}{{ offer.lastProvider.name | format_badge("primary") }}{% endif %}</td>
+  <td>{% if offer.culturalOutreach %}{{ offer.culturalOutreach.status | format_cultural_outreach_status }}{% endif %}
+  </td>
+</tr>
 {% endfor %}

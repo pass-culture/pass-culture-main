@@ -16,7 +16,8 @@
         {% if stock_date_time %}
         <br /> le {{ stock_date_time }},
         {% endif %}
-        <br /> proposé par {{ venue.name }} (Adresse : {{ venue.offererAddress.address.street }}, {{ venue.offererAddress.address.postalCode }} {{ venue.offererAddress.address.city }}).
+        <br /> proposé par {{ venue.name }} (Adresse : {{ venue.location.address.street }}, {{
+        venue.location.address.postalCode }} {{ venue.location.address.city }}).
     </p>
     {% if stock_bookings %}
     <table id="recap-table">

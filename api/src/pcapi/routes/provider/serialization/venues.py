@@ -66,9 +66,9 @@ class VenueResponse(serialization.ConfiguredBaseModel):
             id=venue.id,
             location=(
                 VenuePhysicalLocation(
-                    address=venue.offererAddress.address.street,
-                    city=venue.offererAddress.address.city,
-                    postalCode=venue.offererAddress.address.postalCode,
+                    address=venue.location.address.street,
+                    city=venue.location.address.city,
+                    postalCode=venue.location.address.postalCode,
                 )
             ),
             legal_name=venue.name,

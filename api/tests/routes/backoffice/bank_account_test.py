@@ -527,7 +527,7 @@ class DownloadReimbursementDetailsTest(PostEndpointHelper):
         assert reader.fieldnames == expected_header
 
         rows = list(reader)
-        assert rows[1]["Adresse de l'offre"] == booking.stock.offer.offererAddress.address.fullAddress
+        assert rows[1]["Adresse de l'offre"] == booking.stock.offer.location.address.fullAddress
 
         assert str(response.data).count("Incident") == 3
 

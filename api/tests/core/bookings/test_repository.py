@@ -461,14 +461,14 @@ class FindByVenueTest:
 
         assert bookings[0].offerEan == "9876543234999"
 
-    def test_should_return_only_bookings_for_requested_offerer_address(self):
+    def test_should_return_only_bookings_for_requested_location(self):
         pro_user = users_factories.ProFactory()
         user_offerer = offerers_factories.UserOffererFactory(user=pro_user)
         offerer = user_offerer.offerer
-        offerer_address_1 = offerers_factories.OfferLocationFactory()
+        location_1 = offerers_factories.OfferLocationFactory()
 
         booking_1 = bookings_factories.BookingFactory(
-            stock__offer__venue__managingOfferer=offerer, stock__offer__offererAddress=offerer_address_1
+            stock__offer__venue__managingOfferer=offerer, stock__offer__location=location_1
         )
         bookings_factories.BookingFactory(stock__offer__venue__managingOfferer=offerer)
 
@@ -476,7 +476,7 @@ class FindByVenueTest:
             pro_user_id=pro_user.id,
             venue_id=booking_1.venue.id,
             booking_period=(one_year_before_booking, one_year_after_booking),
-            offerer_address_id=offerer_address_1.id,
+            location_id=location_1.id,
         )
 
         bookings = bookings_query.all()
@@ -537,8 +537,8 @@ class FindByVenueTest:
         # Cayenne
         offer_in_cayenne = offers_factories.OfferFactory(
             venue__managingOfferer=user_offerer.offerer,
-            venue__offererAddress__address__timezone=get_department_timezone("973"),
-            venue__offererAddress__address__postalCode="97300",
+            venue__location__address__timezone=get_department_timezone("973"),
+            venue__location__address__postalCode="97300",
         )
         cayenne_event_datetime = datetime(2020, 4, 22, 2, 0)
         stock_in_cayenne = offers_factories.EventStockFactory(
@@ -549,8 +549,8 @@ class FindByVenueTest:
         # Mayotte
         offer_in_mayotte = offers_factories.OfferFactory(
             venue__managingOfferer=user_offerer.offerer,
-            venue__offererAddress__address__timezone=get_department_timezone("976"),
-            venue__offererAddress__address__postalCode="97600",
+            venue__location__address__timezone=get_department_timezone("976"),
+            venue__location__address__postalCode="97600",
         )
         mayotte_event_datetime = datetime(2020, 4, 20, 22, 0)
         stock_in_mayotte = offers_factories.EventStockFactory(
@@ -619,9 +619,9 @@ class FindByVenueTest:
         requested_booking_period_ending = datetime(2020, 4, 22, 20, 00).date()
 
         offer_in_cayenne = offers_factories.OfferFactory(
-            venue__offererAddress__address__street="1 Rue de Rémire",
-            venue__offererAddress__address__city="Cayenne",
-            venue__offererAddress__address__postalCode="97300",
+            venue__location__address__street="1 Rue de Rémire",
+            venue__location__address__city="Cayenne",
+            venue__location__address__postalCode="97300",
             venue__managingOfferer=user_offerer.offerer,
         )
         cayenne_booking_datetime = datetime(2020, 4, 22, 2, 0)
@@ -633,9 +633,9 @@ class FindByVenueTest:
         )
 
         offer_in_mayotte = offers_factories.OfferFactory(
-            venue__offererAddress__address__street="Boulevard Halidi Sélémani",
-            venue__offererAddress__address__city="Mamoudzou",
-            venue__offererAddress__address__postalCode="97600",
+            venue__location__address__street="Boulevard Halidi Sélémani",
+            venue__location__address__city="Mamoudzou",
+            venue__location__address__postalCode="97600",
             venue__managingOfferer=user_offerer.offerer,
         )
         mayotte_booking_datetime = datetime(2020, 4, 20, 23, 0)
@@ -910,7 +910,7 @@ class GetTomorrowEventOfferTest:
         bookings_factories.BookingFactory(
             stock=offers_factories.EventStockFactory(
                 beginningDatetime=tomorrow,
-                offer__offererAddress=None,
+                offer__location=None,
             )
         )
 

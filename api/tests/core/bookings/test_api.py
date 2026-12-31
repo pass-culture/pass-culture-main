@@ -1196,7 +1196,7 @@ class CancelByBeneficiaryTest:
         assert notification["stock_id"] == stock.id
         assert notification["booking_quantity"] == booking.quantity
         assert notification["booking_creation_date"] == booking.dateCreated
-        assert notification["venue_address"] == stock.offer.venue.offererAddress.address.street
+        assert notification["venue_address"] == stock.offer.venue.location.address.street
         assert notification["user_email"] == booking.user.email
         assert notification["user_first_name"] == booking.user.firstName
         assert notification["user_last_name"] == booking.user.lastName

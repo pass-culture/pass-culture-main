@@ -738,13 +738,13 @@ class OfferfullAddressTest:
         ],
     )
     def test_full_address(self, label, street, expected_full_address):
-        oa = offerers_factories.OfferLocationFactory(
+        location = offerers_factories.OfferLocationFactory(
             label=label,
             address__street=street,
             address__postalCode="75000",
             address__city="Paris",
         )
-        offer = factories.OfferFactory(offererAddress=oa)
+        offer = factories.OfferFactory(location=location)
         assert offer.fullAddress == expected_full_address
 
 

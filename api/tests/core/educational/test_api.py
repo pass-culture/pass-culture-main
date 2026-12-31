@@ -634,7 +634,7 @@ class MoveCollectiveOfferTest:
         db.session.refresh(offer)
 
         assert offer.venue == destination_venue
-        assert offer.offererAddress.venue == destination_venue
+        assert offer.location.venue == destination_venue
         assert booking.offerer == destination_venue.managingOfferer
         assert booking.venue == destination_venue
 
@@ -656,7 +656,7 @@ class MoveCollectiveOfferTest:
         db.session.refresh(offer)
 
         assert offer.venue == destination_venue
-        assert offer.offererAddress.venue == destination_venue
+        assert offer.location.venue == destination_venue
         assert booking.offerer == destination_venue.managingOfferer
         assert booking.venue == destination_venue
 
@@ -684,7 +684,7 @@ class MoveCollectiveOfferTest:
         db.session.refresh(offer)
 
         assert offer.venue == destination_venue
-        assert offer.offererAddress.venue == destination_venue
+        assert offer.location.venue == destination_venue
         assert booking.offerer == destination_venue.managingOfferer
         assert booking.venue == destination_venue
 
@@ -781,7 +781,7 @@ class MoveCollectiveOfferTemplateTest:
         db.session.refresh(template)
 
         assert template.venue == destination_venue
-        assert template.offererAddress.venue == destination_venue
+        assert template.location.venue == destination_venue
 
         assert redis.smembers(REDIS_EMAIL_LIST_ATTRIBUTES_TO_UPDATE) == {
             source_venue.bookingEmail,

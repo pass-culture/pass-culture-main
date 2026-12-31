@@ -728,13 +728,13 @@ def create_offers_with_gtls() -> None:
     librairie_gtl = offerers_factories.VenueFactory.create(
         name="Librairie des GTls",
         venueTypeCode=offerers_models.VenueTypeCode.BOOKSTORE,
-        offererAddress__address__latitude=45.91967,
-        offererAddress__address__longitude=3.06504,
-        offererAddress__address__street="13 AVENUE BARADUC",
-        offererAddress__address__postalCode="63140",
-        offererAddress__address__city="CHATEL-GUYON",
-        offererAddress__address__departmentCode="63",
-        offererAddress__address__banId="63103_0040_00013",
+        location__address__latitude=45.91967,
+        location__address__longitude=3.06504,
+        location__address__street="13 AVENUE BARADUC",
+        location__address__postalCode="63140",
+        location__address__city="CHATEL-GUYON",
+        location__address__departmentCode="63",
+        location__address__banId="63103_0040_00013",
     )
     _create_offers_for_each_gtl_level_1(10, librairie_gtl)
     _create_offers_with_gtl_id("01030000", 10, librairie_gtl)  # littérature, Œuvres classiques
@@ -748,13 +748,13 @@ def create_offers_with_gtls() -> None:
     librairie_manga = offerers_factories.VenueFactory.create(
         name="Librairie des mangas",
         venueTypeCode=offerers_models.VenueTypeCode.BOOKSTORE,
-        offererAddress__address__latitude=46.66979,
-        offererAddress__address__longitude=-1.42979,
-        offererAddress__address__street="11 RUE GEORGES CLEMENCEAU",
-        offererAddress__address__postalCode="85000",
-        offererAddress__address__city="LA ROCHE-SUR-YON",
-        offererAddress__address__departmentCode="85",
-        offererAddress__address__banId="85191_0940_00011",
+        location__address__latitude=46.66979,
+        location__address__longitude=-1.42979,
+        location__address__street="11 RUE GEORGES CLEMENCEAU",
+        location__address__postalCode="85000",
+        location__address__city="LA ROCHE-SUR-YON",
+        location__address__departmentCode="85",
+        location__address__banId="85191_0940_00011",
     )
     _create_offers_with_gtl_id("03050300", 10, librairie_manga)  # 10 mangas
 
@@ -802,13 +802,13 @@ def create_offers_with_same_ean() -> None:
                 venue=offerers_factories.VenueFactory.create(
                     name=venue_data["name"],
                     venueTypeCode=offerers_models.VenueTypeCode.BOOKSTORE,
-                    offererAddress__address__latitude=venue_data["latitude"],
-                    offererAddress__address__longitude=venue_data["longitude"],
-                    offererAddress__address__street=venue_data["address"],
-                    offererAddress__address__postalCode=venue_data["postalCode"],
-                    offererAddress__address__city=venue_data["city"],
-                    offererAddress__address__departmentCode=venue_data["departementCode"],
-                    offererAddress__address__banId=venue_data["banId"],
+                    location__address__latitude=venue_data["latitude"],
+                    location__address__longitude=venue_data["longitude"],
+                    location__address__street=venue_data["address"],
+                    location__address__postalCode=venue_data["postalCode"],
+                    location__address__city=venue_data["city"],
+                    location__address__departmentCode=venue_data["departementCode"],
+                    location__address__banId=venue_data["banId"],
                 ),
             )
         )
@@ -1061,13 +1061,13 @@ def create_venues_across_cities() -> None:
             venue = offerers_factories.VenueFactory.create(
                 name=city_venue["city"] + "-" + city_venue["name"],
                 venueTypeCode=venue_type_code,
-                offererAddress__address__latitude=city_venue["latitude"],
-                offererAddress__address__longitude=city_venue["longitude"],
-                offererAddress__address__street=city_venue["address"],
-                offererAddress__address__postalCode=city_venue["postalCode"],
-                offererAddress__address__city=city_venue["city"],
-                offererAddress__address__departmentCode=city_venue["departementCode"],
-                offererAddress__address__banId=city_venue["banId"],
+                location__address__latitude=city_venue["latitude"],
+                location__address__longitude=city_venue["longitude"],
+                location__address__street=city_venue["address"],
+                location__address__postalCode=city_venue["postalCode"],
+                location__address__city=city_venue["city"],
+                location__address__departmentCode=city_venue["departementCode"],
+                location__address__banId=city_venue["banId"],
             )
             for _ in range(7):
                 offer = offers_factories.OfferFactory.create(
@@ -1134,8 +1134,8 @@ def create_offers_for_each_subcategory() -> None:
                 stock = offers_factories.EventStockFactory.create(
                     offer__product=None,
                     offer__subcategoryId=subcategory.id,
-                    offer__venue__offererAddress__address__latitude=48.87004 if is_in_Paris else 43.29542,
-                    offer__venue__offererAddress__address__longitude=2.37850 if is_in_Paris else 5.37421,
+                    offer__venue__location__address__latitude=48.87004 if is_in_Paris else 43.29542,
+                    offer__venue__location__address__longitude=2.37850 if is_in_Paris else 5.37421,
                     price=0 if is_free else i * 2,
                     quantity=i * 10,
                     beginningDatetime=date_utils.get_naive_utc_now()
@@ -1163,12 +1163,12 @@ def create_offers_with_same_author() -> None:
         offerers_factories.VenueFactory.create(
             name="same author " + str(venue["name"]),
             venueTypeCode=offerers_models.VenueTypeCode.BOOKSTORE,
-            offererAddress__address__latitude=venue["latitude"],
-            offererAddress__address__longitude=venue["longitude"],
-            offererAddress__address__street=venue["address"],
-            offererAddress__address__postalCode=venue["postalCode"],
-            offererAddress__address__city=venue["city"],
-            offererAddress__address__departmentCode=venue["departementCode"],
+            location__address__latitude=venue["latitude"],
+            location__address__longitude=venue["longitude"],
+            location__address__street=venue["address"],
+            location__address__postalCode=venue["postalCode"],
+            location__address__city=venue["city"],
+            location__address__departmentCode=venue["departementCode"],
         )
         for venue in random.choices(venues_mock.venues, k=4)
     ]
@@ -1486,7 +1486,7 @@ def create_venues_with_practical_info_graphical_edge_cases() -> None:
     )
     offerers_factories.VenueFactory.create(
         name="Lieu avec une adresse trop longue",
-        offererAddress__address__street=(
+        location__address__street=(
             "50 rue de l'adresse la plus longue qui a presque atteint la limite de caractères en base de données, "
             "une adresse vraiment très longue qui prend toute la place sur l'écran, bâtiment B, étage 3, salle 4"
         ),

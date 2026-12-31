@@ -34,13 +34,13 @@ def redactor_fixture():
 def expected_serialized_offer(offer, redactor, offer_venue=None):
     national_program = offer.nationalProgram
     is_favorite = offer.id in {fav.id for fav in redactor.favoriteCollectiveOfferTemplates}
-    venue_address = offer.venue.offererAddress.address
+    venue_address = offer.venue.location.address
     coordinates = {
         "longitude": float(venue_address.longitude),
         "latitude": float(venue_address.latitude),
     }
-    oa = offer.offererAddress
-    address = oa.address if oa else None
+    location = offer.location
+    address = location.address if location else None
 
     return {
         "description": offer.description,
@@ -82,7 +82,7 @@ def expected_serialized_offer(offer, redactor, offer_venue=None):
                 "id": address.id,
                 "inseeCode": address.inseeCode,
                 "isManualEdition": address.isManualEdition,
-                "label": oa.label,
+                "label": location.label,
                 "latitude": float(address.latitude),
                 "longitude": float(address.longitude),
                 "postalCode": address.postalCode,
@@ -124,7 +124,7 @@ class CollectiveOfferTemplateTest:
             priceDetail="détail du prix",
             students=[models.StudentLevels.GENERAL2],
             locationType=models.CollectiveLocationType.ADDRESS,
-            offererAddress=offerers_factories.OfferLocationFactory(venue=venue),
+            location=offerers_factories.OfferLocationFactory(venue=venue),
             nationalProgramId=factories.NationalProgramFactory().id,
         )
 
@@ -192,9 +192,7 @@ class CollectiveOfferTemplateTest:
             venue=venue,
             locationType=models.CollectiveLocationType.ADDRESS,
             locationComment=None,
-            offererAddress=offerers_factories.OfferLocationFactory(
-                address=venue.offererAddress.address, venue=venue, label=None
-            ),
+            location=offerers_factories.OfferLocationFactory(address=venue.location.address, venue=venue, label=None),
             interventionArea=None,
         )
 
@@ -208,7 +206,7 @@ class CollectiveOfferTemplateTest:
         assert response_location["locationComment"] is None
         assert response_location["location"] is not None
         assert response_location["location"]["isVenueLocation"] is True
-        assert response_location["location"]["banId"] == venue.offererAddress.address.banId
+        assert response_location["location"]["banId"] == venue.location.address.banId
 
     def test_should_return_404_when_no_collective_offer_template(self, eac_client, redactor):
         response = eac_client.get("/adage-iframe/collective/offers-template/0")
@@ -270,9 +268,7 @@ class GetCollectiveOfferTemplatesTest:
         for venue in venues:
             offer = factories.CollectiveOfferTemplateFactory(
                 locationType=models.CollectiveLocationType.ADDRESS,
-                offererAddress=offerers_factories.OfferLocationFactory(
-                    address=venue.offererAddress.address, venue=venue
-                ),
+                location=offerers_factories.OfferLocationFactory(address=venue.location.address, venue=venue),
             )
 
             offers.append(offer)
@@ -356,7 +352,7 @@ class GetCollectiveOfferTemplatesTest:
         offer = factories.CollectiveOfferTemplateFactory(
             venue=venue,
             locationType=models.CollectiveLocationType.ADDRESS,
-            offererAddress=offerers_factories.OfferLocationFactory(address=venue.offererAddress.address, venue=venue),
+            location=offerers_factories.OfferLocationFactory(address=venue.location.address, venue=venue),
         )
 
         url = url_for(self.endpoint, ids=offer.id)
@@ -373,9 +369,7 @@ class GetCollectiveOfferTemplatesTest:
             venue=venue,
             locationType=models.CollectiveLocationType.ADDRESS,
             locationComment=None,
-            offererAddress=offerers_factories.OfferLocationFactory(
-                address=venue.offererAddress.address, venue=venue, label=None
-            ),
+            location=offerers_factories.OfferLocationFactory(address=venue.location.address, venue=venue, label=None),
             interventionArea=None,
         )
 
@@ -390,13 +384,13 @@ class GetCollectiveOfferTemplatesTest:
         assert response_location["locationComment"] is None
         assert response_location["location"] is not None
         assert response_location["location"]["isVenueLocation"] is True
-        assert response_location["location"]["banId"] == venue.offererAddress.address.banId
+        assert response_location["location"]["banId"] == venue.location.address.banId
 
     def test_location_school(self, eac_client, redactor):
         offer = factories.CollectiveOfferTemplateFactory(
             locationType=models.CollectiveLocationType.SCHOOL,
             locationComment=None,
-            offererAddressId=None,
+            locationId=None,
             interventionArea=["33", "75", "93"],
         )
 
@@ -413,11 +407,11 @@ class GetCollectiveOfferTemplatesTest:
 
     def test_location_address(self, eac_client, redactor):
         venue = offerers_factories.VenueFactory()
-        oa = offerers_factories.OfferLocationFactory(venue=venue)
+        location = offerers_factories.OfferLocationFactory(venue=venue)
         offer = factories.CollectiveOfferTemplateFactory(
             locationType=models.CollectiveLocationType.ADDRESS,
             locationComment=None,
-            offererAddress=oa,
+            location=location,
             interventionArea=None,
             venue=venue,
         )
@@ -433,13 +427,13 @@ class GetCollectiveOfferTemplatesTest:
         assert response_location["locationComment"] is None
         assert response_location["location"] is not None
         assert response_location["location"]["isVenueLocation"] is False
-        assert response_location["location"]["banId"] == oa.address.banId
+        assert response_location["location"]["banId"] == location.address.banId
 
     def test_location_to_be_defined(self, eac_client, redactor):
         offer = factories.CollectiveOfferTemplateFactory(
             locationType=models.CollectiveLocationType.TO_BE_DEFINED,
             locationComment="In space",
-            offererAddressId=None,
+            locationId=None,
             interventionArea=["33", "75", "93"],
         )
 

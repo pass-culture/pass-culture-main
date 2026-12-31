@@ -92,7 +92,7 @@ class Returns200Test:
             educationalYear=educational_year,
             collectiveStock__collectiveOffer__venue=venue,
             collectiveStock__collectiveOffer__locationType=models.CollectiveLocationType.ADDRESS,
-            collectiveStock__collectiveOffer__offererAddress=venue.offererAddress,
+            collectiveStock__collectiveOffer__location=venue.location,
         )
         offer = booking.collectiveStock.collectiveOffer
         deposit = EducationalDepositFactory(
@@ -109,7 +109,7 @@ class Returns200Test:
         assert response.status_code == 200
         assert response.json == {
             **expected_serialized_prebooking(booking),
-            "address": offer.offererAddress.address.fullAddress,
+            "address": offer.location.address.fullAddress,
         }
 
         assert booking.status == models.CollectiveBookingStatus.CONFIRMED

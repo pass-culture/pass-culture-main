@@ -92,7 +92,7 @@ class Returns200Test:
         collective_booking = CollectiveBookingFactory(
             status=CollectiveBookingStatus.PENDING,
             collectiveStock__collectiveOffer__locationType=CollectiveLocationType.ADDRESS,
-            collectiveStock__collectiveOffer__offererAddress=venue.offererAddress,
+            collectiveStock__collectiveOffer__location=venue.location,
             collectiveStock__collectiveOffer__venue=venue,
         )
         offer = collective_booking.collectiveStock.collectiveOffer
@@ -100,7 +100,7 @@ class Returns200Test:
         response = client.with_eac_token().post(f"/adage/v1/prebookings/{collective_booking.id}/refuse")
 
         assert response.status_code == 200
-        assert response.json["address"] == offer.offererAddress.address.fullAddress
+        assert response.json["address"] == offer.location.address.fullAddress
 
     def test_refuse_collective_booking_when_pending(self, client):
         collective_booking = CollectiveBookingFactory(

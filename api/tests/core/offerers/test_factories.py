@@ -9,22 +9,22 @@ pytestmark = pytest.mark.usefixtures("db_session")
 
 
 class VenueFactoryTest:
-    def test_venue_offerer_address(self):
+    def test_venue_location(self):
         venue = factories.VenueFactory()
 
-        assert venue.offererAddress is not None
-        assert venue.offererAddress.type == models.LocationType.VENUE_LOCATION
-        assert venue.offererAddress.venue == venue
+        assert venue.location is not None
+        assert venue.location.type == models.LocationType.VENUE_LOCATION
+        assert venue.location.venue == venue
 
         assert db.session.query(models.Venue).count() == 1
-        assert db.session.query(models.OffererAddress).count() == 1
+        assert db.session.query(models.Location).count() == 1
 
 
-class OffererAddressFactoryTest:
+class LocationFactoryTest:
     def test_venue_location_factory(self):
-        venue_location = factories.VenueFactory().offererAddress
+        venue_location = factories.VenueFactory().location
         assert venue_location.type == models.LocationType.VENUE_LOCATION
-        assert venue_location.venue.offererAddress == venue_location
+        assert venue_location.venue.location == venue_location
 
     def test_offer_location_factory(self):
         offer_location = factories.OfferLocationFactory()

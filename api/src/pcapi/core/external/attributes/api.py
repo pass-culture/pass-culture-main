@@ -195,9 +195,9 @@ def get_pro_attributes(email: str) -> models.ProAttributes:
                 )
                 .options(
                     joinedload(offerers_models.Venue.venueLabel).load_only(offerers_models.VenueLabel.label),
-                    joinedload(offerers_models.Venue.offererAddress)
-                    .load_only(offerers_models.OffererAddress.id)
-                    .joinedload(offerers_models.OffererAddress.address)
+                    joinedload(offerers_models.Venue.location)
+                    .load_only(offerers_models.Location.id)
+                    .joinedload(offerers_models.Location.address)
                     .load_only(geography_models.Address.departmentCode, geography_models.Address.postalCode),
                     sa.orm.selectinload(offerers_models.Venue.collectiveDomains),
                 ),
@@ -293,9 +293,9 @@ def get_pro_attributes(email: str) -> models.ProAttributes:
             .joinedload(offerers_models.VenueBankAccountLink.bankAccount)
             .load_only(finance_models.BankAccount.status),
             joinedload(offerers_models.Venue.venueLabel).load_only(offerers_models.VenueLabel.label),
-            joinedload(offerers_models.Venue.offererAddress)
-            .load_only(offerers_models.OffererAddress.id)
-            .joinedload(offerers_models.OffererAddress.address)
+            joinedload(offerers_models.Venue.location)
+            .load_only(offerers_models.Location.id)
+            .joinedload(offerers_models.Location.address)
             .load_only(geography_models.Address.departmentCode, geography_models.Address.postalCode),
             sa.orm.selectinload(offerers_models.Venue.collectiveDomains),
         )
@@ -365,8 +365,8 @@ def get_pro_attributes(email: str) -> models.ProAttributes:
         venues_names={venue.publicName for venue in all_venues},
         venues_types=venues_types,
         venues_labels={venue.venueLabel.label for venue in all_venues if venue.venueLabel is not None},
-        departement_code={venue.offererAddress.address.departmentCode for venue in all_venues},
-        postal_code={venue.offererAddress.address.postalCode for venue in all_venues},
+        departement_code={venue.location.address.departmentCode for venue in all_venues},
+        postal_code={venue.location.address.postalCode for venue in all_venues},
         is_eac_meg=is_eac_meg,
         **attributes,
     )

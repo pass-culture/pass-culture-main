@@ -63,10 +63,10 @@ FORMAT_LOCATION_TYPE = {
 def _format_location(offer: models.CollectiveOffer) -> str:
     match offer.locationType:
         case models.CollectiveLocationType.ADDRESS:
-            if offer.offererAddress is None:
+            if offer.location is None:
                 return ""
 
-            return offer.offererAddress.address.fullAddress
+            return offer.location.address.fullAddress
 
         case models.CollectiveLocationType.TO_BE_DEFINED:
             return offer.locationComment or ""
@@ -119,10 +119,10 @@ def _get_collective_offer_export_data(
         venue_public_name=venue.publicName,
     )
 
-    if collective_offer.offererAddress is not None:
-        timezone = collective_offer.offererAddress.address.timezone
+    if collective_offer.location is not None:
+        timezone = collective_offer.location.address.timezone
     else:
-        timezone = venue.offererAddress.address.timezone
+        timezone = venue.location.address.timezone
 
     if institution is not None:
         result.institution_name = institution.full_name
@@ -177,8 +177,8 @@ def _get_query_with_loading_for_export(
             )
             .options(
                 sa_orm.joinedload(models.CollectiveOffer.venue)
-                .joinedload(offerers_models.Venue.offererAddress)
-                .joinedload(offerers_models.OffererAddress.address),
+                .joinedload(offerers_models.Venue.location)
+                .joinedload(offerers_models.Location.address),
                 sa_orm.joinedload(models.CollectiveOffer.collectiveStock).options(
                     sa_orm.selectinload(models.CollectiveStock.collectiveBookings).joinedload(
                         models.CollectiveBooking.educationalRedactor
@@ -186,9 +186,7 @@ def _get_query_with_loading_for_export(
                     sa_orm.selectinload(models.CollectiveStock.collectiveAdditionalFees),
                 ),
                 sa_orm.joinedload(models.CollectiveOffer.institution),
-                sa_orm.joinedload(models.CollectiveOffer.offererAddress).joinedload(
-                    offerers_models.OffererAddress.address
-                ),
+                sa_orm.joinedload(models.CollectiveOffer.location).joinedload(offerers_models.Location.address),
             )
             .order_by(models.CollectiveOffer.dateCreated.desc())
         )

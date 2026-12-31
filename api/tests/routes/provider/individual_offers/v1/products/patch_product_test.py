@@ -247,7 +247,7 @@ class Returns200Test(PatchProductEndpointHelper):
             "audioDisabilityCompliant": False,
         }
         assert {column: getattr(product, column) for column in expected} == expected
-        assert product.offererAddress.addressId == address.id
+        assert product.location.addressId == address.id
         assert product.extraData["gtl_id"] == "01000000"
 
     # --- Type coercion
@@ -408,7 +408,7 @@ class Returns200Test(PatchProductEndpointHelper):
             provider=venue_provider.provider,
             subcategoryId=subcategories.LIVRE_NUMERIQUE.id,
             url="https://librairie.example.com/a-la-recherche-du-temps-perdu",
-            offererAddress=None,
+            location=None,
             extraData={"author": "Marcel Proust"},
         )
 
@@ -508,7 +508,7 @@ class Returns200Test(PatchProductEndpointHelper):
             provider=venue_provider.provider,
             subcategoryId=subcategories.LIVRE_NUMERIQUE.id,
             url="https://librairie.example.com/a-la-recherche-du-temps-perdu",
-            offererAddress=None,
+            location=None,
             ean="9782070100002",
             extraData={"author": "Marcel Proust"},
         )
@@ -681,13 +681,13 @@ class Returns200Test(PatchProductEndpointHelper):
     # --- `location`
 
     @pytest.mark.parametrize("address_label", [None, "Salle Gaveau"])
-    def test_should_update_the_offerer_address_with_an_address_location(self, address_label):
+    def test_should_update_the_location_with_an_address_location(self, address_label):
         plain_api_key, venue_provider = self.setup_active_venue_provider()
         venue = venue_provider.venue
         product = self.setup_base_resource(venue=venue, provider=venue_provider.provider)
         address = geography_factories.AddressFactory(street="28 boulevard des Capucines")
-        assert address.id != venue.offererAddress.addressId
-        offerer_address_id = product.offererAddressId
+        assert address.id != venue.location.addressId
+        location_id = product.locationId
 
         location = {"type": "address", "venueId": venue.id, "addressId": address.id}
         if address_label is not None:
@@ -706,17 +706,17 @@ class Returns200Test(PatchProductEndpointHelper):
         }
 
         db.session.refresh(product)
-        assert product.offererAddress.addressId == address.id
-        assert product.offererAddress.label == address_label
-        assert product.offererAddress.type is offerers_models.LocationType.OFFER_LOCATION
+        assert product.location.addressId == address.id
+        assert product.location.label == address_label
+        assert product.location.type is offerers_models.LocationType.OFFER_LOCATION
 
-        assert product.offererAddressId != offerer_address_id
+        assert product.locationId != location_id
 
     def test_should_drop_the_address_label_when_the_address_and_label_match_the_venue_ones(self):
         plain_api_key, venue_provider = self.setup_active_venue_provider()
         venue = venue_provider.venue
         product = self.setup_base_resource(venue=venue, provider=venue_provider.provider)
-        offerer_address_id = product.offererAddressId
+        location_id = product.locationId
         before_update = product.dateUpdated
 
         response = self.make_request(
@@ -726,7 +726,7 @@ class Returns200Test(PatchProductEndpointHelper):
                 "location": {
                     "type": "address",
                     "venueId": venue.id,
-                    "addressId": venue.offererAddress.addressId,
+                    "addressId": venue.location.addressId,
                     "addressLabel": venue.publicName,
                 },
             },
@@ -735,11 +735,11 @@ class Returns200Test(PatchProductEndpointHelper):
         assert response.status_code == 200, response.json
 
         db.session.refresh(product)
-        assert product.offererAddress.label is None
-        assert product.offererAddress.addressId == venue.offererAddress.addressId
-        assert product.offererAddress.type is offerers_models.LocationType.OFFER_LOCATION
-        assert product.offererAddress.id != venue.offererAddress.id
-        assert product.offererAddressId == offerer_address_id
+        assert product.location.label is None
+        assert product.location.addressId == venue.location.addressId
+        assert product.location.type is offerers_models.LocationType.OFFER_LOCATION
+        assert product.location.id != venue.location.id
+        assert product.locationId == location_id
         assert product.dateUpdated == before_update
 
     def test_should_keep_the_address_label_when_it_differs_from_the_venue_public_name(self):
@@ -747,7 +747,7 @@ class Returns200Test(PatchProductEndpointHelper):
         venue = venue_provider.venue
         product = self.setup_base_resource(venue=venue, provider=venue_provider.provider)
         assert venue.publicName != "Salle Gaveau"
-        offerer_address_id = product.offererAddressId
+        location_id = product.locationId
 
         response = self.make_request(
             plain_api_key,
@@ -756,7 +756,7 @@ class Returns200Test(PatchProductEndpointHelper):
                 "location": {
                     "type": "address",
                     "venueId": venue.id,
-                    "addressId": venue.offererAddress.addressId,
+                    "addressId": venue.location.addressId,
                     "addressLabel": "Salle Gaveau",
                 },
             },
@@ -765,10 +765,10 @@ class Returns200Test(PatchProductEndpointHelper):
         assert response.status_code == 200, response.json
 
         db.session.refresh(product)
-        assert product.offererAddress.label == "Salle Gaveau"
-        assert product.offererAddress.addressId == venue.offererAddress.addressId
+        assert product.location.label == "Salle Gaveau"
+        assert product.location.addressId == venue.location.addressId
 
-        assert product.offererAddressId != offerer_address_id
+        assert product.locationId != location_id
 
     def test_should_ignore_the_url_of_a_digital_location(self):
         plain_api_key, venue_provider = self.setup_active_venue_provider()
@@ -1671,7 +1671,7 @@ class Returns400Test(PatchProductEndpointHelper):
             provider=venue_provider.provider,
             subcategoryId=subcategories.LIVRE_NUMERIQUE.id,
             url="https://librairie.example.com/a-la-recherche-du-temps-perdu",
-            offererAddress=None,
+            location=None,
             extraData={"author": "Marcel Proust"},
         )
         before_update = product.dateUpdated
@@ -1690,7 +1690,7 @@ class Returns400Test(PatchProductEndpointHelper):
         )
 
         assert response.status_code == 400
-        assert response.json == {"offererAddress": ["Une offre numérique ne peut pas avoir d'adresse"]}
+        assert response.json == {"location": ["Une offre numérique ne peut pas avoir d'adresse"]}
 
         db.session.refresh(product)
         assert product.name == "Abonnement saison jazz"
@@ -1743,7 +1743,7 @@ class Returns400Test(PatchProductEndpointHelper):
             provider=venue_provider.provider,
             subcategoryId=subcategories.TELECHARGEMENT_MUSIQUE.id,
             url="https://plateforme.example.com/album",
-            offererAddress=None,
+            location=None,
             extraData=extra_data,
         )
 

@@ -198,7 +198,7 @@ class ZendeskWebhookTest:
         pro_user = pro_factory(email="pro@example.com")
         offerer = offerers_factories.OffererFactory()
         offerers_factories.UserOffererFactory(user=pro_user, offerer=offerer)
-        venue = offerers_factories.VenueFactory(managingOfferer=offerer, offererAddress__address__postalCode="75018")
+        venue = offerers_factories.VenueFactory(managingOfferer=offerer, location__address__postalCode="75018")
         soft_deleted_venue = offerers_factories.VenueFactory(managingOfferer=offerer)
         soft_deleted_venue.isSoftDeleted = True
         db.session.add(soft_deleted_venue)
@@ -228,7 +228,7 @@ class ZendeskWebhookTest:
                     "user_id": pro_user.id,
                     "first_name": pro_user.firstName,
                     "last_name": pro_user.lastName,
-                    "postal_code": venue.offererAddress.address.postalCode,
+                    "postal_code": venue.location.address.postalCode,
                     "offerer_name": offerer.name,
                     "venue_name": venue.name,
                     "dms_application": "Aucun",
@@ -243,8 +243,8 @@ class ZendeskWebhookTest:
     def test_webhook_update_pro_by_booking_email(self, client):
         venue = offerers_factories.VenueFactory(
             bookingEmail="venue@example.com",
-            offererAddress__address__postalCode="06600",
-            offererAddress__address__departmentCode="06",
+            location__address__postalCode="06600",
+            location__address__departmentCode="06",
         )
         offerers_factories.VenueBankAccountLinkFactory(
             venue=venue,
@@ -275,7 +275,7 @@ class ZendeskWebhookTest:
                     "user_id": None,
                     "first_name": None,
                     "last_name": None,
-                    "postal_code": venue.offererAddress.address.postalCode,
+                    "postal_code": venue.location.address.postalCode,
                     "offerer_name": venue.managingOfferer.name,
                     "venue_name": venue.name,
                     "dms_application": "Approuvé",

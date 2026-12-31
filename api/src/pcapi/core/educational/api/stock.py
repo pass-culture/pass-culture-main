@@ -128,7 +128,7 @@ def edit_collective_stock(stock_id: int, stock_data: dict) -> None:
     # same day, booking_limit_datetime is set to start
     should_bypass_check_booking_limit_datetime = False
 
-    department_code = stock.collectiveOffer.venue.offererAddress.address.departmentCode
+    department_code = stock.collectiveOffer.venue.location.address.departmentCode
     check_start_with_tz = date.utc_datetime_to_department_timezone(check_start, department_code)
     check_booking_limit_datetime_with_tz = date.utc_datetime_to_department_timezone(
         check_booking_limit_datetime, department_code

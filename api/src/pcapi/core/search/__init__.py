@@ -365,9 +365,7 @@ def _reindex_venue_ids(
         .options(sa_orm.joinedload(offerers_models.Venue.contact))
         .options(sa_orm.joinedload(offerers_models.Venue.criteria))
         .options(sa_orm.joinedload(offerers_models.Venue.googlePlacesInfo))
-        .options(
-            sa_orm.joinedload(offerers_models.Venue.offererAddress).joinedload(offerers_models.OffererAddress.address)
-        )
+        .options(sa_orm.joinedload(offerers_models.Venue.location).joinedload(offerers_models.Location.address))
     )
 
     to_add = []
@@ -420,15 +418,13 @@ def _reindex_collective_offer_template_ids(
         .filter(educational_models.CollectiveOfferTemplate.id.in_(collective_offer_template_ids))
         # load relations used in serialize_collective_offer_template
         .options(
-            sa_orm.joinedload(educational_models.CollectiveOfferTemplate.offererAddress).joinedload(
-                offerers_models.OffererAddress.address
+            sa_orm.joinedload(educational_models.CollectiveOfferTemplate.location).joinedload(
+                offerers_models.Location.address
             ),
             sa_orm.selectinload(educational_models.CollectiveOfferTemplate.domains),
             sa_orm.joinedload(educational_models.CollectiveOfferTemplate.venue).options(
                 sa_orm.joinedload(offerers_models.Venue.managingOfferer),
-                sa_orm.joinedload(offerers_models.Venue.offererAddress).joinedload(
-                    offerers_models.OffererAddress.address
-                ),
+                sa_orm.joinedload(offerers_models.Venue.location).joinedload(offerers_models.Location.address),
             ),
         )
         .all()
@@ -559,9 +555,7 @@ def get_base_query_for_offer_indexation() -> sa_orm.Query:
         .options(sa_orm.joinedload(offers_models.Offer.criteria).load_only(criteria_models.Criterion.id))
         .options(sa_orm.joinedload(offers_models.Offer.mediations).load_only(offers_models.Mediation.id))
         .options(sa_orm.joinedload(offers_models.Offer.quality).load_only(offers_models.OfferQuality.completionScore))
-        .options(
-            sa_orm.joinedload(offers_models.Offer.offererAddress).joinedload(offerers_models.OffererAddress.address)
-        )
+        .options(sa_orm.joinedload(offers_models.Offer.location).joinedload(offerers_models.Location.address))
         .options(
             sa_orm.joinedload(offers_models.Offer.venue)
             .load_only(

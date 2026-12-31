@@ -193,7 +193,7 @@ class Returns200Test:
     def test_location_address_venue(self, client):
         offer = factories.CollectiveOfferFactory()
         offerers_factories.UserOffererFactory(user__email="user@example.com", offerer=offer.venue.managingOfferer)
-        oa = offer.venue.offererAddress
+        location = offer.venue.location
 
         data = {
             "location": {
@@ -207,9 +207,9 @@ class Returns200Test:
         assert response.status_code == 200
         offer = db.session.query(models.CollectiveOffer).filter(models.CollectiveOffer.id == offer.id).one()
 
-        assert offer.offererAddress.type != offerers_models.LocationType.VENUE_LOCATION
-        assert offer.offererAddress.addressId == oa.addressId
-        assert offer.offererAddress.label is None
+        assert offer.location.type != offerers_models.LocationType.VENUE_LOCATION
+        assert offer.location.addressId == location.addressId
+        assert offer.location.label is None
         assert offer.locationType == models.CollectiveLocationType.ADDRESS
         assert offer.locationComment is None
 
@@ -229,7 +229,7 @@ class Returns200Test:
         assert response.status_code == 200
         offer = db.session.query(models.CollectiveOffer).filter(models.CollectiveOffer.id == offer.id).one()
 
-        assert offer.offererAddressId is None
+        assert offer.locationId is None
         assert offer.locationType == models.CollectiveLocationType.SCHOOL
         assert offer.locationComment is None
 
@@ -249,11 +249,11 @@ class Returns200Test:
         assert response.status_code == 200
         offer = db.session.query(models.CollectiveOffer).filter(models.CollectiveOffer.id == offer.id).one()
 
-        assert offer.offererAddress.label == "My address"
-        assert offer.offererAddress.address.city == "Paris"
-        assert offer.offererAddress.address.postalCode == "75001"
-        assert offer.offererAddress.address.street == "3 Rue de Valois"
-        assert offer.offererAddress.address.isManualEdition is False
+        assert offer.location.label == "My address"
+        assert offer.location.address.city == "Paris"
+        assert offer.location.address.postalCode == "75001"
+        assert offer.location.address.street == "3 Rue de Valois"
+        assert offer.location.address.isManualEdition is False
         assert offer.locationType == models.CollectiveLocationType.ADDRESS
         assert offer.locationComment is None
 
@@ -273,7 +273,7 @@ class Returns200Test:
         assert response.status_code == 200
         offer = db.session.query(models.CollectiveOffer).filter(models.CollectiveOffer.id == offer.id).one()
 
-        assert offer.offererAddressId is None
+        assert offer.locationId is None
         assert offer.locationType == models.CollectiveLocationType.TO_BE_DEFINED
         assert offer.locationComment == "Right here"
 

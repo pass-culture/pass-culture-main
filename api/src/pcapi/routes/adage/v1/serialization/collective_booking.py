@@ -80,7 +80,7 @@ class EducationalBookingPerYearResponse(HttpBodyModel):
             additionalFees=[schemas.AdditionalFeeResponseV2.build(fee) for fee in stock.collectiveAdditionalFees],
             startDatetime=stock.startDatetime,
             endDatetime=stock.endDatetime,
-            venueTimezone=offer.venue.offererAddress.address.timezone,
+            venueTimezone=offer.venue.location.address.timezone,
             name=offer.name,
             redactorEmail=booking.educationalRedactor.email,
             domainIds=[domain.id for domain in offer.domains],

@@ -770,26 +770,26 @@ def create_collective_offer_templates_for_search(offerer: offerers_models.Offere
         **kwargs,
         name="Avion - autre adresse",
         interventionArea=[],
-        offererAddress__label="Autre adresse",
-        offererAddress__address__departmentCode="91",
-        offererAddress__address__postalCode="91250",
-        offererAddress__address__city="Saintry-sur-Seine",
-        offererAddress__address__street="130 Rte de Morsang",
-        offererAddress__address__latitude=48.59,
-        offererAddress__address__longitude=2.49,
+        location__label="Autre adresse",
+        location__address__departmentCode="91",
+        location__address__postalCode="91250",
+        location__address__city="Saintry-sur-Seine",
+        location__address__street="130 Rte de Morsang",
+        location__address__latitude=48.59,
+        location__address__longitude=2.49,
     )
     # other address - close to Robert Doisneau institution
     educational_factories.CollectiveOfferTemplateOnOtherAddressLocationFactory.create(
         **kwargs,
         name="Avion - autre adresse proche lycée Doisneau",
         interventionArea=[],
-        offererAddress__label="Autre adresse proche lycée",
-        offererAddress__address__departmentCode="91",
-        offererAddress__address__postalCode="91100",
-        offererAddress__address__city="Corbeil-Essonnes",
-        offererAddress__address__street="24 Av. Serge Dassault",
-        offererAddress__address__latitude=48.61,
-        offererAddress__address__longitude=2.46,
+        location__label="Autre adresse proche lycée",
+        location__address__departmentCode="91",
+        location__address__postalCode="91100",
+        location__address__city="Corbeil-Essonnes",
+        location__address__street="24 Av. Serge Dassault",
+        location__address__latitude=48.61,
+        location__address__longitude=2.46,
     )
     # school, venue department
     educational_factories.CollectiveOfferTemplateOnSchoolLocationFactory.create(
@@ -809,7 +809,7 @@ def create_collective_offer_templates_for_search(offerer: offerers_models.Offere
     )
 
     venue = next(v for v in offerer.managedVenues if v.name == "Le Manoir des Cygnes")
-    address = venue.offererAddress.address
+    address = venue.location.address
     kwargs = {
         "venue": venue,
         "bookingEmails": ["toto@totoland.com"],
@@ -851,8 +851,8 @@ def create_collective_offer_templates_for_search(offerer: offerers_models.Offere
         **kwargs,
         name="Vaux-le-Vicomte - autre adresse (les Cygnes)",
         interventionArea=[],
-        offererAddress__label="Les Cygnes",
-        offererAddress__address=address,
+        location__label="Les Cygnes",
+        location__address=address,
     )
     # school, venue department
     educational_factories.CollectiveOfferTemplateOnSchoolLocationFactory.create(
@@ -1124,20 +1124,20 @@ def create_national_programs_and_domains() -> tuple[
 def create_complete_collective_offers_with_template() -> None:
     national_program = db.session.query(educational_models.NationalProgram).first()
     domains = db.session.query(educational_models.EducationalDomain).limit(2).all()
-    offerer_address = db.session.query(offerers_models.OffererAddress).first()
+    location = db.session.query(offerers_models.Location).first()
     institution = db.session.query(educational_models.EducationalInstitution).first()
     teacher = db.session.query(educational_models.EducationalRedactor).first()
     provider = db.session.query(providers_models.Provider).first()
 
-    assert offerer_address  # helps mypy
+    assert location  # helps mypy
 
     template = educational_factories.CollectiveOfferTemplateFactory.create(
         name="a full offer with a full template",
         educational_domains=domains,
-        venue=offerer_address.venue,
+        venue=location.venue,
         motorDisabilityCompliant=True,
         durationMinutes=300,
-        offererAddress=offerer_address,
+        location=location,
         locationType=educational_models.CollectiveLocationType.ADDRESS,
         nationalProgram=national_program,
         priceDetail="Some details on the price and why it's so expensive",
@@ -1147,13 +1147,13 @@ def create_complete_collective_offers_with_template() -> None:
         name="a full offer with a full template",
         institution=institution,
         educational_domains=domains,
-        venue=offerer_address.venue,
+        venue=location.venue,
         motorDisabilityCompliant=True,
         durationMinutes=300,
         template=template,
         teacher=teacher,
         provider=provider,
-        offererAddress=offerer_address,
+        location=location,
         locationType=educational_models.CollectiveLocationType.ADDRESS,
         nationalProgram=national_program,
     )

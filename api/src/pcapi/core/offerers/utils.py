@@ -7,8 +7,8 @@ def get_venue_currency(venue: offerers_models.Venue) -> CurrencyEnum:
     return CurrencyEnum.XPF if venue.is_caledonian else CurrencyEnum.EUR
 
 
-def is_venue_address(offer_location: offerers_models.OffererAddress, venue: offerers_models.Venue) -> bool:
-    return offer_location.addressId == venue.offererAddress.addressId and offer_location.label is None
+def is_venue_address(offer_location: offerers_models.Location, venue: offerers_models.Venue) -> bool:
+    return offer_location.addressId == venue.location.addressId and offer_location.label is None
 
 
 ACTIVITY_NAME_TO_VENUE_TYPE_CODE_MAPPING = {

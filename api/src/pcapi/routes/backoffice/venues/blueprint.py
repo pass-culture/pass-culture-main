@@ -122,9 +122,7 @@ def _get_venues(form: forms.GetVenuesListForm) -> list[offerers_models.Venue]:
         base_query = base_query.filter(offerers_models.Venue.venueLabelId.in_(form.venue_label.raw_data))
 
     if form.department.data or form.regions.data:
-        base_query = base_query.outerjoin(offerers_models.Venue.offererAddress).outerjoin(
-            offerers_models.OffererAddress.address
-        )
+        base_query = base_query.outerjoin(offerers_models.Venue.location).outerjoin(offerers_models.Location.address)
 
         if form.department.data:
             base_query = base_query.filter(geography_models.Address.departmentCode.in_(form.department.data))
@@ -275,7 +273,7 @@ def get_venue(venue_id: int) -> sa.engine.Row:
             sa_orm.joinedload(offerers_models.Venue.confidenceRule).load_only(
                 offerers_models.OffererConfidenceRule.confidenceLevel
             ),
-            sa_orm.joinedload(offerers_models.Venue.offererAddress).joinedload(offerers_models.OffererAddress.address),
+            sa_orm.joinedload(offerers_models.Venue.location).joinedload(offerers_models.Location.address),
             sa_orm.contains_eager(offerers_models.Venue.pricing_point_links)
             .contains_eager(offerers_models.VenuePricingPointLink.pricingPoint, alias=pricing_point)
             .contains_eager(offerers_models.Venue.custom_reimbursement_rules)
@@ -378,22 +376,22 @@ def render_venue_details(venue_row: sa.engine.Row, edit_venue_form: forms.EditVe
                 "is_permanent": venue.isPermanent,
             }
             # physical venues should have an address, but sometimes missing (e.g. rollback from soft-deleted)
-            if venue.offererAddress:
+            if venue.location:
                 edit_prefill |= {
                     "postal_address_autocomplete": (
-                        f"{venue.offererAddress.address.street}, {venue.offererAddress.address.postalCode} {venue.offererAddress.address.city}"
-                        if venue.offererAddress.address.street is not None
-                        and venue.offererAddress.address.city is not None
-                        and venue.offererAddress.address.postalCode is not None
+                        f"{venue.location.address.street}, {venue.location.address.postalCode} {venue.location.address.city}"
+                        if venue.location.address.street is not None
+                        and venue.location.address.city is not None
+                        and venue.location.address.postalCode is not None
                         else None
                     ),
-                    "street": venue.offererAddress.address.street,
-                    "postal_code": venue.offererAddress.address.postalCode,
-                    "city": venue.offererAddress.address.city,
-                    "ban_id": venue.offererAddress.address.banId,
-                    "insee_code": venue.offererAddress.address.inseeCode,
-                    "latitude": venue.offererAddress.address.latitude,
-                    "longitude": venue.offererAddress.address.longitude,
+                    "street": venue.location.address.street,
+                    "postal_code": venue.location.address.postalCode,
+                    "city": venue.location.address.city,
+                    "ban_id": venue.location.address.banId,
+                    "insee_code": venue.location.address.inseeCode,
+                    "latitude": venue.location.address.latitude,
+                    "longitude": venue.location.address.longitude,
                 }
             edit_venue_form = forms.EditVenueForm(venue=venue, **edit_prefill)
             edit_venue_form.siret.flags.disabled = not _can_edit_siret()
@@ -511,9 +509,7 @@ def get_stats(venue_id: int) -> response_utils.BackofficeResponse:
             sa_orm.joinedload(offerers_models.Venue.managingOfferer)
             .joinedload(offerers_models.Offerer.confidenceRule)
             .load_only(offerers_models.OffererConfidenceRule.confidenceLevel),
-            sa_orm.joinedload(offerers_models.Venue.offererAddress)
-            .load_only()
-            .joinedload(offerers_models.OffererAddress.address),
+            sa_orm.joinedload(offerers_models.Venue.location).load_only().joinedload(offerers_models.Location.address),
             sa_orm.joinedload(offerers_models.Venue.confidenceRule).load_only(
                 offerers_models.OffererConfidenceRule.confidenceLevel
             ),
@@ -544,9 +540,9 @@ def get_revenue_details(venue_id: int) -> response_utils.BackofficeResponse:
         .filter_by(id=venue_id)
         .options(
             sa_orm.load_only(offerers_models.Venue.id, offerers_models.Venue.siret),
-            sa_orm.joinedload(offerers_models.Venue.offererAddress)
+            sa_orm.joinedload(offerers_models.Venue.location)
             .load_only()
-            .joinedload(offerers_models.OffererAddress.address)
+            .joinedload(offerers_models.Location.address)
             .load_only(geography_models.Address.departmentCode),
         )
         .one_or_none()
@@ -931,7 +927,7 @@ def update_venue(venue_id: int) -> response_utils.BackofficeResponse:
     location_modifications = {
         field: value
         for field, value in update_location_attrs.items()
-        if not venue.offererAddress or venue.offererAddress.address.field_exists_and_has_changed(field, value)
+        if not venue.location or venue.location.address.field_exists_and_has_changed(field, value)
     }
     criteria = (
         db.session.query(criteria_models.Criterion).filter(criteria_models.Criterion.id.in_(form.tags.data)).all()
@@ -951,7 +947,7 @@ def update_venue(venue_id: int) -> response_utils.BackofficeResponse:
             # TODO(activation): should we also update culturalDomaines ?
         )
     except sa_exc.IntegrityError as err:
-        # mostly errors about address / offerer_address tables
+        # mostly errors about address / location tables
         logger.exception(
             "IntegrityError when updating venue: %s", str(err), extra={"venue_id": venue_id, "exc": str(err)}
         )
@@ -1640,7 +1636,7 @@ def unsuspend_reimbursement(venue_id: int) -> response_utils.BackofficeResponse:
 
 @venue_blueprint.route("/<int:venue_id>/addresses", methods=["GET"])
 def get_offer_locations(venue_id: int) -> response_utils.BackofficeResponse:
-    offerer_addresses = (
+    locations = (
         db.session.query(
             geography_models.Address.id,
             geography_models.Address.street,
@@ -1651,17 +1647,17 @@ def get_offer_locations(venue_id: int) -> response_utils.BackofficeResponse:
             geography_models.Address.longitude,
             sa.func.array_agg(
                 sa.func.coalesce(
-                    sa.func.nullif(offerers_models.OffererAddress.label, ""),
+                    sa.func.nullif(offerers_models.Location.label, ""),
                     offerers_models.Venue.publicName,
                 )
             ).label("titles"),
         )
         .select_from(geography_models.Address)
-        .join(offerers_models.OffererAddress)
-        .join(offerers_models.OffererAddress.venue)
+        .join(offerers_models.Location)
+        .join(offerers_models.Location.venue)
         .filter(
-            offerers_models.OffererAddress.venueId == venue_id,
-            offerers_models.OffererAddress.type == offerers_models.LocationType.OFFER_LOCATION,
+            offerers_models.Location.venueId == venue_id,
+            offerers_models.Location.type == offerers_models.LocationType.OFFER_LOCATION,
         )
         .group_by(
             geography_models.Address.id,
@@ -1679,5 +1675,5 @@ def get_offer_locations(venue_id: int) -> response_utils.BackofficeResponse:
     return render_template(
         "venue/get/addresses.html",
         venue_id=venue_id,
-        offerer_addresses=offerer_addresses,
+        locations=locations,
     )

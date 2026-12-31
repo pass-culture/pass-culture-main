@@ -323,7 +323,7 @@ class OfferGenerationPostRouteTest(post_endpoint_helper.PostEndpointWithoutPermi
         assert response.status_code == 200
         offer_id = response.request.path.rsplit("/")[-1]
         offer = db.session.get(offers_models.Offer, offer_id)
-        assert offer.offererAddress.address.timezone == timezone
+        assert offer.location.address.timezone == timezone
 
 
 class OfferGenerationGetRouteTest(GetEndpointWithoutPermissionHelper):

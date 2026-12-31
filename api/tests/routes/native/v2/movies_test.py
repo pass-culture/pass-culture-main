@@ -137,7 +137,7 @@ class MovieCalendarTest:
         )
         stock = offers_factories.EventStockFactory(
             offer__product=product,
-            offer__venue__offererAddress__address=address,
+            offer__venue__location__address=address,
             beginningDatetime=tz_naive_beginning_datetime,
         )
 
@@ -237,7 +237,7 @@ class MovieCalendarTest:
         tz_naive_beginning_datetime = date_utils.get_naive_utc_now() + timedelta(hours=1)
         offers_factories.EventStockFactory(
             offer__product=product,
-            offer__venue__offererAddress__address=address,
+            offer__venue__location__address=address,
             beginningDatetime=tz_naive_beginning_datetime,
             features=["VO", "SUBTITLE_CCAP", "RELAX", "ATMOS", "3D", "AD_GRETA", "AVANT_PREMIERE"],
         )
@@ -265,7 +265,7 @@ class MovieCalendarTest:
         address = AddressFactory(latitude=48.85, longitude=2.35)
         offers_factories.EventStockFactory(
             offer__product=product,
-            offer__venue__offererAddress__address=address,
+            offer__venue__location__address=address,
             beginningDatetime=date_utils.get_naive_utc_now() + timedelta(hours=1),
         )
 
@@ -369,22 +369,22 @@ class MovieCalendarTest:
         furthest_address_for_tomorrow = AddressFactory(latitude=48.84, longitude=2.35, timezone=timezone)
         today_closest_stock = offers_factories.EventStockFactory(
             offer__product=product,
-            offer__venue__offererAddress__address=closest_address_for_today,
+            offer__venue__location__address=closest_address_for_today,
             beginningDatetime=date_utils.get_naive_utc_now() + timedelta(minutes=10),
         )
         today_furthest_stock = offers_factories.EventStockFactory(
             offer__product=product,
-            offer__venue__offererAddress__address=furthest_address_for_today,
+            offer__venue__location__address=furthest_address_for_today,
             beginningDatetime=date_utils.get_naive_utc_now() + timedelta(minutes=10),
         )
         tomorrow_closest_stock = offers_factories.EventStockFactory(
             offer__product=product,
-            offer__venue__offererAddress__address=closest_address_for_tomorrow,
+            offer__venue__location__address=closest_address_for_tomorrow,
             beginningDatetime=(date_utils.get_naive_utc_now() + timedelta(days=1)).replace(hour=12),
         )
         tomorrow_furthest_stock = offers_factories.EventStockFactory(
             offer__product=product,
-            offer__venue__offererAddress__address=furthest_address_for_tomorrow,
+            offer__venue__location__address=furthest_address_for_tomorrow,
             beginningDatetime=(date_utils.get_naive_utc_now() + timedelta(days=1)).replace(hour=12),
         )
 
@@ -426,7 +426,7 @@ class MovieCalendarTest:
     def test_venue_screenings_are_sorted_by_beginning_datetime(self, client):
         product = offers_factories.ProductFactory(extraData={"allocineId": 12345})
         address = AddressFactory(latitude=48.85, longitude=2.35)
-        venue = offerers_factories.VenueFactory(offererAddress__address=address)
+        venue = offerers_factories.VenueFactory(location__address=address)
         first_stock = offers_factories.EventStockFactory(
             offer__product=product,
             offer__venue=venue,
@@ -464,7 +464,7 @@ class MovieCalendarTest:
     def test_next_screening_is_closest_from_today(self, client):
         product = offers_factories.ProductFactory(extraData={"allocineId": 12345})
         address = AddressFactory(latitude=48.85, longitude=2.35)
-        venue = offerers_factories.VenueFactory(offererAddress__address=address)
+        venue = offerers_factories.VenueFactory(location__address=address)
         earliest_stock = offers_factories.EventStockFactory(
             offer__product=product,
             offer__venue=venue,
@@ -515,12 +515,12 @@ class MovieCalendarTest:
         furthest_address = AddressFactory(latitude=48.0, longitude=2.35, timezone=timezone)
         _closest_stock = offers_factories.EventStockFactory(
             offer__product=product,
-            offer__venue__offererAddress__address=closest_address,
+            offer__venue__location__address=closest_address,
             beginningDatetime=date_utils.get_naive_utc_now() + timedelta(minutes=10),
         )
         _furthest_stock = offers_factories.EventStockFactory(
             offer__product=product,
-            offer__venue__offererAddress__address=furthest_address,
+            offer__venue__location__address=furthest_address,
             beginningDatetime=date_utils.get_naive_utc_now() + timedelta(minutes=10),
         )
 
@@ -557,7 +557,7 @@ class MovieCalendarTest:
             quantity=1,
             dnBookedQuantity=1,
             offer__product=product,
-            offer__venue__offererAddress__address=address,
+            offer__venue__location__address=address,
             beginningDatetime=date_utils.get_naive_utc_now() + timedelta(minutes=10),
         )
         start = date_utils.get_naive_utc_now().replace(hour=0, minute=0, second=0, microsecond=0)
@@ -592,7 +592,7 @@ class MovieCalendarTest:
         _stock = offers_factories.EventStockFactory(
             offer__lastProvider=disabled_provider,
             offer__product=product,
-            offer__venue__offererAddress__address=address,
+            offer__venue__location__address=address,
             beginningDatetime=date_utils.get_naive_utc_now() + timedelta(minutes=10),
         )
         start = date_utils.get_naive_utc_now().replace(hour=0, minute=0, second=0, microsecond=0)
@@ -672,7 +672,7 @@ class MovieCalendarTest:
         stock = offers_factories.EventStockFactory(
             offer__product=product,
             beginningDatetime=tz_naive_beginning_datetime,
-            offer__venue__offererAddress__address=address,
+            offer__venue__location__address=address,
         )
         params = {
             "allocineId": "12345",
@@ -720,13 +720,13 @@ class MovieCalendarTest:
         offers_factories.EventStockFactory(  # past stock
             offer__product=product,
             beginningDatetime=date_utils.get_naive_utc_now() - timedelta(days=1) + timedelta(hours=1),
-            offer__venue__offererAddress__address=address,
+            offer__venue__location__address=address,
         )
 
         future_stock = offers_factories.EventStockFactory(
             offer__product=product,
             beginningDatetime=date_utils.get_naive_utc_now() + timedelta(hours=1),
-            offer__venue__offererAddress__address=address,
+            offer__venue__location__address=address,
         )
 
         params = {
@@ -777,7 +777,7 @@ class MovieCalendarForUserTest:
         )
         stock = offers_factories.EventStockFactory(
             offer__product=product,
-            offer__venue__offererAddress__address=address,
+            offer__venue__location__address=address,
             beginningDatetime=tz_naive_beginning_datetime,
         )
         start = datetime.now(UTC)
@@ -884,7 +884,7 @@ class MovieCalendarForUserTest:
         tz_naive_beginning_datetime = date_utils.get_naive_utc_now() + timedelta(hours=1)
         offers_factories.EventStockFactory(
             offer__product=product,
-            offer__venue__offererAddress__address=address,
+            offer__venue__location__address=address,
             beginningDatetime=tz_naive_beginning_datetime,
             features=["VO", "SUBTITLE_CCAP", "RELAX", "ATMOS", "3D", "AD_GRETA", "AVANT_PREMIERE"],
         )
@@ -919,8 +919,8 @@ class MovieCalendarForUserTest:
         end = date_utils.get_naive_utc_now().replace(hour=23, minute=59, second=59, microsecond=999)
         _stock = offers_factories.EventStockFactory(
             offer__product=product,
-            offer__venue__offererAddress__address=address,
-            offer__venue__offererAddress__label="Cinéma Parisien",
+            offer__venue__location__address=address,
+            offer__venue__location__label="Cinéma Parisien",
             beginningDatetime=date_utils.get_naive_utc_now() + timedelta(minutes=10),
             quantity=0,
         )
@@ -954,8 +954,8 @@ class MovieCalendarForUserTest:
         _stock = offers_factories.EventStockFactory(
             offer__lastProvider=disabled_provider,
             offer__product=product,
-            offer__venue__offererAddress__address=address,
-            offer__venue__offererAddress__label="Cinéma Parisien",
+            offer__venue__location__address=address,
+            offer__venue__location__label="Cinéma Parisien",
             beginningDatetime=date_utils.get_naive_utc_now() + timedelta(minutes=10),
             quantity=0,
         )
@@ -988,8 +988,8 @@ class MovieCalendarForUserTest:
         address = AddressFactory(latitude=48.85, longitude=2.35)
         _stock = offers_factories.EventStockFactory(
             offer__product=product,
-            offer__venue__offererAddress__address=address,
-            offer__venue__offererAddress__label="Cinéma Parisien",
+            offer__venue__location__address=address,
+            offer__venue__location__label="Cinéma Parisien",
             beginningDatetime=date_utils.get_naive_utc_now() + timedelta(minutes=10),
         )
         start = date_utils.get_naive_utc_now().replace(hour=0, minute=0, second=0, microsecond=0)
@@ -1022,8 +1022,8 @@ class MovieCalendarForUserTest:
         _stock = offers_factories.EventStockFactory(
             price=1000,
             offer__product=product,
-            offer__venue__offererAddress__address=address,
-            offer__venue__offererAddress__label="Cinéma Parisien",
+            offer__venue__location__address=address,
+            offer__venue__location__label="Cinéma Parisien",
             beginningDatetime=date_utils.get_naive_utc_now() + timedelta(minutes=10),
         )
         start = date_utils.get_naive_utc_now().replace(hour=0, minute=0, second=0, microsecond=0)
@@ -1056,8 +1056,8 @@ class MovieCalendarForUserTest:
         address = AddressFactory(latitude=48.85, longitude=2.35)
         stock = offers_factories.EventStockFactory(
             offer__product=product,
-            offer__venue__offererAddress__address=address,
-            offer__venue__offererAddress__label="Cinéma Parisien",
+            offer__venue__location__address=address,
+            offer__venue__location__label="Cinéma Parisien",
             beginningDatetime=date_utils.get_naive_utc_now() + timedelta(minutes=10),
         )
         offers_factories.StockFactory(offer=stock.offer)
@@ -1092,8 +1092,8 @@ class MovieCalendarForUserTest:
         address = AddressFactory(latitude=48.85, longitude=2.35)
         stock = offers_factories.EventStockFactory(
             offer__product=product,
-            offer__venue__offererAddress__address=address,
-            offer__venue__offererAddress__label="Cinéma Parisien",
+            offer__venue__location__address=address,
+            offer__venue__location__label="Cinéma Parisien",
             beginningDatetime=date_utils.get_naive_utc_now() + timedelta(minutes=10),
         )
         another_stock = offers_factories.StockFactory(offer=stock.offer)
@@ -1128,7 +1128,7 @@ class MovieCalendarForUserTest:
         address = AddressFactory(latitude=48.85, longitude=2.35)
         offers_factories.EventStockFactory(
             offer__product=product,
-            offer__venue__offererAddress__address=address,
+            offer__venue__location__address=address,
             beginningDatetime=date_utils.get_naive_utc_now() + timedelta(minutes=10),
         )
         start = date_utils.get_naive_utc_now().replace(hour=0, minute=0, second=0, microsecond=0)
@@ -1183,7 +1183,7 @@ class MovieCalendarForUserTest:
         address = AddressFactory(latitude=48.85, longitude=2.35)
         offers_factories.EventStockFactory(
             offer__product=product,
-            offer__venue__offererAddress__address=address,
+            offer__venue__location__address=address,
             beginningDatetime=date_utils.get_naive_utc_now() + timedelta(minutes=10),
         )
         start = date_utils.get_naive_utc_now().replace(hour=0, minute=0, second=0, microsecond=0)
@@ -1240,7 +1240,7 @@ class MovieCalendarForUserTest:
         address = AddressFactory(latitude=48.85, longitude=2.35)
         offers_factories.EventStockFactory(
             offer__product=product,
-            offer__venue__offererAddress__address=address,
+            offer__venue__location__address=address,
             beginningDatetime=date_utils.get_naive_utc_now() + timedelta(minutes=10),
         )
         start = date_utils.get_naive_utc_now().replace(hour=0, minute=0, second=0, microsecond=0)
@@ -1334,7 +1334,7 @@ class VenueMovieCalendarTest:
         )
         stock = offers_factories.EventStockFactory(
             offer__product=product,
-            offer__venue__offererAddress__address=address,
+            offer__venue__location__address=address,
             beginningDatetime=tz_naive_beginning_datetime,
         )
         start = date_utils.get_naive_utc_now().replace(hour=0, minute=0, second=0, microsecond=0)
@@ -1428,7 +1428,7 @@ class VenueMovieCalendarTest:
         tz_naive_beginning_datetime = date_utils.get_naive_utc_now() + timedelta(minutes=10)
         stock = offers_factories.EventStockFactory(
             offer__product=product,
-            offer__venue__offererAddress__address=address,
+            offer__venue__location__address=address,
             beginningDatetime=tz_naive_beginning_datetime,
             features=["VO", "SUBTITLE_CCAP", "RELAX", "ATMOS", "3D", "AD_GRETA", "AVANT_PREMIERE"],
         )
@@ -1480,7 +1480,7 @@ class VenueMovieCalendarTest:
             assert response.status_code == 200
 
         movie_day = date_utils.default_timezone_to_local_datetime(
-            beginning_datetime, venue.offererAddress.address.timezone
+            beginning_datetime, venue.location.address.timezone
         ).date()
         movie_day_screenings = next(
             e["screenings"] for e in response.json["calendar"] if e["date"] == movie_day.isoformat()
@@ -1510,7 +1510,7 @@ class VenueMovieCalendarTest:
             )
             assert response.status_code == 200
 
-        day = date_utils.default_timezone_to_local_datetime(tomorrow, offer.offererAddress.address.timezone).date()
+        day = date_utils.default_timezone_to_local_datetime(tomorrow, offer.location.address.timezone).date()
         tomorrow_screenings = next(e["screenings"] for e in response.json["calendar"] if e["date"] == day.isoformat())
         assert tomorrow_screenings[0]["dayScreenings"][0]["stockId"] == first_screened_stock.id
         assert tomorrow_screenings[0]["dayScreenings"][1]["stockId"] == last_screened_stock.id
@@ -1537,10 +1537,10 @@ class VenueMovieCalendarTest:
 
         calendar = response.json["calendar"]
         in_two_days_day = date_utils.default_timezone_to_local_datetime(
-            in_two_days, offer.offererAddress.address.timezone
+            in_two_days, offer.location.address.timezone
         ).date()
         in_three_days_day = date_utils.default_timezone_to_local_datetime(
-            in_three_days, offer.offererAddress.address.timezone
+            in_three_days, offer.location.address.timezone
         ).date()
         in_two_days_screenings = next(e["screenings"] for e in calendar if e["date"] == in_two_days_day.isoformat())
         in_three_days_screenings = next(e["screenings"] for e in calendar if e["date"] == in_three_days_day.isoformat())
@@ -1582,7 +1582,7 @@ class VenueMovieCalendarTest:
 
         calendar = response.json["calendar"]
         today = date_utils.default_timezone_to_local_datetime(
-            date_utils.get_naive_utc_now(), stock.offer.offererAddress.address.timezone
+            date_utils.get_naive_utc_now(), stock.offer.location.address.timezone
         ).date()
         today_screenings = next(e["screenings"] for e in calendar if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "STOCK_IS_SOLD_OUT"
@@ -1608,7 +1608,7 @@ class VenueMovieCalendarTest:
 
         calendar = response.json["calendar"]
         today = date_utils.default_timezone_to_local_datetime(
-            date_utils.get_naive_utc_now(), stock.offer.offererAddress.address.timezone
+            date_utils.get_naive_utc_now(), stock.offer.location.address.timezone
         ).date()
         today_screenings = next(e["screenings"] for e in calendar if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "STOCK_BOOKING_IS_DISABLED"
@@ -1628,7 +1628,7 @@ class VenueMovieCalendarTest:
         stock = offers_factories.EventStockFactory(
             offer__product=product,
             beginningDatetime=date_utils.get_naive_utc_now() + timedelta(hours=1),
-            offer__venue__offererAddress__address=address,
+            offer__venue__location__address=address,
         )
         venue_id = stock.offer.venue.id
         expected_num_queries = 1  # venue
@@ -1666,7 +1666,7 @@ class VenueMovieCalendarTest:
         past_stock = offers_factories.EventStockFactory(
             offer__product=product,
             beginningDatetime=date_utils.get_naive_utc_now() - timedelta(days=1) + timedelta(hours=1),
-            offer__venue__offererAddress__address=address,
+            offer__venue__location__address=address,
         )
 
         future_stock = offers_factories.EventStockFactory(
@@ -1718,7 +1718,7 @@ class VenueMovieCalendarForUserTest:
         stock = offers_factories.EventStockFactory(
             offer__product=product,
             beginningDatetime=tz_naive_beginning_datetime,
-            offer__venue__offererAddress__address=address,
+            offer__venue__location__address=address,
         )
         start = date_utils.get_naive_utc_now().replace(hour=0, minute=0, second=0, microsecond=0)
         end = (start + timedelta(days=1)).replace(hour=12, minute=0, second=0, microsecond=0)
@@ -1814,7 +1814,7 @@ class VenueMovieCalendarForUserTest:
         tz_naive_beginning_datetime = date_utils.get_naive_utc_now() + timedelta(minutes=10)
         stock = offers_factories.EventStockFactory(
             offer__product=product,
-            offer__venue__offererAddress__address=address,
+            offer__venue__location__address=address,
             beginningDatetime=tz_naive_beginning_datetime,
             features=["VO", "SUBTITLE_CCAP", "RELAX", "ATMOS", "3D", "AD_GRETA", "AVANT_PREMIERE"],
         )
@@ -1864,7 +1864,7 @@ class VenueMovieCalendarForUserTest:
 
         calendar = response.json["calendar"]
         today = date_utils.default_timezone_to_local_datetime(
-            date_utils.get_naive_utc_now(), stock.offer.offererAddress.address.timezone
+            date_utils.get_naive_utc_now(), stock.offer.location.address.timezone
         ).date()
         today_screenings = next(e["screenings"] for e in calendar if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "STOCK_IS_SOLD_OUT"
@@ -1895,7 +1895,7 @@ class VenueMovieCalendarForUserTest:
 
         calendar = response.json["calendar"]
         today = date_utils.default_timezone_to_local_datetime(
-            date_utils.get_naive_utc_now(), stock.offer.offererAddress.address.timezone
+            date_utils.get_naive_utc_now(), stock.offer.location.address.timezone
         ).date()
         today_screenings = next(e["screenings"] for e in calendar if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "STOCK_BOOKING_IS_DISABLED"
@@ -1924,7 +1924,7 @@ class VenueMovieCalendarForUserTest:
 
         calendar = response.json["calendar"]
         today = date_utils.default_timezone_to_local_datetime(
-            date_utils.get_naive_utc_now(), stock.offer.offererAddress.address.timezone
+            date_utils.get_naive_utc_now(), stock.offer.location.address.timezone
         ).date()
         today_screenings = next(e["screenings"] for e in calendar if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "USER_CANNOT_BOOK"
@@ -1952,7 +1952,7 @@ class VenueMovieCalendarForUserTest:
 
         calendar = response.json["calendar"]
         today = date_utils.default_timezone_to_local_datetime(
-            date_utils.get_naive_utc_now(), stock.offer.offererAddress.address.timezone
+            date_utils.get_naive_utc_now(), stock.offer.location.address.timezone
         ).date()
         today_screenings = next(e["screenings"] for e in calendar if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "FINISH_SUBSCRIPTION_REQUIRED"
@@ -1998,7 +1998,7 @@ class VenueMovieCalendarForUserTest:
             assert response.status_code == 200
 
         today = date_utils.default_timezone_to_local_datetime(
-            date_utils.get_naive_utc_now(), stock.offer.offererAddress.address.timezone
+            date_utils.get_naive_utc_now(), stock.offer.location.address.timezone
         ).date()
         today_screenings = next(e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "USER_APPLICATION_STILL_PROCESSING"
@@ -2044,7 +2044,7 @@ class VenueMovieCalendarForUserTest:
             assert response.status_code == 200
 
         today = date_utils.default_timezone_to_local_datetime(
-            date_utils.get_naive_utc_now(), stock.offer.offererAddress.address.timezone
+            date_utils.get_naive_utc_now(), stock.offer.location.address.timezone
         ).date()
         today_screenings = next(e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "USER_HAS_APPLICATION_ERROR"
@@ -2073,7 +2073,7 @@ class VenueMovieCalendarForUserTest:
             assert response.status_code == 200
 
         today = date_utils.default_timezone_to_local_datetime(
-            date_utils.get_naive_utc_now(), stock.offer.offererAddress.address.timezone
+            date_utils.get_naive_utc_now(), stock.offer.location.address.timezone
         ).date()
         today_screenings = next(e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "USER_HAS_ALREADY_BOOKED_OFFER"
@@ -2102,7 +2102,7 @@ class VenueMovieCalendarForUserTest:
             assert response.status_code == 200
 
         today = date_utils.default_timezone_to_local_datetime(
-            date_utils.get_naive_utc_now(), stock.offer.offererAddress.address.timezone
+            date_utils.get_naive_utc_now(), stock.offer.location.address.timezone
         ).date()
         today_screenings = next(e["screenings"] for e in response.json["calendar"] if e["date"] == today.isoformat())
         assert today_screenings[0]["dayScreenings"][0]["bookability"] == "USER_HAS_ALREADY_BOOKED_RELATED_OFFER"
@@ -2125,7 +2125,7 @@ class VenueMovieCalendarForUserTest:
         stock = offers_factories.EventStockFactory(
             offer__product=product,
             beginningDatetime=date_utils.get_naive_utc_now() + timedelta(hours=1),
-            offer__venue__offererAddress__address=address,
+            offer__venue__location__address=address,
         )
         venue_id = stock.offer.venue.id
         expected_num_queries = 1  # user

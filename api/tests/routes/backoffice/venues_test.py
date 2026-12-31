@@ -85,16 +85,16 @@ def venues_fixture(criteria) -> list[offerers_models.Venue]:
             activity=offerers_models.Activity.CINEMA,
             venueLabelId=offerers_factories.VenueLabelFactory(label="Cinéma d'art et d'essai").id,
             criteria=criteria[:2],
-            offererAddress__address__postalCode="82000",
-            offererAddress__address__departmentCode="82",
+            location__address__postalCode="82000",
+            location__address__departmentCode="82",
         ),
         offerers_factories.VenueFactory(
             id=43,
             activity=offerers_models.Activity.GAMES_CENTRE,
             venueLabelId=offerers_factories.VenueLabelFactory(label="Scènes conventionnées").id,
             criteria=criteria[2:],
-            offererAddress__address__postalCode="45000",
-            offererAddress__address__departmentCode="45",
+            location__address__postalCode="45000",
+            location__address__departmentCode="45",
         ),
     ]
 
@@ -180,8 +180,8 @@ class ListVenuesTest(GetEndpointHelper):
 
     def test_list_venues_by_regions(self, authenticated_client, venues):
         venue = offerers_factories.VenueFactory(
-            offererAddress__address__postalCode="82000",
-            offererAddress__address__departmentCode="82",
+            location__address__postalCode="82000",
+            location__address__departmentCode="82",
         )
         with assert_num_queries(self.expected_num_queries):
             response = authenticated_client.get(url_for(self.endpoint, regions="Occitanie", order="asc"))
@@ -281,13 +281,13 @@ class ListVenuesTest(GetEndpointHelper):
         not_validated_offerer = offerers_factories.NewOffererFactory()
         venue = offerers_factories.VenueFactory(
             managingOfferer=offerer,
-            offererAddress__address__postalCode="62000",
-            offererAddress__address__departmentCode="62",
+            location__address__postalCode="62000",
+            location__address__departmentCode="62",
         )
         offerers_factories.VenueFactory(
             managingOfferer=not_validated_offerer,
-            offererAddress__address__postalCode="62000",
-            offererAddress__address__departmentCode="62",
+            location__address__postalCode="62000",
+            location__address__departmentCode="62",
         )
 
         with assert_num_queries(self.expected_num_queries):
@@ -355,14 +355,14 @@ class GetVenueTest(GetEndpointHelper):
             contact__website="www.example.com",
             publicName="Le grand Rantanplan 1",
             managingOfferer__allowedOnAdage=False,
-            offererAddress__address__street="1 Boulevard de la Croisette",
-            offererAddress__address__postalCode="06400",
-            offererAddress__address__city="Cannes",
-            offererAddress__address__latitude=43.551407,
-            offererAddress__address__longitude=7.017984,
-            offererAddress__address__inseeCode="06029",
-            offererAddress__address__banId="06029_0880_00001",
-            offererAddress__address__departmentCode="06",
+            location__address__street="1 Boulevard de la Croisette",
+            location__address__postalCode="06400",
+            location__address__city="Cannes",
+            location__address__latitude=43.551407,
+            location__address__longitude=7.017984,
+            location__address__inseeCode="06029",
+            location__address__banId="06029_0880_00001",
+            location__address__departmentCode="06",
             isOpenToPublic=True,
         )
         url = url_for(self.endpoint, venue_id=venue.id)
@@ -378,7 +378,7 @@ class GetVenueTest(GetEndpointHelper):
         assert f"SIRET : {venue.siret}" in response_text
         assert "Région : Provence-Alpes-Côte d'Azur" in response_text
         assert (
-            f"Adresse : {venue.offererAddress.address.street}, {venue.offererAddress.address.postalCode} {venue.offererAddress.address.city} "
+            f"Adresse : {venue.location.address.street}, {venue.location.address.postalCode} {venue.location.address.city} "
             in response_text
         )
         assert f"Email : {venue.bookingEmail} " in response_text
@@ -430,7 +430,7 @@ class GetVenueTest(GetEndpointHelper):
         assert "Numéro de téléphone :" not in response_text
 
     def test_get_venue_with_no_address(self, authenticated_client):
-        venue = offerers_factories.VenueFactory(offererAddress=None)
+        venue = offerers_factories.VenueFactory(location=None)
 
         venue_id = venue.id
         with assert_num_queries(self.expected_num_queries):
@@ -480,7 +480,7 @@ class GetVenueTest(GetEndpointHelper):
         assert f"RIDET : {venue.ridet} " in response_text
         assert "Région : Nouvelle-Calédonie " in response_text
         assert (
-            f"Adresse : {venue.offererAddress.address.street}, {venue.offererAddress.address.postalCode} {venue.offererAddress.address.city} "
+            f"Adresse : {venue.location.address.street}, {venue.location.address.postalCode} {venue.location.address.city} "
             in response_text
         )
         assert f"N° de téléphone : {venue.contact.phone_number} " in response_text
@@ -948,17 +948,17 @@ class UpdateVenueTest(PostEndpointHelper):
             "name": venue.name or "",
             "public_name": venue.publicName or "",
             "siret": venue.siret or "",
-            "city": venue.offererAddress.address.city or "",
-            "postal_code": venue.offererAddress.address.postalCode or "",
-            "insee_code": venue.offererAddress.address.inseeCode or "",
-            "street": venue.offererAddress.address.street or "",
-            "ban_id": venue.offererAddress.address.banId or "",
+            "city": venue.location.address.city or "",
+            "postal_code": venue.location.address.postalCode or "",
+            "insee_code": venue.location.address.inseeCode or "",
+            "street": venue.location.address.street or "",
+            "ban_id": venue.location.address.banId or "",
             "acceslibre_url": venue.external_accessibility_url or "",
             "acceslibre_id": venue.external_accessibility_id or "",
             "booking_email": venue.bookingEmail or "",
             "phone_number": venue.contact.phone_number or "",
-            "longitude": venue.offererAddress.address.longitude,
-            "latitude": venue.offererAddress.address.latitude,
+            "longitude": venue.location.address.longitude,
+            "latitude": venue.location.address.latitude,
             "is_permanent": venue.isPermanent,
             "volunteering_url": venue.volunteeringUrl,
         }
@@ -1025,8 +1025,8 @@ class UpdateVenueTest(PostEndpointHelper):
         assert response.location == url_for("backoffice.venue.get", venue_id=venue.id)
 
         db.session.refresh(venue)
-        offerer_address = db.session.query(offerers_models.OffererAddress).one()  # address updated in the same OA
-        address = offerer_address.address
+        location = db.session.query(offerers_models.Location).one()  # address updated in the same OA
+        address = location.address
 
         assert venue.name == data["name"]
         assert venue.publicName == data["public_name"]
@@ -1041,9 +1041,9 @@ class UpdateVenueTest(PostEndpointHelper):
         assert address.longitude == expected_longitude
         assert address.inseeCode == "75101"
         assert address.isManualEdition is False
-        assert venue.offererAddress == offerer_address
-        assert offerer_address.type == offerers_models.LocationType.VENUE_LOCATION
-        assert offerer_address.venue == venue
+        assert venue.location == location
+        assert location.type == offerers_models.LocationType.VENUE_LOCATION
+        assert location.venue == venue
         assert venue.volunteeringUrl == "https://www.jeveuxaider.gouv.fr/organisations/structure-name"
 
         # should not have been updated or erased
@@ -1057,10 +1057,10 @@ class UpdateVenueTest(PostEndpointHelper):
         update_action = next(action for action in venue.action_history if action.extraData["modified_info"].get("name"))
         update_snapshot = update_action.extraData["modified_info"]
         assert update_snapshot["bookingEmail"]["new_info"] == data["booking_email"]
-        assert update_snapshot["offererAddress.address.street"]["new_info"] == data["street"]
-        assert update_snapshot["offererAddress.address.latitude"]["new_info"] == str(expected_latitude)
-        assert update_snapshot["offererAddress.address.longitude"]["new_info"] == str(expected_longitude)
-        assert update_snapshot["offererAddress.addressId"]["new_info"] == offerer_address.address.id
+        assert update_snapshot["location.address.street"]["new_info"] == data["street"]
+        assert update_snapshot["location.address.latitude"]["new_info"] == str(expected_latitude)
+        assert update_snapshot["location.address.longitude"]["new_info"] == str(expected_longitude)
+        assert update_snapshot["location.addressId"]["new_info"] == location.address.id
         assert update_snapshot["volunteeringUrl"]["new_info"] == venue.volunteeringUrl
 
         # Check the acces libre update action
@@ -1086,7 +1086,7 @@ class UpdateVenueTest(PostEndpointHelper):
         )
         assert acceslibre_snapshot["accessibilityProvider.externalAccessibilityUrl"]["old_info"] is None
 
-    def test_update_venue_location_with_offerer_address_not_manual(self, authenticated_client, offerer):
+    def test_update_venue_location_with_location_not_manual(self, authenticated_client, offerer):
         contact_email = "contact.venue@example.com"
         website = "http://example.com"
         social_medias = {"instagram": "https://instagram.com/update.venue"}
@@ -1125,18 +1125,18 @@ class UpdateVenueTest(PostEndpointHelper):
         assert response.location == url_for("backoffice.venue.get", venue_id=venue.id)
 
         db.session.refresh(venue)
-        offerer_address = db.session.query(offerers_models.OffererAddress).one()
-        assert venue.offererAddress == offerer_address
+        location = db.session.query(offerers_models.Location).one()
+        assert venue.location == location
         assert len(venue.action_history) == 2
         update_action = next(action for action in venue.action_history if action.extraData["modified_info"].get("name"))
         update_snapshot = update_action.extraData["modified_info"]
 
         assert update_snapshot["bookingEmail"]["new_info"] == data["booking_email"]
-        assert update_snapshot["offererAddress.addressId"]["new_info"] == offerer_address.addressId
-        assert update_snapshot["offererAddress.address.street"]["new_info"] == data["street"]
-        assert update_snapshot["offererAddress.address.latitude"]["new_info"] == str(expected_latitude)
-        assert update_snapshot["offererAddress.address.longitude"]["new_info"] == str(expected_longitude)
-        assert "offererAddress.address.city" not in update_snapshot  # not changed
+        assert update_snapshot["location.addressId"]["new_info"] == location.addressId
+        assert update_snapshot["location.address.street"]["new_info"] == data["street"]
+        assert update_snapshot["location.address.latitude"]["new_info"] == str(expected_latitude)
+        assert update_snapshot["location.address.longitude"]["new_info"] == str(expected_longitude)
+        assert "location.address.city" not in update_snapshot  # not changed
 
     @pytest.mark.parametrize(
         "api_adresse_patch_params,expected_insee_code,ban_id",
@@ -1180,7 +1180,7 @@ class UpdateVenueTest(PostEndpointHelper):
             contact__social_medias=social_medias,
             isOpenToPublic=True,
         )
-        oa_id = venue.offererAddress.id
+        old_location_id = venue.location.id
 
         data = {
             "name": "Musée du Rhum",
@@ -1205,11 +1205,11 @@ class UpdateVenueTest(PostEndpointHelper):
         assert response.location == url_for("backoffice.venue.get", venue_id=venue.id)
 
         db.session.refresh(venue)
-        offerer_address = db.session.query(offerers_models.OffererAddress).one()
-        address = offerer_address.address
+        location = db.session.query(offerers_models.Location).one()
+        address = location.address
 
-        assert offerer_address.id == oa_id
-        assert offerer_address.addressId == address.id
+        assert location.id == old_location_id
+        assert location.addressId == address.id
         assert address.inseeCode == expected_insee_code
         assert address.timezone == "America/Guadeloupe"
         assert address.isManualEdition is True
@@ -1235,7 +1235,7 @@ class UpdateVenueTest(PostEndpointHelper):
             contact__email=contact_email,
             contact__website=website,
             contact__social_medias=social_medias,
-            offererAddress__address__banId="97129_hz0hwa_00044",
+            location__address__banId="97129_hz0hwa_00044",
             isOpenToPublic=True,
         )
 
@@ -1263,8 +1263,8 @@ class UpdateVenueTest(PostEndpointHelper):
 
         db.session.refresh(venue)
         address = db.session.query(geography_models.Address).order_by(geography_models.Address.id.desc()).first()
-        offerer_address = db.session.query(offerers_models.OffererAddress).one()
-        assert venue.offererAddress == offerer_address
+        location = db.session.query(offerers_models.Location).one()
+        assert venue.location == location
         assert address.isManualEdition is True
         assert address.banId is None
 
@@ -1288,28 +1288,28 @@ class UpdateVenueTest(PostEndpointHelper):
     ):
         venue = offerers_factories.VenueFactory()
         other_venue = offerers_factories.VenueFactory(
-            offererAddress__address__street="1 Rue Poivre",
-            offererAddress__address__postalCode="97400",
-            offererAddress__address__city="Saint-Denis",
-            offererAddress__address__latitude=-20.88756,
-            offererAddress__address__longitude=55.451442,
-            offererAddress__address__banId="97411_1120_00001",
+            location__address__street="1 Rue Poivre",
+            location__address__postalCode="97400",
+            location__address__city="Saint-Denis",
+            location__address__latitude=-20.88756,
+            location__address__longitude=55.451442,
+            location__address__banId="97411_1120_00001",
         )
 
         data = {
             "name": venue.name,
             "public_name": venue.publicName,
             "siret": venue.siret,
-            "city": other_venue.offererAddress.address.city,
-            "postal_code": other_venue.offererAddress.address.postalCode,
-            "street": other_venue.offererAddress.address.street,
-            "ban_id": other_venue.offererAddress.address.banId,
+            "city": other_venue.location.address.city,
+            "postal_code": other_venue.location.address.postalCode,
+            "street": other_venue.location.address.street,
+            "ban_id": other_venue.location.address.banId,
             "is_manual_address": "on",
             "booking_email": venue.bookingEmail,
             "phone_number": venue.contact.phone_number,
             "is_permanent": venue.isPermanent,
-            "latitude": other_venue.offererAddress.address.latitude,
-            "longitude": other_venue.offererAddress.address.longitude,
+            "latitude": other_venue.location.address.latitude,
+            "longitude": other_venue.location.address.longitude,
             "acceslibre_url": "",
         }
 
@@ -1318,16 +1318,16 @@ class UpdateVenueTest(PostEndpointHelper):
 
         db.session.refresh(venue)
 
-        assert venue.offererAddress != other_venue.offererAddress
-        assert venue.offererAddress.addressId != other_venue.offererAddress.addressId
-        address = venue.offererAddress.address
+        assert venue.location != other_venue.location
+        assert venue.location.addressId != other_venue.location.addressId
+        address = venue.location.address
         assert address.isManualEdition is True
-        assert address.street == other_venue.offererAddress.address.street
-        assert address.city == other_venue.offererAddress.address.city
+        assert address.street == other_venue.location.address.street
+        assert address.city == other_venue.location.address.city
         assert address.banId is None
 
         update_snapshot = venue.action_history[0].extraData["modified_info"]
-        assert not update_snapshot.get("offererAddress.address.banId")
+        assert not update_snapshot.get("location.address.banId")
 
     @patch(
         "pcapi.connectors.api_adresse.get_municipality_centroid",
@@ -1348,16 +1348,16 @@ class UpdateVenueTest(PostEndpointHelper):
         self, mock_get_municipality_centroid, authenticated_client
     ):
         venue = offerers_factories.VenueFactory(
-            offererAddress__address__street="1 Rue Poivre",
-            offererAddress__address__postalCode="97400",
-            offererAddress__address__city="Saint-Denis",
-            offererAddress__address__latitude=-20.88756,
-            offererAddress__address__longitude=55.451442,
-            offererAddress__address__banId="97411_1120_00001",
+            location__address__street="1 Rue Poivre",
+            location__address__postalCode="97400",
+            location__address__city="Saint-Denis",
+            location__address__latitude=-20.88756,
+            location__address__longitude=55.451442,
+            location__address__banId="97411_1120_00001",
         )
-        original_offerer_address_id = venue.offererAddress.id
-        original_address_id = venue.offererAddress.addressId
-        original_street = venue.offererAddress.address.street
+        original_location_id = venue.location.id
+        original_address_id = venue.location.addressId
+        original_street = venue.location.address.street
 
         data = self._get_current_data(venue)
         data["is_manual_address"] = "on"
@@ -1368,10 +1368,10 @@ class UpdateVenueTest(PostEndpointHelper):
 
         db.session.refresh(venue)
 
-        assert venue.offererAddress.id == original_offerer_address_id
-        assert venue.offererAddress.addressId == original_address_id
-        assert venue.offererAddress.address.isManualEdition is False
-        assert venue.offererAddress.address.street == original_street
+        assert venue.location.id == original_location_id
+        assert venue.location.addressId == original_address_id
+        assert venue.location.address.isManualEdition is False
+        assert venue.location.address.street == original_street
 
     @patch(
         "pcapi.connectors.api_adresse.get_municipality_centroid",
@@ -1392,32 +1392,32 @@ class UpdateVenueTest(PostEndpointHelper):
         self, mock_get_municipality_centroid, authenticated_client
     ):
         venue = offerers_factories.VenueFactory()
-        offerer_address_id = venue.offererAddress.id
+        location_id = venue.location.id
         other_venue = offerers_factories.VenueFactory(
-            offererAddress__address__street="1 Rue Poivre",
-            offererAddress__address__postalCode="97400",
-            offererAddress__address__city="Saint-Denis",
-            offererAddress__address__latitude=-20.88756,
-            offererAddress__address__longitude=55.451442,
-            offererAddress__address__banId=None,
-            offererAddress__address__isManualEdition=True,
-            offererAddress__address__inseeCode="97411",
+            location__address__street="1 Rue Poivre",
+            location__address__postalCode="97400",
+            location__address__city="Saint-Denis",
+            location__address__latitude=-20.88756,
+            location__address__longitude=55.451442,
+            location__address__banId=None,
+            location__address__isManualEdition=True,
+            location__address__inseeCode="97411",
         )
 
         data = {
             "name": venue.name,
             "public_name": venue.publicName,
             "siret": venue.siret,
-            "city": other_venue.offererAddress.address.city,
-            "postal_code": other_venue.offererAddress.address.postalCode,
-            "street": other_venue.offererAddress.address.street,
-            "ban_id": venue.offererAddress.address.banId,
+            "city": other_venue.location.address.city,
+            "postal_code": other_venue.location.address.postalCode,
+            "street": other_venue.location.address.street,
+            "ban_id": venue.location.address.banId,
             "is_manual_address": "on",
             "booking_email": venue.bookingEmail,
             "phone_number": venue.contact.phone_number,
             "is_permanent": venue.isPermanent,
-            "latitude": other_venue.offererAddress.address.latitude,
-            "longitude": other_venue.offererAddress.address.longitude,
+            "latitude": other_venue.location.address.latitude,
+            "longitude": other_venue.location.address.longitude,
             "acceslibre_url": "",
         }
 
@@ -1426,11 +1426,11 @@ class UpdateVenueTest(PostEndpointHelper):
 
         db.session.refresh(venue)
 
-        assert venue.offererAddress.id == offerer_address_id
-        assert venue.offererAddress.addressId == other_venue.offererAddress.addressId
-        address = venue.offererAddress.address
+        assert venue.location.id == location_id
+        assert venue.location.addressId == other_venue.location.addressId
+        address = venue.location.address
         assert address.isManualEdition is True
-        assert address.banId == other_venue.offererAddress.address.banId
+        assert address.banId == other_venue.location.address.banId
 
     @patch(
         "pcapi.connectors.api_adresse.get_municipality_centroid",
@@ -1451,32 +1451,32 @@ class UpdateVenueTest(PostEndpointHelper):
         self, mock_get_municipality_centroid, authenticated_client
     ):
         venue = offerers_factories.VenueFactory()
-        offerer_address_id = venue.offererAddress.id
+        location_id = venue.location.id
         other_venue = offerers_factories.VenueFactory(
-            offererAddress__address__street="1 Rue Poivre",
-            offererAddress__address__postalCode="97400",
-            offererAddress__address__city="Saint-Denis",
-            offererAddress__address__latitude=-20.88756,
-            offererAddress__address__longitude=55.451442,
-            offererAddress__address__banId=None,
-            offererAddress__address__isManualEdition=True,
-            offererAddress__address__inseeCode="97411",
+            location__address__street="1 Rue Poivre",
+            location__address__postalCode="97400",
+            location__address__city="Saint-Denis",
+            location__address__latitude=-20.88756,
+            location__address__longitude=55.451442,
+            location__address__banId=None,
+            location__address__isManualEdition=True,
+            location__address__inseeCode="97411",
         )
 
         data = {
             "name": venue.name,
             "public_name": venue.publicName,
             "siret": venue.siret,
-            "city": other_venue.offererAddress.address.city,
-            "postal_code": other_venue.offererAddress.address.postalCode,
-            "street": other_venue.offererAddress.address.street,
+            "city": other_venue.location.address.city,
+            "postal_code": other_venue.location.address.postalCode,
+            "street": other_venue.location.address.street,
             "banId": "",
             "is_manual_address": "on",
             "booking_email": venue.bookingEmail,
             "phone_number": venue.contact.phone_number,
             "is_permanent": venue.isPermanent,
-            "latitude": other_venue.offererAddress.address.latitude,
-            "longitude": other_venue.offererAddress.address.longitude,
+            "latitude": other_venue.location.address.latitude,
+            "longitude": other_venue.location.address.longitude,
             "acceslibre_url": "",
         }
 
@@ -1485,10 +1485,10 @@ class UpdateVenueTest(PostEndpointHelper):
 
         db.session.refresh(venue)
 
-        assert venue.offererAddress.id == offerer_address_id
-        assert venue.offererAddress.addressId == other_venue.offererAddress.addressId
-        assert venue.offererAddress.address.isManualEdition is True
-        assert venue.offererAddress.address.banId is None
+        assert venue.location.id == location_id
+        assert venue.location.addressId == other_venue.location.addressId
+        assert venue.location.address.isManualEdition is True
+        assert venue.location.address.banId is None
 
     @patch(
         "pcapi.connectors.api_adresse.get_municipality_centroid",
@@ -1509,24 +1509,24 @@ class UpdateVenueTest(PostEndpointHelper):
         self, mock_get_municipality_centroid, authenticated_client
     ):
         venue = offerers_factories.VenueFactory()
-        offerer_address_id = venue.offererAddress.id
+        location_id = venue.location.id
         other_venue = offerers_factories.VenueFactory(
-            offererAddress__address__street="1 Rue Poivre",
-            offererAddress__address__postalCode="97400",
-            offererAddress__address__city="Saint-Denis",
-            offererAddress__address__latitude=-20.88756,
-            offererAddress__address__longitude=55.451442,
-            offererAddress__address__banId="97411_1120_00001",
+            location__address__street="1 Rue Poivre",
+            location__address__postalCode="97400",
+            location__address__city="Saint-Denis",
+            location__address__latitude=-20.88756,
+            location__address__longitude=55.451442,
+            location__address__banId="97411_1120_00001",
         )
 
         data = {
             "name": venue.name,
             "public_name": venue.publicName,
             "siret": venue.siret,
-            "city": other_venue.offererAddress.address.city,
-            "postal_code": other_venue.offererAddress.address.postalCode,
-            "street": other_venue.offererAddress.address.street,
-            "ban_id": other_venue.offererAddress.address.banId,
+            "city": other_venue.location.address.city,
+            "postal_code": other_venue.location.address.postalCode,
+            "street": other_venue.location.address.street,
+            "ban_id": other_venue.location.address.banId,
             "is_manual_address": "on",
             "booking_email": venue.bookingEmail,
             "phone_number": venue.contact.phone_number,
@@ -1541,17 +1541,17 @@ class UpdateVenueTest(PostEndpointHelper):
 
         db.session.refresh(venue)
 
-        assert venue.offererAddress.id == offerer_address_id  # venue location never changes
+        assert venue.location.id == location_id  # venue location never changes
         # same street and Insee code but different GPS position: new row because of manual edition
-        assert venue.offererAddress.addressId != other_venue.offererAddress.addressId
-        address = venue.offererAddress.address
+        assert venue.location.addressId != other_venue.location.addressId
+        address = venue.location.address
         assert address.latitude == Decimal("-20.88754")
         assert address.longitude == Decimal("55.45101")
         assert address.isManualEdition is True
         assert address.banId is None
 
     def test_update_venue_set_address_when_missing(self, authenticated_client):
-        venue = offerers_factories.VenueFactory(contact=None, offererAddress=None)
+        venue = offerers_factories.VenueFactory(contact=None, location=None)
 
         data = {
             "name": venue.name,
@@ -1575,22 +1575,22 @@ class UpdateVenueTest(PostEndpointHelper):
         assert response.status_code == 200
 
         db.session.refresh(venue)
-        offerer_address = db.session.query(offerers_models.OffererAddress).one()
-        assert venue.offererAddress == offerer_address
+        location = db.session.query(offerers_models.Location).one()
+        assert venue.location == location
         assert len(venue.action_history) == 1
         action = venue.action_history[0]
         assert action.actionType == history_constants.ActionType.INFO_MODIFIED
         assert action.venue == venue
         assert action.extraData["modified_info"] == {
-            "offererAddress.address.banId": {"new_info": "50353_0080_00055", "old_info": None},
-            "offererAddress.address.city": {"new_info": "Le Mont-Saint-Michel", "old_info": None},
-            "offererAddress.address.inseeCode": {"new_info": "50353", "old_info": None},
-            "offererAddress.address.isManualEdition": {"new_info": False, "old_info": None},
-            "offererAddress.address.latitude": {"new_info": "48.63645", "old_info": None},
-            "offererAddress.address.longitude": {"new_info": "-1.51084", "old_info": None},
-            "offererAddress.address.postalCode": {"new_info": "50170", "old_info": None},
-            "offererAddress.address.street": {"new_info": "55 Chemin des Remparts", "old_info": None},
-            "offererAddress.addressId": {"new_info": offerer_address.addressId, "old_info": None},
+            "location.address.banId": {"new_info": "50353_0080_00055", "old_info": None},
+            "location.address.city": {"new_info": "Le Mont-Saint-Michel", "old_info": None},
+            "location.address.inseeCode": {"new_info": "50353", "old_info": None},
+            "location.address.isManualEdition": {"new_info": False, "old_info": None},
+            "location.address.latitude": {"new_info": "48.63645", "old_info": None},
+            "location.address.longitude": {"new_info": "-1.51084", "old_info": None},
+            "location.address.postalCode": {"new_info": "50170", "old_info": None},
+            "location.address.street": {"new_info": "55 Chemin des Remparts", "old_info": None},
+            "location.addressId": {"new_info": location.addressId, "old_info": None},
         }
 
     def test_update_venue_contact_only(self, authenticated_client, offerer):
@@ -1969,9 +1969,9 @@ class UpdateVenueTest(PostEndpointHelper):
 
         assert response.status_code == 400
         assert "Les données envoyées comportent des erreurs." in html_parser.extract_alert(response.data)
-        assert venue.offererAddress.address.street
-        assert venue.offererAddress.address.postalCode
-        assert venue.offererAddress.address.city
+        assert venue.location.address.street
+        assert venue.location.address.postalCode
+        assert venue.location.address.city
 
     def test_update_venue_siret_disabled(self, client, roles_with_permissions, offerer):
         bo_user = users_factories.AdminFactory()
@@ -2003,20 +2003,20 @@ class UpdateVenueTest(PostEndpointHelper):
 
         db.session.refresh(venue)
 
-        assert venue.offererAddress.address.street == data["street"]
-        assert venue.offererAddress.address.banId == data["ban_id"]
+        assert venue.location.address.street == data["street"]
+        assert venue.location.address.banId == data["ban_id"]
         assert set(venue.action_history[0].extraData["modified_info"].keys()) == {
-            "offererAddress.address.banId",
-            "offererAddress.addressId",
+            "location.address.banId",
+            "location.addressId",
         }
-        assert venue.action_history[0].extraData["modified_info"]["offererAddress.address.banId"] == {
+        assert venue.action_history[0].extraData["modified_info"]["location.address.banId"] == {
             "new_info": "15152_0024_00003",
             "old_info": "75102_7560_00001",
         }
 
     def test_update_venue_latitude_longitude_precision(self, authenticated_client):
         venue = offerers_factories.VenueFactory(
-            offererAddress__address__latitude=48.87004, offererAddress__address__longitude=2.37850
+            location__address__latitude=48.87004, location__address__longitude=2.37850
         )
 
         data = self._get_current_data(venue)
@@ -2029,8 +2029,8 @@ class UpdateVenueTest(PostEndpointHelper):
 
         db.session.refresh(venue)
 
-        assert venue.offererAddress.address.latitude == Decimal("48.87004")
-        assert venue.offererAddress.address.longitude == Decimal("2.37850")
+        assert venue.location.address.latitude == Decimal("48.87004")
+        assert venue.location.address.longitude == Decimal("2.37850")
         assert len(venue.action_history) == 0
 
     def test_update_venue_latitude_longitude_not_changed(self, authenticated_client):
@@ -2046,11 +2046,11 @@ class UpdateVenueTest(PostEndpointHelper):
         db.session.refresh(venue)
         assert len(venue.action_history) == 1
         update_snapshot = venue.action_history[0].extraData["modified_info"]
-        assert update_snapshot["offererAddress.address.city"]["new_info"] == "Rome"
-        assert venue.offererAddress.address.longitude == data["longitude"]
-        assert venue.offererAddress.address.latitude == data["latitude"]
-        assert "offererAddress.address.longitude" not in update_snapshot
-        assert "offererAddress.address.latitude" not in update_snapshot
+        assert update_snapshot["location.address.city"]["new_info"] == "Rome"
+        assert venue.location.address.longitude == data["longitude"]
+        assert venue.location.address.latitude == data["latitude"]
+        assert "location.address.longitude" not in update_snapshot
+        assert "location.address.latitude" not in update_snapshot
 
     def test_update_venue_accessibility_provider_with_url(self, authenticated_client):
         venue = offerers_factories.VenueFactory(venueTypeCode=offerers_models.VenueTypeCode.LIBRARY)
@@ -3839,7 +3839,7 @@ class GetOfferLocationsTest(GetEndpointHelper):
 
     def test_get_offer_locations(self, authenticated_client, offerer):
         venue = offerers_factories.VenueFactory(
-            managingOfferer=offerer, offererAddress__address__street="12 Bd Poissonnière"
+            managingOfferer=offerer, location__address__street="12 Bd Poissonnière"
         )
         offerers_factories.OfferLocationFactory(
             venue=venue, label="Première adresse", address__street="3 Bd Poissonnière"

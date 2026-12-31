@@ -22,11 +22,11 @@ def generate_venue() -> tuple[dict, int]:
         timezone=form.timezone.data,
     )
 
-    offerer_address = venue.offererAddress
+    location = venue.location
 
     return {
         "id": venue.id,
         "name": venue.name,
         "activity": venue.activity.name,
-        "timezone": offerer_address.address.timezone,
+        "timezone": location.address.timezone,
     }, 200

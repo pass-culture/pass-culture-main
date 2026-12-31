@@ -174,8 +174,8 @@ class BookEventTicketTest:
                 "user_first_name": "Jean",
                 "user_last_name": "Passedemeyeur",
                 "user_phone": user.phoneNumber,
-                "venue_address": offer.venue.offererAddress.address.street,
-                "venue_department_code": offer.venue.offererAddress.address.departmentCode,
+                "venue_address": offer.venue.location.address.street,
+                "venue_department_code": offer.venue.location.address.departmentCode,
                 "venue_id": offer.venue.id,
                 "venue_name": offer.venue.name,
             }
@@ -322,8 +322,8 @@ class BookEventTicketTest:
                 "user_first_name": "Jean",
                 "user_last_name": "Passedemeyeur",
                 "user_phone": user.phoneNumber,
-                "venue_address": offer.venue.offererAddress.address.street,
-                "venue_department_code": offer.venue.offererAddress.address.departmentCode,
+                "venue_address": offer.venue.location.address.street,
+                "venue_department_code": offer.venue.location.address.departmentCode,
                 "venue_id": offer.venue.id,
                 "venue_name": offer.venue.name,
             }
@@ -443,13 +443,13 @@ class BookEventTicketTest:
         )
 
         # one with address
-        offerer_address = offerers_factories.OfferLocationFactory()
+        location = offerers_factories.OfferLocationFactory()
         offer_with_address = offers_factories.EventOfferFactory(
             withdrawalType=offers_models.WithdrawalTypeEnum.IN_APP,
             lastProviderId=provider.id,
             idAtProvider="autre_magnifik_id",
             name="Lecture de la Magnifique",
-            offererAddress=offerer_address,
+            location=location,
         )
         stock_of_the_offer_with_address = offers_factories.EventStockFactory(
             offer=offer_with_address, idAtProviders="autre_stock_id"
@@ -472,11 +472,11 @@ class BookEventTicketTest:
             user,
         )
         external_call_body = json.loads(requests_post.call_args_list[0].kwargs["json"])
-        assert external_call_body["venue_address"] == offer_without_address.venue.offererAddress.address.street
+        assert external_call_body["venue_address"] == offer_without_address.venue.location.address.street
         assert external_call_body["venue_name"] == offer_without_address.venue.name
         assert (
             external_call_body["venue_department_code"]
-            == offer_without_address.venue.offererAddress.address.departmentCode
+            == offer_without_address.venue.location.address.departmentCode
         )
 
         book_event_ticket(
@@ -486,9 +486,9 @@ class BookEventTicketTest:
         )
         external_call_body = json.loads(requests_post.call_args_list[1].kwargs["json"])
 
-        assert external_call_body["venue_address"] == offerer_address.address.street
-        assert external_call_body["venue_name"] == offerer_address.label
-        assert external_call_body["venue_department_code"] == offerer_address.address.departmentCode
+        assert external_call_body["venue_address"] == location.address.street
+        assert external_call_body["venue_name"] == location.label
+        assert external_call_body["venue_department_code"] == location.address.departmentCode
 
 
 @pytest.mark.usefixtures("db_session")
@@ -700,8 +700,8 @@ class SendBookingNotificationToExternalServiceTest:
         assert payload["user_first_name"] == "Jean"
         assert payload["user_last_name"] == "Potte"
         assert payload["user_phone"] == user.phoneNumber
-        assert payload["venue_address"] == venue.offererAddress.address.street
-        assert payload["venue_department_code"] == venue.offererAddress.address.departmentCode
+        assert payload["venue_address"] == venue.location.address.street
+        assert payload["venue_department_code"] == venue.location.address.departmentCode
         assert payload["venue_id"] == venue.id
         assert payload["venue_name"] == venue.name
         assert payload["action"] == providers_tasks.BookingAction.BOOK

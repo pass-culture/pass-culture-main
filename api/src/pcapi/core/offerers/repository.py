@@ -128,8 +128,8 @@ def find_offerer_by_id_with_venues_addresses(offerer_id: int) -> models.Offerer 
         .filter_by(id=offerer_id)
         .options(
             sa_orm.joinedload(models.Offerer.managedVenues)
-            .joinedload(models.Venue.offererAddress)
-            .joinedload(models.OffererAddress.address)
+            .joinedload(models.Venue.location)
+            .joinedload(models.Location.address)
         )
         .one_or_none()
     )
@@ -180,9 +180,9 @@ def get_active_venue_page_data(venue_id: int) -> models.Venue | None:
                 )
             )
             .options(
-                sa_orm.joinedload(models.Venue.offererAddress)
+                sa_orm.joinedload(models.Venue.location)
                 .load_only()
-                .joinedload(models.OffererAddress.address)
+                .joinedload(models.Location.address)
                 .load_only(
                     geography_models.Address.city,
                     geography_models.Address.latitude,
@@ -220,7 +220,7 @@ def find_venue_by_id_with_address(venue_id: int) -> models.Venue | None:
         .options(
             sa_orm.joinedload(models.Venue.venueLabel),
             sa_orm.joinedload(models.Venue.managingOfferer),
-            sa_orm.joinedload(models.Venue.offererAddress).joinedload(models.OffererAddress.address),
+            sa_orm.joinedload(models.Venue.location).joinedload(models.Location.address),
         )
         .one_or_none()
     )
@@ -249,7 +249,7 @@ def find_relative_venue_by_id(venue_id: int) -> list[models.Venue]:
     query = query.options(sa_orm.joinedload(models.Venue.contact))
     query = query.options(sa_orm.joinedload(models.Venue.venueLabel))
     query = query.options(sa_orm.joinedload(models.Venue.managingOfferer))
-    query = query.options(sa_orm.joinedload(models.Venue.offererAddress).joinedload(models.OffererAddress.address))
+    query = query.options(sa_orm.joinedload(models.Venue.location).joinedload(models.Location.address))
     # group venues by offerer
     query = query.order_by(models.Venue.managingOffererId, models.Venue.name)
     return query.all()
@@ -263,7 +263,7 @@ def find_venue_by_siret_with_address(siret: str) -> models.Venue | None:
     return (
         db.session.query(models.Venue)
         .filter_by(siret=siret)
-        .options(sa_orm.joinedload(models.Venue.offererAddress).joinedload(models.OffererAddress.address))
+        .options(sa_orm.joinedload(models.Venue.location).joinedload(models.Location.address))
         .one_or_none()
     )
 
@@ -458,7 +458,7 @@ def get_venues_by_ids(ids: typing.Collection[int]) -> sa_orm.Query[models.Venue]
         .filter(models.Venue.id.in_(ids))
         .options(
             sa_orm.joinedload(models.Venue.googlePlacesInfo),
-            sa_orm.joinedload(models.Venue.offererAddress).joinedload(models.OffererAddress.address),
+            sa_orm.joinedload(models.Venue.location).joinedload(models.Location.address),
         )
     )
 
@@ -1029,45 +1029,45 @@ def get_number_of_pending_collective_offers_for_venue(venue_id: int) -> int:
 
 OFFER_MODEL_BY_OPTION: typing.Final[
     dict[
-        schemas.GetOffererAddressesWithOffersOption,
+        schemas.GetLocationsWithOffersOption,
         type[offers_models.Offer | educational_models.CollectiveOffer | educational_models.CollectiveOfferTemplate],
     ]
 ] = {
-    schemas.GetOffererAddressesWithOffersOption.INDIVIDUAL_OFFERS_ONLY: offers_models.Offer,
-    schemas.GetOffererAddressesWithOffersOption.COLLECTIVE_OFFERS_ONLY: educational_models.CollectiveOffer,
-    schemas.GetOffererAddressesWithOffersOption.COLLECTIVE_OFFER_TEMPLATES_ONLY: educational_models.CollectiveOfferTemplate,
+    schemas.GetLocationsWithOffersOption.INDIVIDUAL_OFFERS_ONLY: offers_models.Offer,
+    schemas.GetLocationsWithOffersOption.COLLECTIVE_OFFERS_ONLY: educational_models.CollectiveOffer,
+    schemas.GetLocationsWithOffersOption.COLLECTIVE_OFFER_TEMPLATES_ONLY: educational_models.CollectiveOfferTemplate,
 }
 
 
-def get_offerer_addresses(
-    offerer_id: int, with_offers_option: schemas.GetOffererAddressesWithOffersOption | None
+def get_locations(
+    offerer_id: int, with_offers_option: schemas.GetLocationsWithOffersOption | None
 ) -> sa_orm.Query:
-    """When with_offers_option is provided, fetch only OffererAddress objects that are related to offers of the given type"""
+    """When with_offers_option is provided, fetch only Location objects that are related to offers of the given type"""
 
     query = (
         db.session.query(
-            models.OffererAddress.id,
+            models.Location.id,
             geography_models.Address.id.label("addressId"),
-            models.OffererAddress.label,
+            models.Location.label,
             geography_models.Address.street,
             geography_models.Address.postalCode,
             geography_models.Address.city,
             geography_models.Address.departmentCode,
         )
         .filter(models.Venue.managingOffererId == offerer_id)
-        .filter(offerers_models.OffererAddress.type == offerers_models.LocationType.OFFER_LOCATION)
-        .join(geography_models.Address, models.OffererAddress.addressId == geography_models.Address.id)
-        .join(models.Venue, models.Venue.id == models.OffererAddress.venueId)
+        .filter(offerers_models.Location.type == offerers_models.LocationType.OFFER_LOCATION)
+        .join(geography_models.Address, models.Location.addressId == geography_models.Address.id)
+        .join(models.Venue, models.Venue.id == models.Location.venueId)
     )
 
     if with_offers_option is not None:
         offer_model = OFFER_MODEL_BY_OPTION[with_offers_option]
         subquery = db.session.query(
-            sa.select(offer_model.id, offer_model.offererAddressId).select_from(offer_model).subquery()
+            sa.select(offer_model.id, offer_model.locationId).select_from(offer_model).subquery()
         )
-        query = query.where(subquery.filter(offer_model.offererAddressId == models.OffererAddress.id).exists())
+        query = query.where(subquery.filter(offer_model.locationId == models.Location.id).exists())
 
-    query = query.order_by(models.OffererAddress.label)
+    query = query.order_by(models.Location.label)
     return query
 
 
@@ -1077,9 +1077,9 @@ def get_venue_addresses(
 ) -> sa_orm.Query:
     query = (
         db.session.query(
-            models.OffererAddress.id,
+            models.Location.id,
             geography_models.Address.id.label("addressId"),
-            models.OffererAddress.label,
+            models.Location.label,
             models.Venue.publicName,
             models.Venue.id.label("venueId"),
             geography_models.Address.street,
@@ -1087,18 +1087,18 @@ def get_venue_addresses(
             geography_models.Address.city,
             geography_models.Address.departmentCode,
         )
-        .join(models.OffererAddress.address)
-        .join(models.OffererAddress.venue)
+        .join(models.Location.address)
+        .join(models.Location.venue)
         .filter(
-            models.OffererAddress.venueId == venue_id,
-            models.OffererAddress.type == offerers_models.LocationType.OFFER_LOCATION,
+            models.Location.venueId == venue_id,
+            models.Location.type == offerers_models.LocationType.OFFER_LOCATION,
         )
     )
 
-    subquery = db.session.query(sa.select(model.id, model.offererAddressId).select_from(model).subquery())
-    query = query.where(subquery.filter(model.offererAddressId == models.OffererAddress.id).exists())
+    subquery = db.session.query(sa.select(model.id, model.locationId).select_from(model).subquery())
+    query = query.where(subquery.filter(model.locationId == models.Location.id).exists())
 
-    query = query.order_by(models.OffererAddress.label)
+    query = query.order_by(models.Location.label)
     return query
 
 
@@ -1175,8 +1175,8 @@ def get_pro_user_timezones(user_id: int) -> set[str]:
     query = (
         db.session.query(geography_models.Address)
         .with_entities(geography_models.Address.timezone)
-        .join(offerers_models.OffererAddress, offerers_models.OffererAddress.addressId == geography_models.Address.id)
-        .join(offerers_models.Venue, offerers_models.OffererAddress.venueId == offerers_models.Venue.id)
+        .join(offerers_models.Location, offerers_models.Location.addressId == geography_models.Address.id)
+        .join(offerers_models.Venue, offerers_models.Location.venueId == offerers_models.Venue.id)
         .join(
             offerers_models.UserOfferer,
             offerers_models.UserOfferer.offererId == offerers_models.Venue.managingOffererId,
@@ -1188,12 +1188,12 @@ def get_pro_user_timezones(user_id: int) -> set[str]:
     return {row[0] for row in query}
 
 
-def get_offerer_address_timezone(offerer_address_id: int) -> str:
+def get_location_timezone(location_id: int) -> str:
     return (
         db.session.query(geography_models.Address)
         .with_entities(geography_models.Address.timezone)
-        .join(offerers_models.OffererAddress, offerers_models.OffererAddress.addressId == geography_models.Address.id)
-        .filter(offerers_models.OffererAddress.id == offerer_address_id)
+        .join(offerers_models.Location, offerers_models.Location.addressId == geography_models.Address.id)
+        .filter(offerers_models.Location.id == location_id)
         .scalar()
     )
 
@@ -1213,15 +1213,15 @@ def get_offer_timezone(offer_id: int) -> str:
         str: The timezone associated with the offer.
     """
     VenueAddress = sa_orm.aliased(geography_models.Address)
-    VenueOffererAddress = sa_orm.aliased(offerers_models.OffererAddress)
+    VenueLocation = sa_orm.aliased(offerers_models.Location)
     return (
         db.session.query(offers_models.Offer)
         .with_entities(sa.func.coalesce(geography_models.Address.timezone, VenueAddress.timezone))
         .join(offers_models.Offer.venue)
-        .outerjoin(offers_models.Offer.offererAddress)
-        .outerjoin(offerers_models.OffererAddress.address)
-        .join(VenueOffererAddress, offerers_models.Venue.offererAddress)
-        .join(VenueAddress, VenueOffererAddress.address)
+        .outerjoin(offers_models.Offer.location)
+        .outerjoin(offerers_models.Location.address)
+        .join(VenueLocation, offerers_models.Venue.location)
+        .join(VenueAddress, VenueLocation.address)
         .filter(offers_models.Offer.id == offer_id)
         .scalar()
     )
@@ -1233,7 +1233,7 @@ def convert_date_period_to_datetime_period_for_timezones(
     pro_user_id: int,
     *,
     offer_id: int | None = None,
-    offerer_address_id: int | None = None,
+    location_id: int | None = None,
 ) -> dict[str, tuple[datetime.datetime, datetime.datetime]]: ...
 @typing.overload
 def convert_date_period_to_datetime_period_for_timezones(
@@ -1241,7 +1241,7 @@ def convert_date_period_to_datetime_period_for_timezones(
     pro_user_id: int,
     *,
     offer_id: int | None = None,
-    offerer_address_id: int | None = None,
+    location_id: int | None = None,
 ) -> dict[str, tuple[None, datetime.datetime]]: ...
 @typing.overload
 def convert_date_period_to_datetime_period_for_timezones(
@@ -1249,7 +1249,7 @@ def convert_date_period_to_datetime_period_for_timezones(
     pro_user_id: int,
     *,
     offer_id: int | None = None,
-    offerer_address_id: int | None = None,
+    location_id: int | None = None,
 ) -> dict[str, tuple[datetime.datetime, None]]: ...
 
 
@@ -1258,13 +1258,13 @@ def convert_date_period_to_datetime_period_for_timezones(
     pro_user_id: int,
     *,
     offer_id: int | None = None,
-    offerer_address_id: int | None = None,
+    location_id: int | None = None,
 ) -> dict[str, tuple[typing.Any, typing.Any]]:
     """
     Convert a date period to a UTC datetime period based on relevant timezones.
 
     The function determines the timezone(s) to use for the conversion based on the input parameters:
-    1. If `offerer_address_id` is provided, fetch the timezone of the corresponding address.
+    1. If `location_id` is provided, fetch the timezone of the corresponding address.
     2. If `offer_id` is provided, fetch the timezone of the corresponding offer.
     3. Otherwise, fetch all the timezones linked to the `pro_user`.
 
@@ -1273,8 +1273,8 @@ def convert_date_period_to_datetime_period_for_timezones(
         - Keys are the timezones.
         - Values are the corresponding UTC datetime ranges for the `period`.
     """
-    if offerer_address_id:
-        timezone = get_offerer_address_timezone(offerer_address_id)
+    if location_id:
+        timezone = get_location_timezone(location_id)
         return {timezone: date_utils.convert_date_period_to_utc_datetime_period(period, timezone)}
 
     if offer_id:
@@ -1356,7 +1356,7 @@ def get_open_to_public_venues_by_ids(
     if with_accessibility_provider:
         stmt = stmt.join(offerers_models.Venue.accessibilityProvider).options(
             sa_orm.contains_eager(offerers_models.Venue.accessibilityProvider),
-            sa_orm.joinedload(offerers_models.Venue.offererAddress).joinedload(offerers_models.OffererAddress.address),
+            sa_orm.joinedload(offerers_models.Venue.location).joinedload(offerers_models.Location.address),
         )
     else:
         stmt = stmt.options(
@@ -1366,7 +1366,7 @@ def get_open_to_public_venues_by_ids(
                 offerers_models.Venue.siret,
                 offerers_models.Venue.isOpenToPublic,
             ),
-            sa_orm.joinedload(offerers_models.Venue.offererAddress).joinedload(offerers_models.OffererAddress.address),
+            sa_orm.joinedload(offerers_models.Venue.location).joinedload(offerers_models.Location.address),
         )
 
     stmt = stmt.order_by(offerers_models.Venue.id.asc())
@@ -1393,8 +1393,8 @@ def get_venues_by_offerer_status(user_id: int) -> tuple[list[models.Venue], list
         .options(
             sa_orm.joinedload(models.UserOfferer.offerer)
             .selectinload(models.Offerer.managedVenues)
-            .joinedload(models.Venue.offererAddress)
-            .joinedload(models.OffererAddress.address)
+            .joinedload(models.Venue.location)
+            .joinedload(models.Location.address)
         )
     )
 

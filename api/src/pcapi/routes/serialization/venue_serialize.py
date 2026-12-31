@@ -222,7 +222,7 @@ class GetVenueResponseModel(HttpBodyModel):
             adageInscriptionDate=venue.adageInscriptionDate,
             hasOffers=venue.hasOffers,
             location=address_serialize.LocationResponseModelV2.build(
-                offerer_address=venue.offererAddress,
+                location=venue.location,
                 label=venue.publicName,
                 is_venue_location=True,
             ),
@@ -344,7 +344,7 @@ class VenueListItemResponseModel(HttpBodyModel):
     @classmethod
     def _build_address(cls, venue: offerers_models.Venue) -> address_serialize.LocationResponseModelV2:
         return address_serialize.LocationResponseModelV2.build(
-            offerer_address=venue.offererAddress,
+            location=venue.location,
             label=venue.publicName,
             is_venue_location=True,
         )

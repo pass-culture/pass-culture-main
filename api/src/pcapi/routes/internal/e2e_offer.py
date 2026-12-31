@@ -40,8 +40,8 @@ def generate_offer() -> tuple[dict, int]:
     if offer is None:
         return {"subcategoryId": ["Invalid subcategoryId"]}, 400
 
-    offerer_address = offer.offererAddress
-    assert offerer_address  # helps mypy
+    location = offer.location
+    assert location  # helps mypy
 
     return {
         "id": offer.id,
@@ -49,7 +49,7 @@ def generate_offer() -> tuple[dict, int]:
         "subcategoryId": offer.subcategoryId,
         "venueId": offer.venueId,
         "isDuo": offer.isDuo,
-        "timezone": offerer_address.address.timezone,
+        "timezone": location.address.timezone,
     }, 200
 
 

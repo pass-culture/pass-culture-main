@@ -37,7 +37,7 @@ venue_malformed_test_data = [
 
 
 def populate_missing_data_from_venue(venue_data: dict, venue: offerers_models.Venue) -> dict:
-    address = venue.offererAddress.address
+    address = venue.location.address
     return {
         "street": address.street,
         "banId": address.banId,
@@ -71,10 +71,10 @@ class Returns200Test:
         venue = offerers_factories.VenueFactory(
             name="old name",
             managingOfferer=user_offerer.offerer,
-            offererAddress__address=initial_address,
+            location__address=initial_address,
             activity=offerers_models.Activity.PERFORMANCE_HALL,
         )
-        initial_location = venue.offererAddress
+        initial_location = venue.location
         venue_label = offerers_factories.VenueLabelFactory(label="CAC - Centre d'art contemporain d'intérêt national")
         cultural_domain = educational_factories.EducationalDomainFactory()
         venue.collectiveDomains = [cultural_domain]
@@ -111,11 +111,11 @@ class Returns200Test:
         assert venue.volunteeringUrl == "https://www.jeveuxaider.gouv.fr/organisations/new-structure-name"
 
         # venue location is updated
-        new_location = db.session.query(offerers_models.OffererAddress).one()
+        new_location = db.session.query(offerers_models.Location).one()
         assert new_location == initial_location
         new_address = new_location.address
 
-        assert venue.offererAddress == initial_location
+        assert venue.location == initial_location
         assert new_location.addressId != initial_address.id
         assert new_location.label is None
         assert new_location.type == offerers_models.LocationType.VENUE_LOCATION
@@ -155,7 +155,7 @@ class Returns200Test:
         update_action = next(
             action
             for action in venue.action_history
-            if action.extraData["modified_info"].get("offererAddress.address.street")
+            if action.extraData["modified_info"].get("location.address.street")
         )
         assert update_action.actionType == history_constants.ActionType.INFO_MODIFIED
         assert update_action.venueId == venue.id
@@ -165,12 +165,12 @@ class Returns200Test:
         assert update_snapshot["activity"]["new_info"] == venue_data["activity"]
         assert update_snapshot["venueLabelId"]["new_info"] == venue_data["venueLabelId"]
         # offerer address & address fields
-        assert update_snapshot["offererAddress.address.street"]["new_info"] == new_address.street
-        assert update_snapshot["offererAddress.address.inseeCode"]["new_info"] == new_address.inseeCode
-        assert update_snapshot["offererAddress.address.banId"]["new_info"] == new_address.banId
-        assert update_snapshot["offererAddress.address.latitude"]["new_info"] == str(new_address.latitude)
-        assert update_snapshot["offererAddress.address.longitude"]["new_info"] == str(new_address.longitude)
-        assert update_snapshot["offererAddress.addressId"]["new_info"] == new_address.id
+        assert update_snapshot["location.address.street"]["new_info"] == new_address.street
+        assert update_snapshot["location.address.inseeCode"]["new_info"] == new_address.inseeCode
+        assert update_snapshot["location.address.banId"]["new_info"] == new_address.banId
+        assert update_snapshot["location.address.latitude"]["new_info"] == str(new_address.latitude)
+        assert update_snapshot["location.address.longitude"]["new_info"] == str(new_address.longitude)
+        assert update_snapshot["location.addressId"]["new_info"] == new_address.id
         assert update_snapshot["volunteeringUrl"]["new_info"] == venue_data["volunteeringUrl"]
 
         # one action should be added for updated accessibility info
@@ -309,7 +309,7 @@ class Returns200Test:
             longitude=3.07889,
             inseeCode="12145",
         )
-        venue = offerers_factories.VenueFactory(managingOfferer=user_offerer.offerer, offererAddress__address=address)
+        venue = offerers_factories.VenueFactory(managingOfferer=user_offerer.offerer, location__address=address)
 
         venue_data = populate_missing_data_from_venue(
             {
@@ -339,7 +339,7 @@ class Returns200Test:
             street="1 boulevard Poissonnière", postalCode="75000", inseeCode="75000", city="Paris"
         )
         venue = offerers_factories.VenueFactory(
-            managingOfferer=user_offerer.offerer, offererAddress__address=initial_address, isOpenToPublic=True
+            managingOfferer=user_offerer.offerer, location__address=initial_address, isOpenToPublic=True
         )
 
         auth_request = client.with_session_auth(email=user_offerer.user.email)
@@ -364,9 +364,9 @@ class Returns200Test:
 
         assert response.status_code == 200
         venue = db.session.query(offerers_models.Venue).one()
-        offerer_address = db.session.query(offerers_models.OffererAddress).one()
-        new_address = offerer_address.address
-        assert venue.offererAddress == offerer_address
+        location = db.session.query(offerers_models.Location).one()
+        new_address = location.address
+        assert venue.location == location
         assert new_address.street == "3 Rue de Valois"
         assert new_address.city == "Paris"
         assert new_address.postalCode == "75001"
@@ -374,7 +374,7 @@ class Returns200Test:
         assert new_address.longitude == Decimal("2.30829")
         assert new_address.latitude == Decimal("48.87171")
         assert new_address.isManualEdition
-        assert offerer_address.label is None
+        assert location.label is None
 
         assert response.json["siret"] == venue.siret
         assert response.json["location"]["street"] == new_address.street
@@ -386,44 +386,44 @@ class Returns200Test:
         update_action = next(
             action
             for action in venue.action_history
-            if action.extraData["modified_info"].get("offererAddress.address.street")
+            if action.extraData["modified_info"].get("location.address.street")
         )
         update_snapshot = update_action.extraData["modified_info"]
         assert update_action.actionType == history_constants.ActionType.INFO_MODIFIED
         assert update_action.venueId == venue_id
         assert update_action.authorUser.id == user_offerer.user.id
-        assert update_snapshot["offererAddress.address.street"] == {
+        assert update_snapshot["location.address.street"] == {
             "new_info": new_address.street,
             "old_info": initial_address.street,
         }
-        assert update_snapshot["offererAddress.address.latitude"] == {
+        assert update_snapshot["location.address.latitude"] == {
             "new_info": str(new_address.latitude),
             "old_info": str(initial_address.latitude),
         }
-        assert update_snapshot["offererAddress.address.longitude"] == {
+        assert update_snapshot["location.address.longitude"] == {
             "new_info": str(new_address.longitude),
             "old_info": str(initial_address.longitude),
         }
-        assert update_snapshot["offererAddress.address.postalCode"] == {
+        assert update_snapshot["location.address.postalCode"] == {
             "new_info": new_address.postalCode,
             "old_info": initial_address.postalCode,
         }
-        assert update_snapshot["offererAddress.address.inseeCode"] == {
+        assert update_snapshot["location.address.inseeCode"] == {
             "new_info": new_address.inseeCode,
             "old_info": initial_address.inseeCode,
         }
-        assert update_snapshot["offererAddress.address.isManualEdition"] == {
+        assert update_snapshot["location.address.isManualEdition"] == {
             "new_info": True,
             "old_info": False,
         }
 
-    def test_updating_venue_metadata_shouldnt_create_offerer_address_unnecessarily(self, client) -> None:
+    def test_updating_venue_metadata_shouldnt_create_location_unnecessarily(self, client) -> None:
         user_offerer = offerers_factories.UserOffererFactory()
         address = geography_factories.AddressFactory(
             banId=None, street="2 Rue de Valois", postalCode="75000", city="Paris", latitude=48.87055, longitude=2.34765
         )
         venue = offerers_factories.VenueFactory(
-            managingOfferer=user_offerer.offerer, offererAddress__address=address, isOpenToPublic=True
+            managingOfferer=user_offerer.offerer, location__address=address, isOpenToPublic=True
         )
 
         auth_request = client.with_session_auth(email=user_offerer.user.email)
@@ -432,7 +432,7 @@ class Returns200Test:
 
         venue_data = populate_missing_data_from_venue(
             {
-                # Updating venue.offererAddress.address to manually edited address
+                # Updating venue.location.address to manually edited address
                 "street": "3 Rue de Valois",
                 "city": "Paris",
                 "latitude": 48.87171,
@@ -447,18 +447,18 @@ class Returns200Test:
         response = auth_request.patch(f"/venues/{venue.id}", json=venue_data)
         assert response.status_code == 200
         venue = db.session.query(offerers_models.Venue).one()
-        offerer_address = db.session.query(offerers_models.OffererAddress).one()
-        current_address = offerer_address.address
-        assert venue.offererAddress == offerer_address
-        assert venue.offererAddress.addressId == current_address.id
-        assert venue.offererAddress.label is None
-        assert venue.offererAddress.address.street == "3 Rue de Valois"
-        assert venue.offererAddress.address.city == "Paris"
-        assert venue.offererAddress.address.postalCode == "75001"
-        assert venue.offererAddress.address.inseeCode.startswith(current_address.departmentCode)
-        assert venue.offererAddress.address.latitude == Decimal("48.87171")
-        assert venue.offererAddress.address.longitude == Decimal("2.30829")
-        assert venue.offererAddress.address.isManualEdition
+        location = db.session.query(offerers_models.Location).one()
+        current_address = location.address
+        assert venue.location == location
+        assert venue.location.addressId == current_address.id
+        assert venue.location.label is None
+        assert venue.location.address.street == "3 Rue de Valois"
+        assert venue.location.address.city == "Paris"
+        assert venue.location.address.postalCode == "75001"
+        assert venue.location.address.inseeCode.startswith(current_address.departmentCode)
+        assert venue.location.address.latitude == Decimal("48.87171")
+        assert venue.location.address.longitude == Decimal("2.30829")
+        assert venue.location.address.isManualEdition
 
         assert response.json["siret"] == venue.siret
         assert response.json["location"]["street"] == current_address.street
@@ -469,19 +469,19 @@ class Returns200Test:
         assert venue.action_history[0].actionType == history_constants.ActionType.INFO_MODIFIED
         assert venue.action_history[0].venueId == venue_id
         assert venue.action_history[0].authorUser.id == user_offerer.user.id
-        assert venue.action_history[0].extraData["modified_info"]["offererAddress.address.street"] == {
+        assert venue.action_history[0].extraData["modified_info"]["location.address.street"] == {
             "new_info": "3 Rue de Valois",
             "old_info": "2 Rue de Valois",
         }
-        assert venue.action_history[0].extraData["modified_info"]["offererAddress.address.latitude"] == {
+        assert venue.action_history[0].extraData["modified_info"]["location.address.latitude"] == {
             "new_info": "48.87171",
             "old_info": "48.87055",
         }
-        assert venue.action_history[0].extraData["modified_info"]["offererAddress.address.longitude"] == {
+        assert venue.action_history[0].extraData["modified_info"]["location.address.longitude"] == {
             "new_info": "2.30829",
             "old_info": "2.34765",
         }
-        assert venue.action_history[0].extraData["modified_info"]["offererAddress.address.postalCode"] == {
+        assert venue.action_history[0].extraData["modified_info"]["location.address.postalCode"] == {
             "new_info": "75001",
             "old_info": "75000",
         }
@@ -489,7 +489,7 @@ class Returns200Test:
         venue_data = populate_missing_data_from_venue(
             {
                 # Then updating anything else that the location
-                # We shouldn't unnecessarily create an offererAddress
+                # We shouldn't unnecessarily create a location
                 "publicName": "New public name",
             },
             venue,
@@ -499,10 +499,10 @@ class Returns200Test:
         assert response.status_code == 200
 
         venue = db.session.query(offerers_models.Venue).one()
-        offerer_address = db.session.query(offerers_models.OffererAddress).one()
-        # We should still have the same OffererAddress:
-        assert venue.offererAddress == offerer_address
-        assert venue.offererAddress.addressId == current_address.id
+        location = db.session.query(offerers_models.Location).one()
+        # We should still have the same Location:
+        assert venue.location == location
+        assert venue.location.addressId == current_address.id
 
         assert len(venue.action_history[2].extraData["modified_info"]) == 1
         assert venue.action_history[2].extraData["modified_info"]["publicName"] == {
@@ -510,12 +510,12 @@ class Returns200Test:
             "old_info": old_venue_name,
         }
 
-    def test_update_venue_location_with_manual_edition_and_oa(self, client) -> None:
+    def test_update_venue_location_with_manual_edition_and_location(self, client) -> None:
         user_offerer = offerers_factories.UserOffererFactory()
         address = geography_factories.AddressFactory(
             street="1 boulevard Poissonnière", postalCode="75000", inseeCode="75000", city="Paris"
         )
-        venue = offerers_factories.VenueFactory(managingOfferer=user_offerer.offerer, offererAddress__address=address)
+        venue = offerers_factories.VenueFactory(managingOfferer=user_offerer.offerer, location__address=address)
 
         auth_request = client.with_session_auth(email=user_offerer.user.email)
         venue_data = populate_missing_data_from_venue(
@@ -539,7 +539,7 @@ class Returns200Test:
         response = auth_request.patch(f"/venues/{venue.id}", json=venue_data)
         assert response.status_code == 200
 
-    def test_should_not_create_oa_when_not_updating_location(self, client):
+    def test_should_not_create_location_when_not_updating_location(self, client):
         user_offerer = offerers_factories.UserOffererFactory()
         venue = offerers_factories.VenueFactory(
             name="old name",
@@ -550,10 +550,10 @@ class Returns200Test:
         auth_request.patch(f"/venues/{venue.id}", json=update_data)
 
         venue = db.session.query(offerers_models.Venue).one()
-        offerer_addresses = (
-            db.session.query(offerers_models.OffererAddress).order_by(offerers_models.OffererAddress.id).all()
+        locations = (
+            db.session.query(offerers_models.Location).order_by(offerers_models.Location.id).all()
         )
-        assert len(offerer_addresses) == 1
+        assert len(locations) == 1
 
     def test_edit_only_activity_parameters_and_not_venue_accessibility(self, client):
         user_offerer = offerers_factories.UserOffererFactory()
@@ -787,7 +787,7 @@ class Returns200Test:
         venue = offerers_factories.VenueFactory(
             name="old names",
             publicName="old name",
-            offererAddress__address__city="old City",
+            location__address__city="old City",
         )
         offerers_factories.UserOffererFactory(user=user, offerer=venue.managingOfferer)
 
@@ -827,7 +827,7 @@ class Returns200Test:
         venue = offerers_factories.VenueFactory(
             name="old names",
             publicName="old name",
-            offererAddress__address__city="old City",
+            location__address__city="old City",
         )
         offerers_factories.UserOffererFactory(user=user, offerer=venue.managingOfferer)
 
@@ -895,7 +895,7 @@ class Returns200Test:
         offerers_factories.UserOffererFactory(user=user, offerer=venue.managingOfferer)
 
         venue_data = {
-            "city": venue.offererAddress.address.city,
+            "city": venue.location.address.city,
             "motorDisabilityCompliant": venue.motorDisabilityCompliant,
             "contact": {
                 "email": venue.contact.email,
@@ -963,7 +963,7 @@ class Returns200Test:
         offerers_factories.UserOffererFactory(user=user, offerer=venue.managingOfferer)
 
         venue_data = {
-            "city": venue.offererAddress.address.city,
+            "city": venue.location.address.city,
             "contact": {"email": None, "phone_number": None, "social_medias": None, "website": None},
         }
         http_client = client.with_session_auth(email=user.email)
@@ -980,7 +980,7 @@ class Returns200Test:
         offerers_factories.UserOffererFactory(user=user, offerer=venue.managingOfferer)
 
         venue_data = {
-            "city": venue.offererAddress.address.city,
+            "city": venue.location.address.city,
             "contact": {
                 "email": "added@venue.com",
                 "phone_number": None,

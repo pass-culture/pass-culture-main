@@ -145,15 +145,13 @@ def _get_booking_options() -> list[ExecutableOption]:
                     offerers_models.Venue.venueTypeCode,
                 )
                 .options(
-                    sa_orm.joinedload(offerers_models.Venue.offererAddress).joinedload(
-                        offerers_models.OffererAddress.address
-                    ),
+                    sa_orm.joinedload(offerers_models.Venue.location).joinedload(offerers_models.Location.address),
                     sa_orm.joinedload(offerers_models.Venue.googlePlacesInfo),
                 ),
                 sa_orm.joinedload(offers_models.Offer.mediations),
-                sa_orm.joinedload(offers_models.Offer.offererAddress)
-                .load_only(offerers_models.OffererAddress.addressId, offerers_models.OffererAddress.label)
-                .joinedload(offerers_models.OffererAddress.address),
+                sa_orm.joinedload(offers_models.Offer.location)
+                .load_only(offerers_models.Location.addressId, offerers_models.Location.label)
+                .joinedload(offerers_models.Location.address),
             ),
             sa_orm.joinedload(offers_models.Stock.priceCategory),
         ),
@@ -261,16 +259,16 @@ def get_user_bookings_by_status(user: users_models.User, status: str) -> list[mo
                 sa_orm.joinedload(offers_models.Offer.product),
                 sa_orm.joinedload(offers_models.Offer.venue)
                 .load_only(offerers_models.Venue.name)
-                .joinedload(offerers_models.Venue.offererAddress)
-                .load_only(offerers_models.OffererAddress.label)
-                .joinedload(offerers_models.OffererAddress.address)
+                .joinedload(offerers_models.Venue.location)
+                .load_only(offerers_models.Location.label)
+                .joinedload(offerers_models.Location.address)
                 .load_only(geography_models.Address.timezone),
                 sa_orm.joinedload(offers_models.Offer.mediations),
             )
             .options(
-                sa_orm.joinedload(offers_models.Offer.offererAddress)
-                .load_only(offerers_models.OffererAddress.label)
-                .joinedload(offerers_models.OffererAddress.address)
+                sa_orm.joinedload(offers_models.Offer.location)
+                .load_only(offerers_models.Location.label)
+                .joinedload(offerers_models.Location.address)
                 .load_only(geography_models.Address.timezone, geography_models.Address.city),
             ),
             sa_orm.joinedload(models.Booking.user).joinedload(users_models.User.reactions),
@@ -498,11 +496,11 @@ def book_offer(
         .options(
             sa_orm.joinedload(offers_models.Stock.offer)
             .joinedload(offers_models.Offer.venue)
-            .joinedload(offerers_models.Venue.offererAddress)
-            .joinedload(offerers_models.OffererAddress.address),
+            .joinedload(offerers_models.Venue.location)
+            .joinedload(offerers_models.Location.address),
             sa_orm.joinedload(offers_models.Stock.offer)
-            .joinedload(offers_models.Offer.offererAddress)
-            .joinedload(offerers_models.OffererAddress.address),
+            .joinedload(offers_models.Offer.location)
+            .joinedload(offerers_models.Location.address),
         )
         .one_or_none()
     )

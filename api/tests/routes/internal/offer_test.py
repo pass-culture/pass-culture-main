@@ -31,7 +31,7 @@ class E2EOfferTest:
         assert offer.publicationDatetime is not None
         assert offer.name == "Test Offer"
         assert offer.subcategoryId == "SEANCE_CINE"
-        assert offer.offererAddress.address.timezone == "Europe/Paris"
+        assert offer.location.address.timezone == "Europe/Paris"
 
         assert response.json["id"] == offer.id
         assert response.json["name"] == "Test Offer"
@@ -179,7 +179,7 @@ class E2EOfferTest:
 
         assert len(offers) == 1
         offer = offers[0]
-        assert offer.offererAddress.address.timezone == timezone
+        assert offer.location.address.timezone == timezone
 
         assert response.json["timezone"] == timezone
 

@@ -77,15 +77,15 @@ class OfferVenueResponse(HttpBodyModel):
     def build(cls, venue: offerers_models.Venue) -> typing.Self:
         return cls(
             id=venue.id,
-            address=venue.offererAddress.address.street,
-            city=venue.offererAddress.address.city,
+            address=venue.location.address.street,
+            city=venue.location.address.city,
             name=venue.name,
-            postalCode=venue.offererAddress.address.postalCode,
-            departmentCode=venue.offererAddress.address.departmentCode,
+            postalCode=venue.location.address.postalCode,
+            departmentCode=venue.location.address.departmentCode,
             publicName=venue.publicName,
             coordinates=OfferVenueCoordinates(
-                latitude=float(venue.offererAddress.address.latitude),
-                longitude=float(venue.offererAddress.address.longitude),
+                latitude=float(venue.location.address.latitude),
+                longitude=float(venue.location.address.longitude),
             ),
             managingOfferer=OfferManagingOffererResponse(name=venue.managingOfferer.name),
             adageId=venue.adageId,

@@ -84,9 +84,9 @@ def _get_incidents_by_id(incidents_ids: list[int] | sa.sql.Select) -> list[finan
                     offerers_models.Offerer.name,
                     offerers_models.Offerer.siren,
                 ),
-                sa_orm.joinedload(offerers_models.Venue.offererAddress)
+                sa_orm.joinedload(offerers_models.Venue.location)
                 .load_only()
-                .joinedload(offerers_models.OffererAddress.address)
+                .joinedload(offerers_models.Location.address)
                 .load_only(geography_models.Address.departmentCode),
             ),
             sa_orm.joinedload(finance_models.FinanceIncident.booking_finance_incidents).options(
@@ -435,9 +435,9 @@ def get_individual_bookings_overpayment_creation_form() -> response_utils.Backof
                         offerers_models.Venue.publicName, offerers_models.Venue.name, offerers_models.Venue.siret
                     ),
                     sa_orm.joinedload(offerers_models.Venue.managingOfferer).load_only(offerers_models.Offerer.siren),
-                    sa_orm.joinedload(offerers_models.Venue.offererAddress)
+                    sa_orm.joinedload(offerers_models.Venue.location)
                     .load_only()
-                    .joinedload(offerers_models.OffererAddress.address)
+                    .joinedload(offerers_models.Location.address)
                     .load_only(geography_models.Address.departmentCode),
                 ),
             )
@@ -506,9 +506,9 @@ def get_individual_bookings_commercial_gesture_creation_form() -> response_utils
                         offerers_models.Venue.publicName, offerers_models.Venue.name, offerers_models.Venue.siret
                     ),
                     sa_orm.joinedload(offerers_models.Venue.managingOfferer).load_only(offerers_models.Offerer.siren),
-                    sa_orm.joinedload(offerers_models.Venue.offererAddress)
+                    sa_orm.joinedload(offerers_models.Venue.location)
                     .load_only()
-                    .joinedload(offerers_models.OffererAddress.address)
+                    .joinedload(offerers_models.Location.address)
                     .load_only(geography_models.Address.departmentCode),
                 ),
             )
@@ -1564,9 +1564,9 @@ def _get_incident(finance_incident_id: int, **args: typing.Any) -> finance_model
                 .contains_eager(offerers_models.VenueBankAccountLink.bankAccount)
                 .load_only(finance_models.BankAccount.id, finance_models.BankAccount.label),
                 sa_orm.joinedload(offerers_models.Venue.managingOfferer).load_only(offerers_models.Offerer.siren),
-                sa_orm.joinedload(offerers_models.Venue.offererAddress)
+                sa_orm.joinedload(offerers_models.Venue.location)
                 .load_only()
-                .joinedload(offerers_models.OffererAddress.address)
+                .joinedload(offerers_models.Location.address)
                 .load_only(geography_models.Address.departmentCode),
             ),
             # Booking incidents info

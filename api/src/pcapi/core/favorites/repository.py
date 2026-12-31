@@ -92,9 +92,9 @@ def get_favorite_offers_for(
                 sa_orm.joinedload(offers_models.Offer.venue)
                 .load_only(offerers_models.Venue.publicName, offerers_models.Venue.name, offerers_models.Venue.state)
                 .options(
-                    sa_orm.joinedload(offerers_models.Venue.offererAddress)
+                    sa_orm.joinedload(offerers_models.Venue.location)
                     .load_only()
-                    .joinedload(offerers_models.OffererAddress.address)
+                    .joinedload(offerers_models.Location.address)
                 )
                 .options(
                     sa_orm.joinedload(offerers_models.Venue.managingOfferer).load_only(
@@ -126,9 +126,7 @@ def get_favorite_offers_for(
                     offers_models.Stock.dnBookedQuantity,
                 )
             )
-            .options(
-                sa_orm.joinedload(offers_models.Offer.offererAddress).joinedload(offerers_models.OffererAddress.address)
-            )
+            .options(sa_orm.joinedload(offers_models.Offer.location).joinedload(offerers_models.Location.address))
         )
         .filter(
             models.FavoriteOffer.userId == user.id,
@@ -187,7 +185,7 @@ def get_favorite_venues_for(
         .options(
             sa_orm.joinedload(models.FavoriteVenue.venue).options(
                 sa_orm.joinedload(Venue.googlePlacesInfo),
-                sa_orm.joinedload(Venue.offererAddress).joinedload(offerers_models.OffererAddress.address),
+                sa_orm.joinedload(Venue.location).joinedload(offerers_models.Location.address),
             )
         )
     )

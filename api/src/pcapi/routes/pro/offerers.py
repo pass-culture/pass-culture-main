@@ -283,19 +283,19 @@ def get_venue_offers_stats_v2(venue_id: int) -> offerers_serialize.GetVenueOffer
 @spectree_serialize(
     on_success_status=200,
     api=blueprint.pro_schema,
-    response_model=offerers_serialize.GetOffererAddressesResponseModel,
+    response_model=offerers_serialize.GetLocationsResponseModel,
 )
-def get_offerer_addresses(
-    offerer_id: int, query: offerers_serialize.GetOffererAddressesQueryModel
-) -> offerers_serialize.GetOffererAddressesResponseModel:
+def get_locations(
+    offerer_id: int, query: offerers_serialize.GetLocationsQueryModel
+) -> offerers_serialize.GetLocationsResponseModel:
     check_user_has_access_to_offerer(current_user, offerer_id)
 
-    offerer_addresses = repository.get_offerer_addresses(offerer_id, with_offers_option=query.with_offers_option)
+    locations = repository.get_locations(offerer_id, with_offers_option=query.with_offers_option)
 
-    return offerers_serialize.GetOffererAddressesResponseModel(
+    return offerers_serialize.GetLocationsResponseModel(
         [
-            offerers_serialize.GetOffererAddressResponseModel.model_validate(offerer_address)
-            for offerer_address in offerer_addresses
+            offerers_serialize.GetLocationResponseModel.model_validate(location)
+            for location in locations
         ]
     )
 

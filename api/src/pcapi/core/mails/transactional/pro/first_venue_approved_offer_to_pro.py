@@ -7,7 +7,7 @@ from pcapi.core.categories import subcategories
 from pcapi.core.finance import models as finance_models
 from pcapi.core.mails import models
 from pcapi.core.mails.transactional.brevo_template_ids import TransactionalEmail
-from pcapi.core.offerers.models import OffererAddress
+from pcapi.core.offerers.models import Location
 from pcapi.core.offerers.models import Venue
 from pcapi.core.offerers.models import VenueBankAccountLink
 from pcapi.core.offers.models import Offer
@@ -33,7 +33,7 @@ def get_first_venue_approved_offer_email_data(offer: Offer) -> models.Transactio
             .load_only(VenueBankAccountLink.timespan)
             .contains_eager(VenueBankAccountLink.bankAccount)
             .load_only(finance_models.BankAccount.id, finance_models.BankAccount.status),
-            sa_orm.joinedload(Venue.offererAddress).joinedload(OffererAddress.address),
+            sa_orm.joinedload(Venue.location).joinedload(Location.address),
         )
         .one()
     )

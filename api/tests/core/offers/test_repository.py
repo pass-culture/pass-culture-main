@@ -44,7 +44,7 @@ class GetNearbyBookableScreeningsFromProductTest:
         end = start + datetime.timedelta(days=1)
         first = factories.EventStockFactory(
             offer__product=product,
-            offer__venue__offererAddress__address=address,
+            offer__venue__location__address=address,
             beginningDatetime=start,
             price=12,
         )
@@ -97,12 +97,12 @@ class GetNearbyBookableScreeningsFromProductTest:
         far = geography_factories.AddressFactory(latitude=48.0, longitude=2.35)
         start = date_utils.get_naive_utc_now().replace(microsecond=0) + datetime.timedelta(days=1)
         stock = factories.EventStockFactory(
-            offer__product=product, offer__venue__offererAddress__address=near, beginningDatetime=start
+            offer__product=product, offer__venue__location__address=near, beginningDatetime=start
         )
         factories.EventStockFactory(
-            offer__product=product, offer__venue__offererAddress__address=far, beginningDatetime=start
+            offer__product=product, offer__venue__location__address=far, beginningDatetime=start
         )
-        factories.EventStockFactory(offer__venue__offererAddress__address=near, beginningDatetime=start)
+        factories.EventStockFactory(offer__venue__location__address=near, beginningDatetime=start)
 
         screenings = repository.get_nearby_bookable_screenings_from_product_using_db(
             product, 48.85, 2.35, 10_000, start, start + datetime.timedelta(days=1)
@@ -278,28 +278,28 @@ class GetCappedOffersForFiltersTest:
 
         venue_in_cayenne = offerers_factories.VenueFactory(
             managingOfferer=pro_attachment_to_offerer.offerer,
-            offererAddress__address__postalCode="97300",
+            location__address__postalCode="97300",
         )
-        cayenne_offerer_address = offerers_factories.OfferLocationFactory(
+        cayenne_location = offerers_factories.OfferLocationFactory(
             venue=venue_in_cayenne, address__timezone="America/Cayenne"
         )
         offer_in_cayenne = factories.OfferFactory(
             venue=venue_in_cayenne,
-            offererAddress=cayenne_offerer_address,
+            location=cayenne_location,
         )
         cayenne_event_datetime = datetime.datetime(2020, 4, 22, 2, 0)
         factories.EventStockFactory(offer=offer_in_cayenne, beginningDatetime=cayenne_event_datetime)
 
         venue_in_mayotte = offerers_factories.VenueFactory(
             managingOfferer=pro_attachment_to_offerer.offerer,
-            offererAddress__address__postalCode="97600",
+            location__address__postalCode="97600",
         )
-        mayotte_offerer_address = offerers_factories.OfferLocationFactory(
+        mayotte_location = offerers_factories.OfferLocationFactory(
             venue=venue_in_mayotte, address__timezone="Indian/Mayotte"
         )
         offer_in_mayotte = factories.OfferFactory(
             venue=venue_in_mayotte,
-            offererAddress=mayotte_offerer_address,
+            location=mayotte_location,
         )
         mayotte_event_datetime = datetime.datetime(2020, 4, 20, 22, 0)
         factories.EventStockFactory(offer=offer_in_mayotte, beginningDatetime=mayotte_event_datetime)
@@ -1190,16 +1190,16 @@ class IncomingEventStocksTest:
         address_paris = geography_factories.AddressFactory()
         address_overseas = geography_factories.AddressFactory(postalCode="97180", departmentCode="971")
 
-        offerer_address = offerers_factories.OfferLocationFactory(address=address_paris)
-        offer = factories.OfferFactory(offererAddress=offerer_address)
+        location = offerers_factories.OfferLocationFactory(address=address_paris)
+        offer = factories.OfferFactory(location=location)
         self.stock_today = factories.EventStockFactory(beginningDatetime=today, offer=offer)
         bookings_factories.BookingFactory.create_batch(2, stock=self.stock_today)
 
-        overseas_offerer_address = offerers_factories.OfferLocationFactory(address=address_overseas)
+        overseas_location = offerers_factories.OfferLocationFactory(address=address_overseas)
         offer = factories.OfferFactory(
-            venue__offererAddress__address__departmentCode="971",
-            venue__offererAddress__address__postalCode="97180",
-            offererAddress=overseas_offerer_address,
+            venue__location__address__departmentCode="971",
+            venue__location__address__postalCode="97180",
+            location=overseas_location,
         )
         self.stock_today_overseas = factories.EventStockFactory(beginningDatetime=today, offer=offer)
         bookings_factories.BookingFactory(stock=self.stock_today_overseas)
@@ -2050,7 +2050,7 @@ class GetPaginatedEventOfferIdsTest:
         venue = offerers_factories.VenueFactory()  # Paris datetime
         cayenne_location = offerers_factories.OfferLocationFactory(venue=venue, address__timezone="America/Cayenne")
         # 21/04 at 23:00 in Cayenne (UTC-3)
-        offer_in_cayenne = factories.EventOfferFactory(venue=venue, offererAddress=cayenne_location)
+        offer_in_cayenne = factories.EventOfferFactory(venue=venue, location=cayenne_location)
         factories.EventStockFactory(offer=offer_in_cayenne, beginningDatetime=datetime.datetime(2026, 4, 22, 2))
         # 22/04 at 00:30 in Paris (UTC+2)
         offer_in_paris = factories.EventOfferFactory(venue=venue)
@@ -2073,10 +2073,10 @@ class GetPaginatedEventOfferIdsTest:
         if with_offer_location_in_another_timezone:
             offerers_factories.OfferLocationFactory(venue=venue, address__timezone="America/Cayenne")
         # 21/04 at 12:00 in Paris (UTC+2)
-        in_period = factories.EventOfferFactory(venue=venue, offererAddress=None)
+        in_period = factories.EventOfferFactory(venue=venue, location=None)
         factories.EventStockFactory(offer=in_period, beginningDatetime=datetime.datetime(2026, 4, 21, 10))
         # 22/04 at 00:30 in Paris, but 21/04 in Cayenne (UTC-3)
-        after_period = factories.EventOfferFactory(venue=venue, offererAddress=None)
+        after_period = factories.EventOfferFactory(venue=venue, location=None)
         factories.EventStockFactory(offer=after_period, beginningDatetime=datetime.datetime(2026, 4, 21, 22, 30))
 
         result = repository.get_paginated_event_offer_ids(
@@ -2314,9 +2314,9 @@ class GetStocksListFiltersTest:
         same_day_same_hour_other_minutes = datetime.datetime(2020, 10, 15, 12, 45, 0)
 
         venue = offerers_factories.VenueFactory(
-            offererAddress__address__timezone="Pacific/Tahiti",
-            offererAddress__address__departmentCode="987",
-            offererAddress__address__postalCode="98700",
+            location__address__timezone="Pacific/Tahiti",
+            location__address__departmentCode="987",
+            location__address__postalCode="98700",
         )
         offer = factories.OfferFactory(venue=venue)
         factories.EventStockFactory(offer=offer, beginningDatetime=beginning_datetime)
@@ -2335,9 +2335,9 @@ class GetStocksListFiltersTest:
         # Given
         beginning_datetime = datetime.datetime(2020, 10, 15, 0, 0, 0)
         venue = offerers_factories.VenueFactory(
-            offererAddress__address__timezone="America/Martinique",
-            offererAddress__address__departmentCode="972",
-            offererAddress__address__postalCode="97200",
+            location__address__timezone="America/Martinique",
+            location__address__departmentCode="972",
+            location__address__postalCode="97200",
         )
         offer = factories.OfferFactory(venue=venue)
         factories.EventStockFactory(offer=offer, beginningDatetime=beginning_datetime)
@@ -2364,9 +2364,9 @@ class GetStocksListFiltersTest:
         # Given
         beginning_datetime = datetime.datetime(2020, 10, 20, 1, 0, 0)
         venue = offerers_factories.VenueFactory(
-            offererAddress__address__timezone="Indian/Reunion",
-            offererAddress__address__departmentCode="974",
-            offererAddress__address__postalCode="97400",
+            location__address__timezone="Indian/Reunion",
+            location__address__departmentCode="974",
+            location__address__postalCode="97400",
         )
         offer = factories.OfferFactory(venue=venue)
         factories.EventStockFactory(offer=offer, beginningDatetime=beginning_datetime)
@@ -2399,9 +2399,9 @@ class GetStocksListFiltersTest:
         beginning_datetime_3 = datetime.datetime(2021, 3, 29, 1, 0, 0)
 
         venue = offerers_factories.VenueFactory(
-            offererAddress__address__timezone="Europe/Paris",
-            offererAddress__address__departmentCode="78",
-            offererAddress__address__postalCode="78220",
+            location__address__timezone="Europe/Paris",
+            location__address__departmentCode="78",
+            location__address__postalCode="78220",
         )
 
         offer = factories.OfferFactory(venue=venue)
@@ -2435,9 +2435,9 @@ class GetStocksListFiltersTest:
         beginning_datetime_3 = datetime.datetime(2021, 3, 15, 10, 0, 0)
 
         venue = offerers_factories.VenueFactory(
-            offererAddress__address__timezone="America/Miquelon",
-            offererAddress__address__departmentCode="975",
-            offererAddress__address__postalCode="97500",
+            location__address__timezone="America/Miquelon",
+            location__address__departmentCode="975",
+            location__address__postalCode="97500",
         )
 
         offer = factories.OfferFactory(venue=venue)

@@ -30,7 +30,7 @@ class Returns200Test:
         user_offerer = offerers_factories.UserOffererFactory()
         venue = offerers_factories.VenueFactory(managingOfferer=user_offerer.offerer)
         offer_event = factories.EventOfferFactory(
-            venue=venue, offererAddress=offerers_factories.OfferLocationFactory(address__departmentCode="33")
+            venue=venue, location=offerers_factories.OfferLocationFactory(address__departmentCode="33")
         )
         stock = factories.EventStockFactory(offer=offer_event, dnBookedQuantity=30)
         offer_thing = factories.ThingOfferFactory(venue=venue)

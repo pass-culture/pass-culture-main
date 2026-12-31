@@ -26,8 +26,8 @@ def get_booking_event_reminder_to_beneficiary_email_data(
         return None
 
     department_code = (
-        booking.stock.offer.offererAddress.address.departmentCode
-        if not booking.stock.offer.hasUrl and booking.stock.offer.offererAddress is not None
+        booking.stock.offer.location.address.departmentCode
+        if not booking.stock.offer.hasUrl and booking.stock.offer.location is not None
         else booking.user.departementCode
     )
 

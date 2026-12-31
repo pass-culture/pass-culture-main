@@ -36,8 +36,8 @@ from pcapi.utils.siren import SIREN_LENGTH
 logger = logging.getLogger(__name__)
 
 if typing.TYPE_CHECKING:
+    from pcapi.core.offerers.models import Location
     from pcapi.core.offerers.models import Offerer
-    from pcapi.core.offerers.models import OffererAddress
     from pcapi.core.offerers.models import Venue
     from pcapi.core.offers.models import OfferValidationRule
     from pcapi.core.providers.models import Provider
@@ -521,7 +521,7 @@ class CollectiveOffer(
     )
 
     # the venueId is the billing address.
-    # To find where the offer takes place, check locationType / offererAddress
+    # To find where the offer takes place, check locationType / location
     venueId: sa_orm.Mapped[int] = sa_orm.mapped_column(
         sa.BigInteger, sa.ForeignKey("venue.id"), nullable=False, index=True
     )
@@ -631,16 +631,20 @@ class CollectiveOffer(
 
     isNonFreeOffer: sa_orm.Mapped["bool | None"] = sa_orm.query_expression()
 
-    offererAddressId: sa_orm.Mapped[int | None] = sa_orm.mapped_column(
-        sa.BigInteger, sa.ForeignKey("offerer_address.id"), nullable=True, index=True
+    locationId: sa_orm.Mapped[int | None] = sa_orm.mapped_column(
+        "offererAddressId", sa.BigInteger, sa.ForeignKey("offerer_address.id"), nullable=True, index=True
     )
-    offererAddress: sa_orm.Mapped["OffererAddress | None"] = sa_orm.relationship(
-        "OffererAddress", foreign_keys=[offererAddressId], uselist=False
+    # location: sa_orm.Mapped["OffererAddress | None"] = sa_orm.relationship(
+    #     "OffererAddress", foreign_keys=[locationId], uselist=False
+    # )
+    location: sa_orm.Mapped["Location | None"] = sa_orm.relationship(
+        "Location", foreign_keys=[locationId], uselist=False
     )
 
-    # locationType = SCHOOL -> the offer is located at school - offererAddressId and locationComment are None
-    # locationType = ADDRESS -> the offer is located at a specific address - offererAddressId is filled and locationComment is None
-    # locationType = TO_BE_DEFINED -> the offer location is not precisely defined - offererAddressId is None and locationComment may be filled
+    # TODO bulle changer nom? car peut etre perturbant?
+    # locationType = SCHOOL -> the offer is located at school - locationId and locationComment are None
+    # locationType = ADDRESS -> the offer is located at a specific address - locationId is filled and locationComment is None
+    # locationType = TO_BE_DEFINED -> the offer location is not precisely defined - locationId is None and locationComment may be filled
     locationType: sa_orm.Mapped[CollectiveLocationType] = sa_orm.mapped_column(
         db_utils.MagicEnum(CollectiveLocationType, use_values=True), nullable=False
     )
@@ -680,7 +684,7 @@ class CollectiveOffer(
             '"locationType" = \'TO_BE_DEFINED\' OR "locationComment" IS NULL',
             name="collective_offer_location_type_and_comment_constraint",
         ),
-        sa.Index("ix_collective_offer_locationType_offererAddressId", "locationType", "offererAddressId"),
+        sa.Index("ix_collective_offer_locationType_locationId", "locationType", "offererAddressId"),
     )
 
     @property
@@ -951,7 +955,7 @@ class CollectiveOffer(
 
     @property
     def address(self) -> geography_models.Address | None:
-        return self.offererAddress.address if self.offererAddress else None
+        return self.location.address if self.location else None
 
 
 class CollectiveOfferTemplateEducationalRedactor(PcObject, models.Model):
@@ -1091,11 +1095,14 @@ class CollectiveOfferTemplate(
         db_utils.MagicEnum(CollectiveOfferRejectionReason, use_values=True), default=None
     )
 
-    offererAddressId: sa_orm.Mapped[int | None] = sa_orm.mapped_column(
-        sa.BigInteger, sa.ForeignKey("offerer_address.id"), nullable=True, index=True
+    locationId: sa_orm.Mapped[int | None] = sa_orm.mapped_column(
+        "offererAddressId", sa.BigInteger, sa.ForeignKey("offerer_address.id"), nullable=True, index=True
     )
-    offererAddress: sa_orm.Mapped["OffererAddress | None"] = sa_orm.relationship(
-        "OffererAddress", foreign_keys=[offererAddressId], uselist=False
+    # location: sa_orm.Mapped["OffererAddress | None"] = sa_orm.relationship(
+    #     "OffererAddress", foreign_keys=[locationId], uselist=False
+    # )
+    location: sa_orm.Mapped["Location | None"] = sa_orm.relationship(
+        "Location", foreign_keys=[locationId], uselist=False
     )
 
     locationType: sa_orm.Mapped[CollectiveLocationType] = sa_orm.mapped_column(
@@ -1142,6 +1149,10 @@ class CollectiveOfferTemplate(
             '("locationType" = \'ADDRESS\' AND "offererAddressId" IS NOT NULL) OR ("locationType" != \'ADDRESS\' AND "offererAddressId" IS NULL)',
             name="collective_offer_template_location_type_and_address_constraint",
         ),
+        # sa.CheckConstraint(
+        #             '("locationType" = \'ADDRESS\' AND "locationId" IS NOT NULL) OR ("locationType" != \'ADDRESS\' AND "locationId" IS NULL)',
+        #             name="collective_offer_template_location_type_and_address_constraint",
+        #         ),
         sa.CheckConstraint(
             '"locationType" = \'TO_BE_DEFINED\' OR "locationComment" IS NULL',
             name="collective_offer_template_location_type_and_comment_constraint",
@@ -1259,7 +1270,7 @@ class CollectiveOfferTemplate(
 
     @property
     def address(self) -> geography_models.Address | None:
-        return self.offererAddress.address if self.offererAddress else None
+        return self.location.address if self.location else None
 
 
 class CollectiveStock(PcObject, models.Model):

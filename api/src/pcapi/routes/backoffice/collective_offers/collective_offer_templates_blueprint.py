@@ -628,8 +628,8 @@ def get_collective_offer_template_details(collective_offer_template_id: int) -> 
                 ),
             ),
             sa_orm.joinedload(educational_models.CollectiveOfferTemplate.domains),
-            sa_orm.joinedload(educational_models.CollectiveOfferTemplate.offererAddress).joinedload(
-                offerers_models.OffererAddress.address
+            sa_orm.joinedload(educational_models.CollectiveOfferTemplate.location).joinedload(
+                offerers_models.Location.address
             ),
             sa_orm.joinedload(educational_models.CollectiveOfferTemplate.instructor),
         )

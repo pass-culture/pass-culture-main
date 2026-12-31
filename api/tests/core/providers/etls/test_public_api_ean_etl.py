@@ -61,7 +61,7 @@ def test_extract_returns_existing_product():
 
     assert result["venue"].id == venue.id
     assert result["provider"].id == provider.id
-    assert result["offerer_address"].addressId == venue.offererAddress.addressId
+    assert result["location"].addressId == venue.location.addressId
     assert event.ean in result["products_by_ean"]
     assert product.ean not in result["products_by_ean"]
     assert offer.ean in result["offers_by_id_at_provider"]
@@ -110,8 +110,8 @@ def test_extract_returns_existing_product_specific_cases():
 
     result = public_api_ean_etl._extract(request_payload)
 
-    assert result["offerer_address"].addressId == address.id
-    assert result["offerer_address"].label == "Toto"
+    assert result["location"].addressId == address.id
+    assert result["location"].label == "Toto"
     assert not_existing_product_ean not in result["products_by_ean"]
     assert wrong_sub_category_product not in result["products_by_ean"]
     assert not_compatible_product not in result["products_by_ean"]
@@ -239,7 +239,8 @@ def test_batch_create_or_update_ean_offers():
         subcategoryId=subcategories.CARTE_JEUNES.id,
         product=product,
         venue=venue,
-        offererAddress=offerers_factories.OffererAddressFactory(
+        #TODO bulle replace
+        location=offerers_factories.LocationFactory(
             label="initial", type=offerers_models.LocationType.OFFER_LOCATION
         ),
     )
@@ -280,8 +281,8 @@ def test_batch_create_or_update_ean_offers():
     assert len(offers) == 2
     for o in offers:
         if o.id == offer.id:
-            assert o.offererAddress is not None
-            assert o.offererAddress.label != "initial"
+            assert o.location is not None
+            assert o.location.label != "initial"
             assert len(o.stocks) == 1
             assert o.stocks[0].price == 1
             assert o.stocks[0].quantity == 1

@@ -71,8 +71,8 @@ class Returns200Test:
             "userName": booking.user.full_name,
             "firstName": booking.user.firstName,
             "lastName": booking.user.lastName,
-            "offerAddress": booking.stock.offer.offererAddress.address.street,
-            "offerDepartmentCode": booking.stock.offer.offererAddress.address.departmentCode,
+            "offerAddress": booking.stock.offer.location.address.street,
+            "offerDepartmentCode": booking.stock.offer.location.address.departmentCode,
             "venueName": "Le Petit Rintintin",
         }
 
@@ -118,7 +118,7 @@ class Returns403Test:
 
         cancellation_limit_date = datetime.strftime(
             date.utc_datetime_to_department_timezone(
-                booking.cancellationLimitDate, booking.venue.offererAddress.address.departmentCode
+                booking.cancellationLimitDate, booking.venue.location.address.departmentCode
             ),
             "%d/%m/%Y à %H:%M",
         )

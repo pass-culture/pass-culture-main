@@ -22,7 +22,7 @@ from pcapi.core.mails.transactional.brevo_template_ids import TransactionalEmail
 
 @pytest.mark.usefixtures("db_session")
 class BrevoSendWarningToBeneficiaryAfterProBookingCancellationTest:
-    def test_should_sends_email_to_beneficiary_when_pro_cancels_booking_without_offerer_address(self):
+    def test_should_sends_email_to_beneficiary_when_pro_cancels_booking_without_location(self):
         # Given
         booking = bookings_factories.CancelledBookingFactory(
             user__email="user@example.com",
@@ -68,10 +68,10 @@ class BrevoSendWarningToBeneficiaryAfterProBookingCancellationTest:
         offerer = offerers_factories.OffererFactory()
         stock = offers_factories.EventStockFactory(
             offer__venue__managingOfferer=offerer,
-            offer__venue__offererAddress__label="Mémorial de la catastrophe de 1902",
-            offer__venue__offererAddress__address__street="169 Rue Victor Hugo",
-            offer__venue__offererAddress__address__banId="97225_0640_00169",
-            offer__venue__offererAddress__address__departmentCode="972",  # Amerique/Martinique
+            offer__venue__location__label="Mémorial de la catastrophe de 1902",
+            offer__venue__location__address__street="169 Rue Victor Hugo",
+            offer__venue__location__address__banId="97225_0640_00169",
+            offer__venue__location__address__departmentCode="972",  # Amerique/Martinique
         )
         booking = bookings_factories.CancelledBookingFactory(
             user__email="user@example.com",

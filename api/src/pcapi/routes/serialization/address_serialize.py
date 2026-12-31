@@ -4,7 +4,7 @@ import pydantic.v1 as pydantic_v1
 from pydantic.v1 import validator
 
 from pcapi.core.offerers import schemas as offerers_schema
-from pcapi.core.offerers.models import OffererAddress
+from pcapi.core.offerers.models import Location
 from pcapi.routes.serialization import BaseModel
 from pcapi.routes.serialization import HttpBodyModel
 
@@ -32,20 +32,20 @@ class LocationResponseModelV2(HttpBodyModel):
     departmentCode: str | None
 
     @classmethod
-    def build(cls, offerer_address: OffererAddress, label: str | None, is_venue_location: bool) -> typing.Self:
+    def build(cls, location: Location, label: str | None, is_venue_location: bool) -> typing.Self:
         return cls(
-            id=offerer_address.addressId,
+            id=location.addressId,
             label=label,
-            isManualEdition=offerer_address.address.isManualEdition,
+            isManualEdition=location.address.isManualEdition,
             isVenueLocation=is_venue_location,
-            banId=offerer_address.address.banId,
-            inseeCode=offerer_address.address.inseeCode,
-            postalCode=offerer_address.address.postalCode,
-            street=offerer_address.address.street,
-            city=offerer_address.address.city,
-            latitude=float(offerer_address.address.latitude),
-            longitude=float(offerer_address.address.longitude),
-            departmentCode=offerer_address.address.departmentCode,
+            banId=location.address.banId,
+            inseeCode=location.address.inseeCode,
+            postalCode=location.address.postalCode,
+            street=location.address.street,
+            city=location.address.city,
+            latitude=float(location.address.latitude),
+            longitude=float(location.address.longitude),
+            departmentCode=location.address.departmentCode,
         )
 
 
@@ -84,18 +84,18 @@ class LocationResponseModel(BaseModel):
         return round(value, 5)
 
 
-def retrieve_address_info_from_oa(offerer_address: OffererAddress) -> dict:
-    """Utility function that retrieves the location information from the offerer_address"""
+def retrieve_address_info_from_location(location: Location) -> dict:
+    """Utility function that retrieves the location information from the location"""
     return {
-        "id": offerer_address.addressId,
-        "id_oa": offerer_address.id,
-        "banId": offerer_address.address.banId,
-        "inseeCode": offerer_address.address.inseeCode,
-        "postalCode": offerer_address.address.postalCode,
-        "street": offerer_address.address.street,
-        "departmentCode": offerer_address.address.departmentCode,
-        "city": offerer_address.address.city,
-        "longitude": offerer_address.address.longitude,
-        "latitude": offerer_address.address.latitude,
-        "isManualEdition": offerer_address.address.isManualEdition,
+        "id": location.addressId,
+        "id_location": location.id,
+        "banId": location.address.banId,
+        "inseeCode": location.address.inseeCode,
+        "postalCode": location.address.postalCode,
+        "street": location.address.street,
+        "departmentCode": location.address.departmentCode,
+        "city": location.address.city,
+        "longitude": location.address.longitude,
+        "latitude": location.address.latitude,
+        "isManualEdition": location.address.isManualEdition,
     }

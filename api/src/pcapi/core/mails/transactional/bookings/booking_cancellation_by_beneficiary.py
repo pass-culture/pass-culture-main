@@ -29,7 +29,7 @@ def get_booking_cancellation_by_beneficiary_email_data(
         if stock.beginningDatetime is None:
             raise ValueError("Can't convert None to local timezone")
         beginning_date_time_in_tz = default_timezone_to_local_datetime(
-            stock.beginningDatetime, offer.venue.offererAddress.address.timezone
+            stock.beginningDatetime, offer.venue.location.address.timezone
         )
         event_date = get_date_formatted_for_email(beginning_date_time_in_tz)
         event_hour = get_time_formatted_for_email(beginning_date_time_in_tz)

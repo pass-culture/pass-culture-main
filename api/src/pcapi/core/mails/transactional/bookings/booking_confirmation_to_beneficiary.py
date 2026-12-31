@@ -59,8 +59,8 @@ def get_booking_confirmation_to_beneficiary_email_data(
         expiration_delay = None
 
     department_code = (
-        offer.offererAddress.address.departmentCode
-        if not offer.hasUrl and offer.offererAddress is not None
+        offer.location.address.departmentCode
+        if not offer.hasUrl and offer.location is not None
         else beneficiary.departementCode
     )
     booking_date_in_tz = utc_datetime_to_department_timezone(booking.dateCreated, department_code)

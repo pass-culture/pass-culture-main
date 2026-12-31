@@ -123,12 +123,12 @@ class VenueResponse(HttpBodyModel):
             banner_is_from_google = venue.bannerMeta.get("is_from_google", False)
 
         if venue.isOpenToPublic:
-            latitude = float(venue.offererAddress.address.latitude)
-            longitude = float(venue.offererAddress.address.longitude)
-            street = venue.offererAddress.address.street
-            city = venue.offererAddress.address.city
+            latitude = float(venue.location.address.latitude)
+            longitude = float(venue.location.address.longitude)
+            street = venue.location.address.street
+            city = venue.location.address.city
             opening_hours = venue.opening_hours
-            postal_code = venue.offererAddress.address.postalCode
+            postal_code = venue.location.address.postalCode
         else:
             latitude = None
             longitude = None
@@ -158,7 +158,7 @@ class VenueResponse(HttpBodyModel):
             opening_hours=opening_hours,
             postal_code=postal_code,
             street=street,
-            timezone=venue.offererAddress.address.timezone,
+            timezone=venue.location.address.timezone,
             volunteering_url=venue.volunteeringUrl,
             withdrawal_details=venue.withdrawalDetails,
             cultural_domains=[

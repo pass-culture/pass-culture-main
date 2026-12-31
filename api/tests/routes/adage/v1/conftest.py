@@ -47,7 +47,7 @@ def expected_serialized_prebooking(booking: models.CollectiveBooking) -> dict:
         "yearId": int(booking.educationalYearId),
         "status": booking.status.value,
         "cancellationReason": booking.cancellationReason.value if booking.cancellationReason else None,
-        "venueTimezone": venue.offererAddress.address.timezone,
+        "venueTimezone": venue.location.address.timezone,
         "domainIds": [domain.id for domain in offer.domains],
         "domainLabels": [domain.name for domain in offer.domains],
         "interventionArea": offer.interventionArea,

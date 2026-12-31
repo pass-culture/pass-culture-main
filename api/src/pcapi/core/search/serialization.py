@@ -344,10 +344,10 @@ class AlgoliaSerializationMixin:
         return {
             "_geoloc": position(venue),
             "activity": venue.activity.name if venue.activity else None,
-            "adress": venue.offererAddress.address.street,
+            "adress": venue.location.address.street,
             "audio_disability": venue.audioDisabilityCompliant,
             "banner_url": venue.bannerUrl,
-            "city": venue.offererAddress.address.city,
+            "city": venue.location.address.city,
             "date_created": venue.dateCreated.timestamp(),
             "description": venue.description,
             "email": getattr(venue.contact, "email", None),
@@ -362,7 +362,7 @@ class AlgoliaSerializationMixin:
             "offerer_name": venue.managingOfferer.name,
             "is_open_to_public": venue.isOpenToPublic,
             "phone_number": getattr(venue.contact, "phone_number", None),
-            "postalCode": venue.offererAddress.address.postalCode,
+            "postalCode": venue.location.address.postalCode,
             "snapchat": social_medias.get("snapchat"),
             "tags": [criterion.name for criterion in venue.criteria],
             "twitter": social_medias.get("twitter"),
@@ -378,7 +378,7 @@ class AlgoliaSerializationMixin:
         venue = collective_offer_template.venue
         offerer = venue.managingOfferer
         date_created = collective_offer_template.dateCreated.timestamp()
-        venue_department_code = venue.offererAddress.address.departmentCode
+        venue_department_code = venue.location.address.departmentCode
 
         coordinates = _get_collective_offer_template_coordinates(collective_offer_template)
         department_codes = _get_collective_offer_template_department_codes(collective_offer_template)
@@ -421,12 +421,12 @@ class AlgoliaSerializationMixin:
 def position(venue: offerers_models.Venue, offer: offers_models.Offer | None = None) -> dict[str, float]:
     latitude = None
     longitude = None
-    if offer and offer.offererAddress:
-        latitude = offer.offererAddress.address.latitude
-        longitude = offer.offererAddress.address.longitude
+    if offer and offer.location:
+        latitude = offer.location.address.latitude
+        longitude = offer.location.address.longitude
     else:
-        latitude = venue.offererAddress.address.latitude
-        longitude = venue.offererAddress.address.longitude
+        latitude = venue.location.address.latitude
+        longitude = venue.location.address.longitude
     return format_coordinates(latitude, longitude)
 
 
@@ -447,8 +447,8 @@ def _get_collective_offer_template_department_codes(offer: educational_models.Co
             return [code for code in offer.interventionArea if code not in {"mainland", "all"}]
 
         case educational_models.CollectiveLocationType.ADDRESS:
-            assert offer.offererAddress is not None
-            return [offer.offererAddress.address.departmentCode]
+            assert offer.location is not None
+            return [offer.location.address.departmentCode]
 
 
 def format_coordinates(latitude: Numeric | None, longitude: Numeric | None) -> dict[str, float]:

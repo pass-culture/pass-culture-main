@@ -108,5 +108,5 @@ def _get_common_joinedload_options() -> tuple[sa_orm.interfaces.LoaderOption, ..
         sa_orm.joinedload(offerers_models.Venue.contact),
         sa_orm.joinedload(offerers_models.Venue.venueLabel),
         sa_orm.joinedload(offerers_models.Venue.managingOfferer),
-        sa_orm.joinedload(offerers_models.Venue.offererAddress).joinedload(offerers_models.OffererAddress.address),
+        sa_orm.joinedload(offerers_models.Venue.location).joinedload(offerers_models.Location.address),
     )

@@ -76,9 +76,9 @@ def _get_collective_bookings_query() -> sa_orm.Query:
                 educational_models.CollectiveOffer.formats,
                 educational_models.CollectiveOffer.venueId,
             )
-            .selectinload(educational_models.CollectiveOffer.offererAddress)
+            .selectinload(educational_models.CollectiveOffer.location)
             .load_only()
-            .joinedload(offerers_models.OffererAddress.address)
+            .joinedload(offerers_models.Location.address)
             .load_only(geography_models.Address.timezone),
             sa_orm.contains_eager(educational_models.CollectiveBooking.educationalInstitution)
             .load_only(

@@ -109,11 +109,11 @@ class UpdateVenueTest:
         DETAIL:  Key ("offererId", "addressId", label)=(811, 512, Le Petit Rintintin 0) already exists.
         """
         venue = offerers_factories.VenueFactory(
-            offererAddress__address__street="Place de la Concorde",
-            offererAddress__address__postalCode="75001",
-            offererAddress__address__latitude="48.865609",
-            offererAddress__address__longitude="2.322913",
-            offererAddress__address__banId="75101_2259",
+            location__address__street="Place de la Concorde",
+            location__address__postalCode="75001",
+            location__address__latitude="48.865609",
+            location__address__longitude="2.322913",
+            location__address__banId="75101_2259",
         )
         author = users_factories.UserFactory()
 
@@ -132,26 +132,26 @@ class UpdateVenueTest:
         }
 
         offerers_api.update_venue(venue, {}, modifications_1, author)
-        offerer_address = venue.offererAddress
-        assert offerer_address.label is None
-        assert offerer_address.type == offerers_models.LocationType.VENUE_LOCATION
-        assert offerer_address.venue == venue
-        address_1 = offerer_address.address
+        location = venue.location
+        assert location.label is None
+        assert location.type == offerers_models.LocationType.VENUE_LOCATION
+        assert location.venue == venue
+        address_1 = location.address
         assert address_1.street == modifications_1["street"]
 
         offerers_api.update_venue(venue, {}, modifications_2, author)
-        assert venue.offererAddress == offerer_address  # same object updated
-        assert offerer_address.id == offerer_address.id
-        assert offerer_address.label is None
-        assert offerer_address.type == offerers_models.LocationType.VENUE_LOCATION
-        assert offerer_address.venue == venue
-        address_2 = offerer_address.address
+        assert venue.location == location  # same object updated
+        assert location.id == location.id
+        assert location.label is None
+        assert location.type == offerers_models.LocationType.VENUE_LOCATION
+        assert location.venue == venue
+        address_2 = location.address
         assert address_2.id != address_1.id
         assert address_2.street == modifications_2["street"]
 
         offerers_api.update_venue(venue, {}, modifications_1, author)
-        assert venue.offererAddress == offerer_address  # same object updated
-        assert venue.offererAddress.address == address_1
+        assert venue.location == location  # same object updated
+        assert venue.location.address == address_1
 
     def test_add_new_opening_hours_to_venue(self):
         venue = offerers_factories.VenueFactory()
@@ -251,20 +251,20 @@ class CreateVenueTest:
         assert venue.dmsToken
         assert venue.current_pricing_point_id == venue.id
 
-        offerer_address = db.session.query(offerers_models.OffererAddress).one()
-        assert offerer_address.label is None
-        assert offerer_address.type == offerers_models.LocationType.VENUE_LOCATION
-        assert offerer_address.venue == venue
-        assert offerer_address.address.banId == "75113_1834_00007"
-        assert offerer_address.address.street == "rue du test"
-        assert offerer_address.address.postalCode == "75002"
-        assert offerer_address.address.city == "Paris"
-        assert offerer_address.address.latitude == 1
-        assert offerer_address.address.longitude == 2
-        assert offerer_address.address.departmentCode == "75"
-        assert offerer_address.address.timezone == "Europe/Paris"
-        assert offerer_address.address.isManualEdition is False
-        assert venue.offererAddress == offerer_address
+        location = db.session.query(offerers_models.Location).one()
+        assert location.label is None
+        assert location.type == offerers_models.LocationType.VENUE_LOCATION
+        assert location.venue == venue
+        assert location.address.banId == "75113_1834_00007"
+        assert location.address.street == "rue du test"
+        assert location.address.postalCode == "75002"
+        assert location.address.city == "Paris"
+        assert location.address.latitude == 1
+        assert location.address.longitude == 2
+        assert location.address.departmentCode == "75"
+        assert location.address.timezone == "Europe/Paris"
+        assert location.address.isManualEdition is False
+        assert venue.location == location
 
         action = db.session.query(history_models.ActionHistory).one()
         assert action.actionType == history_constants.ActionType.VENUE_CREATED
@@ -2765,15 +2765,15 @@ class UpdateOffererTagTest:
 
 class CreateFromOnboardingDataTest:
     def assert_common_venue_attrs(self, venue: offerers_models.Venue) -> None:
-        assert venue.offererAddress.address.street == "3 RUE DE VALOIS"
-        assert venue.offererAddress.address.banId == "75101_9575_00003"
+        assert venue.location.address.street == "3 RUE DE VALOIS"
+        assert venue.location.address.banId == "75101_9575_00003"
         assert venue.bookingEmail == "pro@example.com"
-        assert venue.offererAddress.address.city == "Paris"
+        assert venue.location.address.city == "Paris"
         assert venue.dmsToken
-        assert venue.offererAddress.address.latitude == decimal.Decimal("2.30829")
-        assert venue.offererAddress.address.longitude == decimal.Decimal("48.87171")
+        assert venue.location.address.latitude == decimal.Decimal("2.30829")
+        assert venue.location.address.longitude == decimal.Decimal("48.87171")
         assert venue.name == "MINISTERE DE LA CULTURE"
-        assert venue.offererAddress.address.postalCode == "75001"
+        assert venue.location.address.postalCode == "75001"
         assert venue.publicName == "Nom public de mon lieu"
         assert venue.activity == offerers_models.Activity.CINEMA
         assert venue.audioDisabilityCompliant is None
@@ -2875,7 +2875,7 @@ class CreateFromOnboardingDataTest:
         created_user_offerer = offerers_api.create_from_onboarding_data(user, onboarding_data)
 
         address = db.session.query(geography_models.Address).one()
-        offerer_address = db.session.query(offerers_models.OffererAddress).one()
+        location = db.session.query(offerers_models.Location).one()
 
         # Offerer has been created
         created_offerer = created_user_offerer.offerer
@@ -2902,8 +2902,8 @@ class CreateFromOnboardingDataTest:
         assert address.inseeCode.startswith(address.departmentCode)
         assert address.departmentCode == "75"
         assert address.timezone == "Europe/Paris"
-        assert created_venue.offererAddress == offerer_address
-        assert offerer_address.addressId == address.id
+        assert created_venue.location == location
+        assert location.addressId == address.id
 
         # Action logs
         assert db.session.query(history_models.ActionHistory).count() == 2
@@ -2975,7 +2975,7 @@ class CreateFromOnboardingDataTest:
         created_user_offerer = offerers_api.create_from_onboarding_data(user, onboarding_data)
 
         address = db.session.query(geography_models.Address).one()
-        offerer_address = db.session.query(offerers_models.OffererAddress).one()
+        location = db.session.query(offerers_models.Location).one()
 
         # Offerer has been created
         created_offerer = created_user_offerer.offerer
@@ -3002,8 +3002,8 @@ class CreateFromOnboardingDataTest:
         assert address.inseeCode.startswith(address.departmentCode)
         assert address.departmentCode == "75"
         assert address.timezone == "Europe/Paris"
-        assert created_venue.offererAddress == offerer_address
-        assert offerer_address.addressId == address.id
+        assert created_venue.location == location
+        assert location.addressId == address.id
 
         # Action logs
         assert db.session.query(history_models.ActionHistory).count() == 2
@@ -3334,7 +3334,7 @@ class CreateFromOnboardingDataTest:
         # 1 Venue with siret have been created
         assert len(created_user_offerer.offerer.managedVenues) == 1
         created_venue = created_user_offerer.offerer.managedVenues[0]
-        address = created_venue.offererAddress.address
+        address = created_venue.location.address
         assert address.street == "n/d"
         assert address.city == "Paris"
         assert address.latitude == decimal.Decimal("2.30829")
@@ -3356,7 +3356,7 @@ class CreateFromOnboardingDataTest:
         # 1 Venue with siret have been created
         assert len(created_user_offerer.offerer.managedVenues) == 1
         created_venue = created_user_offerer.offerer.managedVenues[0]
-        address = created_venue.offererAddress.address
+        address = created_venue.location.address
         assert address.street == "3 RUE DE VALOIS"
         assert address.banId is None
         assert address.city == "Paris"
@@ -3608,9 +3608,9 @@ class AccessibilityProviderTest:
             venue = offerers_factories.VenueFactory(
                 isOpenToPublic=True,
                 accessibilityProvider=offerers_factories.AccessibilityProviderFactory(),
-                offererAddress__address=address,
+                location__address=address,
             )
-            assert venue.offererAddress.address
+            assert venue.location.address
 
         # 1. COUNT (=3 venues)
         # 2. SELECT batch 1
@@ -3636,15 +3636,15 @@ class AccessibilityProviderTest:
             venue = offerers_factories.VenueFactory(
                 isOpenToPublic=True,
                 accessibilityProvider=offerers_factories.AccessibilityProviderFactory(),
-                offererAddress__address=address,
+                location__address=address,
             )
-            assert venue.offererAddress.address
+            assert venue.location.address
 
         for _ in range(3):
             venue = offerers_factories.VenueFactory(
-                isOpenToPublic=True, accessibilityProvider=None, offererAddress__address=address
+                isOpenToPublic=True, accessibilityProvider=None, location__address=address
             )
-            assert venue.offererAddress.address
+            assert venue.location.address
 
         # batch_size = 2 to force 3 batches
         offerers_api.synchronize_accessibility_with_acceslibre(
@@ -3671,20 +3671,20 @@ class AccessibilityProviderTest:
             venue = offerers_factories.VenueFactory(
                 isOpenToPublic=True,
                 accessibilityProvider=offerers_factories.AccessibilityProviderFactory(),
-                offererAddress__address=address,
+                location__address=address,
             )
-            assert venue.offererAddress.address
+            assert venue.location.address
 
         for _ in range(3):  # 3 venues without acceslibre synchronization
             venue = offerers_factories.VenueFactory(
-                isOpenToPublic=True, accessibilityProvider=None, offererAddress__address=address
+                isOpenToPublic=True, accessibilityProvider=None, location__address=address
             )
-            assert venue.offererAddress.address
+            assert venue.location.address
 
         # 1. SELECT venues ids with accessibility_provider
         # 2. SELECT venues ids without accessibility_provider
-        # 3. SELECT batch 1 venues + joinedload offererAddress + joinedload address
-        # 4. SELECT batch 2 venues + joinedload offererAddress + joinedload address
+        # 3. SELECT batch 1 venues + joinedload location + joinedload address
+        # 4. SELECT batch 2 venues + joinedload location + joinedload address
 
         expected_queries_matching = 4
 
@@ -3705,15 +3705,15 @@ class AccessibilityProviderTest:
             venue = offerers_factories.VenueFactory(
                 isOpenToPublic=True,
                 accessibilityProvider=offerers_factories.AccessibilityProviderFactory(),
-                offererAddress__address=address,
+                location__address=address,
             )
-            assert venue.offererAddress.address
+            assert venue.location.address
 
         for _ in range(3):
             venue = offerers_factories.VenueFactory(
-                isOpenToPublic=True, accessibilityProvider=None, offererAddress__address=address
+                isOpenToPublic=True, accessibilityProvider=None, location__address=address
             )
-            assert venue.offererAddress.address
+            assert venue.location.address
 
         # batch_size = 2 to force 2 batches
         offerers_api.acceslibre_matching(
@@ -3749,8 +3749,8 @@ class AccessibilityProviderTest:
     def test_do_not_set_accessibility_infos_from_provider_id_when_data_is_none(self, mock_get_accessibility_infos):
         venue = offerers_factories.VenueFactory(
             name="Une librairie de test",
-            offererAddress__address__postalCode="75001",
-            offererAddress__address__city="Paris",
+            location__address__postalCode="75001",
+            location__address__city="Paris",
         )
         offerers_factories.AccessibilityProviderFactory(
             venue=venue,
@@ -3773,8 +3773,8 @@ class AccessibilityProviderTest:
     ):
         venue = offerers_factories.VenueFactory(
             name="Une librairie de test",
-            offererAddress__address__postalCode="75001",
-            offererAddress__address__city="Paris",
+            location__address__postalCode="75001",
+            location__address__city="Paris",
         )
         offerers_factories.AccessibilityProviderFactory(
             venue=venue,
@@ -3911,9 +3911,9 @@ class AccessibilityProviderTest:
         venue = offerers_factories.VenueFactory(
             isOpenToPublic=True,
             name="Un lieu",
-            offererAddress__address__postalCode="75001",
-            offererAddress__address__city="Paris",
-            offererAddress__address__street="3 Rue de Valois",
+            location__address__postalCode="75001",
+            location__address__city="Paris",
+            location__address__street="3 Rue de Valois",
         )
         venues_list.append(venue)
 
@@ -3926,9 +3926,9 @@ class AccessibilityProviderTest:
         venue = offerers_factories.VenueFactory(
             isOpenToPublic=True,
             name="Un lieu",
-            offererAddress__address__postalCode="75001",
-            offererAddress__address__city="Paris",
-            offererAddress__address__street="3 Rue de Valois",
+            location__address__postalCode="75001",
+            location__address__city="Paris",
+            location__address__street="3 Rue de Valois",
         )
         venues_list.append(venue)
 
@@ -4028,7 +4028,7 @@ class GetOffererConfidenceLevelTest:
         assert caplog.records[0].extra == {"offerer_id": venue.managingOffererId, "venue_id": venue.id}
 
 
-class OffererAddressTest:
+class LocationTest:
     @pytest.mark.parametrize("existant_address", [True, False])
     def test_get_or_create_address(self, existant_address):
         if existant_address:
@@ -4060,18 +4060,18 @@ class OffererAddressTest:
             assert address.latitude == decimal.Decimal("40.85660")
             assert address.longitude == decimal.Decimal("1.35220")
 
-    def test_create_offerer_address(self):
+    def test_create_location(self):
         offerer = offerers_factories.OffererFactory()
         venue = offerers_factories.VenueFactory(managingOfferer=offerer)
         address = geography_factories.AddressFactory()
-        oa = offerers_factories.OfferLocationFactory(venue=venue, address=address, label="label")
-        assert oa.id
-        assert oa.label == "label"
-        assert oa.venue == venue
-        assert oa.address == address
+        location = offerers_factories.OfferLocationFactory(venue=venue, address=address, label="label")
+        assert location.id
+        assert location.label == "label"
+        assert location.venue == venue
+        assert location.address == address
 
     @pytest.mark.parametrize("label", ["label", None])
-    def test_should_not_create_multiple_oa_with_same_label(self, label):
+    def test_should_not_create_multiple_locations_with_same_label(self, label):
         venue = offerers_factories.VenueFactory()
         address = geography_factories.AddressFactory()
         offerers_factories.OfferLocationFactory(venue=venue, address=address, label=label)
@@ -4085,7 +4085,7 @@ class GetOrCreateOfferLocationTest:
     def create_offer_location(self, venue, **overrides):
         defaults = {
             "venue": venue,
-            "address": venue.offererAddress.address,
+            "address": venue.location.address,
             "label": self.LABEL,
         }
         return offerers_factories.OfferLocationFactory(**{**defaults, **overrides})
@@ -4094,38 +4094,38 @@ class GetOrCreateOfferLocationTest:
         venue = offerers_factories.VenueFactory()
         offer_location = self.create_offer_location(venue)
 
-        offerer_address = offerers_api.get_or_create_offer_location(
+        location = offerers_api.get_or_create_offer_location(
             venue_id=venue.id,
             address_id=offer_location.addressId,
             label=self.LABEL,
         )
 
-        assert offerer_address == offer_location
+        assert location == offer_location
 
     def test_should_reuse_the_location_that_has_no_label(self):
         venue = offerers_factories.VenueFactory()
         offer_location = self.create_offer_location(venue, label=None)
 
-        offerer_address = offerers_api.get_or_create_offer_location(
+        location = offerers_api.get_or_create_offer_location(
             venue_id=venue.id,
             address_id=offer_location.addressId,
             label=None,
         )
 
-        assert offerer_address == offer_location
+        assert location == offer_location
 
     def test_should_never_reuse_the_location_of_the_venue_itself(self):
         venue = offerers_factories.VenueFactory()
-        assert venue.offererAddress.label is None
+        assert venue.location.label is None
 
-        offerer_address = offerers_api.get_or_create_offer_location(
+        location = offerers_api.get_or_create_offer_location(
             venue_id=venue.id,
-            address_id=venue.offererAddress.addressId,
+            address_id=venue.location.addressId,
             label=None,
         )
 
-        assert offerer_address != venue.offererAddress
-        assert offerer_address.type == offerers_models.LocationType.OFFER_LOCATION
+        assert location != venue.location
+        assert location.type == offerers_models.LocationType.OFFER_LOCATION
 
     @pytest.mark.parametrize("differing_field", ["label", "address", "venue"])
     def test_should_create_a_location_when_one_field_differs(self, differing_field):
@@ -4149,27 +4149,27 @@ class GetOrCreateOfferLocationTest:
             kwargs["venue_id"] = other_venue.id
             expected_attr, expected_value = "venueId", other_venue.id
 
-        offerer_address = offerers_api.get_or_create_offer_location(**kwargs)
+        location = offerers_api.get_or_create_offer_location(**kwargs)
 
-        assert offerer_address != offer_location
-        assert getattr(offerer_address, expected_attr) == expected_value
+        assert location != offer_location
+        assert getattr(location, expected_attr) == expected_value
 
     def test_should_create_the_location_with_the_requested_attributes(self):
         venue = offerers_factories.VenueFactory()
         address = geography_factories.AddressFactory()
 
-        offerer_address = offerers_api.get_or_create_offer_location(
+        location = offerers_api.get_or_create_offer_location(
             venue_id=venue.id, address_id=address.id, label=self.LABEL
         )
 
-        assert offerer_address.id
-        assert offerer_address.venueId == venue.id
-        assert offerer_address.addressId == address.id
-        assert offerer_address.label == self.LABEL
-        assert offerer_address.type == offerers_models.LocationType.OFFER_LOCATION
+        assert location.id
+        assert location.venueId == venue.id
+        assert location.addressId == address.id
+        assert location.label == self.LABEL
+        assert location.type == offerers_models.LocationType.OFFER_LOCATION
 
 
-class CreateOffererAddressFromAddressApiTest:
+class CreateLocationFromAddressApiTest:
     def build_address_body(self, **overrides):
         defaults = {
             "street": "1 rue de la Paix",
@@ -4184,7 +4184,7 @@ class CreateOffererAddressFromAddressApiTest:
 
     @patch("pcapi.core.offerers.api.get_or_create_address")
     def test_should_build_the_location_data_from_the_body(self, get_or_create_address):
-        address = offerers_api.create_offerer_address_from_address_api(self.build_address_body())
+        address = offerers_api.create_location_from_address_api(self.build_address_body())
 
         get_or_create_address.assert_called_once_with(
             {
@@ -4208,7 +4208,7 @@ class CreateOffererAddressFromAddressApiTest:
     ):
         get_municipality_centroid.return_value = Mock(citycode="75102")
 
-        offerers_api.create_offerer_address_from_address_api(
+        offerers_api.create_location_from_address_api(
             self.build_address_body(isManualEdition=True, inseeCode=None)
         )
 
@@ -4217,7 +4217,7 @@ class CreateOffererAddressFromAddressApiTest:
 
     @patch("pcapi.core.offerers.api.get_or_create_address")
     def test_should_drop_the_ban_id_when_the_address_is_manually_edited(self, get_or_create_address):
-        offerers_api.create_offerer_address_from_address_api(self.build_address_body(isManualEdition=True))
+        offerers_api.create_location_from_address_api(self.build_address_body(isManualEdition=True))
 
         assert get_or_create_address.call_args.args[0]["ban_id"] is None
         assert get_or_create_address.call_args.kwargs["is_manual_edition"] is True
@@ -4229,7 +4229,7 @@ class CreateOffererAddressFromAddressApiTest:
     ):
         get_municipality_centroid.side_effect = api_adresse.NoResultException()
 
-        offerers_api.create_offerer_address_from_address_api(self.build_address_body(isManualEdition=True))
+        offerers_api.create_location_from_address_api(self.build_address_body(isManualEdition=True))
 
         assert get_or_create_address.call_args.args[0]["insee_code"] is None
 
@@ -4247,33 +4247,33 @@ class GetOfferLocationFromAddressTest:
 
         return offerers_schemas.LocationModel(**{**defaults, **overrides})
 
-    @patch("pcapi.core.offerers.api.create_offerer_address_from_address_api")
-    def test_should_create_the_address_from_the_body(self, create_offerer_address_from_address_api):
+    @patch("pcapi.core.offerers.api.create_location_from_address_api")
+    def test_should_create_the_address_from_the_body(self, create_location_from_address_api):
         venue = offerers_factories.VenueFactory()
         address_body = self.build_address_body()
-        create_offerer_address_from_address_api.return_value = geography_factories.AddressFactory()
+        create_location_from_address_api.return_value = geography_factories.AddressFactory()
 
         offerers_api.get_offer_location_from_address(address_body, venue_id=venue.id)
 
-        create_offerer_address_from_address_api.assert_called_once_with(address_body)
+        create_location_from_address_api.assert_called_once_with(address_body)
 
     @patch("pcapi.core.offerers.api.get_or_create_offer_location")
-    @patch("pcapi.core.offerers.api.create_offerer_address_from_address_api")
+    @patch("pcapi.core.offerers.api.create_location_from_address_api")
     def test_should_create_an_offer_location_for_the_created_address(
-        self, create_offerer_address_from_address_api, get_or_create_offer_location
+        self, create_location_from_address_api, get_or_create_offer_location
     ):
         venue = offerers_factories.VenueFactory()
         address = geography_factories.AddressFactory()
-        create_offerer_address_from_address_api.return_value = address
+        create_location_from_address_api.return_value = address
 
-        offerer_address = offerers_api.get_offer_location_from_address(self.build_address_body(), venue_id=venue.id)
+        location = offerers_api.get_offer_location_from_address(self.build_address_body(), venue_id=venue.id)
 
         get_or_create_offer_location.assert_called_once_with(
             venue_id=venue.id,
             address_id=address.id,
             label="Salle Jean Vilar",
         )
-        assert offerer_address == get_or_create_offer_location.return_value
+        assert location == get_or_create_offer_location.return_value
 
     @patch("pcapi.core.offerers.api.get_or_create_offer_location")
     def test_should_turn_an_empty_label_into_no_label(self, get_or_create_offer_location):
@@ -4327,39 +4327,39 @@ class SendReminderEmailToIndividualOfferersTest:
         mocked_transactional_mail.assert_called_once_with(offerer.UserOfferers[0].user.email)
 
 
-class CleanUnusedOffererAddressTest:
-    def test_clean_unused_offerer_address(self, caplog):
+class CleanUnusedLocationTest:
+    def test_clean_unused_location(self, caplog):
         venue = offerers_factories.VenueFactory()
-        oa1 = venue.offererAddress
-        oa2, oa3, oa4, _ = offerers_factories.OfferLocationFactory.create_batch(4, venue=venue)
-        unused_oa = offerers_factories.OfferLocationFactory(venue=venue)
-        offers_factories.OfferFactory(venue=venue, offererAddress=oa2)
+        location1 = venue.location
+        location2, location3, location4, _ = offerers_factories.OfferLocationFactory.create_batch(4, venue=venue)
+        unused_location = offerers_factories.OfferLocationFactory(venue=venue)
+        offers_factories.OfferFactory(venue=venue, location=location2)
         educational_factories.CollectiveOfferFactory(
-            venue=venue, locationType=educational_models.CollectiveLocationType.ADDRESS, offererAddress=oa3
+            venue=venue, locationType=educational_models.CollectiveLocationType.ADDRESS, location=location3
         )
         educational_factories.CollectiveOfferTemplateFactory(
-            venue=venue, locationType=educational_models.CollectiveLocationType.ADDRESS, offererAddress=oa4
+            venue=venue, locationType=educational_models.CollectiveLocationType.ADDRESS, location=location4
         )
 
         with caplog.at_level(logging.INFO):
-            offerers_api.clean_unused_offerer_address()
+            offerers_api.clean_unused_location()
 
-        remaining_ids = db.session.query(sa.func.array_agg(offerers_models.OffererAddress.id)).scalar()
-        assert set(remaining_ids) == {oa1.id, oa2.id, oa3.id, oa4.id}
-        assert unused_oa not in remaining_ids
+        remaining_ids = db.session.query(sa.func.array_agg(offerers_models.Location.id)).scalar()
+        assert set(remaining_ids) == {location1.id, location2.id, location3.id, location4.id}
+        assert unused_location not in remaining_ids
 
-        assert caplog.records[0].message == "2 unused rows to delete in offerer_address"
+        assert caplog.records[0].message == "2 unused rows to delete in location"
 
     def test_nothing_to_delete(self, caplog):
-        oa = offerers_factories.VenueFactory().offererAddress
+        location = offerers_factories.VenueFactory().location
 
         with caplog.at_level(logging.INFO):
-            offerers_api.clean_unused_offerer_address()
+            offerers_api.clean_unused_location()
 
-        remaining_ids = db.session.query(sa.func.array_agg(offerers_models.OffererAddress.id)).scalar()
-        assert remaining_ids == [oa.id]
+        remaining_ids = db.session.query(sa.func.array_agg(offerers_models.Location.id)).scalar()
+        assert remaining_ids == [location.id]
 
-        assert caplog.records[0].message == "0 unused rows to delete in offerer_address"
+        assert caplog.records[0].message == "0 unused rows to delete in location"
 
 
 class GetStatsByVenueTest:

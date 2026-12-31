@@ -168,71 +168,71 @@ class HasNoOfferAndAtLeastOnePhysicalVenueAndCreatedSinceXDaysTest:
         assert venues == expected_venues_list
 
 
-class GetOffererAddressesTest:
+class GetLocationsTest:
     @pytest.mark.parametrize(
         "offer_factory,with_offers_option",
         (
-            (offers_factories.OfferFactory, schemas.GetOffererAddressesWithOffersOption.INDIVIDUAL_OFFERS_ONLY),
+            (offers_factories.OfferFactory, schemas.GetLocationsWithOffersOption.INDIVIDUAL_OFFERS_ONLY),
             (
                 educational_factories.CollectiveOfferOnOtherAddressLocationFactory,
-                schemas.GetOffererAddressesWithOffersOption.COLLECTIVE_OFFERS_ONLY,
+                schemas.GetLocationsWithOffersOption.COLLECTIVE_OFFERS_ONLY,
             ),
             (
                 educational_factories.CollectiveOfferTemplateOnOtherAddressLocationFactory,
-                schemas.GetOffererAddressesWithOffersOption.COLLECTIVE_OFFER_TEMPLATES_ONLY,
+                schemas.GetLocationsWithOffersOption.COLLECTIVE_OFFER_TEMPLATES_ONLY,
             ),
         ),
     )
-    def test_get_offerer_addresses(self, offer_factory, with_offers_option):
+    def test_get_locations(self, offer_factory, with_offers_option):
         offerer = offerers_factories.OffererFactory()
         venue_with_two_offers = offerers_factories.VenueFactory(managingOfferer=offerer)
         # Shouldn't appear in the results
         offerers_factories.OfferLocationFactory(venue=venue_with_two_offers)
         # Should appear in the results
-        offerer_address_with_one_offer = offerers_factories.OfferLocationFactory(venue=venue_with_two_offers)
-        # Ensure that we don't return an OffererAddress for every associated offer
-        offerer_address_with_two_offers = offerers_factories.OfferLocationFactory(venue=venue_with_two_offers)
+        location_with_one_offer = offerers_factories.OfferLocationFactory(venue=venue_with_two_offers)
+        # Ensure that we don't return a Location for every associated offer
+        location_with_two_offers = offerers_factories.OfferLocationFactory(venue=venue_with_two_offers)
 
-        offer_factory(venue__managingOfferer=offerer, offererAddress=offerer_address_with_one_offer)
-        offer_factory(venue=venue_with_two_offers, offererAddress=offerer_address_with_two_offers)
-        offer_factory(venue=venue_with_two_offers, offererAddress=offerer_address_with_two_offers)
+        offer_factory(venue__managingOfferer=offerer, location=location_with_one_offer)
+        offer_factory(venue=venue_with_two_offers, location=location_with_two_offers)
+        offer_factory(venue=venue_with_two_offers, location=location_with_two_offers)
 
-        query = repository.get_offerer_addresses(offerer_id=offerer.id, with_offers_option=with_offers_option)
+        query = repository.get_locations(offerer_id=offerer.id, with_offers_option=with_offers_option)
 
         results = query.all()
         assert len(results) == 2
-        assert {r.id for r in results} == {offerer_address_with_one_offer.id, offerer_address_with_two_offers.id}
+        assert {r.id for r in results} == {location_with_one_offer.id, location_with_two_offers.id}
 
-    def test_get_offerer_addresses_offer_types(self):
+    def test_get_locations_offer_types(self):
         offerer = offerers_factories.OffererFactory()
         venue = offerers_factories.VenueFactory(managingOfferer=offerer)
-        oa = offerers_factories.OfferLocationFactory(venue=venue)
-        other_oa = offerers_factories.OfferLocationFactory(venue=venue)
+        location = offerers_factories.OfferLocationFactory(venue=venue)
+        other_location = offerers_factories.OfferLocationFactory(venue=venue)
 
-        offers_factories.OfferFactory(venue=venue, offererAddress=oa)
-        educational_factories.CollectiveOfferOnOtherAddressLocationFactory(venue=venue, offererAddress=other_oa)
-        educational_factories.CollectiveOfferTemplateOnOtherAddressLocationFactory(venue=venue, offererAddress=other_oa)
+        offers_factories.OfferFactory(venue=venue, location=location)
+        educational_factories.CollectiveOfferOnOtherAddressLocationFactory(venue=venue, location=other_location)
+        educational_factories.CollectiveOfferTemplateOnOtherAddressLocationFactory(venue=venue, location=other_location)
 
-        query = repository.get_offerer_addresses(
-            offerer_id=offerer.id, with_offers_option=schemas.GetOffererAddressesWithOffersOption.INDIVIDUAL_OFFERS_ONLY
+        query = repository.get_locations(
+            offerer_id=offerer.id, with_offers_option=schemas.GetLocationsWithOffersOption.INDIVIDUAL_OFFERS_ONLY
         )
         result = query.one()
-        assert result.id == oa.id
+        assert result.id == location.id
 
-    def test_get_offerer_addresses_do_not_return_venue_locations(self):
+    def test_get_locations_do_not_return_venue_locations(self):
         offerer = offerers_factories.OffererFactory()
         venue = offerers_factories.VenueFactory(managingOfferer=offerer)
-        offer_oa = offerers_factories.OfferLocationFactory(venue=venue)
+        offer_location = offerers_factories.OfferLocationFactory(venue=venue)
 
-        query = repository.get_offerer_addresses(offerer_id=offerer.id, with_offers_option=None)
+        query = repository.get_locations(offerer_id=offerer.id, with_offers_option=None)
         results = query.all()
-        assert {item.id for item in results} == {offer_oa.id}
+        assert {item.id for item in results} == {offer_location.id}
 
 
 class GetVenueAddressesTest:
     def test_get_venue_addresses_individual_only(self):
         offer_location = offerers_factories.OfferLocationFactory()
-        offers_factories.OfferFactory(venue=offer_location.venue, offererAddress=offer_location)
+        offers_factories.OfferFactory(venue=offer_location.venue, location=offer_location)
         venue_id = offer_location.venueId
         query = repository.get_venue_addresses(venue_id=venue_id, model=offers_models.Offer)
         results = query.all()
@@ -242,7 +242,7 @@ class GetVenueAddressesTest:
         offer_location = offerers_factories.OfferLocationFactory()
         educational_factories.CollectiveOfferFactory(
             venue=offer_location.venue,
-            offererAddress=offer_location,
+            location=offer_location,
             locationType=educational_models.CollectiveLocationType.ADDRESS,
         )
         venue_id = offer_location.venueId
@@ -254,7 +254,7 @@ class GetVenueAddressesTest:
         offer_location = offerers_factories.OfferLocationFactory()
         educational_factories.CollectiveOfferTemplateFactory(
             venue=offer_location.venue,
-            offererAddress=offer_location,
+            location=offer_location,
             locationType=educational_models.CollectiveLocationType.ADDRESS,
         )
         venue_id = offer_location.venueId
@@ -343,13 +343,13 @@ def test_sould_return_user_offerer_timezones():
     user_offerer = offerers_factories.UserOffererFactory(user=pro_user)
     offerer = user_offerer.offerer
 
-    offerers_factories.VenueFactory(managingOfferer=offerer, offererAddress__address__timezone="Europe/Paris")
-    offerers_factories.VenueFactory(managingOfferer=offerer, offererAddress__address__timezone="Europe/Paris")
-    offerers_factories.VenueFactory(managingOfferer=offerer, offererAddress__address__timezone="America/Guadeloupe")
-    offerers_factories.VenueFactory(managingOfferer=offerer, offererAddress__address__timezone="Indian/Mayotte")
+    offerers_factories.VenueFactory(managingOfferer=offerer, location__address__timezone="Europe/Paris")
+    offerers_factories.VenueFactory(managingOfferer=offerer, location__address__timezone="Europe/Paris")
+    offerers_factories.VenueFactory(managingOfferer=offerer, location__address__timezone="America/Guadeloupe")
+    offerers_factories.VenueFactory(managingOfferer=offerer, location__address__timezone="Indian/Mayotte")
 
     # Venue with different timezone
-    offerers_factories.VenueFactory(managingOfferer=offerer, offererAddress__address__timezone="America/Cayenne")
+    offerers_factories.VenueFactory(managingOfferer=offerer, location__address__timezone="America/Cayenne")
 
     timezones = repository.get_pro_user_timezones(pro_user.id)
 

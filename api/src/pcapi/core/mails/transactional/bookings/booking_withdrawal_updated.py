@@ -40,9 +40,9 @@ def send_email_for_each_ongoing_booking(offer: offers_models.Offer) -> None:
             .load_only(offers_models.Stock.id)
             .joinedload(offers_models.Stock.offer)
             .load_only(offers_models.Offer.id)
-            .joinedload(offers_models.Offer.offererAddress)
+            .joinedload(offers_models.Offer.location)
             .options(
-                sa_orm.joinedload(offerers_models.OffererAddress.address),
+                sa_orm.joinedload(offerers_models.Location.address),
             ),
         )
     )

@@ -53,8 +53,8 @@ class CollectiveOfferTest:
             collectiveOffer__nationalProgramId=factories.NationalProgramFactory().id,
             collectiveOffer__venue=venue,
             collectiveOffer__locationType=models.CollectiveLocationType.ADDRESS,
-            collectiveOffer__offererAddress=offerers_factories.OfferLocationFactory(
-                address=venue.offererAddress.address, venue=venue, label=None
+            collectiveOffer__location=offerers_factories.OfferLocationFactory(
+                address=venue.location.address, venue=venue, label=None
             ),
             collectiveOffer__imageAlternativeText="An image alternative text",
             collectiveOffer__imageCredit="An image credit",
@@ -66,8 +66,8 @@ class CollectiveOfferTest:
         with assert_num_queries(self.num_queries):
             response = eac_client.get(dst)
 
-        oa = offer.offererAddress
-        address = oa.address
+        location = offer.location
+        address = location.address
 
         assert response.status_code == 200
         assert response.json == {
@@ -88,19 +88,19 @@ class CollectiveOfferTest:
             },
             "venue": {
                 "adageId": None,
-                "address": venue.offererAddress.address.street,
-                "city": venue.offererAddress.address.city,
+                "address": venue.location.address.street,
+                "city": venue.location.address.city,
                 "coordinates": {
-                    "latitude": float(venue.offererAddress.address.latitude),
-                    "longitude": float(venue.offererAddress.address.longitude),
+                    "latitude": float(venue.location.address.latitude),
+                    "longitude": float(venue.location.address.longitude),
                 },
                 "id": offer.venue.id,
                 "imgAlternativeText": "A venue banner",
                 "imgUrl": None,
                 "managingOfferer": {"name": offer.venue.managingOfferer.name},
                 "name": offer.venue.name,
-                "postalCode": venue.offererAddress.address.postalCode,
-                "departmentCode": venue.offererAddress.address.departmentCode,
+                "postalCode": venue.location.address.postalCode,
+                "departmentCode": venue.location.address.departmentCode,
                 "publicName": offer.venue.publicName,
             },
             "audioDisabilityCompliant": False,
@@ -160,9 +160,7 @@ class CollectiveOfferTest:
             venue=venue,
             locationType=models.CollectiveLocationType.ADDRESS,
             locationComment=None,
-            offererAddress=offerers_factories.OfferLocationFactory(
-                address=venue.offererAddress.address, venue=venue, label=None
-            ),
+            location=offerers_factories.OfferLocationFactory(address=venue.location.address, venue=venue, label=None),
             interventionArea=None,
         )
 
@@ -176,7 +174,7 @@ class CollectiveOfferTest:
         assert response_location["locationComment"] is None
         assert response_location["location"] is not None
         assert response_location["location"]["isVenueLocation"] is True
-        assert response_location["location"]["banId"] == venue.offererAddress.address.banId
+        assert response_location["location"]["banId"] == venue.location.address.banId
 
     def test_should_return_404_when_no_collective_offer(self, eac_client, redactor):
         response = eac_client.get("/adage-iframe/collective/offers/0")

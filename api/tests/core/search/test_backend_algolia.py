@@ -240,12 +240,12 @@ def test_index_collective_offers_templates():
     backend = get_backend()
     collective_offer_template = educational_factories.CollectiveOfferTemplateFactory()
     collective_offer_template_north_corsica = educational_factories.CollectiveOfferTemplateFactory(
-        venue__offererAddress__address__departmentCode="2B",
-        venue__offererAddress__address__postalCode="20213",
+        venue__location__address__departmentCode="2B",
+        venue__location__address__postalCode="20213",
     )
     collective_offer_template_south_corsica = educational_factories.CollectiveOfferTemplateFactory(
-        venue__offererAddress__address__departmentCode="2A",
-        venue__offererAddress__address__postalCode="20113",
+        venue__location__address__departmentCode="2A",
+        venue__location__address__postalCode="20113",
     )
 
     with requests_mock.Mocker() as mocker:
@@ -265,7 +265,7 @@ def test_index_collective_offers_templates():
         assert posted_json["requests"][0]["body"]["objectID"] == f"T-{collective_offer_template.id}"
         assert (
             posted_json["requests"][0]["body"]["venue"]["departmentCode"]
-            == collective_offer_template.venue.offererAddress.address.departmentCode
+            == collective_offer_template.venue.location.address.departmentCode
         )
         assert posted_json["requests"][1]["body"]["venue"]["departmentCode"] == "2B"
         assert posted_json["requests"][2]["body"]["venue"]["departmentCode"] == "2A"

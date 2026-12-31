@@ -66,7 +66,7 @@ class BrevoSendFirstVenueOfferEmailTest:
 
         # offer
         # venue
-        # offer's offererAddress
+        # offer's location
         with assert_num_queries(3):
             new_offer_validation_email = get_first_venue_approved_offer_email_data(offer)
 

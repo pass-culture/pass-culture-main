@@ -7,7 +7,7 @@ from pcapi.core.educational.schemas import EducationalBookingResponse
 
 
 if typing.TYPE_CHECKING:
-    from pcapi.core.offerers.models import OffererAddress
+    from pcapi.core.offerers.models import Location
 
 
 AdageRequestItem = (
@@ -144,8 +144,8 @@ ADDRESS_DICT = {
 }
 
 
-def get_serialized_address(offerer_address: "OffererAddress", label: str, is_venue_location: bool) -> dict:
-    address = offerer_address.address
+def get_serialized_address(location: "Location", label: str, is_venue_location: bool) -> dict:
+    address = location.address
 
     return {
         "location": {

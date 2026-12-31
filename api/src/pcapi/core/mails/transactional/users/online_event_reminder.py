@@ -8,7 +8,7 @@ from pcapi.core.bookings import models as booking_models
 from pcapi.core.geography import models as geography_models
 from pcapi.core.mails import transactional as mails_transactional
 from pcapi.core.mails.models import TransactionalEmailData
-from pcapi.core.offerers.models import OffererAddress
+from pcapi.core.offerers.models import Location
 from pcapi.core.offerers.models import Venue
 from pcapi.core.offers.models import Offer
 from pcapi.core.offers.models import Stock
@@ -33,7 +33,7 @@ class OnlineEventReminderData:
         event_hour_localized = (
             date_utils.default_timezone_to_local_datetime(
                 event_hour_utc,
-                booking.venue.offererAddress.address.timezone,
+                booking.venue.location.address.timezone,
             )
             if event_hour_utc
             else None
@@ -88,9 +88,9 @@ def _get_online_bookings_happening_soon() -> sa_orm.query.Query:
             sa_orm.contains_eager(booking_models.Booking.stock)
             .contains_eager(Stock.offer)
             .contains_eager(Offer.venue)
-            .joinedload(Venue.offererAddress, innerjoin=True)
+            .joinedload(Venue.location, innerjoin=True)
             .load_only()
-            .joinedload(OffererAddress.address, innerjoin=True)
+            .joinedload(Location.address, innerjoin=True)
             .load_only(geography_models.Address.timezone),
         )
         .filter(

@@ -38,9 +38,9 @@ def _build_address_filter(condition: sa.ColumnElement[bool]) -> sa.Exists:
         sa.exists()
         .where(offerers_models.Venue.managingOffererId == offerers_models.Offerer.id)
         .where(offerers_models.Venue.siret.is_not(None))
-        .where(offerers_models.OffererAddress.venueId == offerers_models.Venue.id)
-        .where(offerers_models.OffererAddress.type == offerers_models.LocationType.VENUE_LOCATION)
-        .where(geography_models.Address.id == offerers_models.OffererAddress.addressId)
+        .where(offerers_models.Location.venueId == offerers_models.Venue.id)
+        .where(offerers_models.Location.type == offerers_models.LocationType.VENUE_LOCATION)
+        .where(geography_models.Address.id == offerers_models.Location.addressId)
         .where(condition)
     )
 

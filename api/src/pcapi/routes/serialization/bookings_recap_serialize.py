@@ -105,7 +105,7 @@ class _BookingsQueryModelBase(HttpQueryParamsModel):
     booking_status_filter: BookingStatusFilter | None = None
     booking_period_beginning_date: date | None = None
     booking_period_ending_date: date | None = None
-    offerer_address_id: int | None = None
+    location_id: int | None = None
 
     @pydantic_v2.model_validator(mode="before")
     @classmethod

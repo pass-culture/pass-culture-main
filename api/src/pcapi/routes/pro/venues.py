@@ -87,7 +87,7 @@ def get_venue(venue_id: int) -> venue_serialize.GetVenueResponseModel:
             .joinedload(models.VenueBankAccountLink.venue.of_type(aliased_venue))
             .load_only(aliased_venue.id, aliased_venue.name, aliased_venue.publicName),
         )
-        .options(sa_orm.joinedload(models.Venue.offererAddress).joinedload(models.OffererAddress.address))
+        .options(sa_orm.joinedload(models.Venue.location).joinedload(models.Location.address))
         .options(sa_orm.selectinload(models.Venue.criteria))
     ).one_or_none()
     if not venue:
@@ -160,7 +160,7 @@ def edit_venue(venue_id: int, body: venue_serialize.EditVenueBodyModel) -> venue
     location_modifications = {
         field: value
         for field, value in update_location_attrs.items()
-        if venue.offererAddress.address.field_exists_and_has_changed(field, value)
+        if venue.location.address.field_exists_and_has_changed(field, value)
     }
     validation.check_venue_edition(modifications, venue)
 

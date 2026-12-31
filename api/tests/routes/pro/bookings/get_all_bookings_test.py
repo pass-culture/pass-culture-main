@@ -49,7 +49,7 @@ class GetAllBookingsTest:
             status_filter=bookings_models.BookingStatusFilter.BOOKED,
             event_date=None,
             offer_id=None,
-            offerer_address_id=None,
+            location_id=None,
             page=3,
             per_page_limit=500,
         )
@@ -79,7 +79,7 @@ class GetAllBookingsTest:
             status_filter=bookings_models.BookingStatusFilter.BOOKED,
             event_date=None,
             offer_id=None,
-            offerer_address_id=None,
+            location_id=None,
             page=1,
             per_page_limit=500,
         )
@@ -109,7 +109,7 @@ class GetAllBookingsTest:
             status_filter=bookings_models.BookingStatusFilter.BOOKED,
             event_date=None,
             offer_id=None,
-            offerer_address_id=None,
+            location_id=None,
             page=1,
             per_page_limit=500,
         )
@@ -140,7 +140,7 @@ class GetAllBookingsTest:
             status_filter=bookings_models.BookingStatusFilter.BOOKED,
             event_date=None,
             offer_id=offer.id,
-            offerer_address_id=None,
+            location_id=None,
             page=1,
             per_page_limit=500,
         )
@@ -387,9 +387,7 @@ class Returns200Test:
         assert response.status_code == 200
         assert len(response.json["bookingsRecap"]) == 1
         assert response.json["bookingsRecap"][0]["bookingDate"] == datetime.isoformat(
-            utc_datetime_to_department_timezone(
-                booking.dateCreated, booking.venue.offererAddress.address.departmentCode
-            )
+            utc_datetime_to_department_timezone(booking.dateCreated, booking.venue.location.address.departmentCode)
         )
 
         assert response.json["page"] == 1
@@ -418,31 +416,32 @@ class Returns200Test:
     def test_num_queries_when_filtering_by_location(self, client: Any):
         booking_date = datetime(2020, 8, 11, 20, 00, tzinfo=UTC)
         venue = offerers_factories.VenueFactory()
-        offerer_address = venue.offererAddress
+        location = offerers_factories.OfferLocationFactory(address=venue.location.address, venue=venue)
+        # location = venue.location
 
         booking = bookings_factories.BookingFactory(
             dateCreated=booking_date,
             stock__offer__venue=venue,
-            stock__offer__offererAddress=offerer_address,
+            stock__offer__location=location,
         )
         pro_user = users_factories.ProFactory(email="pro@example.com")
         offerers_factories.UserOffererFactory(user=pro_user, offerer=venue.managingOfferer)
 
         venue_id = venue.id
-        offerer_address_id = offerer_address.id
+        location_id = location.id
         client = client.with_session_auth(pro_user.email)
-        num_queries = self.expected_num_queries + 1  # check existence of offerer_address
+        num_queries = self.expected_num_queries + 1  # check existence of location
         with assert_num_queries(num_queries):
             response = client.get(
-                f"/bookings/pro?{BOOKING_PERIOD_PARAMS}&venueId={venue_id}&offererAddressId={offerer_address_id}"
+                # TODO bulle check si ok changer url a l arrache
+                # f"/bookings/pro?{BOOKING_PERIOD_PARAMS}&venueId={venue_id}&offererAddressId={location_id}"
+                f"/bookings/pro?{BOOKING_PERIOD_PARAMS}&venueId={venue_id}&locationId={location_id}"
             )
 
         assert response.status_code == 200
         assert len(response.json["bookingsRecap"]) == 1
         assert response.json["bookingsRecap"][0]["bookingDate"] == datetime.isoformat(
-            utc_datetime_to_department_timezone(
-                booking.dateCreated, booking.venue.offererAddress.address.departmentCode
-            )
+            utc_datetime_to_department_timezone(booking.dateCreated, booking.venue.location.address.departmentCode)
         )
 
         assert response.json["page"] == 1
@@ -550,8 +549,8 @@ class Returns404Test:
         response = client.get(f"/bookings/pro?{BOOKING_PERIOD_PARAMS}&bookingStatusFilter=booked&venueId={venue_id}")
         assert response.status_code == 404
 
-    @pytest.mark.parametrize("offerer_address_id", [0, 12345])
-    def test_when_offerer_address_id_does_not_exist(self, offerer_address_id, client: Any):
+    @pytest.mark.parametrize("location_id", [0, 12345])
+    def test_when_location_id_does_not_exist(self, location_id, client: Any):
         booking_date = datetime(2020, 8, 11, 10, 00, tzinfo=UTC)
         externalbooking = ExternalBookingFactory(
             booking__dateCreated=booking_date,
@@ -565,10 +564,12 @@ class Returns404Test:
         client = client.with_session_auth(pro_user.email)
         # get user_session + user
         # check has_access
-        # check offerer_address exists
+        # check location exists
         # rollback x2
         with assert_num_queries(5):
             response = client.get(
-                f"/bookings/pro?{BOOKING_PERIOD_PARAMS}&venueId={venue_id}&offererAddressId={offerer_address_id}"
+                # TODO bulle check si ok changer url a l arrache
+                # f"/bookings/pro?{BOOKING_PERIOD_PARAMS}&venueId={venue_id}&offererAddressId={location_id}"
+                f"/bookings/pro?{BOOKING_PERIOD_PARAMS}&venueId={venue_id}&locationId={location_id}"
             )
             assert response.status_code == 404

@@ -197,10 +197,10 @@ class GetEducationalOffererVenueResponseModel(HttpBodyModel):
             mentalDisabilityCompliant=venue.mentalDisabilityCompliant,
             motorDisabilityCompliant=venue.motorDisabilityCompliant,
             visualDisabilityCompliant=venue.visualDisabilityCompliant,
-            # data coming from `offererAddress.address`
-            city=venue.offererAddress.address.city,
-            postalCode=venue.offererAddress.address.postalCode,
-            street=venue.offererAddress.address.street,
+            # data coming from `location.address`
+            city=venue.location.address.city,
+            postalCode=venue.location.address.postalCode,
+            street=venue.location.address.street,
         )
 
 
@@ -393,7 +393,7 @@ class LinkVenueToBankAccountBodyModel(HttpBodyModel):
     venues_ids: set[int]
 
 
-class GetOffererAddressResponseModel(HttpBodyModel):
+class GetLocationResponseModel(HttpBodyModel):
     id: int
     label: str | None
     street: str | None
@@ -402,12 +402,12 @@ class GetOffererAddressResponseModel(HttpBodyModel):
     department_code: str | None
 
 
-class GetOffererAddressesResponseModel(pydantic_v2.RootModel):
-    root: list[GetOffererAddressResponseModel]
+class GetLocationsResponseModel(pydantic_v2.RootModel):
+    root: list[GetLocationResponseModel]
 
 
-class GetOffererAddressesQueryModel(HttpQueryParamsModel):
-    with_offers_option: offerers_schemas.GetOffererAddressesWithOffersOption | None = None
+class GetLocationsQueryModel(HttpQueryParamsModel):
+    with_offers_option: offerers_schemas.GetLocationsWithOffersOption | None = None
 
 
 class TopOffersByConsultationModel(HttpBodyModel):

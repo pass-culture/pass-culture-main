@@ -108,24 +108,24 @@ class UpdateOfferAndRelatedStockTest:
             stock.offer,
             self._get_serialized_stock_dict(stock),
             provider=provider_2,
-            offerer_address=stock.offer.offererAddress,
+            location=stock.offer.location,
         )
         assert has_been_updated
         assert updated_offer.lastProvider == provider_2
 
     def test_should_update_offer_address(self):
         provider_1 = providers_factories.PublicApiProviderFactory()
-        offerer_address = offerers_factories.OfferLocationFactory()
+        location = offerers_factories.OfferLocationFactory()
 
         stock = factories.ThingStockFactory(offer__lastProvider=provider_1)
         has_been_updated, updated_offer = tasks._update_offer_and_related_stock(
             stock.offer,
             self._get_serialized_stock_dict(stock),
             provider=provider_1,
-            offerer_address=offerer_address,
+            location=location,
         )
         assert has_been_updated
-        assert updated_offer.offererAddress == offerer_address
+        assert updated_offer.location == location
 
     @pytest.mark.parametrize(
         "initial_publication_datetime,input_publication_datetime,final_publication_datetime",
@@ -152,7 +152,7 @@ class UpdateOfferAndRelatedStockTest:
             stock.offer,
             self._get_serialized_stock_dict(stock, {"publication_datetime": input_publication_datetime}),
             provider=provider_1,
-            offerer_address=stock.offer.offererAddress,
+            location=stock.offer.location,
         )
         assert updated_offer.publicationDatetime == final_publication_datetime
 
@@ -181,7 +181,7 @@ class UpdateOfferAndRelatedStockTest:
             stock.offer,
             self._get_serialized_stock_dict(stock, {"booking_allowed_datetime": input_booking_allowed_datetime}),
             provider=provider_1,
-            offerer_address=stock.offer.offererAddress,
+            location=stock.offer.location,
         )
         assert updated_offer.bookingAllowedDatetime == final_booking_allowed_datetime
 
@@ -199,7 +199,7 @@ class UpdateOfferAndRelatedStockTest:
                 "external_ticket_office_url": offer.externalTicketOfficeUrl,
             },
             provider=provider_1,
-            offerer_address=offer.offererAddress,
+            location=offer.location,
         )
         assert has_been_updated
         stock = db.session.query(models.Stock).first()
@@ -227,7 +227,7 @@ class UpdateOfferAndRelatedStockTest:
             stock.offer,
             self._get_serialized_stock_dict(stock, {"external_ticket_office_url": input_url}),
             provider=provider_1,
-            offerer_address=stock.offer.offererAddress,
+            location=stock.offer.location,
         )
         assert updated_offer.externalTicketOfficeUrl == final_url
 
@@ -238,7 +238,7 @@ class UpdateOfferAndRelatedStockTest:
             stock.offer,
             self._get_serialized_stock_dict(stock, {"price": 550}),
             provider=provider_1,
-            offerer_address=stock.offer.offererAddress,
+            location=stock.offer.location,
         )
         assert has_been_updated
         assert stock.price == decimal.Decimal("5.50")
@@ -254,7 +254,7 @@ class UpdateOfferAndRelatedStockTest:
             stock.offer,
             self._get_serialized_stock_dict(stock, {"quantity": quantity}),
             provider=provider_1,
-            offerer_address=stock.offer.offererAddress,
+            location=stock.offer.location,
         )
         assert has_been_updated
         assert stock.quantity == expected_quantity
@@ -266,7 +266,7 @@ class UpdateOfferAndRelatedStockTest:
             stock.offer,
             self._get_serialized_stock_dict(stock, {"quantity": 0}),
             provider=provider_1,
-            offerer_address=stock.offer.offererAddress,
+            location=stock.offer.location,
         )
         assert has_been_updated
         assert stock.quantity == 5
@@ -279,7 +279,7 @@ class UpdateOfferAndRelatedStockTest:
             stock.offer,
             self._get_serialized_stock_dict(stock, {"booking_limit_datetime": new_booking_limit_datetime}),
             provider=provider_1,
-            offerer_address=stock.offer.offererAddress,
+            location=stock.offer.location,
         )
         assert has_been_updated
         assert stock.bookingLimitDatetime == new_booking_limit_datetime
@@ -291,7 +291,7 @@ class UpdateOfferAndRelatedStockTest:
             stock.offer,
             self._get_serialized_stock_dict(stock),
             provider=provider_1,
-            offerer_address=stock.offer.offererAddress,
+            location=stock.offer.location,
         )
         assert not has_been_updated
 

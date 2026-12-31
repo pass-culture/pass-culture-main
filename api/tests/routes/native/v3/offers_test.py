@@ -251,19 +251,19 @@ class OffersV3Test:
         assert response.json["subcategoryId"] == subcategories.SEANCE_CINE.id
         assert response.json["venue"] == {
             "id": offer.venue.id,
-            "address": offer.venue.offererAddress.address.street,
-            "city": offer.venue.offererAddress.address.city,
+            "address": offer.venue.location.address.street,
+            "city": offer.venue.location.address.city,
             "coordinates": {
-                "latitude": float(offer.venue.offererAddress.address.latitude),
-                "longitude": float(offer.venue.offererAddress.address.longitude),
+                "latitude": float(offer.venue.location.address.latitude),
+                "longitude": float(offer.venue.location.address.longitude),
             },
             "name": "il est venu le temps des names",
             "offerer": {"name": offer.venue.managingOfferer.name},
-            "postalCode": offer.venue.offererAddress.address.postalCode,
+            "postalCode": offer.venue.location.address.postalCode,
             "publicName": "il est venu le temps des names",
             "isPermanent": False,
             "isOpenToPublic": False,
-            "timezone": offer.venue.offererAddress.address.timezone,
+            "timezone": offer.venue.location.address.timezone,
             "bannerUrl": offer.venue.bannerUrl,
         }
         assert response.json["withdrawalDetails"] == "modalité de retrait"
@@ -603,8 +603,8 @@ class OffersV3Test:
 
     def test_offers_has_own_address(self, client):
         address = AddressFactory()
-        oa = offerers_factories.OfferLocationFactory(address=address)
-        offer = offers_factories.OfferFactory(offererAddress=oa)
+        location = offerers_factories.OfferLocationFactory(address=address)
+        offer = offers_factories.OfferFactory(location=location)
 
         offer_id = offer.id
         with assert_num_queries(self.base_num_queries):
@@ -613,7 +613,7 @@ class OffersV3Test:
 
         assert response.status_code == 200
         assert response_offer["address"] == {
-            "label": oa.label,
+            "label": location.label,
             "street": address.street,
             "postalCode": address.postalCode,
             "city": address.city,
@@ -1165,19 +1165,19 @@ class OffersStocksV3Test:
         assert response_offer["subcategoryId"] == subcategories.SEANCE_CINE.id
         assert response_offer["venue"] == {
             "id": offer.venue.id,
-            "address": offer.venue.offererAddress.address.street,
-            "city": offer.venue.offererAddress.address.city,
+            "address": offer.venue.location.address.street,
+            "city": offer.venue.location.address.city,
             "coordinates": {
-                "latitude": float(offer.venue.offererAddress.address.latitude),
-                "longitude": float(offer.venue.offererAddress.address.longitude),
+                "latitude": float(offer.venue.location.address.latitude),
+                "longitude": float(offer.venue.location.address.longitude),
             },
             "name": offer.venue.name,
             "offerer": {"name": offer.venue.managingOfferer.name},
-            "postalCode": offer.venue.offererAddress.address.postalCode,
+            "postalCode": offer.venue.location.address.postalCode,
             "publicName": offer.venue.publicName,
             "isPermanent": False,
             "isOpenToPublic": False,
-            "timezone": offer.venue.offererAddress.address.timezone,
+            "timezone": offer.venue.location.address.timezone,
             "bannerUrl": offer.venue.bannerUrl,
         }
         assert response_offer["publicationDate"] is None

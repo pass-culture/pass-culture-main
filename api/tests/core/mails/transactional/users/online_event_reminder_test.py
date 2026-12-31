@@ -80,7 +80,7 @@ class OnlineEventReminderTest:
 
         online_conference_data = email_data_by_stocks[online_conference_stock.id]
         expected_event_hour = utc_datetime_to_department_timezone(
-            self.in_50_minutes, online_conference.venue.offererAddress.address.departmentCode
+            self.in_50_minutes, online_conference.venue.location.address.departmentCode
         )
         assert online_conference_data.offer_name == online_conference.name
         assert online_conference_data.offer_url == online_conference.url
@@ -90,7 +90,7 @@ class OnlineEventReminderTest:
 
         online_meetup_data = email_data_by_stocks[online_meetup_stock.id]
         expected_event_hour = utc_datetime_to_department_timezone(
-            self.in_35_minutes, online_meetup.venue.offererAddress.address.departmentCode
+            self.in_35_minutes, online_meetup.venue.location.address.departmentCode
         )
         assert online_meetup_data.offer_name == online_meetup.name
         assert online_meetup_data.offer_url == online_meetup.url
@@ -109,7 +109,7 @@ class OnlineEventReminderTest:
         assert len(mails_testing.outbox) == 1
 
         expected_event_hour = utc_datetime_to_department_timezone(
-            self.in_50_minutes, online_conference.venue.offererAddress.address.departmentCode
+            self.in_50_minutes, online_conference.venue.location.address.departmentCode
         )
 
         assert mails_testing.outbox[0]["params"] == {

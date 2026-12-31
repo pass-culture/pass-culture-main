@@ -319,7 +319,7 @@ class GetCollectiveOfferTemplateDetailTest(GetEndpointHelper):
             durationMinutes=300,
             priceDetail="Some detail aubout the price",
             locationType=educational_models.CollectiveLocationType.ADDRESS,
-            offererAddress=offerers_factories.OfferLocationFactory(),
+            location=offerers_factories.OfferLocationFactory(),
             bookingEmails=["booking1@example.com", "booking2@example.com"],
         )
         url = url_for(self.endpoint, collective_offer_template_id=collectiveOfferTemplate.id)
@@ -341,7 +341,7 @@ class GetCollectiveOfferTemplateDetailTest(GetEndpointHelper):
         # info
         assert descriptions["Informations sur le prix"] == collectiveOfferTemplate.priceDetail
         assert descriptions["Zone de mobilité"] == "2A, 2B"
-        address = collectiveOfferTemplate.offererAddress.address
+        address = collectiveOfferTemplate.location.address
         assert descriptions["Lieu"] == f"{address.street} {address.postalCode} {address.city}"
         # public
         assert descriptions["Niveau scolaire"] == "Lycée - Seconde"

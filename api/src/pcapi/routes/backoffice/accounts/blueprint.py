@@ -609,9 +609,9 @@ def _apply_bookings_joined_loads(query: OptionableType) -> OptionableType:
     result = query.options(
         sa_orm.joinedload(bookings_models.Booking.stock, innerjoin=True)
         .joinedload(offers_models.Stock.offer, innerjoin=True)
-        .joinedload(offers_models.Offer.offererAddress)
+        .joinedload(offers_models.Offer.location)
         .load_only()
-        .joinedload(offerers_models.OffererAddress.address)
+        .joinedload(offerers_models.Location.address)
         .load_only(geography_models.Address.timezone),
         sa_orm.joinedload(bookings_models.Booking.incidents)
         .joinedload(finance_models.BookingFinanceIncident.incident)

@@ -91,15 +91,15 @@ class GetProductsTest(PublicAPIVenueEndpointHelper):
 
     def test_should_return_offers_linked_to_address_id(self):
         plain_api_key, venue_provider = self.setup_active_venue_provider()
-        offerer_address_1 = offerers_factories.OfferLocationFactory(venue=venue_provider.venue)
-        offerer_address_2 = offerers_factories.OfferLocationFactory(venue=venue_provider.venue)
-        offerer_address_3 = offerers_factories.OfferLocationFactory(
-            venue=venue_provider.venue, address=offerer_address_1.address
+        location_1 = offerers_factories.OfferLocationFactory(venue=venue_provider.venue)
+        location_2 = offerers_factories.OfferLocationFactory(venue=venue_provider.venue)
+        location_3 = offerers_factories.OfferLocationFactory(
+            venue=venue_provider.venue, address=location_1.address
         )
-        offer1 = offers_factories.ThingOfferFactory(venue=venue_provider.venue, offererAddress=offerer_address_1)
-        offers_factories.ThingOfferFactory(venue=venue_provider.venue, offererAddress=offerer_address_2)
-        offers_factories.ThingOfferFactory(offererAddress=offerer_address_3)
-        address_id = offerer_address_1.addressId
+        offer1 = offers_factories.ThingOfferFactory(venue=venue_provider.venue, location=location_1)
+        offers_factories.ThingOfferFactory(venue=venue_provider.venue, location=location_2)
+        offers_factories.ThingOfferFactory(location=location_3)
+        address_id = location_1.addressId
 
         with testing.assert_num_queries(self.num_queries_success - 1):
             response = self.make_request(plain_api_key, query_params={"addressId": address_id})

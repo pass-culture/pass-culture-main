@@ -1376,7 +1376,7 @@ class CreateOfferTest:
         self,
     ):
         venue = offerers_factories.VenueFactory()
-        offerer_address = offerers_factories.OfferLocationFactory(venue=venue)
+        location = offerers_factories.OfferLocationFactory(venue=venue)
 
         body = offers_schemas.CreateOffer(
             name="A pretty good offer",
@@ -1389,13 +1389,13 @@ class CreateOfferTest:
             subcategoryId=subcategories.VOD.id,
         )
 
-        offer = api.create_offer(body=body, venue=venue, offerer_address=offerer_address)
+        offer = api.create_offer(body=body, venue=venue, location=location)
 
-        assert offer.offererAddressId is None
+        assert offer.locationId is None
 
     def test_create_offer_from_scratch(self, caplog, redis):
         venue = offerers_factories.VenueFactory()
-        offerer_address = offerers_factories.OfferLocationFactory(venue=venue)
+        location = offerers_factories.OfferLocationFactory(venue=venue)
 
         body = offers_schemas.CreateOffer(
             name="A pretty good offer",
@@ -1407,7 +1407,7 @@ class CreateOfferTest:
             visualDisabilityCompliant=True,
         )
         with caplog.at_level(logging.INFO):
-            offer = api.create_offer(body, venue=venue, offerer_address=offerer_address)
+            offer = api.create_offer(body, venue=venue, location=location)
 
         assert offer.name == "A pretty good offer"
         assert offer.venue == venue
@@ -1423,8 +1423,8 @@ class CreateOfferTest:
         assert offer.metaData is None
         assert not offer.bookingEmail
         assert db.session.query(models.Offer).count() == 1
-        assert offer.offererAddress == offerer_address
-        assert offer.offererAddress != venue.offererAddress
+        assert offer.location == location
+        assert offer.location != venue.location
 
         # Test tracking
         offer_update_record = caplog.records[0]
@@ -1436,7 +1436,7 @@ class CreateOfferTest:
     @pytest.mark.parametrize("domain", (None, nfd.DomainEnum.DANSE))
     def test_create_offer_by_nfd(self, domain):
         venue = offerers_factories.VenueFactory()
-        offerer_address = offerers_factories.OfferLocationFactory(venue=venue)
+        location = offerers_factories.OfferLocationFactory(venue=venue)
 
         body = offers_schemas.CreateNFDOffer(
             name="A pretty good offer",
@@ -1450,7 +1450,7 @@ class CreateOfferTest:
             motorDisabilityCompliant=True,
             visualDisabilityCompliant=True,
         )
-        offer = api.create_offer(body, venue=venue, offerer_address=offerer_address)
+        offer = api.create_offer(body, venue=venue, location=location)
 
         assert offer.name == "A pretty good offer"
         assert offer.venue == venue
@@ -1466,8 +1466,8 @@ class CreateOfferTest:
         assert offer.metaData is None
         assert not offer.bookingEmail
         assert db.session.query(models.Offer).count() == 1
-        assert offer.offererAddress == offerer_address
-        assert offer.offererAddress != venue.offererAddress
+        assert offer.location == location
+        assert offer.location != venue.location
 
     def test_create_offer_with_id_at_provider(self):
         venue = offerers_factories.VenueFactory()
@@ -1639,7 +1639,7 @@ class CreateOfferTest:
     @mock.patch("pcapi.core.artist.api.create_artist_offer_link")
     def test_call_create_artist_offer_link(self, mock_create_link):
         venue = offerers_factories.VenueFactory()
-        offerer_address = offerers_factories.OfferLocationFactory(venue=venue)
+        location = offerers_factories.OfferLocationFactory(venue=venue)
         artist = artist_factories.ArtistFactory()
 
         body = offers_schemas.CreateOffer(
@@ -1663,7 +1663,7 @@ class CreateOfferTest:
             ],
         )
 
-        offer = api.create_offer(body, venue=venue, offerer_address=offerer_address)
+        offer = api.create_offer(body, venue=venue, location=location)
 
         assert offer.id is not None
 
@@ -1694,7 +1694,7 @@ class CreateOfferTest:
     @mock.patch("pcapi.core.artist.api.create_artist_offer_link")
     def test_do_not_call_create_artist_offer_link_when_artist_offer_links_is_none(self, mock_create_link):
         venue = offerers_factories.VenueFactory()
-        offerer_address = offerers_factories.OfferLocationFactory(venue=venue)
+        location = offerers_factories.OfferLocationFactory(venue=venue)
 
         body = offers_schemas.CreateOffer(
             name="A pretty good offer",
@@ -1706,14 +1706,14 @@ class CreateOfferTest:
             artistOfferLinks=None,
         )
 
-        offer = api.create_offer(body, venue=venue, offerer_address=offerer_address)
+        offer = api.create_offer(body, venue=venue, location=location)
 
         assert offer.id is not None
         mock_create_link.assert_not_called()
 
     def test_raise_error_when_artist_type_is_not_allowed(self):
         venue = offerers_factories.VenueFactory()
-        offerer_address = offerers_factories.OfferLocationFactory(venue=venue)
+        location = offerers_factories.OfferLocationFactory(venue=venue)
         artist = artist_factories.ArtistFactory()
 
         body = offers_schemas.CreateOffer(
@@ -1733,7 +1733,7 @@ class CreateOfferTest:
         )
 
         with pytest.raises(artist_exceptions.ArtistException) as error:
-            api.create_offer(body, venue=venue, offerer_address=offerer_address)
+            api.create_offer(body, venue=venue, location=location)
 
         assert error.value.message == "`performer` artists are not allowed for the `SEANCE_CINE` category"
 
@@ -1742,7 +1742,7 @@ class CreateOfferTest:
         user = users_factories.ProFactory()
         venue = offerers_factories.VenueFactory()
         offerers_factories.UserOffererFactory(user=user, offerer=venue.managingOfferer)
-        offerer_address = offerers_factories.OfferLocationFactory(venue=venue)
+        location = offerers_factories.OfferLocationFactory(venue=venue)
 
         body = offers_schemas.CreateOffer(
             name="An offer with cultural outreach",
@@ -1753,7 +1753,7 @@ class CreateOfferTest:
             visualDisabilityCompliant=True,
             hasCulturalOutreachClaim=True,
         )
-        offer = api.create_offer(body, venue=venue, offerer_address=offerer_address)
+        offer = api.create_offer(body, venue=venue, location=location)
 
         mocked_create_claim.assert_called_once_with(offer)
 
@@ -1762,7 +1762,7 @@ class CreateOfferTest:
         user = users_factories.ProFactory()
         venue = offerers_factories.VenueFactory()
         offerers_factories.UserOffererFactory(user=user, offerer=venue.managingOfferer)
-        offerer_address = offerers_factories.OfferLocationFactory(venue=venue)
+        location = offerers_factories.OfferLocationFactory(venue=venue)
 
         body = offers_schemas.CreateOffer(
             name="An offer without cultural outreach",
@@ -1774,7 +1774,7 @@ class CreateOfferTest:
             hasCulturalOutreachClaim=False,
         )
 
-        api.create_offer(body, venue=venue, offerer_address=offerer_address)
+        api.create_offer(body, venue=venue, location=location)
 
         mocked_create_claim.assert_not_called()
 
@@ -1823,7 +1823,7 @@ class UpdateOfferTest:
     def test_should_force_is_national_when_a_url_is_sent_in_the_same_request(self):
         offer = self.build_offer(
             subcategoryId=subcategories.VOD.id,
-            offererAddress=None,
+            location=None,
             url="https://example.com/vod",
             isNational=False,
         )
@@ -1860,11 +1860,11 @@ class UpdateOfferTest:
     @mock.patch("pcapi.core.mails.transactional.send_email_for_each_ongoing_booking")
     def test_should_send_the_withdrawal_emails_when_the_address_changes(self, mocked_send_email):
         offer = self.build_offer()
-        offerer_address = offerers_factories.OfferLocationFactory(venue=offer.venue)
+        location = offerers_factories.OfferLocationFactory(venue=offer.venue)
 
         api.update_offer(
             offer,
-            offerer_address=offerer_address,
+            location=location,
             should_send_mail=True,
             mandatory_extra_data_fields=set(),
         )
@@ -1922,13 +1922,13 @@ class UpdateOfferTest:
 
         assert offer.isDuo is expected
 
-    def test_should_not_clear_the_offerer_address(self, venue_provider):
+    def test_should_not_clear_the_location(self, venue_provider):
         offer = self.build_offer()
         venue_id = offer.venueId
 
         api.update_offer(
             offer,
-            offerer_address=None,
+            location=None,
             name="Jules et Jim",
             mandatory_extra_data_fields=set(),
             venue_provider=venue_provider,
@@ -1936,7 +1936,7 @@ class UpdateOfferTest:
         db.session.flush()
 
         assert offer.venueId == venue_id
-        assert offer.offererAddress is not None
+        assert offer.location is not None
 
     @mock.patch("pcapi.core.offers.validation.check_can_update_offer")
     @mock.patch("pcapi.core.search.async_index_offer_ids")
@@ -2310,9 +2310,9 @@ class UpdateOfferTest:
             kwargs["siret"] = None
             kwargs["comment"] = "Digital venue"
         venue = offerers_factories.VenueFactory(**kwargs)
-        offerer_address = offerers_factories.OfferLocationFactory(venue=venue)
+        location = offerers_factories.OfferLocationFactory(venue=venue)
         offer = factories.OfferFactory(
-            offererAddress=None,
+            location=None,
             venue=venue,
             url="http://example.com" if hasUrl else None,
             subcategoryId=subcategories.VOD.id if hasUrl else subcategories.SPECTACLE_REPRESENTATION.id,
@@ -2320,16 +2320,16 @@ class UpdateOfferTest:
         if hasUrl:
             with pytest.raises(api_errors.ApiErrors) as error:
                 api.update_offer(
-                    offer, name="New name", offerer_address=offerer_address, mandatory_extra_data_fields=set()
+                    offer, name="New name", location=location, mandatory_extra_data_fields=set()
                 )
                 assert error.value.errors["offerUrl"] == ["Une offre numérique ne peut pas avoir d'adresse"]
         else:
-            api.update_offer(offer, name="New name", offerer_address=offerer_address, mandatory_extra_data_fields=set())
+            api.update_offer(offer, name="New name", location=location, mandatory_extra_data_fields=set())
             offer = db.session.query(models.Offer).one()
-            assert offer.offererAddress == offerer_address
+            assert offer.location == location
 
-    def test_update_offerer_address(self):
-        new_offerer_address = offerers_factories.OfferLocationFactory(
+    def test_update_location(self):
+        new_location = offerers_factories.OfferLocationFactory(
             address__latitude=50.63153,
             address__longitude=3.06089,
             address__postalCode="59000",
@@ -2337,19 +2337,19 @@ class UpdateOfferTest:
         )
         offer = factories.OfferFactory()
 
-        updated_offer = api.update_offer(offer, mandatory_extra_data_fields=set(), offerer_address=new_offerer_address)
+        updated_offer = api.update_offer(offer, mandatory_extra_data_fields=set(), location=new_location)
 
         db.session.commit()
         db.session.refresh(updated_offer)
 
         assert updated_offer
-        assert updated_offer.offererAddressId == new_offerer_address.id
+        assert updated_offer.locationId == new_location.id
 
-    def test_update_offerer_address_does_not_move_the_offer_to_another_venue(self):
+    def test_update_location_does_not_move_the_offer_to_another_venue(self):
         offer = factories.OfferFactory()
         venue_id = offer.venueId
         other_venue = offerers_factories.VenueFactory(managingOfferer=offer.venue.managingOfferer)
-        new_offerer_address = offerers_factories.OfferLocationFactory(
+        new_location = offerers_factories.OfferLocationFactory(
             address__latitude=50.63153,
             address__longitude=3.06089,
             address__postalCode="59000",
@@ -2357,13 +2357,13 @@ class UpdateOfferTest:
             venue=other_venue,
         )
 
-        updated_offer = api.update_offer(offer, mandatory_extra_data_fields=set(), offerer_address=new_offerer_address)
+        updated_offer = api.update_offer(offer, mandatory_extra_data_fields=set(), location=new_location)
 
         db.session.commit()
         db.session.refresh(updated_offer)
 
         assert updated_offer
-        assert updated_offer.offererAddressId == new_offerer_address.id
+        assert updated_offer.locationId == new_location.id
         assert updated_offer.venueId == venue_id
 
     @pytest.mark.parametrize(
@@ -2418,22 +2418,22 @@ class UpdateOfferTest:
 
 
 @pytest.mark.usefixtures("db_session")
-class GetOrCreateOffererAddressFromAddressBodyTest:
+class GetOrCreateLocationsFromAddressBodyTest:
     @mock.patch("pcapi.core.offerers.api.get_or_create_offer_location")
     def test_should_reuse_the_venue_address_when_the_offer_is_located_on_the_venue(self, get_or_create_offer_location):
         venue = offerers_factories.VenueFactory()
 
-        offerer_address = api.get_or_create_offerer_address_from_address_body(
+        location = api.get_or_create_location_from_address_body(
             offerers_schemas.LocationOnlyOnVenueModel(), venue
         )
 
         # no label, so the offer is not tied to the venue location itself
         get_or_create_offer_location.assert_called_once_with(
             venue_id=venue.id,
-            address_id=venue.offererAddress.addressId,
+            address_id=venue.location.addressId,
             label=None,
         )
-        assert offerer_address == get_or_create_offer_location.return_value
+        assert location == get_or_create_offer_location.return_value
 
     @mock.patch("pcapi.core.offerers.api.get_offer_location_from_address")
     def test_should_build_a_location_from_the_address_when_one_is_sent(self, get_offer_location_from_address):
@@ -2447,10 +2447,10 @@ class GetOrCreateOffererAddressFromAddressBodyTest:
             label="Salle Jean Vilar",
         )
 
-        offerer_address = api.get_or_create_offerer_address_from_address_body(address_body, venue)
+        location = api.get_or_create_location_from_address_body(address_body, venue)
 
         get_offer_location_from_address.assert_called_once_with(address_body, venue_id=venue.id)
-        assert offerer_address == get_offer_location_from_address.return_value
+        assert location == get_offer_location_from_address.return_value
 
 
 now_datetime_with_tz = datetime.now(UTC)

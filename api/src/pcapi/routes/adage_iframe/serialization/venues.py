@@ -26,7 +26,7 @@ class VenueResponse(HttpBodyModel):
             id=venue.id,
             publicName=venue.publicName,
             name=venue.name,
-            departementCode=venue.offererAddress.address.departmentCode,
+            departementCode=venue.location.address.departmentCode,
             relative=relative or [],
             adageId=venue.adageId,
         )

@@ -71,7 +71,7 @@ class Returns200Test:
     num_queries = 1  # 1 session + user
     num_queries += 1  # 2 offerer
     num_queries += 1  # 3 user_offerer
-    num_queries += 1  # 4 offer+stock+offerMetaData+venue+offerer+offererAddress
+    num_queries += 1  # 4 offer+stock+offerMetaData+venue+offerer+location
     num_queries += 1  # 5 price_category
     num_queries += 1  # 6 headline
     num_queries += 1  # 7 highlight_request

@@ -140,12 +140,12 @@ def build_new_offer_from_product(
     *,
     id_at_provider: str | None,
     provider_id: int | None,
-    offerer_address_id: int | None = None,
+    location_id: int | None = None,
 ) -> models.Offer:
-    if offerer_address_id is None:
-        offerer_address_id = offerers_api.get_or_create_offer_location(
+    if location_id is None:
+        location_id = offerers_api.get_or_create_offer_location(
             venue_id=venue.id,
-            address_id=venue.offererAddress.addressId,
+            address_id=venue.location.addressId,
             label=None,
         ).id
 
@@ -159,7 +159,7 @@ def build_new_offer_from_product(
         venueId=venue.id,
         subcategoryId=product.subcategoryId,
         withdrawalDetails=venue.withdrawalDetails,
-        offererAddressId=offerer_address_id,
+        locationId=location_id,
     )
 
 
@@ -184,7 +184,7 @@ def create_offer(
     body: schemas.CreateOffer | schemas.CreateNFDOffer,
     *,
     venue: offerers_models.Venue,
-    offerer_address: offerers_models.OffererAddress | None = None,
+    location: offerers_models.Location | None = None,
     provider: providers_models.Provider | None = None,
     product: offers_models.Product | None = None,
     is_from_private_api: bool = False,
@@ -260,21 +260,21 @@ def create_offer(
             keys_to_remove |= {"extraData", "description", "durationMinutes"}
 
         fields = {k: v for k, v in fields.items() if k not in keys_to_remove}
-    offerer_address = offerer_address or offerers_api.get_or_create_offer_location(
+    location = location or offerers_api.get_or_create_offer_location(
         venue_id=venue.id,
-        address_id=venue.offererAddress.addressId,
+        address_id=venue.location.addressId,
         label=None,
     )
 
     if subcategory.id in subcategories.ONLINE_SUBCATEGORIES:  # i.e. it is a digital offer
-        offerer_address = None
+        location = None
 
     offer = models.Offer(
         **fields,
         subcategoryId=subcategory.id,
         venue=venue,
         product=product,
-        offererAddress=offerer_address,
+        location=location,
         lastProvider=provider,
         validation=models.OfferValidationStatus.DRAFT,
         publicationDatetime=None,
@@ -312,13 +312,13 @@ def create_offer(
     return offer
 
 
-def get_or_create_offerer_address_from_address_body(
+def get_or_create_location_from_address_body(
     address_body: offerers_schemas.LocationModel
     | offerers_schemas.LocationOnlyOnVenueModel
     | offerers_schemas.CoreLocationModelV2
     | offerers_schemas.CoreLocationOnlyOnVenueModelV2,
     venue: offerers_models.Venue,
-) -> offerers_models.OffererAddress:
+) -> offerers_models.Location:
     if isinstance(
         address_body,
         (offerers_schemas.LocationOnlyOnVenueModel, offerers_schemas.CoreLocationOnlyOnVenueModelV2),
@@ -326,10 +326,9 @@ def get_or_create_offerer_address_from_address_body(
         # Use the same address as the venue, but offer must not be linked to a VENUE_LOCATION
         return offerers_api.get_or_create_offer_location(
             venue_id=venue.id,
-            address_id=venue.offererAddress.addressId,
+            address_id=venue.location.addressId,
             label=None,
         )
-
     return offerers_api.get_offer_location_from_address(address_body, venue_id=venue.id)
 
 
@@ -363,7 +362,7 @@ def update_offer(
     mandatory_extra_data_fields: typing.Collection[str],
     editable_fields: typing.Collection[str] | None = None,
     not_editable_fields: typing.Collection[str] = (),
-    offerer_address: offerers_models.OffererAddress | None = None,
+    location: offerers_models.Location | None = None,
     venue_provider: providers_models.VenueProvider | None = None,
     should_send_mail: bool = False,
 ) -> models.Offer:
@@ -401,8 +400,8 @@ def update_offer(
 
     fields = {key: value for key, value in fields.items() if value is not UNCHANGED}
 
-    if offerer_address:
-        fields["offererAddress"] = offerer_address
+    if location:
+        fields["location"] = location
 
     updates = {key: value for key, value in fields.items() if getattr(offer, key) != value}
 
@@ -458,8 +457,8 @@ def update_offer(
 
     withdrawal_fields = {"bookingContact", "withdrawalDelay", "withdrawalDetails", "withdrawalType"}
     withdrawal_updated = updates_set & withdrawal_fields
-    oa_updated = "offererAddress" in updates
-    if should_send_mail and (withdrawal_updated or oa_updated):
+    location_updated = "location" in updates
+    if should_send_mail and (withdrawal_updated or location_updated):
         transactional_mails.send_email_for_each_ongoing_booking(offer)
 
     on_commit(
@@ -1114,7 +1113,7 @@ def _validate_offer_before_publishing_it(offer: models.Offer, is_from_private_ap
 
     subcategory = subcategories.ALL_SUBCATEGORIES_DICT[offer.subcategoryId]
     validation.check_url_is_coherent_with_subcategory(offer.subcategory, offer.url)
-    validation.check_url_and_offererAddress_are_not_both_set(offer.url, offer.offererAddress)
+    validation.check_url_and_location_are_not_both_set(offer.url, offer.location)
 
     ean = offer.product.ean if offer.product else (offer.extraData or {}).get("ean")
     validation.check_offer_extra_data(offer.subcategoryId, offer.extraData, offer.venue, is_from_private_api, ean=ean)
@@ -2131,19 +2130,19 @@ def move_event_offer(
 
     with transaction():
         if move_offer_address:
-            offer.offererAddress = offerers_api.get_or_create_offer_location(
+            offer.location = offerers_api.get_or_create_offer_location(
                 venue_id=destination_venue.id,
-                address_id=destination_venue.offererAddress.addressId,
+                address_id=destination_venue.location.addressId,
                 label=None,
             )
         else:
-            if offer.offererAddress:
-                destination_oa = offerers_api.get_or_create_offer_location(
+            if offer.location:
+                destination_location = offerers_api.get_or_create_offer_location(
                     venue_id=destination_venue.id,
-                    address_id=offer.offererAddress.addressId,
-                    label=offer.offererAddress.label,
+                    address_id=offer.location.addressId,
+                    label=offer.location.label,
                 )
-                offer.offererAddress = destination_oa
+                offer.location = destination_location
 
         # End active headline offer before changing venue
         for headline_offer in offer.headlineOffers:

@@ -43,13 +43,13 @@ class FavoriteOfferDataResponse(HttpBodyModel):
     @classmethod
     def build(cls, favorite_data: FavoriteOfferData) -> typing.Self:
         offer = favorite_data.favorite.offer
-        address = offer.venue.offererAddress.address
+        address = offer.venue.location.address
         venue_name = offer.venue.managingOfferer.name if offer.isDigital else offer.venue.publicName
 
-        if offer.offererAddress:
-            address = offer.offererAddress.address
-            if offer.offererAddress.label:
-                venue_name = offer.offererAddress.label
+        if offer.location:
+            address = offer.location.address
+            if offer.location.label:
+                venue_name = offer.location.label
 
         return cls(
             id=favorite_data.favorite.offer.id,
@@ -126,8 +126,8 @@ class FavoriteVenueDataResponse(HttpBodyModel):
 
     @classmethod
     def build(cls, data: Venue) -> typing.Self:
-        if data.offererAddress:
-            address = FavoriteVenueAddress.model_validate(data.offererAddress.address)
+        if datalocation:
+            address = FavoriteVenueAddress.model_validate(datalocation.address)
         else:
             address = None
 

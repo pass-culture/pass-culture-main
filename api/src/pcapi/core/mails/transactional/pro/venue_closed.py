@@ -15,7 +15,7 @@ def get_venue_closed_email_data(
     venue: offerers_models.Venue, history_event: history_models.ActionHistory, author: users_models.User | None
 ) -> models.TransactionalEmailData:
     request_date = utc_datetime_to_department_timezone(
-        history_event.actionDate, venue.offererAddress.address.departmentCode
+        history_event.actionDate, venue.location.address.departmentCode
     )
     return models.TransactionalEmailData(
         template=TransactionalEmail.VENUE_CLOSED_CONFIRMATION.value,

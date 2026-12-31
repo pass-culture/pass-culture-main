@@ -104,12 +104,12 @@ class AllocineStocks(LocalProvider):
     def fill_offer_attributes(self, offer: offers_models.Offer) -> None:
         assert self.provider  # helps mypy
         offer.venueId = self.venue.id
-        destination_oa = offerers_api.get_or_create_offer_location(
+        destination_location = offerers_api.get_or_create_offer_location(
             venue_id=self.venue.id,
-            address_id=self.venue.offererAddress.addressId,
+            address_id=self.venue.location.addressId,
             label=None,
         )
-        offer.offererAddress = destination_oa
+        offer.location = destination_location
         offer.bookingEmail = self.venue.bookingEmail
         offer.withdrawalDetails = self.venue.withdrawalDetails
         offer.subcategoryId = subcategories.SEANCE_CINE.id
@@ -162,7 +162,7 @@ class AllocineStocks(LocalProvider):
         if showtime.diffusionVersion in ACCEPTED_FEATURES_MAPPING:
             allocine_stock.features = [ACCEPTED_FEATURES_MAPPING[showtime.diffusionVersion]]
 
-        local_tz = get_department_timezone(self.venue.offererAddress.address.departmentCode)
+        local_tz = get_department_timezone(self.venue.location.address.departmentCode)
         date_in_utc = local_datetime_to_default_timezone(showtime.startsAt, local_tz)
         allocine_stock.beginningDatetime = date_in_utc
 

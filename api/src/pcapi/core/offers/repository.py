@@ -59,7 +59,7 @@ OFFER_LOAD_OPTIONS = typing.Iterable[
         "headline_offer",
         "is_non_free_offer",
         "mediations",
-        "offerer_address",
+        "location",
         "pending_bookings",
         "price_category",
         "product",
@@ -95,14 +95,14 @@ def get_capped_offers_for_filters(
     creation_mode: str | None = None,
     period_beginning_date: datetime.date | None = None,
     period_ending_date: datetime.date | None = None,
-    offerer_address_id: int | None = None,
+    location_id: int | None = None,
 ) -> list[models.Offer]:
     query = get_offers_by_filters(
         user_id=user_id,
         status=status,
         venue_id=venue_id,
         category_id=category_id,
-        offerer_address_id=offerer_address_id,
+        location_id=location_id,
         name_keywords_or_ean=name_keywords_or_ean,
         creation_mode=creation_mode,
         period_beginning_date=period_beginning_date,
@@ -118,7 +118,7 @@ def get_capped_offers_for_filters(
                 models.Offer.format,
                 models.Offer.validation,
                 models.Offer.ean,
-                models.Offer.offererAddressId,
+                models.Offer.locationId,
                 models.Offer.productId,
                 models.Offer.publicationDatetime,
                 models.Offer.bookingAllowedDatetime,
@@ -137,9 +137,7 @@ def get_capped_offers_for_filters(
                     offerers_models.Venue.publicName,
                     offerers_models.Venue.state,
                 ),
-                sa_orm.joinedload(offerers_models.Venue.offererAddress).joinedload(
-                    offerers_models.OffererAddress.address
-                ),
+                sa_orm.joinedload(offerers_models.Venue.location).joinedload(offerers_models.Location.address),
             )
         )
         .options(
@@ -170,7 +168,7 @@ def get_capped_offers_for_filters(
             .joinedload(models.Product.productMediations)
         )
         .options(sa_orm.joinedload(models.Offer.lastProvider).load_only(providers_models.Provider.localClass))
-        .options(sa_orm.joinedload(models.Offer.offererAddress).joinedload(offerers_models.OffererAddress.address))
+        .options(sa_orm.joinedload(models.Offer.location).joinedload(offerers_models.Location.address))
         .limit(offers_limit)
         .all()
     )
@@ -184,8 +182,8 @@ def get_capped_offers_for_filters(
 
 
 def get_offer_timezone(offer: models.Offer) -> str:
-    offerer_address = offer.offererAddress or offer.venue.offererAddress
-    address = offerer_address.address
+    location = offer.location or offer.venue.location
+    address = location.address
     return address.timezone
 
 
@@ -258,9 +256,9 @@ def get_offers_for_homepage(*, venue_id: int, offers_limit: int) -> list[models.
             models.Stock.dnBookedQuantity,
             models.Stock.isSoftDeleted,
         ),
-        sa_orm.joinedload(models.Offer.offererAddress)
+        sa_orm.joinedload(models.Offer.location)
         .load_only()
-        .joinedload(offerers_models.OffererAddress.address)
+        .joinedload(offerers_models.Location.address)
         .load_only(geography_models.Address.departmentCode),
         # mediations and productMediations are needed for thumbUrl
         sa_orm.joinedload(models.Offer.mediations).load_only(
@@ -412,10 +410,10 @@ def get_offers_details(offer_ids: list[int]) -> sa_orm.Query[models.Offer]:
         .options(sa_orm.joinedload(models.Offer.venue).joinedload(offerers_models.Venue.googlePlacesInfo))
         .options(
             sa_orm.joinedload(models.Offer.venue)
-            .joinedload(offerers_models.Venue.offererAddress)
-            .joinedload(offerers_models.OffererAddress.address)
+            .joinedload(offerers_models.Venue.location)
+            .joinedload(offerers_models.Location.address)
         )
-        .options(sa_orm.joinedload(models.Offer.offererAddress).joinedload(offerers_models.OffererAddress.address))
+        .options(sa_orm.joinedload(models.Offer.location).joinedload(offerers_models.Location.address))
         .options(sa_orm.selectinload(models.Offer.mediations))
         .options(sa_orm.with_expression(models.Offer.chroniclesCount, get_offer_chronicles_count_subquery()))
         .options(sa_orm.with_expression(models.Offer.likesCount, get_offer_reaction_count_subquery()))
@@ -499,9 +497,9 @@ def get_nearby_bookable_screenings_from_product_using_algolia(
 def _get_screenings_from_stock_ids(
     longitude: float, latitude: float, stock_ids: typing.Sequence[int]
 ) -> list[dict[str, typing.Any]]:
-    OfferOA = sa_orm.aliased(offerers_models.OffererAddress, name="stock_oa")
+    OfferLocation = sa_orm.aliased(offerers_models.Location, name="stock_location")
     OfferAddress = sa_orm.aliased(geography_models.Address, name="stock_address")
-    VenueOA = sa_orm.aliased(offerers_models.OffererAddress, name="venue_oa")
+    VenueLocation = sa_orm.aliased(offerers_models.Location, name="venue_location")
     VenueAddress = sa_orm.aliased(geography_models.Address, name="venue_address")
 
     request_location = sa.cast(
@@ -529,24 +527,24 @@ def _get_screenings_from_stock_ids(
             sa.func.coalesce(OfferAddress.postalCode, VenueAddress.postalCode).label("postal_code"),
             sa.func.coalesce(OfferAddress.street, VenueAddress.street).label("street"),
             sa.func.coalesce(OfferAddress.timezone, VenueAddress.timezone).label("timezone"),
-            sa.func.coalesce(OfferOA.label, offerers_models.Venue.publicName).label("label"),
+            sa.func.coalesce(OfferLocation.label, offerers_models.Venue.publicName).label("label"),
             offerers_models.Venue.id.label("venue_id"),
             offerers_models.Venue.bannerUrl.label("thumb_url"),
         )
         .select_from(models.Stock)
         .join(models.Offer, models.Stock.offerId == models.Offer.id)
-        .join(OfferOA, models.Offer.offererAddressId == OfferOA.id)
-        .join(OfferAddress, OfferOA.addressId == OfferAddress.id)
+        .join(OfferLocation, models.Offer.locationId == OfferLocation.id)
+        .join(OfferAddress, OfferLocation.addressId == OfferAddress.id)
         .outerjoin(providers_models.Provider, models.Offer.lastProviderId == providers_models.Provider.id)
         .join(offerers_models.Venue, models.Offer.venueId == offerers_models.Venue.id)
         .outerjoin(
-            VenueOA,
+            VenueLocation,
             sa.and_(
-                offerers_models.Venue.id == VenueOA.venueId,
-                VenueOA.type == offerers_models.LocationType.VENUE_LOCATION,
+                offerers_models.Venue.id == VenueLocation.venueId,
+                VenueLocation.type == offerers_models.LocationType.VENUE_LOCATION,
             ),
         )
-        .outerjoin(VenueAddress, VenueOA.addressId == VenueAddress.id)
+        .outerjoin(VenueAddress, VenueLocation.addressId == VenueAddress.id)
         .where(models.Stock.id.in_(stock_ids))
         .order_by("distance")
     )
@@ -563,7 +561,7 @@ def get_nearby_bookable_screenings_from_product_using_db(
     from_datetime: datetime.datetime,
     to_datetime: datetime.datetime,
 ) -> list[dict[str, typing.Any]]:
-    OfferOA = sa_orm.aliased(offerers_models.OffererAddress, name="stock_oa")
+    OfferLocation = sa_orm.aliased(offerers_models.Location, name="stock_location")
     OfferAddress = sa_orm.aliased(geography_models.Address, name="stock_address")
 
     request_location = sa.cast(
@@ -583,7 +581,7 @@ def get_nearby_bookable_screenings_from_product_using_db(
     stock_ids = db.session.scalars(
         sa.select(models.Stock.id)
         .select_from(OfferAddress)
-        .join(OfferOA)
+        .join(OfferLocation)
         .join(models.Offer)
         .join(models.Stock)
         .where(
@@ -641,10 +639,10 @@ def get_bookable_screenings_from_venue(
             .options(sa_orm.joinedload(models.Offer.lastProvider).load_only(providers_models.Provider.localClass))
             .options(
                 sa_orm.joinedload(models.Offer.venue)
-                .joinedload(offerers_models.Venue.offererAddress)
-                .joinedload(offerers_models.OffererAddress.address)
+                .joinedload(offerers_models.Venue.location)
+                .joinedload(offerers_models.Location.address)
             )
-            .options(sa_orm.joinedload(models.Offer.offererAddress).joinedload(offerers_models.OffererAddress.address))
+            .options(sa_orm.joinedload(models.Offer.location).joinedload(offerers_models.Location.address))
             .where(
                 models.Offer.venueId == venue_id,
                 models.Offer.subcategoryId == subcategories.SEANCE_CINE.id,
@@ -665,7 +663,7 @@ def get_offers_by_filters(
     status: offer_mixin.OfferStatus | None = None,
     venue_id: int | None = None,
     category_id: str | None = None,
-    offerer_address_id: int | None = None,
+    location_id: int | None = None,
     name_keywords_or_ean: str | None = None,
     creation_mode: str | None = None,
     period_beginning_date: datetime.date | None = None,
@@ -684,8 +682,8 @@ def get_offers_by_filters(
     if venue_id is not None:
         query = query.filter(models.Offer.venueId == venue_id)
 
-    if offerer_address_id is not None:
-        query = query.filter(models.Offer.offererAddressId == offerer_address_id)
+    if location_id is not None:
+        query = query.filter(models.Offer.locationId == location_id)
 
     if creation_mode is not None:
         query = _filter_by_creation_mode(query, creation_mode)
@@ -706,23 +704,23 @@ def get_offers_by_filters(
     if period_beginning_date is not None or period_ending_date is not None:
         offer_alias = sa_orm.aliased(models.Offer)
         venue_alias = sa_orm.aliased(offerers_models.Venue)
-        venue_oa_alias = sa_orm.aliased(offerers_models.OffererAddress)
+        venue_location_alias = sa_orm.aliased(offerers_models.Location)
         venue_address_alias = sa_orm.aliased(geography_models.Address)
         stock_query = (
             db.session.query(models.Stock)
             .join(offer_alias, offer_alias.id == models.Stock.offerId)
             .outerjoin(
-                offerers_models.OffererAddress,
-                offer_alias.offererAddressId == offerers_models.OffererAddress.id,
+                offerers_models.Location,
+                offer_alias.locationId == offerers_models.Location.id,
             )
             .join(
                 geography_models.Address,
-                offerers_models.OffererAddress.addressId == geography_models.Address.id,
+                offerers_models.Location.addressId == geography_models.Address.id,
             )
             .join(venue_alias, offer_alias.venueId == venue_alias.id)
-            .join(venue_oa_alias, venue_alias.id == venue_oa_alias.venueId)
-            .filter(venue_oa_alias.type == offerers_models.LocationType.VENUE_LOCATION)
-            .join(venue_address_alias, venue_address_alias.id == venue_oa_alias.addressId)
+            .join(venue_location_alias, venue_alias.id == venue_location_alias.venueId)
+            .filter(venue_location_alias.type == offerers_models.LocationType.VENUE_LOCATION)
+            .join(venue_address_alias, venue_address_alias.id == venue_location_alias.addressId)
             .filter(models.Stock.isSoftDeleted.is_(False))
             .filter(models.Stock.offerId == models.Offer.id)
         )
@@ -734,7 +732,7 @@ def get_offers_by_filters(
         datetime_period_by_timezones = offerers_repository.convert_date_period_to_datetime_period_for_timezones(
             event_date_range,
             user_id,
-            offerer_address_id=offerer_address_id,
+            location_id=location_id,
         )
         if period_beginning_date is not None:
             if len(datetime_period_by_timezones) == 1:  # ie. all bookings are on a single timezone
@@ -952,18 +950,18 @@ def get_event_offers_by_ids(offer_ids: list[int]) -> list[models.Offer]:
                     models.Offer.name,
                     models.Offer.productId,
                     models.Offer.venueId,
-                    models.Offer.offererAddressId,
+                    models.Offer.locationId,
                     models.Offer.nature,
                     models.Offer.format,
                 ),
                 sa_orm.joinedload(models.Offer.venue)
                 .load_only(offerers_models.Venue.publicName)
-                .joinedload(offerers_models.Venue.offererAddress)
-                .load_only(offerers_models.OffererAddress.addressId)
+                .joinedload(offerers_models.Venue.location)
+                .load_only(offerers_models.Location.addressId)
                 # the venue timezone is used when the offer has no address
-                .joinedload(offerers_models.OffererAddress.address)
+                .joinedload(offerers_models.Location.address)
                 .load_only(geography_models.Address.timezone),
-                sa_orm.joinedload(models.Offer.offererAddress).joinedload(offerers_models.OffererAddress.address),
+                sa_orm.joinedload(models.Offer.location).joinedload(offerers_models.Location.address),
                 sa_orm.selectinload(models.Offer.stocks).load_only(
                     models.Stock.beginningDatetime,
                     models.Stock.quantity,
@@ -1314,10 +1312,10 @@ def _get_venue_timezones(venue_id: int) -> set[str]:
         db.session.scalars(
             sa.select(geography_models.Address.timezone)
             .join(
-                offerers_models.OffererAddress,
-                offerers_models.OffererAddress.addressId == geography_models.Address.id,
+                offerers_models.Location,
+                offerers_models.Location.addressId == geography_models.Address.id,
             )
-            .where(offerers_models.OffererAddress.venueId == venue_id)
+            .where(offerers_models.Location.venueId == venue_id)
             .distinct()
         )
     )
@@ -1375,10 +1373,10 @@ def _get_event_offers_period_filter(
         offer_timezone = (
             sa.select(geography_models.Address.timezone)
             .join(
-                offerers_models.OffererAddress,
-                offerers_models.OffererAddress.addressId == geography_models.Address.id,
+                offerers_models.Location,
+                offerers_models.Location.addressId == geography_models.Address.id,
             )
-            .where(offerers_models.OffererAddress.id == models.Offer.offererAddressId)
+            .where(offerers_models.Location.id == models.Offer.locationId)
             .correlate(models.Offer)
             .scalar_subquery()
         )
@@ -1386,12 +1384,12 @@ def _get_event_offers_period_filter(
         venue_timezone = (
             sa.select(geography_models.Address.timezone)
             .join(
-                offerers_models.OffererAddress,
-                offerers_models.OffererAddress.addressId == geography_models.Address.id,
+                offerers_models.Location,
+                offerers_models.Location.addressId == geography_models.Address.id,
             )
             .where(
-                offerers_models.OffererAddress.venueId == venue_id,
-                offerers_models.OffererAddress.type == offerers_models.LocationType.VENUE_LOCATION,
+                offerers_models.Location.venueId == venue_id,
+                offerers_models.Location.type == offerers_models.LocationType.VENUE_LOCATION,
             )
             .scalar_subquery()
         )
@@ -1678,7 +1676,7 @@ def _find_today_event_stock_ids_filter_by_departments(
 
     query = (
         base_query.join(models.Offer)
-        .join(offerers_models.OffererAddress)
+        .join(offerers_models.Location)
         .join(geography_models.Address)
         .filter(departments_filter)
         .with_entities(models.Stock.id)
@@ -1891,12 +1889,12 @@ def get_offer_by_id(offer_id: int, load_options: OFFER_LOAD_OPTIONS = ()) -> mod
         if "is_non_free_offer" in load_options:
             query = query.options(sa_orm.with_expression(models.Offer.isNonFreeOffer, is_non_free_offer_subquery()))
 
-        if "offerer_address" in load_options:
+        if "location" in load_options:
             query = query.options(
-                sa_orm.joinedload(models.Offer.offererAddress).joinedload(offerers_models.OffererAddress.address),
+                sa_orm.joinedload(models.Offer.location).joinedload(offerers_models.Location.address),
                 sa_orm.defaultload(models.Offer.venue)
-                .joinedload(offerers_models.Venue.offererAddress)
-                .joinedload(offerers_models.OffererAddress.address),
+                .joinedload(offerers_models.Venue.location)
+                .joinedload(offerers_models.Location.address),
             )
         if "pending_bookings" in load_options:
             query = query.options(
@@ -1979,8 +1977,8 @@ def get_filtered_stocks(
         db.session.query(models.Stock)
         .join(models.Offer)
         .join(offerers_models.Venue)
-        .outerjoin(offerers_models.Venue.offererAddress)
-        .outerjoin(offerers_models.OffererAddress.address)
+        .outerjoin(offerers_models.Venue.location)
+        .outerjoin(offerers_models.Location.address)
         .filter(
             models.Stock.offerId == offer.id,
             sa.not_(models.Stock.isSoftDeleted),
@@ -1997,10 +1995,10 @@ def get_filtered_stocks(
     if time is not None:
         dt = datetime.datetime.combine(datetime.datetime.today(), time)
 
-        if offer.offererAddress:
-            timezone = pytz.timezone(offer.offererAddress.address.timezone)
+        if offer.location:
+            timezone = pytz.timezone(offer.location.address.timezone)
         else:
-            timezone = pytz.timezone(venue.offererAddress.address.timezone)
+            timezone = pytz.timezone(venue.location.address.timezone)
 
         address_time = dt.replace(tzinfo=pytz.utc).astimezone(timezone).time()
 

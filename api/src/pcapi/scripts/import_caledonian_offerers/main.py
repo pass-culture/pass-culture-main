@@ -253,13 +253,13 @@ def create_offerer_and_venue(data: dict, counters: ImportCounters, comment: str)
 
         address = create_or_get_address(data)
 
-        offerer_address = offerers_models.OffererAddress(
+        location = offerers_models.Location(
             addressId=address.id,
             type=offerers_models.LocationType.VENUE_LOCATION,
             label=None,
             venueId=venue.id,
         )
-        db.session.add(offerer_address)
+        db.session.add(location)
         db.session.flush()
         logger.info(f"Venue créée: {venue.name} (SIRET: {venue.siret})")
 

@@ -11,21 +11,21 @@ pytestmark = pytest.mark.usefixtures("db_session")
 
 
 class Return200Test:
-    def test_get_offerer_addresses_success(self, client):
+    def test_get_locations_success(self, client):
         user_offerer = offerers_factories.UserOffererFactory()
         pro = user_offerer.user
         offerer = user_offerer.offerer
         venue = offerers_factories.VenueFactory(managingOfferer=offerer)
 
-        offerer_address_1 = offerers_factories.OfferLocationFactory(
+        location_1 = offerers_factories.OfferLocationFactory(
             label="1ere adresse",
             address__street="1 boulevard Poissonnière",
             address__postalCode="75002",
             address__city="Paris",
             venue=venue,
         )
-        offers_factories.OfferFactory(venue=offerer_address_1.venue, offererAddress=offerer_address_1)
-        offerer_address_2 = offerers_factories.OfferLocationFactory(
+        offers_factories.OfferFactory(venue=location_1.venue, location=location_1)
+        location_2 = offerers_factories.OfferLocationFactory(
             venue=venue,
             label="2eme adresse",
             address__street="20 Avenue de Ségur",
@@ -33,8 +33,8 @@ class Return200Test:
             address__city="Paris",
             address__banId="75107_7560_00001",
         )
-        offers_factories.OfferFactory(venue=offerer_address_2.venue, offererAddress=offerer_address_2)
-        offerer_address_3 = offerers_factories.OfferLocationFactory(
+        offers_factories.OfferFactory(venue=location_2.venue, location=location_2)
+        location_3 = offerers_factories.OfferLocationFactory(
             venue=venue,
             label="3eme adresse",
             address__street="3 rue des moutons",
@@ -42,7 +42,7 @@ class Return200Test:
             address__city="Paris",
             address__banId="75108_7560_00000",
         )
-        offers_factories.OfferFactory(venue=offerer_address_3.venue, offererAddress=offerer_address_3)
+        offers_factories.OfferFactory(venue=location_3.venue, location=location_3)
         offerers_factories.OfferLocationFactory(
             label="1ere adresse différent offerer",
             address__street="8 Boulevard du Port",
@@ -58,10 +58,10 @@ class Return200Test:
         assert response.status_code == 200
         assert response.json == [
             {
-                "addressId": offerer_address_1.addressId,
+                "addressId": location_1.addressId,
                 "city": "Paris",
                 "departmentCode": "75",
-                "id": offerer_address_1.id,
+                "id": location_1.id,
                 "label": "1ere adresse",
                 "postalCode": "75002",
                 "street": "1 boulevard Poissonnière",
@@ -69,10 +69,10 @@ class Return200Test:
                 "venueName": venue.name,
             },
             {
-                "addressId": offerer_address_2.addressId,
+                "addressId": location_2.addressId,
                 "city": "Paris",
                 "departmentCode": "75",
-                "id": offerer_address_2.id,
+                "id": location_2.id,
                 "label": "2eme adresse",
                 "postalCode": "75007",
                 "street": "20 Avenue de Ségur",
@@ -80,10 +80,10 @@ class Return200Test:
                 "venueName": venue.name,
             },
             {
-                "addressId": offerer_address_3.addressId,
+                "addressId": location_3.addressId,
                 "city": "Paris",
                 "departmentCode": "75",
-                "id": offerer_address_3.id,
+                "id": location_3.id,
                 "label": "3eme adresse",
                 "postalCode": "75008",
                 "street": "3 rue des moutons",
@@ -110,7 +110,7 @@ class Return404Test:
             assert response.status_code == 404
             assert response.json == {"global": [OBJECT_NOT_FOUND_ERROR_MESSAGE]}
 
-    def test_get_offerer_addresses_unexistent_venue(self, client):
+    def test_get_locations_unexistent_venue(self, client):
         pro = users_factories.ProFactory()
         client = client.with_session_auth(email=pro.email)
         response = client.get("/venues/1/locations", params={"withOffersOption": "INDIVIDUAL_OFFERS_ONLY"})

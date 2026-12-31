@@ -736,9 +736,9 @@ def offerers_to_be_validated_fixture(offerer_tags):
         publicName="A",
         managingOfferer=no_tag,
         siret="12300100000017",
-        offererAddress__address__postalCode="35000",
-        offererAddress__address__departmentCode="35",
-        offererAddress__address__city="Rennes",
+        location__address__postalCode="35000",
+        location__address__departmentCode="35",
+        location__address__city="Rennes",
     )
 
     top = offerers_factories.PendingOffererFactory(name="B", siren="123002008")
@@ -746,9 +746,9 @@ def offerers_to_be_validated_fixture(offerer_tags):
         publicName="B",
         managingOfferer=top,
         siret="12300200800019",
-        offererAddress__address__postalCode="29000",
-        offererAddress__address__departmentCode="29",
-        offererAddress__address__city="Quimper",
+        location__address__postalCode="29000",
+        location__address__departmentCode="29",
+        location__address__city="Quimper",
     )
 
     collec = offerers_factories.NewOffererFactory(name="C", siren="123003006")
@@ -756,9 +756,9 @@ def offerers_to_be_validated_fixture(offerer_tags):
         publicName="C",
         managingOfferer=collec,
         siret="12300300600012",
-        offererAddress__address__postalCode="50170",
-        offererAddress__address__departmentCode="50",
-        offererAddress__address__city="Le Mont-Saint-Michel",
+        location__address__postalCode="50170",
+        location__address__departmentCode="50",
+        location__address__city="Le Mont-Saint-Michel",
     )
 
     public = offerers_factories.PendingOffererFactory(name="D", siren="123004004")
@@ -766,9 +766,9 @@ def offerers_to_be_validated_fixture(offerer_tags):
         publicName="D",
         managingOfferer=public,
         siret="12300400400016",
-        offererAddress__address__postalCode="29300",
-        offererAddress__address__departmentCode="29",
-        offererAddress__address__city="Quimperlé",
+        location__address__postalCode="29300",
+        location__address__departmentCode="29",
+        location__address__city="Quimperlé",
     )
 
     top_collec = offerers_factories.NewOffererFactory(name="E", siren="123005001")
@@ -776,9 +776,9 @@ def offerers_to_be_validated_fixture(offerer_tags):
         publicName="E",
         managingOfferer=top_collec,
         siret="12300500100011",
-        offererAddress__address__postalCode="35400",
-        offererAddress__address__departmentCode="35",
-        offererAddress__address__city="Saint-Malo",
+        location__address__postalCode="35400",
+        location__address__departmentCode="35",
+        location__address__city="Saint-Malo",
     )
 
     top_public = offerers_factories.PendingOffererFactory(name="F", siren="123006009")
@@ -786,9 +786,9 @@ def offerers_to_be_validated_fixture(offerer_tags):
         publicName="F",
         managingOfferer=top_public,
         siret="12300600900013",
-        offererAddress__address__postalCode="44000",
-        offererAddress__address__departmentCode="44",
-        offererAddress__address__city="Nantes",
+        location__address__postalCode="44000",
+        location__address__departmentCode="44",
+        location__address__city="Nantes",
     )
 
     for offerer in (top, top_collec, top_public):
@@ -846,9 +846,9 @@ def user_offerer_to_be_validated_fixture(offerer_tags):
     )
     offerers_factories.VenueFactory(
         managingOfferer=no_tag.offerer,
-        offererAddress__address__postalCode="97200",
-        offererAddress__address__departmentCode="972",
-        offererAddress__address__city="Fort-de-France",
+        location__address__postalCode="97200",
+        location__address__departmentCode="972",
+        location__address__city="Fort-de-France",
     )
 
     top = offerers_factories.PendingUserOffererFactory(
@@ -857,9 +857,9 @@ def user_offerer_to_be_validated_fixture(offerer_tags):
     )
     offerers_factories.VenueFactory(
         managingOfferer=top.offerer,
-        offererAddress__address__postalCode="97100",
-        offererAddress__address__departmentCode="971",
-        offererAddress__address__city="Basse-Terre",
+        location__address__postalCode="97100",
+        location__address__departmentCode="971",
+        location__address__city="Basse-Terre",
     )
 
     collec = offerers_factories.NewUserOffererFactory(
@@ -867,9 +867,9 @@ def user_offerer_to_be_validated_fixture(offerer_tags):
     )
     offerers_factories.VenueFactory(
         managingOfferer=collec.offerer,
-        offererAddress__address__postalCode="29200",
-        offererAddress__address__departmentCode="29",
-        offererAddress__address__city="Brest",
+        location__address__postalCode="29200",
+        location__address__departmentCode="29",
+        location__address__city="Brest",
     )
 
     public = offerers_factories.PendingUserOffererFactory(
@@ -878,9 +878,9 @@ def user_offerer_to_be_validated_fixture(offerer_tags):
     )
     offerers_factories.VenueFactory(
         managingOfferer=public.offerer,
-        offererAddress__address__postalCode="97290",
-        offererAddress__address__departmentCode="972",
-        offererAddress__address__city="Le Marin",
+        location__address__postalCode="97290",
+        location__address__departmentCode="972",
+        location__address__city="Le Marin",
     )
 
     top_collec = offerers_factories.NewUserOffererFactory(
@@ -889,9 +889,9 @@ def user_offerer_to_be_validated_fixture(offerer_tags):
     )
     offerers_factories.VenueFactory(
         managingOfferer=top_collec.offerer,
-        offererAddress__address__postalCode="06400",
-        offererAddress__address__departmentCode="06",
-        offererAddress__address__city="Cannes",
+        location__address__postalCode="06400",
+        location__address__departmentCode="06",
+        location__address__city="Cannes",
     )
 
     top_public = offerers_factories.PendingUserOffererFactory(
@@ -899,9 +899,9 @@ def user_offerer_to_be_validated_fixture(offerer_tags):
     )
     offerers_factories.VenueFactory(
         managingOfferer=top_public.offerer,
-        offererAddress__address__postalCode="97400",
-        offererAddress__address__departmentCode="974",
-        offererAddress__address__city="Saint-Denis",
+        location__address__postalCode="97400",
+        location__address__departmentCode="974",
+        location__address__city="Saint-Denis",
     )
 
     for user_offerer in (top, top_collec, top_public):

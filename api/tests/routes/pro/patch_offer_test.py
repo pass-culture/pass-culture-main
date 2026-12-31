@@ -91,7 +91,7 @@ class Returns200Test:
             venue=venue,
             name="New name",
             url="test@test.com",
-            offererAddress=None,
+            location=None,
             description="description",
         )
         publication_datetime = datetime.datetime.now(tz=datetime.UTC) + datetime.timedelta(days=2)
@@ -111,7 +111,7 @@ class Returns200Test:
         assert response.status_code == 200, response.json
         assert response.json["id"] == offer.id
         assert response.json["venue"]["id"] == offer.venue.id
-        assert response.json["venue"]["street"] == venue.offererAddress.address.street
+        assert response.json["venue"]["street"] == venue.location.address.street
 
         updated_offer = db.session.get(Offer, offer.id)
         assert updated_offer.name == "New name"
@@ -167,7 +167,7 @@ class Returns200Test:
             url="test@test.com",
             description="description",
             publicationDatetime=initial_publication_datetime,
-            offererAddress=None,
+            location=None,
         )
 
         response = client.with_session_auth("user@example.com").patch(
@@ -220,7 +220,7 @@ class Returns200Test:
             description="description",
             publicationDatetime=datetime.datetime(2025, 6, 23),
             bookingAllowedDatetime=initial_booking_allowed_datetime,
-            offererAddress=None,
+            location=None,
         )
 
         response = client.with_session_auth("user@example.com").patch(
@@ -246,7 +246,7 @@ class Returns200Test:
             venue=venue,
             name="New name",
             description="description",
-            offererAddress=venue.offererAddress,
+            location=venue.location,
         )
 
         data = {
@@ -284,7 +284,7 @@ class Returns200Test:
             assert response.status_code == 200
 
         offer = db.session.query(offers_models.Offer).one()
-        assert offer.offererAddress.address.city == data["location"]["city"]
+        assert offer.location.address.city == data["location"]["city"]
         address = db.session.query(geography_models.Address).order_by(geography_models.Address.id.desc()).first()
         assert address.isManualEdition is False
         assert address.city == "Saint-Pierre-des-Corps"
@@ -295,7 +295,7 @@ class Returns200Test:
             venue=venue,
             name="New name",
             description="description",
-            offererAddress=venue.offererAddress,
+            location=venue.location,
         )
 
         data = {
@@ -333,7 +333,7 @@ class Returns200Test:
             assert response.status_code == 200
 
         offer = db.session.query(offers_models.Offer).order_by(Offer.id.desc()).first()
-        assert offer.offererAddress.address.city == data["location"]["city"].title()
+        assert offer.location.address.city == data["location"]["city"].title()
         address = db.session.query(geography_models.Address).order_by(geography_models.Address.id.desc()).first()
         assert address.isManualEdition is True
         assert address.city == data["location"]["city"].title()
@@ -344,7 +344,7 @@ class Returns200Test:
             venue=venue,
             name="New name",
             description="description",
-            offererAddress=venue.offererAddress,
+            location=venue.location,
         )
 
         data = {
@@ -386,10 +386,10 @@ class Returns200Test:
             db.session.query(geography_models.Address).filter(geography_models.Address.inseeCode == "37233").count()
             == 2
         )
-        assert offer.offererAddress.address.isManualEdition is True
-        assert offer.offererAddress.address.city == data["location"]["city"].title()
+        assert offer.location.address.isManualEdition is True
+        assert offer.location.address.city == data["location"]["city"].title()
 
-    def test_patch_offer_with_manually_edited_oa(self, client):
+    def test_patch_offer_with_manually_edited_location(self, client):
         LONGITUDE = "1.55"
         LATITUDE = "47.16995"
         # Due to the convertion between base 10 and binary, floats are an approximation.
@@ -407,7 +407,7 @@ class Returns200Test:
             venue=venue,
             name="New name",
             description="description",
-            offererAddress=venue.offererAddress,
+            location=venue.location,
         )
 
         data = {
@@ -457,7 +457,7 @@ class Returns200Test:
         assert response.status_code == 200
         assert response.json["id"] == offer.id
         assert response.json["venue"]["id"] == offer.venue.id
-        assert response.json["venue"]["street"] == offer.venue.offererAddress.address.street
+        assert response.json["venue"]["street"] == offer.venue.location.address.street
 
         updated_offer = db.session.get(Offer, offer.id)
         assert updated_offer.extraData["gtl_id"] == "01010101"
@@ -627,7 +627,7 @@ class Returns200Test:
         }
 
     @pytest.mark.parametrize(
-        "label, offer_has_oa, address_update_exist",
+        "label, offer_has_location, address_update_exist",
         [
             ["label", True, True],
             ["label", False, True],
@@ -640,22 +640,22 @@ class Returns200Test:
         ],
     )
     @patch("pcapi.connectors.api_adresse.get_address")
-    def test_patch_offer_with_address(self, get_address_mock, label, offer_has_oa, address_update_exist, client):
+    def test_patch_offer_with_address(self, get_address_mock, label, offer_has_location, address_update_exist, client):
         # Given
         user_offerer = offerers_factories.UserOffererFactory(user__email="user@example.com")
         venue = offerers_factories.VenueFactory(managingOfferer=user_offerer.offerer)
-        oa = None
-        if offer_has_oa:
-            oa = offerers_factories.OfferLocationFactory(venue=venue, label=label)
+        location = None
+        if offer_has_location:
+            location = offerers_factories.OfferLocationFactory(venue=venue, label=label)
         offer = offers_factories.OfferFactory(
             subcategoryId=subcategories.ABO_MEDIATHEQUE.id,
             venue=venue,
             name="New name",
             description="description",
-            offererAddress=oa,
+            location=location,
         )
         if address_update_exist:
-            existant_oa = offerers_factories.OfferLocationFactory(
+            existant_location = offerers_factories.OfferLocationFactory(
                 venue=venue,
                 label=label,
                 address__street="1 rue de la paix",
@@ -701,10 +701,10 @@ class Returns200Test:
         assert response.status_code == 200, response.json
         assert response.json["id"] == offer.id
         updated_offer = db.session.get(Offer, offer.id)
-        address = updated_offer.offererAddress.address
+        address = updated_offer.location.address
         if address_update_exist:
-            assert updated_offer.offererAddress == existant_oa
-        assert updated_offer.offererAddress.label == label
+            assert updated_offer.location == existant_location
+        assert updated_offer.location.label == label
         assert address.street == "1 rue de la paix"
         assert address.city == "Paris"
         assert address.postalCode == "75102"
@@ -721,7 +721,7 @@ class Returns200Test:
             venue=venue,
             name="New name",
             description="description",
-            offererAddress=None,
+            location=None,
         )
         data = {
             "location": {
@@ -734,8 +734,8 @@ class Returns200Test:
         # select user + session
         # select offer + artists (2 queries)
         # select user_offerer
-        # select offerer_address in get_or_create_offer_location (1 query)
-        # insert new offerer_address in get_or_create_offer_location (1 query)
+        # select location in get_or_create_offer_location (1 query)
+        # insert new location in get_or_create_offer_location (1 query)
         # update offer
         # select offer + artists (2 queries)
         # select mediation (1 query)
@@ -749,7 +749,7 @@ class Returns200Test:
 
         assert response.status_code == 200
         assert response.json["id"] == offer.id
-        assert offer.offererAddress.address == venue.offererAddress.address
+        assert offer.location.address == venue.location.address
 
     @patch("pcapi.connectors.api_adresse.get_municipality_centroid")
     def test_patch_offer_with_manual_address_edition(self, mocked_get_centroid, client):
@@ -798,8 +798,8 @@ class Returns200Test:
         assert response.status_code == 200
         assert response.json["id"] == offer.id
         updated_offer = db.session.get(Offer, offer.id)
-        address = updated_offer.offererAddress.address
-        assert updated_offer.offererAddress.label == "Marais Salins de Kô"
+        address = updated_offer.location.address
+        assert updated_offer.location.label == "Marais Salins de Kô"
         assert address.street == data["location"]["street"]
         assert address.city == data["location"]["city"]
         assert address.postalCode == data["location"]["postalCode"]
@@ -844,8 +844,8 @@ class Returns200Test:
         assert response.status_code == 200
         assert response.json["id"] == offer.id
         updated_offer = db.session.get(Offer, offer.id)
-        address = updated_offer.offererAddress.address
-        assert updated_offer.offererAddress.label == "Marais Salins de Kô"
+        address = updated_offer.location.address
+        assert updated_offer.location.label == "Marais Salins de Kô"
         assert address.street == data["location"]["street"]
         assert address.city == data["location"]["city"]
         assert address.postalCode == data["location"]["postalCode"]
@@ -1307,7 +1307,7 @@ class Returns200Test:
             subcategoryId=subcategories.ABO_PLATEFORME_VIDEO.id,
             venue=venue,
             url=None,
-            offererAddress=None,
+            location=None,
         )
 
         response = auth_client.patch(self.endpoint.format(offer_id=offer.id), json={"name": "Un brouillon"})
@@ -1317,7 +1317,7 @@ class Returns200Test:
         updated_offer = db.session.get(Offer, offer.id)
         assert updated_offer.name == "Un brouillon"
         assert updated_offer.url is None
-        assert updated_offer.offererAddress is None
+        assert updated_offer.location is None
 
     def test_patch_offer_withdrawing_a_cultural_outreach_claim_that_does_not_exist_is_a_noop(self, client):
         # `update_cultural_outreach_claim` is only called when the offer
@@ -1462,7 +1462,7 @@ class Returns200Test:
         assert response.json["hasPendingBookings"] is True
         assert response.json["bookingsCount"] == 1
         assert response.json["isNonFreeOffer"] is True
-        assert response.json["location"]["street"] == venue.offererAddress.address.street
+        assert response.json["location"]["street"] == venue.location.address.street
         assert response.json["location"]["isVenueLocation"] is True
 
     def test_patch_url_does_not_change_is_national(self, client, venue, auth_client):
@@ -1472,7 +1472,7 @@ class Returns200Test:
             subcategoryId=subcategories.ABO_PLATEFORME_VIDEO.id,
             venue=venue,
             url="https://example.com/offer",
-            offererAddress=None,
+            location=None,
             isNational=False,
         )
 
@@ -1495,7 +1495,7 @@ class Returns200Test:
             subcategoryId=subcategories.ABO_PLATEFORME_VIDEO.id,
             venue=venue,
             url="https://example.com/offer",
-            offererAddress=None,
+            location=None,
             isNational=False,
         )
 
@@ -2515,8 +2515,8 @@ class Returns400Test:
             )
 
         assert response.status_code == 400
-        assert response.json == {"offererAddress": ["Une offre numérique ne peut pas avoir d'adresse"]}
-        assert db.session.get(Offer, offer.id).offererAddress is None
+        assert response.json == {"location": ["Une offre numérique ne peut pas avoir d'adresse"]}
+        assert db.session.get(Offer, offer.id).location is None
 
     def when_the_venue_activity_does_not_allow_cultural_outreach(self, client):
         user_offerer = offerers_factories.UserOffererFactory(user__email="user@example.com")
@@ -2616,13 +2616,13 @@ class Returns400Test:
             subcategoryId=subcategories.JEU_SUPPORT_PHYSIQUE.id,
             venue=venue,
             url="https://example.com/offer",
-            offererAddress=None,
+            location=None,
         )
 
         response = auth_client.patch(self.endpoint.format(offer_id=offer.id), json={"url": None})
 
         assert response.status_code == 400
-        assert response.json == {"offererAddress": ["Une offre physique doit avoir une adresse"]}
+        assert response.json == {"location": ["Une offre physique doit avoir une adresse"]}
         assert db.session.get(Offer, offer.id).url == "https://example.com/offer"
 
     def when_the_update_fails_the_artist_offer_links_are_rolled_back(self, client, venue, auth_client):

@@ -89,7 +89,7 @@ def post_event_offer(body: events_serializers.EventOfferCreation) -> events_seri
             status="failure", error_type="VenueNotFound", **metrics_data
         ).inc()
         raise api_errors.ApiErrors({"location.venueId": ["Resource cannot be found"]})
-    venue = utils.get_venue_with_offerer_address(body.location.venue_id)
+    venue = utils.get_venue_with_location(body.location.venue_id)
 
     if body.has_ticket and not (venue_provider.provider.hasTicketingService or venue_provider.hasTicketingService):
         offers_metrics.create_offer_requests_counter.labels(
@@ -104,7 +104,7 @@ def post_event_offer(body: events_serializers.EventOfferCreation) -> events_seri
     withdrawal_type = _deserialize_has_ticket(body.has_ticket, body.category_related_fields.subcategory_id)
 
     try:
-        offerer_address = utils.extract_offerer_address_from_location(body.location, venue=venue)
+        location = utils.extract_location_from_location(body.location, venue=venue)
 
         created_offer = offers_api.create_offer(
             offers_schemas.CreateOffer(
@@ -129,7 +129,7 @@ def post_event_offer(body: events_serializers.EventOfferCreation) -> events_seri
             venue=venue,
             venue_provider=venue_provider,
             provider=current_api_key.provider,
-            offerer_address=offerer_address,
+            location=location,
         )
 
         if artists := getattr(body.category_related_fields, "artists", None):
@@ -159,7 +159,7 @@ def post_event_offer(body: events_serializers.EventOfferCreation) -> events_seri
             # we must must do this transformation on `publicationDate`
             # as our serializer authorizes naive datetimes
             if publication_date.tzinfo is None:  # the provider did not provide a tz in the payload
-                tz = offerer_address.address.timezone if offerer_address else venue.offererAddress.address.timezone
+                tz = location.address.timezone if location else venue.location.address.timezone
                 publication_date = date_utils.local_datetime_to_default_timezone(publication_date, local_tz=tz).replace(
                     tzinfo=None
                 )
@@ -290,7 +290,7 @@ def edit_event(event_id: int, body: events_serializers.EventOfferEdition) -> eve
     utils.log_offer_edition_without_last_provider(offer, body)
 
     utils.check_location_belongs_to_offer_venue(offer, body.location)
-    offerer_address = utils.extract_offerer_address_from_location(body.location, venue=offer.venue)
+    location = utils.extract_location_from_location(body.location, venue=offer.venue)
     venue_provider = authorization.get_venue_provider_or_raise_404(offer.venueId)
 
     utils.check_offer_subcategory(body, offer.subcategoryId)
@@ -331,7 +331,7 @@ def edit_event(event_id: int, body: events_serializers.EventOfferEdition) -> eve
             withdrawal_details=updates.get("itemCollectionDetails", offers_api.UNCHANGED),
             mandatory_extra_data_fields=utils.mandatory_extra_data_fields(offer.subcategoryId),
             editable_fields=utils.get_editable_fields(offer.lastProvider),
-            offerer_address=offerer_address,
+            location=location,
             venue_provider=venue_provider,
         )
         db.session.flush()

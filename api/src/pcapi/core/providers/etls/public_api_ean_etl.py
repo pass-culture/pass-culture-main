@@ -44,7 +44,7 @@ class _ExtractResult(typing.TypedDict):
     venue: offerers_models.Venue
     provider: providers_models.Provider
     products_by_ean: dict[str, offers_models.Product]
-    offerer_address: offerers_models.OffererAddress
+    location: offerers_models.Location
     offers_by_id_at_provider: dict[str, offers_models.Offer]
 
 
@@ -68,13 +68,13 @@ def _extract(request_payload: offers_schemas.CreateOrUpdateEANOffersRequest) -> 
 
     products_by_ean = {}
     if request_payload.address_id:
-        offerer_address = offerers_api.get_or_create_offer_location(
+        location = offerers_api.get_or_create_offer_location(
             venue_id=venue.id,
             address_id=request_payload.address_id,
             label=request_payload.address_label,
         )
     else:
-        offerer_address = offers_api.get_or_create_offerer_address_from_address_body(
+        location = offers_api.get_or_create_location_from_address_body(
             offerers_schemas.LocationOnlyOnVenueModel(),
             venue,
         )
@@ -89,7 +89,7 @@ def _extract(request_payload: offers_schemas.CreateOrUpdateEANOffersRequest) -> 
         "venue": venue,
         "provider": provider,
         "products_by_ean": products_by_ean,
-        "offerer_address": offerer_address,
+        "location": location,
         "offers_by_id_at_provider": offer_to_update_by_ean,
     }
 
@@ -132,7 +132,7 @@ def _transform(
                 venue=extract_result["venue"],
                 product=product,
                 provider=extract_result["provider"],
-                offererAddress=extract_result["offerer_address"],
+                location=extract_result["location"],
                 publicationDatetime=stock_data["publication_datetime"],
                 bookingAllowedDatetime=stock_data["booking_allowed_datetime"],
                 externalTicketOfficeUrl=str(stock_data["external_ticket_office_url"])
@@ -227,7 +227,7 @@ def _load(
                     offer=offer,
                     stock_data=request_payload.serialized_products_stocks[ean],
                     provider=extract_result["provider"],
-                    offerer_address=extract_result["offerer_address"],
+                    location=extract_result["location"],
                 )
                 if has_been_updated:
                     offers_to_index.append(offer.id)
@@ -305,7 +305,7 @@ def _create_offer_from_product(
     venue: offerers_models.Venue,
     product: offers_models.Product,
     provider: providers_models.Provider,
-    offererAddress: offerers_models.OffererAddress,
+    location: offerers_models.Location,
     publicationDatetime: datetime.datetime | None,
     bookingAllowedDatetime: datetime.datetime | None,
     externalTicketOfficeUrl: str | None,
@@ -315,7 +315,7 @@ def _create_offer_from_product(
         product,
         id_at_provider=None,
         provider_id=provider.id,
-        offerer_address_id=offererAddress.id,
+        location_id=location.id,
     )
 
     offer.audioDisabilityCompliant = venue.audioDisabilityCompliant
@@ -367,7 +367,7 @@ def _update_offer_and_related_stock(
     offer: offers_models.Offer,
     stock_data: offers_schemas.SerializedProductsStock,
     provider: providers_models.Provider,
-    offerer_address: offerers_models.OffererAddress,
+    location: offerers_models.Location,
 ) -> tuple[bool, offers_models.Offer]:
     """
     Update offer and its stock only when necessary
@@ -378,7 +378,7 @@ def _update_offer_and_related_stock(
     now = datetime.datetime.now(datetime.UTC)
     should_update_offer = (
         offer.lastProviderId != provider.id  # provider has changed
-        or (offer.offererAddress != offerer_address)  # address has changed
+        or (offer.location != location)  # address has changed
         or (
             # offer should be published
             (offer.publicationDatetime is None and stock_data["publication_datetime"])
@@ -395,7 +395,7 @@ def _update_offer_and_related_stock(
 
     if should_update_offer:
         offer.lastProvider = provider
-        offer.offererAddress = offerer_address
+        offer.location = location
         offer.publicationDatetime = stock_data["publication_datetime"]
         offer.bookingAllowedDatetime = stock_data["booking_allowed_datetime"]
         offer.externalTicketOfficeUrl = (

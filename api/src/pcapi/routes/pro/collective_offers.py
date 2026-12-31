@@ -49,7 +49,7 @@ def _get_filters_from_query(
         period_ending_date=query.period_ending_date,
         formats=[query.format] if query.format else None,
         location_type=query.location_type,
-        offerer_address_id=query.offerer_address_id,
+        location_id=query.location_id,
     )
 
 
