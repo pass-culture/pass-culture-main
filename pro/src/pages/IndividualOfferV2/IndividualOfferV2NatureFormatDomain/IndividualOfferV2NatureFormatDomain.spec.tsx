@@ -1,15 +1,22 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { axe } from 'vitest-axe'
 
 import { api } from '@/apiClient/api'
-import { FormatEnum, NatureEnum } from '@/apiClient/v1'
-import { getIndividualOfferFactory } from '@/commons/utils/factories/individualApiFactories'
+import { FieldEnum, FormatEnum, NatureEnum, OfferStatus } from '@/apiClient/v1'
+import { listSelector } from '@/commons/store/snackBar/selectors'
+import {
+  getIndividualOfferFactory,
+  getOfferStockFactory,
+  getStocksResponseFactory,
+} from '@/commons/utils/factories/individualApiFactories'
 import { sharedCurrentUserFactory } from '@/commons/utils/factories/storeFactories'
 import { makeGetVenueResponseModel } from '@/commons/utils/factories/venueFactories'
 import { renderWithProviders } from '@/commons/utils/renderWithProviders'
 
 import { IndividualOfferV2 } from '../IndividualOfferV2'
+import { Component as IndividualOfferV2Description } from '../IndividualOfferV2Description/IndividualOfferV2Description'
+import { Component as IndividualOfferV2TarifModalites } from '../IndividualOfferV2TarifModalites/IndividualOfferV2TarifModalites'
 import { Component as IndividualOfferV2NatureFormatDomain } from './IndividualOfferV2NatureFormatDomain'
 
 const natures = [
@@ -224,7 +231,17 @@ describe('<IndividualOfferV2NatureFormatDomain />', () => {
   })
 
   describe('with an existing offer', () => {
-    const renderWithOffer = () =>
+    const offer = getIndividualOfferFactory({
+      id: 12,
+      status: OfferStatus.DRAFT,
+      nature: NatureEnum.BIEN,
+      format: FormatEnum.CD,
+      capabilities: [FieldEnum.PRICE, FieldEnum.STOCK],
+      hasStocks: false,
+      thumbUrl: 'https://example.com/image.jpg',
+    })
+
+    const renderWithOffer = (step = 'nature-format-domaine') =>
       renderWithProviders(null, {
         storeOverrides: {
           user: {
@@ -232,9 +249,7 @@ describe('<IndividualOfferV2NatureFormatDomain />', () => {
             selectedPartnerVenue: makeGetVenueResponseModel({ id: 1 }),
           },
         },
-        initialRouterEntries: [
-          '/offre/individuelle/v2/12/creation/nature-format-domaine',
-        ],
+        initialRouterEntries: [`/offre/individuelle/v2/12/creation/${step}`],
         routes: [
           {
             path: '/offre/individuelle/v2/:offerId/creation',
@@ -244,20 +259,42 @@ describe('<IndividualOfferV2NatureFormatDomain />', () => {
                 path: 'nature-format-domaine',
                 element: <IndividualOfferV2NatureFormatDomain />,
               },
-              { path: 'description', element: <h2>Description</h2> },
+              {
+                path: 'description',
+                element: <IndividualOfferV2Description />,
+              },
+              {
+                path: 'tarifs-modalites',
+                element: <IndividualOfferV2TarifModalites />,
+              },
             ],
           },
         ],
       })
 
     beforeEach(() => {
-      vi.spyOn(api, 'getOffer').mockResolvedValue(
-        getIndividualOfferFactory({
-          id: 12,
-          nature: NatureEnum.BIEN,
-          format: FormatEnum.CD,
+      vi.spyOn(api, 'getOffer').mockResolvedValue(offer)
+      vi.spyOn(api, 'getStocks').mockResolvedValue(
+        getStocksResponseFactory({
+          stocks: [
+            getOfferStockFactory({
+              id: 42,
+              quantity: 5,
+              bookingLimitDatetime: undefined,
+            }),
+          ],
         })
       )
+      vi.spyOn(api, 'deleteDraftOfferStocks').mockResolvedValue(undefined)
+      vi.spyOn(api, 'deleteThumbnail').mockResolvedValue(undefined)
+      vi.spyOn(api, 'patchOffer').mockResolvedValue({
+        ...offer,
+        format: FormatEnum.LIVRE_PAPIER,
+        capabilities: [FieldEnum.TITLE_BIEN, FieldEnum.PRICE, FieldEnum.STOCK],
+        hasStocks: false,
+        thumbUrl: null,
+        extraData: {},
+      })
     })
 
     it('should preselect the nature and format of the offer', async () => {
@@ -280,22 +317,103 @@ describe('<IndividualOfferV2NatureFormatDomain />', () => {
       expect(router.state.location.pathname).toBe(
         '/offre/individuelle/v2/12/creation/description'
       )
+      expect(api.patchOffer).not.toHaveBeenCalled()
+      expect(api.deleteDraftOfferStocks).not.toHaveBeenCalled()
+      expect(api.deleteThumbnail).not.toHaveBeenCalled()
     })
 
-    it('should store the new nature and format when they are changed', async () => {
+    it('keeps the draft intact when the user cancels the change', async () => {
+      const user = userEvent.setup()
+      const { router } = renderWithOffer()
+
+      await user.click(await screen.findByRole('radio', { name: 'Livre' }))
+      await user.click(screen.getByRole('button', { name: 'Étape suivante' }))
+      await user.click(
+        await screen.findByRole('button', { name: 'Ignorer la modification' })
+      )
+
+      expect(router.state.location.pathname).toBe(
+        '/offre/individuelle/v2/12/creation/nature-format-domaine'
+      )
+      expect(api.deleteDraftOfferStocks).not.toHaveBeenCalled()
+      expect(api.deleteThumbnail).not.toHaveBeenCalled()
+      expect(api.patchOffer).not.toHaveBeenCalled()
+    })
+
+    it('resets the draft on confirmation, including previously loaded prices and stocks', async () => {
+      const user = userEvent.setup()
+      const { store } = renderWithOffer('tarifs-modalites')
+      const stock = await screen.findByRole('spinbutton', { name: /Stock/ })
+      await waitFor(() => expect(stock).toHaveValue(5))
+      await user.click(screen.getByRole('link', { name: /Nature et format/ }))
+      vi.mocked(api.getStocks).mockClear()
+      await user.click(await screen.findByRole('radio', { name: 'Livre' }))
+      await user.click(screen.getByRole('button', { name: 'Étape suivante' }))
+      await user.click(
+        await screen.findByRole('button', {
+          name: 'Confirmer la modification',
+        })
+      )
+
+      const title = await screen.findByLabelText(/Titre du bien/)
+      expect(title).toHaveValue(offer.name)
+      expect(store.getState().nfd).toEqual({ nature: null, format: null })
+      expect(api.getStocks).not.toHaveBeenCalled()
+      expect(api.deleteDraftOfferStocks).toHaveBeenCalledWith({
+        path: { offer_id: 12 },
+      })
+      expect(api.deleteThumbnail).toHaveBeenCalledWith({
+        path: { offer_id: 12 },
+      })
+      expect(api.patchOffer).toHaveBeenCalledWith({
+        path: { offer_id: 12 },
+        body: expect.objectContaining({
+          nature: NatureEnum.BIEN,
+          format: FormatEnum.LIVRE_PAPIER,
+          name: offer.name,
+          description: null,
+          extraData: { ean: null },
+          artistOfferLinks: [],
+          bookingEmail: null,
+          withdrawalDetails: null,
+          externalTicketOfficeUrl: null,
+          location: { isVenueLocation: true },
+        }),
+      })
+
+      vi.mocked(api.getStocks).mockImplementation(() => new Promise(() => {}))
+      await user.clear(title)
+      await user.type(title, 'Mon livre')
+      await user.click(
+        screen.getByRole('button', { name: 'Enregistrer et continuer' })
+      )
+      expect(
+        await screen.findByRole('spinbutton', { name: /Stock/ })
+      ).toHaveValue(null)
+      expect(screen.getByRole('spinbutton', { name: /Prix/ })).toHaveValue(null)
+      expect(api.deleteDraftOfferStocks).toHaveBeenCalledTimes(1)
+    })
+
+    it('reports a failed reset and stays on the selection step', async () => {
+      vi.mocked(api.patchOffer).mockRejectedValue(new Error('PATCH failed'))
       const user = userEvent.setup()
       const { router, store } = renderWithOffer()
 
       await user.click(await screen.findByRole('radio', { name: 'Livre' }))
       await user.click(screen.getByRole('button', { name: 'Étape suivante' }))
-
-      expect(router.state.location.pathname).toBe(
-        '/offre/individuelle/v2/12/creation/description'
+      await user.click(
+        await screen.findByRole('button', {
+          name: 'Confirmer la modification',
+        })
       )
-      expect(store.getState().nfd).toEqual({
-        nature: NatureEnum.BIEN,
-        format: FormatEnum.LIVRE_PAPIER,
-      })
+
+      expect(listSelector(store.getState())[0].description).toMatch(
+        /réinitialisation/
+      )
+      expect(router.state.location.pathname).toBe(
+        '/offre/individuelle/v2/12/creation/nature-format-domaine'
+      )
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })
   })
 

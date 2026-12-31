@@ -419,6 +419,36 @@ def upsert_offer_stocks(
     )
 
 
+def _batch_delete_stocks(stock_ids: list[int]) -> None:
+    try:
+        offers_api.batch_delete_stocks(stock_ids, current_user.real_user.id, current_user.is_impersonated)
+    except exceptions.OfferException as error:
+        raise api_errors.ApiErrors(error.errors)
+
+
+@pro_blueprint.route("/offers/<int:offer_id>/stocks/", methods=["DELETE"])
+@login_required
+@spectree_serialize(on_success_status=204, on_error_statuses=[400, 404], api=blueprint.pro_schema)
+@atomic()
+def delete_draft_offer_stocks(offer_id: int) -> None:
+    offer = first_or_404(db.session.query(models.Offer).filter_by(id=offer_id).with_for_update())
+    rest.check_user_has_access_to_offerer(current_user, offer.venue.managingOffererId)
+    rest.check_venue_is_opened(offer.venue)
+    if offer.validation != models.OfferValidationStatus.DRAFT:
+        raise api_errors.ApiErrors(
+            {"global": ["Seuls les stocks d’une offre en brouillon peuvent être réinitialisés."]}
+        )
+
+    stocks = db.session.query(models.Stock.id).filter_by(offerId=offer_id, isSoftDeleted=False)
+    stock_ids = [stock_id for (stock_id,) in stocks]
+    if not stock_ids:
+        return
+    _batch_delete_stocks(stock_ids)
+    # batch_delete_stocks skips locked rows. Don't proceed with a partial reset.
+    if offers_repository.get_offer_existing_stocks_count(offer_id) > 0:
+        raise api_errors.ApiErrors({"global": ["Certains stocks n’ont pas pu être supprimés. Veuillez réessayer."]})
+
+
 @pro_blueprint.route("/offers/<int:offer_id>/stocks/delete", methods=["POST"])
 @login_required
 @spectree_serialize(
@@ -437,10 +467,7 @@ def delete_stocks(offer_id: int, body: offers_serialize.DeleteStockListBody) -> 
     rest.check_venue_is_opened(offer.venue)
 
     stock_ids_to_delete = [stock.id for stock in offer.stocks if stock.id in body.ids_to_delete]
-    try:
-        offers_api.batch_delete_stocks(stock_ids_to_delete, current_user.real_user.id, current_user.is_impersonated)
-    except exceptions.OfferException as error:
-        raise api_errors.ApiErrors(error.errors)
+    _batch_delete_stocks(stock_ids_to_delete)
 
     stocks, total_stock_count = get_stocks_with_count(offer)
 

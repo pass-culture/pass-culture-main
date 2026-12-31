@@ -175,4 +175,63 @@ test.describe('Create individual offers with nature and format (WIP_NFD)', () =>
       preview.getByText(`${OFFER_TITLE} modifiée`, { exact: true })
     ).toBeVisible()
   })
+
+  test('I should keep only the title when changing the format from the summary', async ({
+    authenticatedPage: page,
+  }) => {
+    await page.getByRole('radio', { name: 'Bien', exact: true }).click()
+    await page.getByRole('radio', { name: 'Livre' }).click()
+    await page.getByRole('button', { name: 'Étape suivante' }).click()
+
+    await page.getByLabel(/Titre du bien/).fill(OFFER_TITLE)
+    await page
+      .getByLabel(/Description/)
+      .first()
+      .fill(OFFER_DESCRIPTION)
+    await page.getByLabel(/Auteur/).fill('Douglas Adams')
+    await page
+      .getByLabel('EAN-13 (European Article Numbering)')
+      .fill(String(Math.floor(1000000000000 + Math.random() * 9000000000000)))
+
+    await Promise.all([
+      page.waitForResponse(isPostOfferResponse),
+      clickSaveAndContinue(page),
+    ])
+    await page
+      .getByLabel(/Prix \(en €\)/)
+      .first()
+      .fill('12')
+    await page.getByLabel(/Stock/).fill('3')
+    await clickSaveAndContinue(page)
+    await expectSummaryPage(page)
+
+    await page
+      .getByRole('link', { name: 'Modifier la nature et le format de l’offre' })
+      .click()
+    await page
+      .getByRole('radio', { name: 'Instrument et matériel de musique' })
+      .click()
+    await page.getByRole('button', { name: 'Étape suivante' }).click()
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Confirmer la modification' })
+      .click()
+
+    await expect(page).toHaveURL(
+      /\/offre\/individuelle\/v2\/\d+\/creation\/description$/
+    )
+    await expect(page.getByLabel(/Titre du bien/)).toHaveValue(OFFER_TITLE)
+    await expect(page.getByLabel(/Description/).first()).toHaveValue('')
+    await expect(
+      page.getByLabel('EAN-13 (European Article Numbering)')
+    ).toHaveValue('')
+    await expect(page.getByLabel(/Auteur/)).toHaveCount(0)
+
+    await clickSaveAndContinue(page)
+    await expect(page).toHaveURL(
+      /\/offre\/individuelle\/v2\/\d+\/creation\/tarifs-modalites$/
+    )
+    await expect(page.getByLabel(/Prix \(en €\)/).first()).toHaveValue('')
+    await expect(page.getByLabel(/Stock/)).toHaveValue('')
+  })
 })

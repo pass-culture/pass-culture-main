@@ -4695,6 +4695,15 @@ export const zGetStocksStatsPath = z.object({
  */
 export const zGetStocksStatsResponse = zStockStatsResponseModel;
 
+export const zDeleteDraftOfferStocksPath = z.object({
+    offer_id: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
+ * No Content
+ */
+export const zDeleteDraftOfferStocksResponse = z.void();
+
 export const zGetStocksPath = z.object({
     offer_id: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });

@@ -27,12 +27,10 @@ import {
 } from '@/commons/core/Offers/utils/offerCapabilityContext/offerCapabilityContext'
 import { PATCH_SUCCESS_MESSAGE } from '@/commons/core/shared/constants'
 import { assertOrFrontendError } from '@/commons/errors/assertOrFrontendError'
-import { useAppDispatch } from '@/commons/hooks/useAppDispatch'
 import { useAppSelector } from '@/commons/hooks/useAppSelector'
 import { useFormNavigationGuard } from '@/commons/hooks/useFormNavigationGuard/useFormNavigationGuard'
 import { useOfferWizardMode } from '@/commons/hooks/useOfferWizardMode'
 import { useSnackBar } from '@/commons/hooks/useSnackBar'
-import { resetNFD } from '@/commons/store/nfd/reducer'
 import { ensureSelectedPartnerVenue } from '@/commons/store/user/selectors'
 import { withVenueHelpers } from '@/commons/utils/withVenueHelpers'
 import { ActionsBarSticky } from '@/components/ActionsBarSticky/ActionsBarSticky'
@@ -67,11 +65,9 @@ import { Spinner } from '@/ui-kit/Spinner/Spinner'
 
 import { IndividualOfferV2DescriptionExtraData } from './IndividualOfferV2DescriptionExtraData/IndividualOfferV2DescriptionExtraData'
 import { IndividualOfferV2DescriptionImage } from './IndividualOfferV2DescriptionImage/IndividualOfferV2DescriptionImage'
-import { resetOfferForNewNfd } from './resetOfferForNewNfd'
 import {
   serializeDescriptionPatchData,
   serializeDescriptionPostData,
-  serializeDescriptionResetPatchData,
 } from './utils/serializers'
 
 const IndividualOfferV2Description = (): JSX.Element => {
@@ -80,19 +76,12 @@ const IndividualOfferV2Description = (): JSX.Element => {
   const mode = useOfferWizardMode()
   const selectedPartnerVenue = useAppSelector(ensureSelectedPartnerVenue)
   const nfd = useAppSelector((state) => state.nfd)
-  const hasPendingNfdChange =
-    !!offer &&
-    !!nfd.nature &&
-    !!nfd.format &&
-    (nfd.nature !== offer.nature || nfd.format !== offer.format)
-  const { nature, format } = hasPendingNfdChange ? nfd : (offer ?? nfd)
-  const isNewDraftOffer = !offer
+  const { nature, format } = offer ?? nfd
   const hasSavedOfferRef = useRef(false)
   const { pathname } = useLocation()
   const isOnboarding = pathname.includes('onboarding')
   const { logEvent } = useAnalytics()
   const navigate = useNavigate()
-  const dispatch = useAppDispatch()
   const { mutate } = useSWRConfig()
   const snackBar = useSnackBar()
 
@@ -105,18 +94,12 @@ const IndividualOfferV2Description = (): JSX.Element => {
     onImageUpload,
     onImageDelete,
     handleImageOnSubmit,
-  } = useIndividualOfferImageUpload(
-    hasPendingNfdChange ? undefined : getIndividualOfferImage(offer)
-  )
+  } = useIndividualOfferImageUpload(getIndividualOfferImage(offer))
   const isImageReadOnly =
     withVenueHelpers(selectedPartnerVenue).isClosed ||
     (!!offer && isOfferProductBasedButNotSynchronized(offer))
 
-  const hasOfferCapabilities =
-    !hasPendingNfdChange &&
-    !!offer?.nature &&
-    !!offer.format &&
-    offer.capabilities.length > 0
+  const hasOfferCapabilities = !!offer?.capabilities.length
 
   const { data, isLoading } = useSWRImmutable(
     !hasOfferCapabilities && nature && format
@@ -139,10 +122,9 @@ const IndividualOfferV2Description = (): JSX.Element => {
     unknown,
     DescriptionFormValues
   >({
-    defaultValues:
-      isNewDraftOffer || hasPendingNfdChange
-        ? DEFAULT_DESCRIPTION_FORM_VALUES
-        : getInitialValuesFromOfferV2(offer),
+    defaultValues: offer
+      ? getInitialValuesFromOfferV2(offer)
+      : DEFAULT_DESCRIPTION_FORM_VALUES,
     resolver: zodResolver(getValidationSchema(mandatoryFields), {
       error: getValidationError,
     }),
@@ -153,28 +135,11 @@ const IndividualOfferV2Description = (): JSX.Element => {
     formValues: DescriptionFormValues
   ): Promise<boolean> => {
     const shouldShowUpdateMessage =
-      !isNewDraftOffer &&
-      (form.formState.isDirty ||
-        (hasUpsertedImage && !isImageReadOnly) ||
-        hasPendingNfdChange)
+      !!offer &&
+      (form.formState.isDirty || (hasUpsertedImage && !isImageReadOnly))
 
     try {
-      if (offerIdRef.current && offer && hasPendingNfdChange) {
-        await resetOfferForNewNfd(offer)
-        await mutate(
-          [GET_OFFER_QUERY_KEY, offerIdRef.current],
-          api.patchOffer({
-            path: { offer_id: offerIdRef.current },
-            body: serializeDescriptionResetPatchData(
-              formValues,
-              nature,
-              format
-            ),
-          }),
-          { revalidate: false }
-        )
-        dispatch(resetNFD())
-      } else if (offerIdRef.current) {
+      if (offerIdRef.current) {
         await mutate(
           [GET_OFFER_QUERY_KEY, offerIdRef.current],
           api.patchOffer({
@@ -288,7 +253,7 @@ const IndividualOfferV2Description = (): JSX.Element => {
       afterSubmitPath,
       afterSubmitState,
       form,
-      isExternallyDirty: hasUpsertedImage || hasPendingNfdChange,
+      isExternallyDirty: hasUpsertedImage,
       onSubmit,
       saveAndLeaveSuccessMessage: PATCH_SUCCESS_MESSAGE,
     })
