@@ -2180,7 +2180,7 @@ requires-dist = [
     { name = "werkzeug", specifier = "==3.1.9" },
     { name = "wtforms", specifier = "==3.3.2" },
     { name = "wtforms-sqlalchemy", specifier = "==0.4.2" },
-    { name = "xlsxwriter", specifier = "==3.3.6" },
+    { name = "xlsxwriter", specifier = "==3.3.7" },
     { name = "zeep", specifier = "==5.0.0" },
 ]
 
@@ -3597,11 +3597,11 @@ wheels = [
 
 [[package]]
 name = "xlsxwriter"
-version = "3.3.6"
+version = "3.3.7"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/af/4b/252b80b5a382c0539a7083c44e18475db9e4cd116b7b46e0735529c63909/xlsxwriter-3.3.6.tar.gz", hash = "sha256:eca2c42e07de1b00a7c32154661c7b52b198cb0efa37774e3d2c4b5d79125593", size = 242274, upload-time = "2026-12-13T12:58:03.926Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/1b/46/2ab9447c2a7487fff33d8cf004108b64e65dc6c450317f565df672c3eb6a/xlsxwriter-3.3.7.tar.gz", hash = "sha256:2ccfa028fba09a864806f78894f3b225fe8691cf7cdad01c377fbefffafab97e", size = 242339, upload-time = "2026-12-19T00:03:03.309Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/37/50/eb5f73b3291f1ef6a66b670e2f2dc3f091e419585ba3c0be7520c9ee50fc/xlsxwriter-3.3.6-py3-none-any.whl", hash = "sha256:685797489e0a88470efa96c433ff463e0991edd136ca85f99811f549947efe0b", size = 194556, upload-time = "2026-12-13T12:58:02.639Z" },
+    { url = "https://files.pythonhosted.org/packages/ec/ae/fff452ce6310e87e8b94ea9b941123320b0b1567367466afab7c9ef8d60c/xlsxwriter-3.3.7-py3-none-any.whl", hash = "sha256:84de3a3305e003b4d5a8dfaa48af9b62dc0f3c8a216bda967d032e9e6ec738ae", size = 194569, upload-time = "2026-12-19T00:03:02.077Z" },
 ]
 
 [[package]]
