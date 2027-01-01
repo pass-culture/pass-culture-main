@@ -127,7 +127,7 @@ jobs:
 
       - uses: pass-culture/common-workflows/actions/setup-safe-chain@setup-pcsi/v1.1
 
-      - uses: KengoTODA/actions-setup-docker-compose@v1.2.11
+      - uses: KengoTODA/actions-setup-docker-compose@v1.2.12
         with:
           version: "2.40.3"
 
