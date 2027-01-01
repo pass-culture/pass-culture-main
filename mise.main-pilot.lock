@@ -113,26 +113,26 @@ specifiers = ["1.188.0"]
 uv = { path = ".mise/locks/mise.main-pilot/pipx-semgrep/1.188.0", digest = "sha256:ed19cbd7f60f765956a9ba7d8a03170df0ae8f1555b8bbe5fa6cc2aaedc200fd" }
 
 [[tools.pnpm]]
-version = "11.29.0"
+version = "12.31.0"
 backend = "aqua:pnpm/pnpm"
-specifiers = ["11.29.0"]
+specifiers = ["12.31.0"]
 
 [tools.pnpm."platforms.linux-arm64"]
-checksum = "sha256:2412eb5738ebde48330a2bd063822052cf75d039619c330e64561156aa72fe2e"
-url = "https://github.com/pnpm/pnpm/releases/download/v11.29.0/pnpm-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/779213163"
+checksum = "sha256:5bc2b54b4840527a9490445953c73c15613042f90a17a046aa80d01ea7677327"
+url = "https://github.com/pnpm/pnpm/releases/download/v12.31.0/pnpm-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/937693180"
 provenance = "github-attestations"
 
 [tools.pnpm."platforms.linux-x64"]
-checksum = "sha256:e12858b72d12a92aa1a221dc5e698bcace14cbad6e04853e8e561fc382f1ad7e"
-url = "https://github.com/pnpm/pnpm/releases/download/v11.29.0/pnpm-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/779213162"
+checksum = "sha256:d944b01e5fd762fef32b70e8ffcfbf52ff59d3c4d68f3c0b0122a4d24ca07c6a"
+url = "https://github.com/pnpm/pnpm/releases/download/v12.31.0/pnpm-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/937693412"
 provenance = "github-attestations"
 
 [tools.pnpm."platforms.macos-arm64"]
-checksum = "sha256:f324470804cc78c5ca1d75befdd7167845df1fa6832e7d4fbaaf6296882f218e"
-url = "https://github.com/pnpm/pnpm/releases/download/v11.29.0/pnpm-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/779213167"
+checksum = "sha256:c8163d4856716a7bd40c0048901d6203e139da62bc113339182fdfdeed9270f9"
+url = "https://github.com/pnpm/pnpm/releases/download/v12.31.0/pnpm-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/937693178"
 provenance = "github-attestations"
 
 [[tools.python]]
