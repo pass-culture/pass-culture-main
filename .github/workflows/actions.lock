@@ -152,7 +152,7 @@ workflows:
         - 'actions/upload-artifact@v7.0.2'
         - 'google-github-actions/setup-gcloud@v3.0.1'
         - 'ifaxity/wait-on-action@v1.2.1'
-        - 'kengotoda/actions-setup-docker-compose@v1.2.11'
+        - 'kengotoda/actions-setup-docker-compose@v1.2.12'
         - 'nick-fields/retry@v4.0.0'
         - 'pass-culture-github-actions/cache@v1.0.0'
         - 'pass-culture/common-workflows@setup-pcsi/v1.1'
@@ -360,9 +360,9 @@ dependencies:
         commit: 'sha1-924e7c586e33d7d4bae9c14e26c5d22e2beb6e78'
         owner_id: 216188
         repo_id: 738284564
-    'kengotoda/actions-setup-docker-compose@v1.2.11':
-        ref: 'v1.2.11'
-        commit: 'sha1-b09fb2b902df45b91982bc46858188f2a714ee5f'
+    'kengotoda/actions-setup-docker-compose@v1.2.12':
+        ref: 'v1.2.12'
+        commit: 'sha1-e6598093cda6a2d7bf0e8a4b5a614d0fc64282a0'
         owner_id: 505751
         repo_id: 290669864
     'mikepenz/action-junit-report@v6.5.0':
