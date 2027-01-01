@@ -88,7 +88,7 @@ workflows:
         - 'actions/create-github-app-token@v3.3.0'
         - 'google-github-actions/auth@v3.0.0'
         - 'google-github-actions/get-gke-credentials@v3.0.0'
-        - 'jdx/mise-action@v5.3.0'
+        - 'jdx/mise-action@v5.6.2'
     '.github/workflows/ci_deploy_pr_preview_on_label.yml': []
     '.github/workflows/ci_deploy_storybook_preview.yml':
         - 'actions/checkout@v7.0.1'
@@ -355,9 +355,9 @@ dependencies:
         commit: 'sha1-fa24774553152dd7873cd16ebd8d959b010c5445'
         owner_id: 10888441
         repo_id: 173468816
-    'jdx/mise-action@v5.3.0':
-        ref: 'v5.3.0'
-        commit: 'sha1-924e7c586e33d7d4bae9c14e26c5d22e2beb6e78'
+    'jdx/mise-action@v5.6.2':
+        ref: 'v5.6.2'
+        commit: 'sha1-409a78585f16b1cb5a75497118d8054c35839b01'
         owner_id: 216188
         repo_id: 738284564
     'kengotoda/actions-setup-docker-compose@v1.2.11':
