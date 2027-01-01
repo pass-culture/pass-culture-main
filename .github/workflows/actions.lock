@@ -168,7 +168,7 @@ workflows:
         - 'pass-culture-github-actions/cache@v1.0.0'
         - 'pass-culture/common-workflows@setup-pcsi/v1.1'
         - 'pnpm/action-setup@v6.1.1'
-        - 'sonarsource/sonarqube-scan-action@v8.5.0'
+        - 'sonarsource/sonarqube-scan-action@v9.0.0'
     '.github/workflows/dev_on_workflow_check_folder_changes.yml':
         - 'actions/checkout@v7.0.1'
         - 'tj-actions/changed-files@v47.0.6'
@@ -441,9 +441,9 @@ dependencies:
         commit: 'sha1-881c63bd87e38389154debd8331404ce7ca8a3ab'
         owner_id: 71096353
         repo_id: 351211695
-    'sonarsource/sonarqube-scan-action@v8.5.0':
-        ref: 'v8.5.0'
-        commit: 'sha1-59202af334b4ba7b5db01b701b8e79f8b3bef0f4'
+    'sonarsource/sonarqube-scan-action@v9.0.0':
+        ref: 'v9.0.0'
+        commit: 'sha1-df8fcbf68e4d0aa897a60b23717c13dec6bfe079'
         owner_id: 545988
         repo_id: 366408409
     'tj-actions/changed-files@v47.0.6':
